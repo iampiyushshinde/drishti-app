@@ -70,8 +70,7 @@ export default function BriefsPage() {
         {latestMemory && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Brain className="w-3 h-3" />
-            <span>Using: {latestMemory.label || `${latestMemory.config?.time_window_days}d analysis`}</span>
-            <span className="text-muted-foreground/50">({fmtTime(latestMemory.analysis_date)})</span>
+            <span>Using: {latestMemory.label || `${latestMemory.config?.time_window_days}d analysis`} • {fmtTime(latestMemory.analysis_date)}</span>
           </div>
         )}
       </div>
