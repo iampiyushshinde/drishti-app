@@ -725,11 +725,18 @@ Give me actionable insights. What should I create? What's working? What's overdo
         'comment_count': v['comment_count'],
         'published_at': v['published_at'],
         'is_short': v['is_short'],
+        'video_format': v.get('video_format', 'short' if v['is_short'] else 'long_form'),
         'duration_seconds': v['duration_seconds']
     } for v in top_videos]
     
-    # Create label
-    scope_label = {"both": "All", "shorts": "Shorts", "long_form": "Long-form"}[config.content_scope]
+    # Create label with new category names
+    scope_labels = {
+        "both": "All", 
+        "shorts": "Shorts (≤3m)", 
+        "short_form": "Short (3-10m)",
+        "long_form": "Long (10m+)"
+    }
+    scope_label = scope_labels.get(config.content_scope, "All")
     label = f"{config.time_window_days}d • {scope_label} • {len(all_videos)} videos"
     
     # Create Signal Memory record
