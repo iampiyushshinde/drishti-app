@@ -92,8 +92,10 @@ class SignalMemory(BaseModel):
     audience_signals: Dict[str, Any]
     competitive_positioning: Dict[str, Any]
     summary: str
+    key_insights: List[str] = []  # Simple bullet points
     raw_videos_count: int
-    top_videos: List[Dict[str, Any]] = []  # Top performing videos with thumbnails
+    top_videos: List[Dict[str, Any]] = []
+    label: str = ""  # Human readable label like "30d • Long-form • 74 videos"
 
 class CreativeBrief(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
