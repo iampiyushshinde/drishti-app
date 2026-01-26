@@ -123,6 +123,7 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/channels" element={<ChannelsPage />} />
           <Route path="/signal-memory" element={<SignalMemoryPage />} />
+          <Route path="/content-gaps" element={<ContentGapsPage />} />
           <Route path="/briefs" element={<BriefsPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
