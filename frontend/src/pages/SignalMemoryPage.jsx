@@ -32,9 +32,6 @@ export default function SignalMemoryPage() {
   
   // Video Deep Dive state
   const [selectedVideo, setSelectedVideo] = useState(null);
-  
-  // Show trends toggle
-  const [showTrends, setShowTrends] = useState(false);
 
   useEffect(() => {
     fetchMemories();
