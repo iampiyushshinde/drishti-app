@@ -284,15 +284,46 @@ export default function ContentGapsPage() {
                               {/* Card Header */}
                               <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1">
-                                  {/* Format tag */}
-                                  {(gap.suggested_format || gap.opportunity_format) && (
-                                    <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
+                                  {/* Format tag - highlighted badge */}
+                                  {(gap.suggested_format || gap.opportunity_format) && section.key !== 'format_gaps' && (
+                                    <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
+                                      (gap.suggested_format || gap.opportunity_format) === 'Short' || (gap.suggested_format || gap.opportunity_format) === 'Shorts'
+                                        ? 'bg-purple-500/20 text-purple-400'
+                                        : (gap.suggested_format || gap.opportunity_format) === 'Mid'
+                                          ? 'bg-blue-500/20 text-blue-400'
+                                          : 'bg-green-500/20 text-green-400'
+                                    }`}>
                                       {formatLabel(gap.suggested_format || gap.opportunity_format)}
                                     </span>
                                   )}
                                   
                                   {/* Title */}
                                   <h3 className="font-medium text-sm mt-1 font-mono">{topic}</h3>
+                                  
+                                  {/* Format Gap specific - show transition with badges */}
+                                  {section.key === 'format_gaps' && (gap.current_format || gap.opportunity_format) && (
+                                    <div className="flex items-center gap-2 mt-2">
+                                      <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
+                                        gap.current_format === 'Short' || gap.current_format === 'Shorts'
+                                          ? 'bg-purple-500/10 text-purple-400/70 line-through'
+                                          : gap.current_format === 'Mid'
+                                            ? 'bg-blue-500/10 text-blue-400/70 line-through'
+                                            : 'bg-green-500/10 text-green-400/70 line-through'
+                                      }`}>
+                                        {formatLabel(gap.current_format)}
+                                      </span>
+                                      <span className="text-muted-foreground">→</span>
+                                      <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
+                                        gap.opportunity_format === 'Short' || gap.opportunity_format === 'Shorts'
+                                          ? 'bg-purple-500/20 text-purple-400'
+                                          : gap.opportunity_format === 'Mid'
+                                            ? 'bg-blue-500/20 text-blue-400'
+                                            : 'bg-green-500/20 text-green-400'
+                                      }`}>
+                                        {formatLabel(gap.opportunity_format)}
+                                      </span>
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 {/* Brief Button - Primary color, always visible */}
@@ -310,13 +341,6 @@ export default function ContentGapsPage() {
                                   {isCreating ? 'Creating...' : 'Create Brief'}
                                 </Button>
                               </div>
-                              
-                              {/* Format Gap specific - show transition */}
-                              {section.key === 'format_gaps' && gap.current_format && (
-                                <p className="text-xs text-muted-foreground mt-2">
-                                  Currently {formatLabel(gap.current_format)} → Should be {formatLabel(gap.opportunity_format)}
-                                </p>
-                              )}
                               
                               {/* Expandable Details - More visible */}
                               {(gap.evidence || gap.why_now || gap.video_idea || gap.reasoning || gap.differentiation || gap.frequency) && (
