@@ -229,10 +229,10 @@ export default function SignalMemoryPage() {
               {/* Export Buttons */}
               <div className="flex items-center justify-end gap-2">
                 <Button variant="outline" size="sm" onClick={exportMarkdown}>
-                  <FileText className="w-3 h-3 mr-1" />MD
+                  <FileText className="w-3 h-3 mr-1.5" />Export Report
                 </Button>
                 <Button variant="outline" size="sm" onClick={exportCSV}>
-                  <Download className="w-3 h-3 mr-1" />CSV
+                  <Download className="w-3 h-3 mr-1.5" />Export Data
                 </Button>
               </div>
 
