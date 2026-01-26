@@ -128,6 +128,7 @@ function App() {
     return saved || 'dark';
   });
   const [isAdmin, setIsAdmin] = useState(false);
+  const [alertCount, setAlertCount] = useState(0);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -144,6 +145,18 @@ function App() {
     axios.get(`${API}/admin-mode`)
       .then(res => setIsAdmin(res.data.admin_mode))
       .catch(() => setIsAdmin(false));
+    
+    // Fetch alert count
+    const fetchAlertCount = () => {
+      axios.get(`${API}/alerts/unread-count`)
+        .then(res => setAlertCount(res.data.count))
+        .catch(() => setAlertCount(0));
+    };
+    
+    fetchAlertCount();
+    // Poll every 5 minutes
+    const interval = setInterval(fetchAlertCount, 5 * 60 * 1000);
+    return () => clearInterval(interval);
   }, []);
 
   const toggleTheme = () => {
