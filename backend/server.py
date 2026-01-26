@@ -583,11 +583,15 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
             published_after=published_after
         )
         
-        # Filter by content scope
+        # Filter by content scope using new 3-category system
+        # shorts = ≤3 min, short_form = 3-10 min, long_form = ≥10 min
         if config.content_scope == "shorts":
-            videos = [v for v in videos if v['is_short']]
+            videos = [v for v in videos if v.get('video_format') == 'short']
+        elif config.content_scope == "short_form":
+            videos = [v for v in videos if v.get('video_format') == 'short_form']
         elif config.content_scope == "long_form":
-            videos = [v for v in videos if not v['is_short']]
+            videos = [v for v in videos if v.get('video_format') == 'long_form']
+        # "both" or "all" keeps all videos
         
         all_videos.extend(videos)
     
