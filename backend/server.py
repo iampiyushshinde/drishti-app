@@ -893,6 +893,115 @@ async def delete_brief(brief_id: str):
         raise HTTPException(status_code=404, detail="Brief not found")
     return {"message": "Brief deleted"}
 
+class GapBriefRequest(BaseModel):
+    gap_type: str  # high_demand, format, question, white_space
+    topic: str
+    evidence: Optional[str] = None
+    suggested_format: Optional[str] = None
+    why_now: Optional[str] = None
+    video_idea: Optional[str] = None
+    differentiation: Optional[str] = None
+
+@api_router.post("/briefs/generate-from-gap")
+async def generate_brief_from_gap(request: GapBriefRequest):
+    """Generate a single creative brief from a content gap suggestion"""
+    
+    # Get latest signal memory for context
+    latest_memory = await db.signal_memory.find_one(
+        {}, 
+        {"_id": 0},
+        sort=[("analysis_date", -1)]
+    )
+    
+    # Map suggested format to format_type
+    format_map = {
+        'Short': 'short', 'Shorts': 'short',
+        'Mid': 'short_form', 'Mid-form': 'short_form',
+        'Long': 'long_form', 'Long-form': 'long_form'
+    }
+    format_type = format_map.get(request.suggested_format, 'long_form')
+    
+    chat = await get_llm_chat(
+        session_id=f"gap-brief-{str(uuid.uuid4())[:8]}",
+        system_message="""You create YouTube video briefs. Be CONCISE and ACTIONABLE.
+
+Output a single JSON object:
+{
+    "topic": "Clear video topic (max 10 words)",
+    "target_audience": "Who watches this (max 8 words)",
+    "core_insight": "Why this works (1 sentence)",
+    "hook_suggestion": "Compelling title/hook",
+    "narrative_approach": "Video structure in 1-2 sentences",
+    "tone": "3-4 adjectives describing the feel",
+    "cta": "What viewer should do (1 sentence)",
+    "success_metric": "How to measure success (1 sentence)",
+    "why_now": "Timing reason (1 sentence)",
+    "competitor_gap": "What's missing in the market (1 sentence)"
+}"""
+    )
+    
+    # Build context based on gap type
+    context_parts = [f"TOPIC: {request.topic}"]
+    if request.evidence:
+        context_parts.append(f"EVIDENCE: {request.evidence}")
+    if request.why_now:
+        context_parts.append(f"TIMING: {request.why_now}")
+    if request.video_idea:
+        context_parts.append(f"VIDEO IDEA: {request.video_idea}")
+    if request.differentiation:
+        context_parts.append(f"DIFFERENTIATION: {request.differentiation}")
+    
+    format_instruction = {
+        'short': 'Create a Shorts brief (under 60 seconds).',
+        'short_form': 'Create a mid-form brief (3-10 minutes).',
+        'long_form': 'Create a long-form brief (10+ minutes).'
+    }.get(format_type, '')
+    
+    prompt = f"""Create a video brief for this content gap opportunity:
+
+{chr(10).join(context_parts)}
+
+{format_instruction}
+
+This is a gap competitors are missing. Make the brief compelling and actionable.
+Return ONLY valid JSON object (not array)."""
+
+    try:
+        response = await chat.send_message(UserMessage(text=prompt))
+        
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        
+        brief_data = json.loads(response_text)
+    except Exception as e:
+        logger.error(f"Gap brief generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)}")
+    
+    # Create and save brief
+    brief = CreativeBrief(
+        topic=brief_data.get('topic', request.topic),
+        target_audience=brief_data.get('target_audience', ''),
+        core_insight=brief_data.get('core_insight', ''),
+        hook_suggestion=brief_data.get('hook_suggestion', ''),
+        format_type=format_type,
+        narrative_approach=brief_data.get('narrative_approach', ''),
+        tone=brief_data.get('tone', ''),
+        cta=brief_data.get('cta', ''),
+        success_metric=brief_data.get('success_metric', ''),
+        why_now=brief_data.get('why_now', request.why_now or ''),
+        competitor_gap=brief_data.get('competitor_gap', request.evidence or ''),
+        based_on_signal_memory_id=latest_memory.get('id') if latest_memory else None
+    )
+    
+    doc = brief.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.briefs.insert_one(doc)
+    
+    return brief
+
 # ============ VIDEO DEEP DIVE ============
 
 class VideoDeepDiveRequest(BaseModel):
