@@ -115,25 +115,26 @@ export default function BriefsPage() {
       {/* Controls */}
       <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
         <Input
-          placeholder="Category (optional)"
+          placeholder="Focus topic (e.g., tax tips, SIPs)"
           value={config.category_focus}
           onChange={(e) => setConfig({...config, category_focus: e.target.value})}
-          className="max-w-[180px] h-8 text-xs"
+          className="max-w-[200px] h-8 text-xs"
         />
         <Select value={String(config.num_briefs)} onValueChange={(v) => setConfig({...config, num_briefs: parseInt(v)})}>
-          <SelectTrigger className="w-16 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-20 h-8 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="1">1</SelectItem>
-            <SelectItem value="3">3</SelectItem>
-            <SelectItem value="5">5</SelectItem>
+            <SelectItem value="1">1 brief</SelectItem>
+            <SelectItem value="3">3 briefs</SelectItem>
+            <SelectItem value="5">5 briefs</SelectItem>
           </SelectContent>
         </Select>
         <Select value={config.format_preference} onValueChange={(v) => setConfig({...config, format_preference: v})}>
-          <SelectTrigger className="w-24 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="both">Any</SelectItem>
-            <SelectItem value="shorts">Shorts</SelectItem>
-            <SelectItem value="long_form">Long</SelectItem>
+            <SelectItem value="both">All Formats</SelectItem>
+            <SelectItem value="shorts">Shorts (≤3m)</SelectItem>
+            <SelectItem value="short_form">Short (3-10m)</SelectItem>
+            <SelectItem value="long_form">Long (10m+)</SelectItem>
           </SelectContent>
         </Select>
         <Button onClick={generate} disabled={generating || !latestMemory} size="sm" className="ml-auto">
