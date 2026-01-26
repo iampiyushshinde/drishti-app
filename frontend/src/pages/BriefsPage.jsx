@@ -98,6 +98,21 @@ export default function BriefsPage() {
     toast.success("Copied!");
   };
 
+  const exportAllBriefs = async () => {
+    try {
+      const res = await axios.get(`${API}/export/briefs/markdown`);
+      const blob = new Blob([res.data.markdown], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.data.filename;
+      a.click();
+      toast.success("Exported all briefs");
+    } catch (e) {
+      toast.error("Export failed");
+    }
+  };
+
   const justCreated = briefs.filter(b => newBriefIds.includes(b.id));
   const previousBriefs = briefs.filter(b => !newBriefIds.includes(b.id));
   const visiblePrevious = showAllPrevious ? previousBriefs : previousBriefs.slice(0, 3);
@@ -108,7 +123,14 @@ export default function BriefsPage() {
     <div className="max-w-6xl mx-auto space-y-6" data-testid="briefs-page">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-heading font-bold">Creative Briefs</h1>
+        <div className="flex items-center gap-4">
+          <h1 className="text-xl font-heading font-bold">Creative Briefs</h1>
+          {briefs.length > 0 && (
+            <Button variant="outline" size="sm" onClick={exportAllBriefs}>
+              <FileText className="w-3 h-3 mr-1" />Export All
+            </Button>
+          )}
+        </div>
         {latestMemory && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Brain className="w-3 h-3" />
