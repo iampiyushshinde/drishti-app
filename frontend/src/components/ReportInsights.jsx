@@ -283,19 +283,7 @@ export default function ReportInsights({ videos }) {
               <ZAxis range={[50, 50]} />
               <Tooltip 
                 cursor={{ strokeDasharray: '3 3' }}
-                content={({ active, payload }) => {
-                  if (active && payload && payload.length) {
-                    const data = payload[0].payload;
-                    return (
-                      <div className="bg-card border rounded-lg p-2 shadow-lg text-xs max-w-[200px]">
-                        <p className="font-medium mb-1 line-clamp-2">{data.title}</p>
-                        <p className="text-muted-foreground">Views: {fmt(data.views)}</p>
-                        <p className="text-muted-foreground">Engagement: {data.engagement.toFixed(2)}%</p>
-                      </div>
-                    );
-                  }
-                  return null;
-                }}
+                content={ScatterTooltip}
               />
               <Scatter data={insights.scatterData} fill="#22c55e" />
             </ScatterChart>
