@@ -77,8 +77,14 @@ export default function BriefsPage() {
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-0.5">
-            <Badge variant={brief.format_type === 'short' ? 'outline' : 'default'} className="text-[9px] px-1 py-0">
-              {brief.format_type === 'short' ? 'S' : 'L'}
+            <Badge 
+              className={`text-[9px] px-1.5 py-0 ${
+                brief.format_type === 'short' 
+                  ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' 
+                  : 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+              }`}
+            >
+              {brief.format_type === 'short' ? 'Short' : 'Long'}
             </Badge>
             {isNew && <span className="text-[9px] text-green-500 font-medium">NEW</span>}
           </div>
