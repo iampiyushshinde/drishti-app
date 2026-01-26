@@ -8,6 +8,41 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Sparkles, Trash2, Loader2, Copy, Brain, Check, ChevronDown, ChevronUp } from "lucide-react";
 
+// Get format display info
+const getFormatDisplay = (formatType) => {
+  if (formatType === 'short') return { label: 'Short', color: 'bg-purple-500/20 text-purple-400 border-purple-500/30' };
+  if (formatType === 'short_form') return { label: 'Mid', color: 'bg-blue-500/20 text-blue-400 border-blue-500/30' };
+  return { label: 'Long', color: 'bg-green-500/20 text-green-400 border-green-500/30' };
+};
+
+// BriefItem component
+const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
+  const format = getFormatDisplay(brief.format_type);
+  return (
+    <button
+      onClick={() => onSelect(brief)}
+      className={`w-full text-left p-2.5 rounded-md text-sm transition-all group ${
+        selectedBriefId === brief.id ? 'bg-primary/10 border border-primary' : 'hover:bg-secondary/50'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <Badge className={`text-[9px] px-1.5 py-0 ${format.color}`}>
+              {format.label}
+            </Badge>
+            {isNew && <span className="text-[9px] text-green-500 font-medium">NEW</span>}
+          </div>
+          <p className="font-medium text-xs line-clamp-2">{brief.topic}</p>
+        </div>
+        <button onClick={(e) => onDelete(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-destructive">
+          <Trash2 className="w-3 h-3" />
+        </button>
+      </div>
+    </button>
+  );
+};
+
 export default function BriefsPage() {
   const [briefs, setBriefs] = useState([]);
   const [newBriefIds, setNewBriefIds] = useState([]);
