@@ -59,12 +59,12 @@ export default function TrendCharts() {
   }
 
   return (
-    <div className="space-y-6" data-testid="trend-charts">
+    <div className="space-y-4" data-testid="trend-charts">
       {/* Header */}
       <div className="flex items-center gap-2">
         <TrendingUp className="w-4 h-4 text-primary" />
-        <h3 className="text-sm font-semibold">Trend Analytics</h3>
-        <span className="text-xs text-muted-foreground">({data.analysis_count} analyses)</span>
+        <h3 className="text-sm font-semibold">Performance Trends</h3>
+        <span className="text-xs text-muted-foreground">(across {data.analysis_count} reports)</span>
       </div>
 
       {/* Charts Grid */}
