@@ -243,7 +243,7 @@ export default function BriefsPage() {
               {/* Hook */}
               <div className="p-4 rounded-lg bg-accent/10 border border-accent/20">
                 <p className="text-[10px] font-medium text-accent uppercase tracking-wider mb-1">HOOK</p>
-                <p className="text-sm font-medium">"{selectedBrief.hook_suggestion}"</p>
+                <p className="text-sm font-medium">&ldquo;{selectedBrief.hook_suggestion}&rdquo;</p>
               </div>
 
               {/* Grid */}
