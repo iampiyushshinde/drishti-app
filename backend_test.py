@@ -3,11 +3,12 @@
 import requests
 import sys
 import json
+import os
 from datetime import datetime
 
 class YouTubeResearchAPITester:
-    def __init__(self, base_url="https://videorival-1.preview.emergentagent.com"):
-        self.base_url = base_url
+    def __init__(self, base_url=None):
+        self.base_url = base_url or os.environ.get('BACKEND_URL', 'http://localhost:8001')
         self.tests_run = 0
         self.tests_passed = 0
         self.failed_tests = []
