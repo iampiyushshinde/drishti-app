@@ -3,11 +3,12 @@ import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { 
   Bell, RefreshCw, Loader2, ExternalLink, X, TrendingUp, 
   Zap, RotateCcw, BarChart3, TrendingDown, MessageCircle,
-  Clock, CheckCheck
+  Clock, CheckCheck, Filter
 } from "lucide-react";
 
 const ALERT_ICONS = {
@@ -28,11 +29,25 @@ const ALERT_COLORS = {
   engagement_anomaly: "text-pink-400 bg-pink-500/10 border-pink-500/30"
 };
 
+const ALERT_LABELS = {
+  viral_spike: "Viral Spike",
+  breakout_video: "Breakout Video",
+  format_shift: "Format Shift",
+  ramp_up: "Ramp Up",
+  performance_dip: "Performance Dip",
+  engagement_anomaly: "Engagement Anomaly"
+};
+
 export default function AlertsPage() {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
   const [lastCheck, setLastCheck] = useState(null);
+  
+  // Filters
+  const [filterType, setFilterType] = useState("all");
+  const [filterSeverity, setFilterSeverity] = useState("all");
+  const [filterChannel, setFilterChannel] = useState("all");
 
   useEffect(() => {
     fetchAlerts();
@@ -71,7 +86,7 @@ export default function AlertsPage() {
         await fetchLastCheck();
         setChecking(false);
         toast.success("Alert check complete!");
-      }, 30000); // Wait 30s for check to complete
+      }, 30000);
     } catch (e) {
       toast.error("Failed to start check");
       setChecking(false);
@@ -112,12 +127,25 @@ export default function AlertsPage() {
 
   if (loading) return <LoadingSpinner />;
 
-  const unreadAlerts = alerts.filter(a => !a.is_read);
-  const readAlerts = alerts.filter(a => a.is_read);
+  // Get unique channels for filter
+  const uniqueChannels = [...new Set(alerts.map(a => a.channel_name))];
 
-  // Group alerts by severity
+  // Apply filters
+  const filteredAlerts = alerts.filter(alert => {
+    if (filterType !== "all" && alert.alert_type !== filterType) return false;
+    if (filterSeverity !== "all" && alert.severity !== filterSeverity) return false;
+    if (filterChannel !== "all" && alert.channel_name !== filterChannel) return false;
+    return true;
+  });
+
+  const unreadAlerts = filteredAlerts.filter(a => !a.is_read);
+  const readAlerts = filteredAlerts.filter(a => a.is_read);
+
+  // Stats from all alerts (not filtered)
   const highPriority = alerts.filter(a => a.severity === "high" && !a.is_read);
   const mediumPriority = alerts.filter(a => a.severity === "medium" && !a.is_read);
+
+  const hasActiveFilters = filterType !== "all" || filterSeverity !== "all" || filterChannel !== "all";
 
   return (
     <div className="max-w-4xl mx-auto" data-testid="alerts-page">
@@ -142,8 +170,67 @@ export default function AlertsPage() {
         </Button>
       </div>
 
-      {/* Alert Stats */}
+      {/* Filters */}
       {alerts.length > 0 && (
+        <div className="flex items-center gap-3 mb-6 p-3 rounded-lg bg-secondary/30 border border-border">
+          <Filter className="w-4 h-4 text-muted-foreground" />
+          <Select value={filterType} onValueChange={setFilterType}>
+            <SelectTrigger className="w-[160px] h-8 text-sm">
+              <SelectValue placeholder="Alert Type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="viral_spike">Viral Spike</SelectItem>
+              <SelectItem value="breakout_video">Breakout Video</SelectItem>
+              <SelectItem value="engagement_anomaly">Engagement Anomaly</SelectItem>
+              <SelectItem value="format_shift">Format Shift</SelectItem>
+              <SelectItem value="ramp_up">Ramp Up</SelectItem>
+              <SelectItem value="performance_dip">Performance Dip</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Select value={filterSeverity} onValueChange={setFilterSeverity}>
+            <SelectTrigger className="w-[120px] h-8 text-sm">
+              <SelectValue placeholder="Severity" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Severity</SelectItem>
+              <SelectItem value="high">High</SelectItem>
+              <SelectItem value="medium">Medium</SelectItem>
+            </SelectContent>
+          </Select>
+          
+          <Select value={filterChannel} onValueChange={setFilterChannel}>
+            <SelectTrigger className="w-[160px] h-8 text-sm">
+              <SelectValue placeholder="Channel" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Channels</SelectItem>
+              {uniqueChannels.map(ch => (
+                <SelectItem key={ch} value={ch}>{ch}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          
+          {hasActiveFilters && (
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="h-8 text-xs"
+              onClick={() => { setFilterType("all"); setFilterSeverity("all"); setFilterChannel("all"); }}
+            >
+              Clear
+            </Button>
+          )}
+          
+          <span className="ml-auto text-xs text-muted-foreground">
+            {filteredAlerts.length} of {alerts.length} alerts
+          </span>
+        </div>
+      )}
+
+      {/* Alert Stats */}
+      {alerts.length > 0 && !hasActiveFilters && (
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
             <p className="text-2xl font-bold text-red-400">{highPriority.length}</p>
@@ -176,6 +263,19 @@ export default function AlertsPage() {
         </div>
       )}
 
+      {/* No results after filter */}
+      {alerts.length > 0 && filteredAlerts.length === 0 && (
+        <div className="text-center py-12">
+          <p className="text-muted-foreground">No alerts match your filters</p>
+          <Button 
+            variant="link" 
+            onClick={() => { setFilterType("all"); setFilterSeverity("all"); setFilterChannel("all"); }}
+          >
+            Clear filters
+          </Button>
+        </div>
+      )}
+
       {/* Unread Alerts */}
       {unreadAlerts.length > 0 && (
         <div className="mb-8">
@@ -202,7 +302,7 @@ export default function AlertsPage() {
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-medium text-sm">{alert.channel_name}</span>
                         <span className="text-xs text-muted-foreground">•</span>
-                        <span className="text-xs text-muted-foreground">{alert.type_info?.label}</span>
+                        <span className="text-xs text-muted-foreground">{ALERT_LABELS[alert.alert_type]}</span>
                         <Badge variant={alert.severity === "high" ? "destructive" : "secondary"} className="text-[10px] ml-auto">
                           {alert.severity}
                         </Badge>
@@ -210,7 +310,6 @@ export default function AlertsPage() {
                       <h3 className="font-medium text-sm">{alert.title}</h3>
                       <p className="text-sm text-muted-foreground mt-1">{alert.description}</p>
                       
-                      {/* Video link */}
                       {alert.video_id && (
                         <a 
                           href={`https://youtube.com/watch?v=${alert.video_id}`}
@@ -223,14 +322,12 @@ export default function AlertsPage() {
                         </a>
                       )}
                       
-                      {/* Timestamp */}
                       <div className="flex items-center gap-1 text-xs text-muted-foreground mt-2">
                         <Clock className="w-3 h-3" />
                         {formatTimeAgo(alert.created_at)}
                       </div>
                     </div>
                     
-                    {/* Dismiss button */}
                     <Button 
                       variant="ghost" 
                       size="icon" 
