@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, GitCompare, TrendingUp, TrendingDown, Minus, X, ArrowRight } from "lucide-react";
 
 export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
