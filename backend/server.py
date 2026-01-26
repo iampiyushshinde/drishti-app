@@ -1280,6 +1280,166 @@ async def export_briefs_markdown(brief_ids: str = None):
     
     return {"markdown": md, "filename": f"creative-briefs-{len(briefs)}.md"}
 
+# ============ CONTENT GAP ANALYSIS ============
+
+class ContentGapConfig(BaseModel):
+    max_videos_per_channel: int = 15
+    max_comments_per_video: int = 30
+
+@api_router.post("/analyze-content-gaps")
+async def analyze_content_gaps(config: ContentGapConfig = ContentGapConfig()):
+    """Analyze content gaps across all tracked competitors"""
+    
+    api_key = await get_youtube_api_key()
+    youtube = get_youtube_service(api_key)
+    
+    # Get active channels
+    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(20)
+    if not channels:
+        raise HTTPException(status_code=400, detail="No channels configured")
+    
+    # Fetch recent videos and their comments
+    all_videos = []
+    all_comments = []
+    video_topics = []
+    
+    for ch in channels:
+        videos = await fetch_channel_videos(
+            youtube, 
+            ch['channel_id'], 
+            max_results=config.max_videos_per_channel,
+            published_after=datetime.now(timezone.utc) - timedelta(days=90)
+        )
+        
+        for v in videos[:10]:  # Top 10 videos per channel
+            all_videos.append({
+                'title': v['title'],
+                'channel': ch['channel_name'],
+                'views': v['view_count'],
+                'format': 'Short' if v['duration_seconds'] <= 180 else 'Mid' if v['duration_seconds'] < 600 else 'Long'
+            })
+            video_topics.append(v['title'])
+            
+            # Fetch comments for high-engagement videos
+            if v['comment_count'] > 10:
+                comments = await fetch_video_comments(youtube, v['video_id'], max_results=config.max_comments_per_video)
+                all_comments.extend(comments)
+    
+    if not all_comments:
+        return {
+            "success": False,
+            "message": "No comments found. Try running a Signal Memory analysis first."
+        }
+    
+    # Use LLM to analyze gaps
+    chat = await get_llm_chat(
+        session_id=f"content-gaps-{str(uuid.uuid4())[:8]}",
+        system_message="""You are a content strategist analyzing YouTube competitor data to find content gaps.
+
+Analyze the existing video topics and audience comments to find GAPS - topics people want but competitors haven't covered well.
+
+Output JSON:
+{
+    "high_demand_gaps": [
+        {
+            "topic": "specific topic idea",
+            "evidence": "why this is a gap (comment quotes, missing coverage)",
+            "demand_signal": "HIGH/MEDIUM",
+            "suggested_format": "Short/Mid/Long",
+            "why_now": "timing relevance"
+        }
+    ],
+    "format_gaps": [
+        {
+            "topic": "topic that exists but in wrong format",
+            "current_format": "what competitors use",
+            "opportunity_format": "underserved format",
+            "reasoning": "why this format would work better"
+        }
+    ],
+    "underserved_questions": [
+        {
+            "question": "actual question from comments",
+            "frequency": "how often asked",
+            "video_idea": "how to answer this as content"
+        }
+    ],
+    "blue_ocean_opportunities": [
+        {
+            "opportunity": "unique angle no one is doing",
+            "differentiation": "how it's different",
+            "potential": "HIGH/MEDIUM/LOW"
+        }
+    ]
+}"""
+    )
+    
+    prompt = f"""Analyze these competitor videos and audience comments to find CONTENT GAPS.
+
+EXISTING VIDEO TOPICS ({len(video_topics)} videos):
+{chr(10).join([f"• {t}" for t in video_topics[:50]])}
+
+AUDIENCE COMMENTS ({len(all_comments)} comments sampled):
+{chr(10).join([f"• {c[:150]}" for c in all_comments[:100]])}
+
+Find:
+1. Topics with HIGH demand (many comments) but LOW coverage (few videos)
+2. Questions asked repeatedly that NO video answers
+3. Formats underused for popular topics (e.g., Shorts version of long-form topic)
+4. Unique angles no competitor is taking
+
+Be SPECIFIC. Quote actual comments as evidence. Focus on actionable opportunities."""
+
+    try:
+        response = await chat.send_message(UserMessage(text=prompt))
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        gaps = json.loads(response_text)
+    except Exception as e:
+        logger.error(f"Gap analysis failed: {e}")
+        gaps = {
+            "high_demand_gaps": [],
+            "format_gaps": [],
+            "underserved_questions": [],
+            "blue_ocean_opportunities": []
+        }
+    
+    # Store analysis
+    analysis_id = str(uuid.uuid4())
+    await db.content_gaps.insert_one({
+        "id": analysis_id,
+        "analysis_date": datetime.now(timezone.utc).isoformat(),
+        "videos_analyzed": len(all_videos),
+        "comments_analyzed": len(all_comments),
+        "channels_analyzed": [ch['channel_name'] for ch in channels],
+        "gaps": gaps
+    })
+    
+    return {
+        "success": True,
+        "id": analysis_id,
+        "videos_analyzed": len(all_videos),
+        "comments_analyzed": len(all_comments),
+        "gaps": gaps
+    }
+
+@api_router.get("/content-gaps")
+async def get_content_gaps():
+    """Get all content gap analyses"""
+    analyses = await db.content_gaps.find({}, {"_id": 0}).sort("analysis_date", -1).to_list(20)
+    return analyses
+
+@api_router.get("/content-gaps/{analysis_id}")
+async def get_content_gap(analysis_id: str):
+    """Get a specific content gap analysis"""
+    analysis = await db.content_gaps.find_one({"id": analysis_id}, {"_id": 0})
+    if not analysis:
+        raise HTTPException(status_code=404, detail="Analysis not found")
+    return analysis
+
 # Include the router in the main app
 app.include_router(api_router)
 
