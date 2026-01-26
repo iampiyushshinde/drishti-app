@@ -109,13 +109,7 @@ function App() {
     const saved = localStorage.getItem('theme');
     return saved || 'dark';
   });
-  const [isAdmin, setIsAdmin] = useState(() => {
-    // Check localStorage for cached admin state
-    const cached = localStorage.getItem('isAdmin');
-    return cached === 'true';
-  });
   const [alertCount, setAlertCount] = useState(0);
-  const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -128,18 +122,6 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    // Check if admin mode is enabled
-    axios.get(`${API}/admin-mode`)
-      .then(res => {
-        setIsAdmin(res.data.admin_mode);
-        localStorage.setItem('isAdmin', res.data.admin_mode ? 'true' : 'false');
-      })
-      .catch(() => {
-        setIsAdmin(false);
-        localStorage.setItem('isAdmin', 'false');
-      })
-      .finally(() => setAppReady(true));
-    
     // Fetch alert count
     const fetchAlertCount = () => {
       axios.get(`${API}/alerts/unread-count`)
@@ -157,18 +139,9 @@ function App() {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
-  // Show loading until admin check completes
-  if (!appReady) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   return (
     <BrowserRouter>
-      <Layout theme={theme} toggleTheme={toggleTheme} isAdmin={isAdmin} alertCount={alertCount}>
+      <Layout theme={theme} toggleTheme={toggleTheme} alertCount={alertCount}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/channels" element={<ChannelsPage />} />
@@ -176,7 +149,7 @@ function App() {
           <Route path="/content-gaps" element={<ContentGapsPage />} />
           <Route path="/briefs" element={<BriefsPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/settings" element={isAdmin ? <SettingsPage /> : <Navigate to="/" replace />} />
+          <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
