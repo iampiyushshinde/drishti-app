@@ -165,13 +165,14 @@ function App() {
 
   return (
     <BrowserRouter>
-      <Layout theme={theme} toggleTheme={toggleTheme} isAdmin={isAdmin}>
+      <Layout theme={theme} toggleTheme={toggleTheme} isAdmin={isAdmin} alertCount={alertCount}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/channels" element={<ChannelsPage />} />
           <Route path="/signal-memory" element={<SignalMemoryPage />} />
           <Route path="/content-gaps" element={<ContentGapsPage />} />
           <Route path="/briefs" element={<BriefsPage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
           {isAdmin && <Route path="/settings" element={<SettingsPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
