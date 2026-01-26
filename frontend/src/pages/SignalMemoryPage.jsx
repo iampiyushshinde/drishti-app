@@ -79,6 +79,39 @@ export default function SignalMemoryPage() {
     }
   };
 
+  // Export functions
+  const exportMarkdown = async () => {
+    if (!selectedMemory) return;
+    try {
+      const res = await axios.get(`${API}/export/signal-memory/${selectedMemory.id}/markdown`);
+      const blob = new Blob([res.data.markdown], { type: 'text/markdown' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.data.filename;
+      a.click();
+      toast.success("Exported as Markdown");
+    } catch (e) {
+      toast.error("Export failed");
+    }
+  };
+
+  const exportCSV = async () => {
+    if (!selectedMemory) return;
+    try {
+      const res = await axios.get(`${API}/export/signal-memory/${selectedMemory.id}/csv`);
+      const blob = new Blob([res.data.csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = res.data.filename;
+      a.click();
+      toast.success("Exported as CSV");
+    } catch (e) {
+      toast.error("Export failed");
+    }
+  };
+
   const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
   const fmtDur = (s) => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
   const fmtTime = (d) => new Date(d).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
