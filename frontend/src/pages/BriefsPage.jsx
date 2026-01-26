@@ -209,7 +209,13 @@ export default function BriefsPage() {
             <div className="col-span-8 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <Badge variant={selectedBrief.format_type === 'short' ? 'outline' : 'default'} className="mb-2">
+                  <Badge 
+                    className={`mb-2 ${
+                      selectedBrief.format_type === 'short' 
+                        ? 'bg-orange-500/20 text-orange-400 border-orange-500/30' 
+                        : 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+                    }`}
+                  >
                     {selectedBrief.format_type === 'short' ? 'Short' : 'Long-form'}
                   </Badge>
                   <h2 className="text-lg font-medium">{selectedBrief.topic}</h2>
