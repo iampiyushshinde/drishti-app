@@ -71,6 +71,36 @@ export default function ContentGapsPage() {
     }
   };
 
+  // Create brief from a gap
+  const createBriefFromGap = async (gapType, gap) => {
+    const gapKey = `${gapType}-${gap.topic || gap.question || gap.opportunity}`;
+    setCreatingBrief(gapKey);
+    
+    try {
+      const payload = {
+        gap_type: gapType,
+        topic: gap.topic || gap.question || gap.opportunity,
+        evidence: gap.evidence || gap.differentiation || null,
+        suggested_format: gap.suggested_format || gap.opportunity_format || 'Long',
+        why_now: gap.why_now || null,
+        video_idea: gap.video_idea || null,
+        differentiation: gap.differentiation || null
+      };
+      
+      const res = await axios.post(`${API}/briefs/generate-from-gap`, payload);
+      
+      if (res.data && res.data.id) {
+        toast.success(`Brief created: "${res.data.topic}"`);
+        // Navigate to briefs page to see the new brief
+        navigate('/briefs');
+      }
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Failed to create brief");
+    } finally {
+      setCreatingBrief(null);
+    }
+  };
+
   const getDemandColor = (demand) => {
     if (demand === 'HIGH') return 'bg-red-500/20 text-red-400 border-red-500/30';
     if (demand === 'MEDIUM') return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
