@@ -198,7 +198,14 @@ export default function BriefsPage() {
                 </div>
                 <div className="space-y-1.5">
                   {visiblePrevious.map((b) => (
-                    <BriefItem key={b.id} brief={b} isNew={false} />
+                    <BriefItem 
+                      key={b.id} 
+                      brief={b} 
+                      isNew={false}
+                      selectedBriefId={selectedBrief?.id}
+                      onSelect={setSelectedBrief}
+                      onDelete={del}
+                    />
                   ))}
                 </div>
                 {previousBriefs.length > 3 && (
