@@ -233,7 +233,12 @@ def main():
         tester.test_settings_endpoint,
         tester.test_signal_memory_endpoint,
         tester.test_briefs_endpoint,
+        tester.test_latest_signal_memory_structure,
     ]
+    
+    # Test Signal Memory analysis (this takes longer)
+    print(f"\n🔄 Running comprehensive Signal Memory analysis test...")
+    tester.test_signal_memory_analysis()
     
     for test in tests:
         test()
