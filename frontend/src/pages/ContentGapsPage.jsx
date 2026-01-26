@@ -13,6 +13,8 @@ export default function ContentGapsPage() {
   const [selectedAnalysis, setSelectedAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
+  const [creatingBrief, setCreatingBrief] = useState(null); // Track which gap is being processed
+  const navigate = useNavigate();
   
   // Signal Memory reports for selection
   const [signalMemories, setSignalMemories] = useState([]);
