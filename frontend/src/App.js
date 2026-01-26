@@ -1,7 +1,7 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Eye, Bell } from "lucide-react";
+import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Eye, Bell, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import HomePage from "@/pages/HomePage";
