@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Sparkles, Trash2, Loader2, Download, Copy, Clock, Brain } from "lucide-react";
+import { Sparkles, Trash2, Loader2, Copy, Brain, Check } from "lucide-react";
 
 export default function BriefsPage() {
   const [briefs, setBriefs] = useState([]);
+  const [newBriefIds, setNewBriefIds] = useState([]); // Track just-created briefs
   const [latestMemory, setLatestMemory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -37,6 +38,11 @@ export default function BriefsPage() {
         format_preference: config.format_preference === "both" ? null : config.format_preference,
         category_focus: config.category_focus || null
       });
+      
+      // Track new brief IDs
+      const newIds = res.data.map(b => b.id);
+      setNewBriefIds(newIds);
+      
       setBriefs([...res.data, ...briefs]);
       setSelectedBrief(res.data[0]);
       toast.success(`${res.data.length} briefs created!`);
@@ -49,6 +55,7 @@ export default function BriefsPage() {
     await axios.delete(`${API}/briefs/${id}`);
     const newBriefs = briefs.filter(b => b.id !== id);
     setBriefs(newBriefs);
+    setNewBriefIds(newBriefIds.filter(i => i !== id));
     if (selectedBrief?.id === id) setSelectedBrief(newBriefs[0] || null);
   };
 
@@ -58,7 +65,33 @@ export default function BriefsPage() {
     toast.success("Copied!");
   };
 
-  const fmtTime = (d) => new Date(d).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit', hour12: true});
+  // Split briefs into new and previous
+  const justCreated = briefs.filter(b => newBriefIds.includes(b.id));
+  const previousBriefs = briefs.filter(b => !newBriefIds.includes(b.id));
+
+  const BriefCard = ({ brief, isNew }) => (
+    <button
+      onClick={() => setSelectedBrief(brief)}
+      className={`w-full text-left p-3 rounded-lg border text-sm transition-all group ${
+        selectedBrief?.id === brief.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+      } ${isNew ? 'ring-1 ring-green-500/30' : ''}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <Badge variant={brief.format_type === 'short' ? 'outline' : 'default'} className="text-[9px] px-1.5">
+              {brief.format_type === 'short' ? 'Short' : 'Long'}
+            </Badge>
+            {isNew && <Badge className="text-[9px] px-1.5 bg-green-500/20 text-green-400 border-green-500/30">New</Badge>}
+          </div>
+          <p className="font-medium line-clamp-2">{brief.topic}</p>
+        </div>
+        <button onClick={(e) => del(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive">
+          <Trash2 className="w-3 h-3" />
+        </button>
+      </div>
+    </button>
+  );
 
   if (loading) return <LoadingSpinner />;
 
@@ -70,7 +103,7 @@ export default function BriefsPage() {
         {latestMemory && (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Brain className="w-3 h-3" />
-            <span>Using: {latestMemory.label || `${latestMemory.config?.time_window_days}d analysis`} • {fmtTime(latestMemory.analysis_date)}</span>
+            <span>Using: {latestMemory.label}</span>
           </div>
         )}
       </div>
@@ -78,13 +111,13 @@ export default function BriefsPage() {
       {/* Controls */}
       <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
         <Input
-          placeholder="Category focus (optional)"
+          placeholder="Category (optional)"
           value={config.category_focus}
           onChange={(e) => setConfig({...config, category_focus: e.target.value})}
-          className="max-w-[200px] h-8 text-xs"
+          className="max-w-[180px] h-8 text-xs"
         />
         <Select value={String(config.num_briefs)} onValueChange={(v) => setConfig({...config, num_briefs: parseInt(v)})}>
-          <SelectTrigger className="w-20 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-16 h-8 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="1">1</SelectItem>
             <SelectItem value="3">3</SelectItem>
@@ -101,7 +134,7 @@ export default function BriefsPage() {
         </Select>
         <Button onClick={generate} disabled={generating || !latestMemory} size="sm" className="ml-auto">
           {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-          <span className="ml-1.5">{generating ? "Generating..." : "Generate"}</span>
+          <span className="ml-1.5">{generating ? "Creating..." : "Generate"}</span>
         </Button>
       </div>
 
@@ -120,31 +153,35 @@ export default function BriefsPage() {
       {briefs.length > 0 && (
         <div className="grid grid-cols-12 gap-6">
           {/* List */}
-          <div className="col-span-4 space-y-2">
-            {briefs.map((b) => (
-              <button
-                key={b.id}
-                onClick={() => setSelectedBrief(b)}
-                className={`w-full text-left p-3 rounded-lg border text-sm transition-all group ${
-                  selectedBrief?.id === b.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Badge variant={b.format_type === 'short' ? 'outline' : 'default'} className="text-[9px] px-1.5">
-                        {b.format_type === 'short' ? 'Short' : 'Long'}
-                      </Badge>
-                      <span className="text-[10px] text-muted-foreground">{fmtTime(b.created_at)}</span>
-                    </div>
-                    <p className="font-medium line-clamp-2">{b.topic}</p>
-                  </div>
-                  <button onClick={(e) => del(b.id, e)} className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive">
-                    <Trash2 className="w-3 h-3" />
-                  </button>
+          <div className="col-span-4 space-y-4">
+            {/* Just Created Section */}
+            {justCreated.length > 0 && (
+              <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/20">
+                <div className="flex items-center gap-2 mb-3">
+                  <Check className="w-3.5 h-3.5 text-green-500" />
+                  <p className="text-xs font-medium text-green-500">JUST CREATED</p>
                 </div>
-              </button>
-            ))}
+                <div className="space-y-2">
+                  {justCreated.map((b) => (
+                    <BriefCard key={b.id} brief={b} isNew={true} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Previous Briefs */}
+            {previousBriefs.length > 0 && (
+              <div>
+                <p className="text-xs font-medium text-muted-foreground mb-2 px-1">
+                  {justCreated.length > 0 ? 'PREVIOUS' : 'ALL BRIEFS'} ({previousBriefs.length})
+                </p>
+                <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+                  {previousBriefs.map((b) => (
+                    <BriefCard key={b.id} brief={b} isNew={false} />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Detail */}
@@ -169,19 +206,19 @@ export default function BriefsPage() {
 
               {/* Grid */}
               <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
+                <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">INSIGHT</p>
                   <p className="text-muted-foreground">{selectedBrief.core_insight}</p>
                 </div>
-                <div>
+                <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">APPROACH</p>
                   <p className="text-muted-foreground">{selectedBrief.narrative_approach}</p>
                 </div>
-                <div>
+                <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">TONE</p>
                   <p className="text-muted-foreground">{selectedBrief.tone}</p>
                 </div>
-                <div>
+                <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">CTA</p>
                   <p className="text-muted-foreground">{selectedBrief.cta}</p>
                 </div>
@@ -193,7 +230,7 @@ export default function BriefsPage() {
                   <p className="text-[10px] font-medium text-primary uppercase mb-1">WHY NOW</p>
                   <p className="text-sm text-muted-foreground">{selectedBrief.why_now}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary">
+                <div className="p-3 rounded-lg bg-secondary border border-border">
                   <p className="text-[10px] font-medium uppercase mb-1">GAP</p>
                   <p className="text-sm text-muted-foreground">{selectedBrief.competitor_gap}</p>
                 </div>
