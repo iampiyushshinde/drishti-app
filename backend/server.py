@@ -121,7 +121,46 @@ class BriefGenerationRequest(BaseModel):
 class Settings(BaseModel):
     youtube_api_key: Optional[str] = None
 
+# Alert types
+ALERT_TYPES = {
+    "viral_spike": {"severity": "high", "icon": "🚀", "label": "Viral Spike"},
+    "breakout_video": {"severity": "high", "icon": "⚡", "label": "Breakout Video"},
+    "format_shift": {"severity": "medium", "icon": "🔄", "label": "Format Shift"},
+    "ramp_up": {"severity": "medium", "icon": "📈", "label": "Ramp Up"},
+    "performance_dip": {"severity": "medium", "icon": "📉", "label": "Performance Dip"},
+    "engagement_anomaly": {"severity": "high", "icon": "💬", "label": "Engagement Anomaly"}
+}
+
+class Alert(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    alert_type: str  # viral_spike, breakout_video, format_shift, ramp_up, performance_dip, engagement_anomaly
+    severity: str  # high, medium, low
+    channel_id: str
+    channel_name: str
+    title: str
+    description: str
+    video_id: Optional[str] = None
+    video_title: Optional[str] = None
+    data: Dict[str, Any] = {}  # Extra data for the alert
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    is_read: bool = False
+    is_dismissed: bool = False
+
+class ChannelSnapshot(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    channel_id: str
+    channel_name: str
+    snapshot_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    video_count: int = 0
+    avg_views: float = 0
+    avg_velocity: float = 0  # avg views per hour for recent videos
+    avg_engagement_ratio: float = 0  # comments / views
+    format_distribution: Dict[str, int] = {}  # shorts, short_form, long_form counts
+    posting_frequency: float = 0  # videos per week
+    recent_videos: List[Dict[str, Any]] = []  # last 10 videos with stats
+
 # ============ HELPER FUNCTIONS ============
+
 
 def get_youtube_service(api_key: str):
     return build(
