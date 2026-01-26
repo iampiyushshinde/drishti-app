@@ -74,6 +74,56 @@ export default function ReportInsights({ videos }) {
       { name: 'Mid (3-10m)', value: formatCounts.mid, color: COLORS.mid },
       { name: 'Long (10m+)', value: formatCounts.long, color: COLORS.long },
     ].filter(f => f.value > 0);
+    
+    // Check if single format (all videos same type)
+    const isSingleFormat = formatData.length === 1;
+    const dominantFormat = isSingleFormat ? (formatCounts.short > 0 ? 'short' : formatCounts.mid > 0 ? 'mid' : 'long') : null;
+    
+    // 2b. Duration Spread (for single-format reports)
+    let durationSpread = [];
+    if (isSingleFormat) {
+      if (dominantFormat === 'short') {
+        // Shorts: 0-1m, 1-2m, 2-3m
+        const buckets = [
+          { range: '0-1m', min: 0, max: 60, count: 0 },
+          { range: '1-2m', min: 60, max: 120, count: 0 },
+          { range: '2-3m', min: 120, max: 180, count: 0 },
+        ];
+        videos.forEach(v => {
+          const dur = v.duration_seconds || 0;
+          const b = buckets.find(b => dur >= b.min && dur < b.max);
+          if (b) b.count++;
+        });
+        durationSpread = buckets.filter(b => b.count > 0);
+      } else if (dominantFormat === 'mid') {
+        // Mid: 3-5m, 5-7m, 7-10m
+        const buckets = [
+          { range: '3-5m', min: 180, max: 300, count: 0 },
+          { range: '5-7m', min: 300, max: 420, count: 0 },
+          { range: '7-10m', min: 420, max: 600, count: 0 },
+        ];
+        videos.forEach(v => {
+          const dur = v.duration_seconds || 0;
+          const b = buckets.find(b => dur >= b.min && dur < b.max);
+          if (b) b.count++;
+        });
+        durationSpread = buckets.filter(b => b.count > 0);
+      } else {
+        // Long: 10-15m, 15-20m, 20-30m, 30m+
+        const buckets = [
+          { range: '10-15m', min: 600, max: 900, count: 0 },
+          { range: '15-20m', min: 900, max: 1200, count: 0 },
+          { range: '20-30m', min: 1200, max: 1800, count: 0 },
+          { range: '30m+', min: 1800, max: Infinity, count: 0 },
+        ];
+        videos.forEach(v => {
+          const dur = v.duration_seconds || 0;
+          const b = buckets.find(b => dur >= b.min && dur < b.max);
+          if (b) b.count++;
+        });
+        durationSpread = buckets.filter(b => b.count > 0);
+      }
+    }
 
     // 3. Velocity by Format (avg views/day by format)
     const now = new Date();
