@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { Search, Loader2, Target, HelpCircle, Lightbulb, Layers, Clock, TrendingUp, ArrowRight, Sparkles, Compass, Brain } from "lucide-react";
 
 export default function ContentGapsPage() {
