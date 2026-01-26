@@ -132,24 +132,60 @@ Build a YouTube Competitive Research Agent with two operational modes:
   - **Recommendation** - Actionable next steps
 - ✅ Comparison only available when 2+ analyses exist
 
-### Testing Results
-- Backend: 100% (11/11 tests passed)
-- Frontend: 100% (all UI features working)
-- Test file: `/app/backend/tests/test_historical_comparison.py`
+## Iteration 5 Updates (Jan 26, 2026)
 
-### Files Modified
-- `/app/frontend/src/pages/SignalMemoryPage.jsx` - Added comparison modal UI
-- `/app/backend/server.py` - Comparison endpoint already existed (lines 464-542)
+### New Feature: Video Deep Dive
+- ✅ Click any video thumbnail to open deep dive modal
+- ✅ AI-powered evidence-based analysis includes:
+  - Performance metrics (views, engagement rate, views/day, days live)
+  - Hook Analysis - what made title/thumbnail compelling
+  - Format Fit - why this duration worked
+  - Timing Factor - trend/market relevance
+  - Audience Signals - what viewer needs it addressed
+  - Key Success Factors - badges
+  - How to Replicate - actionable tips
+  - Transcript Summary (when available)
+  - Comment Analysis - themes, sentiment, top questions
+
+### New Feature: Export Reports
+- ✅ Export Signal Memory as Markdown (.md)
+- ✅ Export Signal Memory as CSV (raw video data)
+- ✅ Export All Briefs as Markdown
+- ✅ Download triggers with success toast notifications
+
+### New Feature: Trend Analytics Charts
+- ✅ Collapsible "Trend Analytics" panel on Signal Memory page
+- ✅ 4 interactive charts using Recharts:
+  - **Avg Views Per Video** - Area chart tracking view trends
+  - **Format Distribution** - Stacked bar (Shorts/Mid/Long)
+  - **Avg Engagement Rate** - Line chart showing engagement %
+  - **Velocity Score** - Half-life proxy for content durability
+- ✅ **Trending Hook Patterns** - Shows popular hooks with counts
+- ✅ Charts only display when 2+ analyses exist
+
+### Testing Results
+- Backend: 100% (19/19 tests passed)
+- Frontend: 100% (all 7 features verified)
+- Test file: `/app/test_reports/iteration_5.json`
+
+### Files Added/Modified
+- `/app/frontend/src/components/VideoDeepDive.jsx` - New component
+- `/app/frontend/src/components/TrendCharts.jsx` - New component
+- `/app/frontend/src/pages/SignalMemoryPage.jsx` - Integrated new features
+- `/app/frontend/src/pages/BriefsPage.jsx` - Added export button
+- `/app/backend/server.py` - Added 5 new endpoints
 
 ## Prioritized Backlog
 
 ### P0 (Critical)
 - ✅ DONE - Historical Comparison feature
+- ✅ DONE - Video Deep Dive
+- ✅ DONE - Export Reports (MD/CSV)
+- ✅ DONE - Trend Analytics Charts
 
 ### P1 (Important)
-- Video Deep Dive - Click any top video for detailed breakdown
-- Export Reports - Download Signal Memory & Briefs as PDF/Markdown
-- Thumbnail Visual Analysis - AI analysis of thumbnail visuals
+- Thumbnail Visual Analysis - AI analysis of thumbnail visuals (colors, faces, text)
+- PDF Export - Add PDF format for reports
 
 ### P2 (Nice to Have)
 - Competitor Alerts - Notifications for viral videos
@@ -158,4 +194,6 @@ Build a YouTube Competitive Research Agent with two operational modes:
 - Automated Trend Detection - Surface emerging topics
 
 ## Known Limitations
-- Thumbnail analysis currently displays thumbnails but doesn't use AI vision to analyze visual elements (colors, faces, text overlays)
+- Transcript fetch occasionally fails (API limitation) - analysis still works using comment data
+- Velocity Score is a proxy metric (true half-life needs historical view data tracking)
+- Thumbnail analysis currently displays thumbnails but doesn't use AI vision
