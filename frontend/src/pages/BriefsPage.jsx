@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Sparkles, Trash2, Loader2, Copy, Brain, Check } from "lucide-react";
+import { Sparkles, Trash2, Loader2, Copy, Brain, Check, ChevronDown, ChevronUp } from "lucide-react";
 
 export default function BriefsPage() {
   const [briefs, setBriefs] = useState([]);
-  const [newBriefIds, setNewBriefIds] = useState([]); // Track just-created briefs
+  const [newBriefIds, setNewBriefIds] = useState([]);
   const [latestMemory, setLatestMemory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [selectedBrief, setSelectedBrief] = useState(null);
+  const [showAllPrevious, setShowAllPrevious] = useState(false);
   const [config, setConfig] = useState({ category_focus: "", num_briefs: 3, format_preference: "both" });
 
   useEffect(() => { fetchData(); }, []);
@@ -39,10 +39,8 @@ export default function BriefsPage() {
         category_focus: config.category_focus || null
       });
       
-      // Track new brief IDs
       const newIds = res.data.map(b => b.id);
       setNewBriefIds(newIds);
-      
       setBriefs([...res.data, ...briefs]);
       setSelectedBrief(res.data[0]);
       toast.success(`${res.data.length} briefs created!`);
@@ -65,28 +63,28 @@ export default function BriefsPage() {
     toast.success("Copied!");
   };
 
-  // Split briefs into new and previous
   const justCreated = briefs.filter(b => newBriefIds.includes(b.id));
   const previousBriefs = briefs.filter(b => !newBriefIds.includes(b.id));
+  const visiblePrevious = showAllPrevious ? previousBriefs : previousBriefs.slice(0, 3);
 
-  const BriefCard = ({ brief, isNew }) => (
+  const BriefItem = ({ brief, isNew }) => (
     <button
       onClick={() => setSelectedBrief(brief)}
-      className={`w-full text-left p-3 rounded-lg border text-sm transition-all group ${
-        selectedBrief?.id === brief.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
-      } ${isNew ? 'ring-1 ring-green-500/30' : ''}`}
+      className={`w-full text-left p-2.5 rounded-md text-sm transition-all group ${
+        selectedBrief?.id === brief.id ? 'bg-primary/10 border border-primary' : 'hover:bg-secondary/50'
+      }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <Badge variant={brief.format_type === 'short' ? 'outline' : 'default'} className="text-[9px] px-1.5">
-              {brief.format_type === 'short' ? 'Short' : 'Long'}
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <Badge variant={brief.format_type === 'short' ? 'outline' : 'default'} className="text-[9px] px-1 py-0">
+              {brief.format_type === 'short' ? 'S' : 'L'}
             </Badge>
-            {isNew && <Badge className="text-[9px] px-1.5 bg-green-500/20 text-green-400 border-green-500/30">New</Badge>}
+            {isNew && <span className="text-[9px] text-green-500 font-medium">NEW</span>}
           </div>
-          <p className="font-medium line-clamp-2">{brief.topic}</p>
+          <p className="font-medium text-xs line-clamp-2">{brief.topic}</p>
         </div>
-        <button onClick={(e) => del(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive">
+        <button onClick={(e) => del(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-destructive">
           <Trash2 className="w-3 h-3" />
         </button>
       </div>
@@ -152,39 +150,55 @@ export default function BriefsPage() {
 
       {briefs.length > 0 && (
         <div className="grid grid-cols-12 gap-6">
-          {/* List */}
+          {/* Left Column - Two Separate Bentos */}
           <div className="col-span-4 space-y-4">
-            {/* Just Created Section */}
+            
+            {/* BENTO 1: Just Created */}
             {justCreated.length > 0 && (
-              <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/20">
+              <div className="p-4 rounded-lg bg-green-500/5 border border-green-500/30">
                 <div className="flex items-center gap-2 mb-3">
-                  <Check className="w-3.5 h-3.5 text-green-500" />
-                  <p className="text-xs font-medium text-green-500">JUST CREATED</p>
+                  <Check className="w-4 h-4 text-green-500" />
+                  <p className="text-xs font-semibold text-green-500 uppercase tracking-wider">Just Created</p>
+                  <span className="text-xs text-green-500/70">({justCreated.length})</span>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {justCreated.map((b) => (
-                    <BriefCard key={b.id} brief={b} isNew={true} />
+                    <BriefItem key={b.id} brief={b} isNew={true} />
                   ))}
                 </div>
               </div>
             )}
 
-            {/* Previous Briefs */}
+            {/* BENTO 2: Previous Briefs */}
             {previousBriefs.length > 0 && (
-              <div>
-                <p className="text-xs font-medium text-muted-foreground mb-2 px-1">
-                  {justCreated.length > 0 ? 'PREVIOUS' : 'ALL BRIEFS'} ({previousBriefs.length})
-                </p>
-                <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
-                  {previousBriefs.map((b) => (
-                    <BriefCard key={b.id} brief={b} isNew={false} />
+              <div className="p-4 rounded-lg bg-secondary/30 border border-border">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Previous ({previousBriefs.length})
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  {visiblePrevious.map((b) => (
+                    <BriefItem key={b.id} brief={b} isNew={false} />
                   ))}
                 </div>
+                {previousBriefs.length > 3 && (
+                  <button
+                    onClick={() => setShowAllPrevious(!showAllPrevious)}
+                    className="w-full mt-3 pt-3 border-t border-border text-xs text-muted-foreground hover:text-foreground flex items-center justify-center gap-1"
+                  >
+                    {showAllPrevious ? (
+                      <>Show Less <ChevronUp className="w-3 h-3" /></>
+                    ) : (
+                      <>View All ({previousBriefs.length - 3} more) <ChevronDown className="w-3 h-3" /></>
+                    )}
+                  </button>
+                )}
               </div>
             )}
           </div>
 
-          {/* Detail */}
+          {/* Right Column - Detail */}
           {selectedBrief && (
             <div className="col-span-8 space-y-4">
               <div className="flex items-start justify-between">
@@ -198,41 +212,41 @@ export default function BriefsPage() {
                 <Button variant="ghost" size="icon" onClick={copy}><Copy className="w-4 h-4" /></Button>
               </div>
 
-              {/* Hook - Highlighted */}
+              {/* Hook */}
               <div className="p-4 rounded-lg bg-accent/10 border border-accent/20">
                 <p className="text-[10px] font-medium text-accent uppercase tracking-wider mb-1">HOOK</p>
                 <p className="text-sm font-medium">"{selectedBrief.hook_suggestion}"</p>
               </div>
 
               {/* Grid */}
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">INSIGHT</p>
-                  <p className="text-muted-foreground">{selectedBrief.core_insight}</p>
+                  <p className="text-muted-foreground text-xs">{selectedBrief.core_insight}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">APPROACH</p>
-                  <p className="text-muted-foreground">{selectedBrief.narrative_approach}</p>
+                  <p className="text-muted-foreground text-xs">{selectedBrief.narrative_approach}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">TONE</p>
-                  <p className="text-muted-foreground">{selectedBrief.tone}</p>
+                  <p className="text-muted-foreground text-xs">{selectedBrief.tone}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-secondary/50">
                   <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">CTA</p>
-                  <p className="text-muted-foreground">{selectedBrief.cta}</p>
+                  <p className="text-muted-foreground text-xs">{selectedBrief.cta}</p>
                 </div>
               </div>
 
               {/* Why Now & Gap */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
                   <p className="text-[10px] font-medium text-primary uppercase mb-1">WHY NOW</p>
-                  <p className="text-sm text-muted-foreground">{selectedBrief.why_now}</p>
+                  <p className="text-xs text-muted-foreground">{selectedBrief.why_now}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-secondary border border-border">
                   <p className="text-[10px] font-medium uppercase mb-1">GAP</p>
-                  <p className="text-sm text-muted-foreground">{selectedBrief.competitor_gap}</p>
+                  <p className="text-xs text-muted-foreground">{selectedBrief.competitor_gap}</p>
                 </div>
               </div>
             </div>
