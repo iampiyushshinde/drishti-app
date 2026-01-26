@@ -152,11 +152,6 @@ export default function ContentGapsPage() {
           </Button>
         </div>
       ) : (
-            {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
-            Run First Analysis
-          </Button>
-        </div>
-      ) : (
         <div className="grid grid-cols-12 gap-6">
           {/* Sidebar */}
           <div className="col-span-3 space-y-2">
