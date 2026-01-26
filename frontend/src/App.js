@@ -1,13 +1,14 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { Youtube, Brain, FileText, Settings, LayoutDashboard, Loader2, Sun, Moon } from "lucide-react";
+import { Youtube, Brain, FileText, Settings, LayoutDashboard, Loader2, Sun, Moon, Target } from "lucide-react";
 import { useState, useEffect } from "react";
 import HomePage from "@/pages/HomePage";
 import ChannelsPage from "@/pages/ChannelsPage";
 import SignalMemoryPage from "@/pages/SignalMemoryPage";
 import BriefsPage from "@/pages/BriefsPage";
 import SettingsPage from "@/pages/SettingsPage";
+import ContentGapsPage from "@/pages/ContentGapsPage";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
@@ -16,6 +17,7 @@ const navItems = [
   { path: "/", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/channels", icon: Youtube, label: "Channels" },
   { path: "/signal-memory", icon: Brain, label: "Signal Memory" },
+  { path: "/content-gaps", icon: Target, label: "Content Gaps" },
   { path: "/briefs", icon: FileText, label: "Briefs" },
   { path: "/settings", icon: Settings, label: "Settings" },
 ];
