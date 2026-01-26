@@ -175,7 +175,14 @@ export default function BriefsPage() {
                 </div>
                 <div className="space-y-1.5">
                   {justCreated.map((b) => (
-                    <BriefItem key={b.id} brief={b} isNew={true} />
+                    <BriefItem 
+                      key={b.id} 
+                      brief={b} 
+                      isNew={true} 
+                      selectedBriefId={selectedBrief?.id}
+                      onSelect={setSelectedBrief}
+                      onDelete={del}
+                    />
                   ))}
                 </div>
               </div>
