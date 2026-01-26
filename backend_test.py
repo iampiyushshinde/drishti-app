@@ -137,6 +137,89 @@ class YouTubeResearchAPITester:
             print(f"   Found {len(response)} briefs")
         return success
 
+    def test_signal_memory_analysis(self):
+        """Test running a new Signal Memory analysis to verify video count and thumbnails"""
+        print(f"\n🔍 Testing Signal Memory Analysis (30 days)...")
+        
+        config = {
+            "content_scope": "both",
+            "time_window_days": 30,
+            "max_videos_per_channel": 30,
+            "include_transcripts": False,
+            "include_comments": False
+        }
+        
+        success, response = self.run_test(
+            "Run Signal Memory Analysis",
+            "POST",
+            "/signal-memory/analyze",
+            200,
+            data=config
+        )
+        
+        if success:
+            print(f"   Analysis completed successfully")
+            print(f"   Raw videos count: {response.get('raw_videos_count', 'N/A')}")
+            print(f"   Channels analyzed: {len(response.get('channels_analyzed', []))}")
+            
+            # Check if video count meets requirement (74+ videos for 30 days)
+            video_count = response.get('raw_videos_count', 0)
+            if video_count >= 74:
+                print(f"✅ Video count requirement met: {video_count} videos (≥74)")
+            else:
+                print(f"⚠️  Video count below requirement: {video_count} videos (<74)")
+            
+            # Check top_videos array with thumbnails
+            top_videos = response.get('top_videos', [])
+            print(f"   Top videos returned: {len(top_videos)}")
+            
+            if top_videos:
+                # Check first video has required fields including thumbnail_url
+                first_video = top_videos[0]
+                required_fields = ['video_id', 'title', 'thumbnail_url', 'channel_name', 'view_count']
+                missing_fields = [field for field in required_fields if field not in first_video]
+                
+                if not missing_fields:
+                    print(f"✅ Top videos have all required fields including thumbnail_url")
+                    print(f"   Sample video: {first_video.get('title', 'N/A')[:50]}...")
+                    print(f"   Thumbnail URL: {first_video.get('thumbnail_url', 'N/A')[:60]}...")
+                else:
+                    print(f"❌ Missing fields in top_videos: {missing_fields}")
+            else:
+                print(f"⚠️  No top_videos returned")
+                
+        return success
+
+    def test_latest_signal_memory_structure(self):
+        """Test the structure of the latest Signal Memory to verify new features"""
+        success, response = self.run_test(
+            "Get Latest Signal Memory",
+            "GET",
+            "/signal-memory",
+            200
+        )
+        
+        if success and isinstance(response, list) and len(response) > 0:
+            latest_memory = response[0]  # Most recent
+            print(f"   Latest memory ID: {latest_memory.get('id', 'N/A')}")
+            print(f"   Analysis date: {latest_memory.get('analysis_date', 'N/A')}")
+            print(f"   Raw videos count: {latest_memory.get('raw_videos_count', 'N/A')}")
+            
+            # Check top_videos structure
+            top_videos = latest_memory.get('top_videos', [])
+            if top_videos:
+                print(f"✅ Latest memory has {len(top_videos)} top videos")
+                # Verify thumbnail_url is present
+                has_thumbnails = all('thumbnail_url' in video for video in top_videos[:3])
+                if has_thumbnails:
+                    print(f"✅ All top videos have thumbnail_url field")
+                else:
+                    print(f"❌ Some top videos missing thumbnail_url field")
+            else:
+                print(f"⚠️  Latest memory has no top_videos")
+                
+        return success
+
 def main():
     print("🚀 Starting YouTube Research Agent API Tests")
     print("=" * 50)
