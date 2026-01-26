@@ -31,12 +31,10 @@ function Sidebar({ theme, toggleTheme, isAdmin }) {
     <aside className="fixed left-0 top-0 h-screen w-56 bg-card border-r border-border flex flex-col z-40">
       <div className="p-5 border-b border-border">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
-            <Eye className="w-5 h-5 text-primary" />
-          </div>
+          <img src="/drishti-logo.png" alt="Drishti" className="w-9 h-9 rounded-lg object-cover" />
           <div>
             <h1 className="font-heading text-sm font-bold">Drishti</h1>
-            <p className="text-[10px] text-muted-foreground">Competitive Intel</p>
+            <p className="text-[10px] text-muted-foreground">Clarity before action</p>
           </div>
         </div>
       </div>
