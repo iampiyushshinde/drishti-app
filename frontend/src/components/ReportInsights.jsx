@@ -187,6 +187,9 @@ export default function ReportInsights({ videos }) {
       scatterData,
       totalVideos: videos.length,
       avgViews: Math.round(videos.reduce((a, v) => a + (v.view_count || 0), 0) / videos.length),
+      isSingleFormat,
+      dominantFormat,
+      durationSpread,
     };
   }, [videos]);
 
