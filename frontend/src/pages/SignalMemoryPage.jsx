@@ -254,6 +254,28 @@ export default function SignalMemoryPage() {
                 </div>
               )}
 
+              {/* Report Insights - Charts */}
+              {selectedMemory.top_videos?.length > 0 && (
+                <div className="border rounded-lg overflow-hidden">
+                  <button 
+                    onClick={() => setShowTrends(!showTrends)}
+                    className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="w-4 h-4 text-primary" />
+                      <span className="text-sm font-medium">Report Insights</span>
+                      <Badge variant="secondary" className="text-[9px]">{selectedMemory.top_videos.length} videos</Badge>
+                    </div>
+                    <span className="text-xs text-muted-foreground">{showTrends ? 'Hide' : 'Show'}</span>
+                  </button>
+                  {showTrends && (
+                    <div className="p-4 border-t">
+                      <ReportInsights videos={selectedMemory.top_videos} />
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* What's Working + Opportunities */}
               <div className="grid grid-cols-2 gap-4">
                 {selectedMemory.performance_patterns?.whats_working?.length > 0 && (
