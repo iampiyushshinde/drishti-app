@@ -2,7 +2,25 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { API } from "@/App";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, AreaChart, Area } from "recharts";
-import { TrendingUp, BarChart3, Zap, Hash, Loader2 } from "lucide-react";
+import { TrendingUp, BarChart3, Hash, Loader2 } from "lucide-react";
+
+const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
+
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-card border rounded-lg p-2 shadow-lg text-xs">
+        <p className="font-medium mb-1">{label}</p>
+        {payload.map((p, i) => (
+          <p key={i} style={{ color: p.color }}>
+            {p.name}: {typeof p.value === 'number' ? fmt(p.value) : p.value}
+          </p>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
 
 export default function TrendCharts() {
   const [data, setData] = useState(null);
@@ -23,8 +41,6 @@ export default function TrendCharts() {
     }
   };
 
-  const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
-
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -41,22 +57,6 @@ export default function TrendCharts() {
       </div>
     );
   }
-
-  const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-      return (
-        <div className="bg-card border rounded-lg p-2 shadow-lg text-xs">
-          <p className="font-medium mb-1">{label}</p>
-          {payload.map((p, i) => (
-            <p key={i} style={{ color: p.color }}>
-              {p.name}: {typeof p.value === 'number' ? fmt(p.value) : p.value}
-            </p>
-          ))}
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <div className="space-y-6" data-testid="trend-charts">
