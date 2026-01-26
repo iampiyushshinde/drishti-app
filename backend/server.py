@@ -585,6 +585,21 @@ Be specific with examples from the data. Keep insights actionable and clear. Ret
         logger.error(f"AI analysis error: {e}")
         raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
     
+    # Get top performing videos (sorted by views)
+    top_videos = sorted(all_videos, key=lambda x: x['view_count'], reverse=True)[:12]
+    top_videos_data = [{
+        'video_id': v['video_id'],
+        'title': v['title'],
+        'thumbnail_url': v['thumbnail_url'],
+        'channel_name': v['channel_name'],
+        'view_count': v['view_count'],
+        'like_count': v['like_count'],
+        'comment_count': v['comment_count'],
+        'published_at': v['published_at'],
+        'is_short': v['is_short'],
+        'duration_seconds': v['duration_seconds']
+    } for v in top_videos]
+    
     # Create Signal Memory record
     signal_memory = SignalMemory(
         period_start=period_start,
@@ -596,7 +611,8 @@ Be specific with examples from the data. Keep insights actionable and clear. Ret
         audience_signals=analysis.get('audience_signals', {}),
         competitive_positioning=analysis.get('competitive_positioning', {}),
         summary=analysis.get('summary', ''),
-        raw_videos_count=len(all_videos)
+        raw_videos_count=len(all_videos),
+        top_videos=top_videos_data
     )
     
     # Save to database
