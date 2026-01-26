@@ -494,6 +494,11 @@ export default function SignalMemoryPage() {
           </div>
         </div>
       )}
+
+      {/* Video Deep Dive Modal */}
+      {selectedVideo && (
+        <VideoDeepDive video={selectedVideo} onClose={() => setSelectedVideo(null)} />
+      )}
     </div>
   );
 }
