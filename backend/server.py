@@ -1062,22 +1062,26 @@ async def get_trend_analytics():
     trend_data = []
     format_trends = []
     
-    for m in memories:
+    for idx, m in enumerate(memories):
         analysis_date = m.get('analysis_date', '')
+        # Use index + time for unique labels since all may be same day
         if isinstance(analysis_date, str):
             try:
                 date_obj = datetime.fromisoformat(analysis_date.replace('Z', '+00:00'))
-                date_label = date_obj.strftime('%b %d')
+                date_label = date_obj.strftime('%H:%M')  # Use time for same-day analyses
             except Exception:
-                date_label = analysis_date[:10]
+                date_label = f"#{idx+1}"
         else:
-            date_label = str(analysis_date)[:10]
+            date_label = f"#{idx+1}"
+        
+        # Add analysis number for clarity
+        date_label = f"#{idx+1}"
         
         top_videos = m.get('top_videos', [])
         
         # Calculate metrics
         total_views = sum(v.get('view_count', 0) for v in top_videos)
-        avg_views = round(total_views / max(len(top_videos), 1))
+        avg_views = round(total_views / max(len(top_videos), 1)) if top_videos else 0
         
         # Format breakdown
         shorts_count = len([v for v in top_videos if v.get('duration_seconds', 0) <= 180])
