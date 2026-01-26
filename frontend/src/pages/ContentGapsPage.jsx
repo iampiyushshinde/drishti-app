@@ -251,9 +251,9 @@ export default function ContentGapsPage() {
                           <div className="flex-1">
                             {/* Question */}
                             <div className="flex items-start gap-2 mb-3">
-                              <span className="text-amber-500 font-bold text-lg">"</span>
+                              <span className="text-amber-500 font-bold text-lg">&ldquo;</span>
                               <p className="text-base font-medium italic">{q.question}</p>
-                              <span className="text-amber-500 font-bold text-lg">"</span>
+                              <span className="text-amber-500 font-bold text-lg">&rdquo;</span>
                             </div>
                             
                             {/* Frequency */}
