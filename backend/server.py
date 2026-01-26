@@ -1303,12 +1303,14 @@ async def analyze_content_gaps(config: ContentGapConfig = ContentGapConfig()):
     all_comments = []
     video_topics = []
     
+    published_after = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
+    
     for ch in channels:
         videos = await fetch_channel_videos(
             youtube, 
             ch['channel_id'], 
             max_results=config.max_videos_per_channel,
-            published_after=datetime.now(timezone.utc) - timedelta(days=90)
+            published_after=published_after
         )
         
         for v in videos[:10]:  # Top 10 videos per channel
