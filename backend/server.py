@@ -156,6 +156,20 @@ async def get_llm_chat(session_id: str, system_message: str) -> LlmChat:
     chat.with_model("openai", "gpt-5.2")
     return chat
 
+async def get_gemini_chat(session_id: str, system_message: str) -> LlmChat:
+    """Gemini Flash for fast summarization tasks"""
+    api_key = os.environ.get('EMERGENT_LLM_KEY')
+    if not api_key:
+        raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not configured")
+    
+    chat = LlmChat(
+        api_key=api_key,
+        session_id=session_id,
+        system_message=system_message
+    )
+    chat.with_model("gemini", "gemini-3-flash-preview")
+    return chat
+
 async def fetch_channel_videos(youtube, channel_id: str, max_results: int = 20, published_after: str = None) -> List[dict]:
     """Fetch recent videos from a channel with pagination"""
     try:
