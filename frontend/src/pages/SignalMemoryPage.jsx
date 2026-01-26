@@ -8,7 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, GitCompare, TrendingUp, TrendingDown, Minus, X, ArrowRight } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, GitCompare, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3 } from "lucide-react";
+import VideoDeepDive from "@/components/VideoDeepDive";
+import TrendCharts from "@/components/TrendCharts";
 
 export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
@@ -27,6 +29,12 @@ export default function SignalMemoryPage() {
   const [showComparison, setShowComparison] = useState(false);
   const [comparison, setComparison] = useState(null);
   const [loadingComparison, setLoadingComparison] = useState(false);
+  
+  // Video Deep Dive state
+  const [selectedVideo, setSelectedVideo] = useState(null);
+  
+  // Show trends toggle
+  const [showTrends, setShowTrends] = useState(false);
 
   useEffect(() => {
     fetchMemories();
