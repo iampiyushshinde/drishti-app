@@ -15,19 +15,17 @@ import AlertsPage from "@/pages/AlertsPage";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-const baseNavItems = [
+const navItems = [
   { path: "/", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/channels", icon: Youtube, label: "Channels" },
   { path: "/signal-memory", icon: Brain, label: "Signal Memory" },
   { path: "/content-gaps", icon: Target, label: "Content Gaps" },
   { path: "/briefs", icon: FileText, label: "Briefs" },
+  { path: "/alerts", icon: Bell, label: "Alerts", hasBadge: true },
+  { path: "/settings", icon: Settings, label: "Settings" },
 ];
 
-const adminNavItem = { path: "/settings", icon: Settings, label: "Settings" };
-
-function Sidebar({ theme, toggleTheme, isAdmin, alertCount }) {
-  const navItems = isAdmin ? [...baseNavItems, adminNavItem] : baseNavItems;
-  
+function Sidebar({ theme, toggleTheme, alertCount }) {
   return (
     <aside className="fixed left-0 top-0 h-screen w-56 bg-card border-r border-border flex flex-col z-40">
       <div className="p-5 border-b border-border">
@@ -59,29 +57,13 @@ function Sidebar({ theme, toggleTheme, isAdmin, alertCount }) {
           >
             <item.icon className="w-4 h-4" />
             <span className="font-medium">{item.label}</span>
+            {item.hasBadge && alertCount > 0 && (
+              <span className="ml-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                {alertCount > 9 ? "9+" : alertCount}
+              </span>
+            )}
           </NavLink>
         ))}
-        
-        {/* Alerts Nav Item with Badge */}
-        <NavLink
-          to="/alerts"
-          data-testid="nav-alerts"
-          className={({ isActive }) =>
-            `flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-all ${
-              isActive
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-            }`
-          }
-        >
-          <Bell className="w-4 h-4" />
-          <span className="font-medium">Alerts</span>
-          {alertCount > 0 && (
-            <span className="ml-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-              {alertCount > 9 ? "9+" : alertCount}
-            </span>
-          )}
-        </NavLink>
       </nav>
       
       <div className="p-3 border-t border-border">
@@ -98,10 +80,10 @@ function Sidebar({ theme, toggleTheme, isAdmin, alertCount }) {
   );
 }
 
-function Layout({ children, theme, toggleTheme, isAdmin, alertCount }) {
+function Layout({ children, theme, toggleTheme, alertCount }) {
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar theme={theme} toggleTheme={toggleTheme} isAdmin={isAdmin} alertCount={alertCount} />
+      <Sidebar theme={theme} toggleTheme={toggleTheme} alertCount={alertCount} />
       <main className="ml-56 min-h-screen">
         <div className="p-6">
           {children}
