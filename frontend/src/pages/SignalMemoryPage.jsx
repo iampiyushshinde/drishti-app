@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, GitCompare, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3 } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3 } from "lucide-react";
 import VideoDeepDive from "@/components/VideoDeepDive";
 import ReportInsights from "@/components/ReportInsights";
 
