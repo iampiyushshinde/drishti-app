@@ -90,11 +90,12 @@ export default function SignalMemoryPage() {
       {/* Controls - Single line */}
       <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
         <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
-          <SelectTrigger className="w-28 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="both">All</SelectItem>
-            <SelectItem value="shorts">Shorts</SelectItem>
-            <SelectItem value="long_form">Long</SelectItem>
+            <SelectItem value="both">All Formats</SelectItem>
+            <SelectItem value="shorts">Shorts (≤3m)</SelectItem>
+            <SelectItem value="short_form">Short (3-10m)</SelectItem>
+            <SelectItem value="long_form">Long (10m+)</SelectItem>
           </SelectContent>
         </Select>
         
