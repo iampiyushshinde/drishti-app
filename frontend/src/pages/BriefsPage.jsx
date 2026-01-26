@@ -45,6 +45,7 @@ const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
 };
 
 export default function BriefsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [briefs, setBriefs] = useState([]);
   const [newBriefIds, setNewBriefIds] = useState([]);
   const [latestMemory, setLatestMemory] = useState(null);
@@ -61,7 +62,18 @@ export default function BriefsPage() {
       const [b, m] = await Promise.all([axios.get(`${API}/briefs`), axios.get(`${API}/signal-memory`)]);
       setBriefs(b.data);
       if (m.data.length > 0) setLatestMemory(m.data[0]);
-      if (b.data.length > 0) setSelectedBrief(b.data[0]);
+      
+      // Check if there's a new brief ID from Content Gaps navigation
+      const newBriefId = searchParams.get('new');
+      if (newBriefId && b.data.some(brief => brief.id === newBriefId)) {
+        setNewBriefIds([newBriefId]);
+        const newBrief = b.data.find(brief => brief.id === newBriefId);
+        setSelectedBrief(newBrief);
+        // Clear the URL param
+        setSearchParams({});
+      } else if (b.data.length > 0) {
+        setSelectedBrief(b.data[0]);
+      }
     } catch (e) { toast.error("Failed to load"); }
     finally { setLoading(false); }
   };
