@@ -118,3 +118,44 @@ Build a YouTube Competitive Research Agent with two operational modes:
 - ✅ Thumbnails now displayed for top videos
 - ✅ Visual interpretation through video grid
 - ✅ Video duration shown on thumbnails
+
+## Iteration 4 Updates (Jan 26, 2026)
+
+### New Feature: Historical Comparison
+- ✅ **Compare with Previous** button added to Signal Memory page
+- ✅ Comparison modal shows AI-generated delta analysis between analyses
+- ✅ Modal sections with color-coded insights:
+  - **What's New** (green) - Emerging trends and patterns
+  - **What's Fading** (red) - Declining patterns to avoid
+  - **Consistent Winners** (blue) - Stable, proven strategies
+  - **Key Shifts** (amber) - Strategic changes to note
+  - **Recommendation** - Actionable next steps
+- ✅ Comparison only available when 2+ analyses exist
+
+### Testing Results
+- Backend: 100% (11/11 tests passed)
+- Frontend: 100% (all UI features working)
+- Test file: `/app/backend/tests/test_historical_comparison.py`
+
+### Files Modified
+- `/app/frontend/src/pages/SignalMemoryPage.jsx` - Added comparison modal UI
+- `/app/backend/server.py` - Comparison endpoint already existed (lines 464-542)
+
+## Prioritized Backlog
+
+### P0 (Critical)
+- ✅ DONE - Historical Comparison feature
+
+### P1 (Important)
+- Video Deep Dive - Click any top video for detailed breakdown
+- Export Reports - Download Signal Memory & Briefs as PDF/Markdown
+- Thumbnail Visual Analysis - AI analysis of thumbnail visuals
+
+### P2 (Nice to Have)
+- Competitor Alerts - Notifications for viral videos
+- Content Calendar View - Visualize competitor posting schedules
+- Brief Templates - Save successful brief structures
+- Automated Trend Detection - Surface emerging topics
+
+## Known Limitations
+- Thumbnail analysis currently displays thumbnails but doesn't use AI vision to analyze visual elements (colors, faces, text overlays)
