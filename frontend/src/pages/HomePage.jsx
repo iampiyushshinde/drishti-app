@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Youtube, Brain, FileText, ArrowRight, AlertCircle, Settings, Eye, Play } from "lucide-react";
+import { Youtube, Brain, FileText, ArrowRight, AlertCircle, Play } from "lucide-react";
 
 export default function HomePage() {
   const [data, setData] = useState(null);
@@ -29,8 +28,7 @@ export default function HomePage() {
         memories: memoriesRes.data.length,
         briefs: briefsRes.data.length,
         hasApiKey: settingsRes.data.has_key,
-        latestMemory: memoriesRes.data[0] || null,
-        topVideos: memoriesRes.data[0]?.top_videos?.slice(0, 4) || []
+        latestMemory: memoriesRes.data[0] || null
       });
     } catch (error) {
       console.error("Failed to fetch data:", error);
@@ -39,92 +37,75 @@ export default function HomePage() {
     }
   };
 
-  const formatViews = (num) => {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(0) + 'K';
-    return num;
-  };
-
-  if (loading) return <LoadingSpinner text="Loading..." />;
+  if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="space-y-6" data-testid="home-page">
+    <div className="max-w-4xl mx-auto space-y-6" data-testid="home-page">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-heading font-bold">Dashboard</h1>
+        <h1 className="text-xl font-heading font-bold">Dashboard</h1>
         <p className="text-muted-foreground text-sm">YouTube competitive intelligence</p>
       </div>
 
       {/* API Key Warning */}
       {!data?.hasApiKey && (
-        <Card className="border-accent bg-accent/5">
-          <CardContent className="flex items-center gap-4 p-4">
-            <AlertCircle className="w-5 h-5 text-accent flex-shrink-0" />
-            <div className="flex-1">
-              <p className="font-medium">YouTube API Key Required</p>
-              <p className="text-sm text-muted-foreground">Add your key in Settings to start analyzing.</p>
-            </div>
-            <Button asChild size="sm" data-testid="setup-btn">
-              <Link to="/settings">Setup</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-4 p-4 rounded-lg bg-accent/10 border border-accent/30">
+          <AlertCircle className="w-5 h-5 text-accent flex-shrink-0" />
+          <div className="flex-1">
+            <p className="font-medium text-sm">YouTube API Key Required</p>
+            <p className="text-xs text-muted-foreground">Add your key in Settings to start analyzing.</p>
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link to="/settings">Setup</Link>
+          </Button>
+        </div>
       )}
 
-      {/* Quick Stats */}
+      {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-3xl font-heading font-bold">{data?.channels || 0}</p>
-                <p className="text-xs text-muted-foreground">Channels</p>
-              </div>
-              <Youtube className="w-8 h-8 text-muted-foreground/30" />
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-2xl font-heading font-bold">{data?.channels || 0}</p>
+              <p className="text-xs text-muted-foreground">Channels</p>
             </div>
+            <Youtube className="w-6 h-6 text-muted-foreground/30" />
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-3xl font-heading font-bold">{data?.memories || 0}</p>
-                <p className="text-xs text-muted-foreground">Analyses</p>
-              </div>
-              <Brain className="w-8 h-8 text-muted-foreground/30" />
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-2xl font-heading font-bold">{data?.memories || 0}</p>
+              <p className="text-xs text-muted-foreground">Analyses</p>
             </div>
+            <Brain className="w-6 h-6 text-muted-foreground/30" />
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-3xl font-heading font-bold">{data?.briefs || 0}</p>
-                <p className="text-xs text-muted-foreground">Briefs</p>
-              </div>
-              <FileText className="w-8 h-8 text-muted-foreground/30" />
+          <CardContent className="p-4 flex items-center justify-between">
+            <div>
+              <p className="text-2xl font-heading font-bold">{data?.briefs || 0}</p>
+              <p className="text-xs text-muted-foreground">Briefs</p>
             </div>
+            <FileText className="w-6 h-6 text-muted-foreground/30" />
           </CardContent>
         </Card>
       </div>
 
-      {/* Main Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Actions */}
+      <div className="grid grid-cols-2 gap-4">
         <Card className="hover:border-primary/50 transition-colors">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-2 mb-2">
               <Brain className="w-4 h-4 text-primary" />
-              Signal Memory
-            </CardTitle>
-            <CardDescription>Analyze competitor content</CardDescription>
-          </CardHeader>
-          <CardContent>
+              <h3 className="font-medium">Signal Memory</h3>
+            </div>
             <p className="text-sm text-muted-foreground mb-4">
-              Identify what's working: formats, hooks, themes, and audience signals.
+              Analyze competitor videos. Find what's working.
             </p>
-            <Button asChild data-testid="run-analysis-btn">
+            <Button asChild size="sm">
               <Link to="/signal-memory">
-                <Play className="w-4 h-4 mr-2" />
+                <Play className="w-3 h-3 mr-1.5" />
                 Run Analysis
               </Link>
             </Button>
@@ -132,90 +113,36 @@ export default function HomePage() {
         </Card>
 
         <Card className="hover:border-primary/50 transition-colors">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-2 mb-2">
               <FileText className="w-4 h-4 text-accent" />
-              Creative Briefs
-            </CardTitle>
-            <CardDescription>Generate video ideas</CardDescription>
-          </CardHeader>
-          <CardContent>
+              <h3 className="font-medium">Creative Briefs</h3>
+            </div>
             <p className="text-sm text-muted-foreground mb-4">
-              Get actionable briefs with hooks, narratives, and competitor gaps.
+              Generate video ideas from your intelligence.
             </p>
-            <Button asChild variant="outline" data-testid="generate-briefs-btn">
+            <Button asChild size="sm" variant="outline">
               <Link to="/briefs">
-                Generate Briefs
-                <ArrowRight className="w-4 h-4 ml-2" />
+                Generate
+                <ArrowRight className="w-3 h-3 ml-1.5" />
               </Link>
             </Button>
           </CardContent>
         </Card>
       </div>
 
-      {/* Top Performing Videos */}
-      {data?.topVideos?.length > 0 && (
+      {/* Latest Analysis Summary */}
+      {data?.latestMemory && (
         <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Top Performing Videos</CardTitle>
-              <Button asChild variant="link" size="sm" className="text-xs">
-                <Link to="/signal-memory">View All</Link>
-              </Button>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between mb-3">
+              <p className="text-xs font-medium text-muted-foreground">LATEST ANALYSIS</p>
+              <p className="text-xs text-muted-foreground">{data.latestMemory.label}</p>
             </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {data.topVideos.map((video) => (
-                <a
-                  key={video.video_id}
-                  href={`https://youtube.com/watch?v=${video.video_id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group block"
-                  data-testid={`top-video-${video.video_id}`}
-                >
-                  <div className="relative aspect-video rounded-md overflow-hidden bg-secondary">
-                    <img 
-                      src={video.thumbnail_url} 
-                      alt={video.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                    />
-                  </div>
-                  <p className="text-xs font-medium line-clamp-2 mt-2 group-hover:text-primary transition-colors">
-                    {video.title}
-                  </p>
-                  <div className="flex items-center gap-1 mt-1 text-[10px] text-muted-foreground">
-                    <Eye className="w-3 h-3" />
-                    {formatViews(video.view_count)}
-                    <span className="mx-1">•</span>
-                    {video.channel_name}
-                  </div>
-                </a>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Latest Summary */}
-      {data?.latestMemory?.summary && (
-        <Card>
-          <CardHeader className="pb-2">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base">Latest Intelligence</CardTitle>
-              <Badge variant="outline" className="text-xs">
-                {new Date(data.latestMemory.analysis_date).toLocaleDateString()}
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground line-clamp-4">
-              {data.latestMemory.summary}
-            </p>
+            <p className="text-sm text-muted-foreground line-clamp-3">{data.latestMemory.summary}</p>
             <Button asChild variant="link" size="sm" className="px-0 mt-2">
               <Link to="/signal-memory">
-                Read full report <ArrowRight className="w-3 h-3 ml-1" />
+                View details <ArrowRight className="w-3 h-3 ml-1" />
               </Link>
             </Button>
           </CardContent>
