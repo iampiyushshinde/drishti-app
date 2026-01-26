@@ -74,3 +74,24 @@ Build a YouTube Competitive Research Agent with two operational modes:
 - ✅ Signal Memory analysis completed (4 videos analyzed)
 - ✅ 3 Creative Briefs generated from intelligence
 - ✅ Full end-to-end flow working
+
+## Iteration 2 Updates (Jan 26, 2026)
+
+### Issues Fixed
+- ✅ Fixed raw JSON display (curly brackets) in Signal Memory reports
+- ✅ Added clear workflow explanation (1→2→3 steps from Analysis to Briefs)
+- ✅ Clarified connection between Signal Memory and Brief Generation
+
+### New Features Added
+- ✅ Transcript analysis toggle (extracts video content & talking points)
+- ✅ Comment sentiment analysis toggle (analyzes audience questions & sentiment)
+- ✅ Copy brief as Markdown button
+- ✅ Download brief as Markdown file
+- ✅ "Generate Briefs" shortcut from Signal Memory reports
+- ✅ Shows which Signal Memory analysis is being used for briefs
+
+### UI/UX Improvements
+- Clean insight rendering (no nested JSON objects displayed)
+- Left-border formatted insight lists with main point + supporting detail
+- Workflow indicator showing Analysis → Review → Generate flow
+- Brief detail panel with copy/download export options
