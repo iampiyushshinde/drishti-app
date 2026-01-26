@@ -62,6 +62,7 @@ export default function ReportInsights({ videos }) {
     ].filter(f => f.value > 0);
 
     // 3. Velocity by Format (avg views/day by format)
+    const now = new Date();
     const velocityByFormat = { short: [], mid: [], long: [] };
     videos.forEach(v => {
       const dur = v.duration_seconds || 0;
@@ -69,7 +70,7 @@ export default function ReportInsights({ videos }) {
       
       try {
         const pubDate = new Date(v.published_at);
-        const daysOld = Math.max(1, Math.floor((Date.now() - pubDate) / (1000 * 60 * 60 * 24)));
+        const daysOld = Math.max(1, Math.floor((now - pubDate) / (1000 * 60 * 60 * 24)));
         const vpd = (v.view_count || 0) / daysOld;
         velocityByFormat[format].push(vpd);
       } catch (e) {
