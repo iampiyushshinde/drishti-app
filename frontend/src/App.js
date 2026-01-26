@@ -105,6 +105,7 @@ function App() {
     const saved = localStorage.getItem('theme');
     return saved || 'dark';
   });
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -116,20 +117,27 @@ function App() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    // Check if admin mode is enabled
+    axios.get(`${API}/admin-mode`)
+      .then(res => setIsAdmin(res.data.admin_mode))
+      .catch(() => setIsAdmin(false));
+  }, []);
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
   return (
     <BrowserRouter>
-      <Layout theme={theme} toggleTheme={toggleTheme}>
+      <Layout theme={theme} toggleTheme={toggleTheme} isAdmin={isAdmin}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/channels" element={<ChannelsPage />} />
           <Route path="/signal-memory" element={<SignalMemoryPage />} />
           <Route path="/content-gaps" element={<ContentGapsPage />} />
           <Route path="/briefs" element={<BriefsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+          {isAdmin && <Route path="/settings" element={<SettingsPage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
