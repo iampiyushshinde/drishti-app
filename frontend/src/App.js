@@ -1,7 +1,8 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { Youtube, Brain, FileText, Settings, LayoutDashboard, Loader2 } from "lucide-react";
+import { Youtube, Brain, FileText, Settings, LayoutDashboard, Loader2, Sun, Moon } from "lucide-react";
+import { useState, useEffect } from "react";
 import HomePage from "@/pages/HomePage";
 import ChannelsPage from "@/pages/ChannelsPage";
 import SignalMemoryPage from "@/pages/SignalMemoryPage";
@@ -15,26 +16,26 @@ const navItems = [
   { path: "/", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/channels", icon: Youtube, label: "Channels" },
   { path: "/signal-memory", icon: Brain, label: "Signal Memory" },
-  { path: "/briefs", icon: FileText, label: "Creative Briefs" },
+  { path: "/briefs", icon: FileText, label: "Briefs" },
   { path: "/settings", icon: Settings, label: "Settings" },
 ];
 
-function Sidebar() {
+function Sidebar({ theme, toggleTheme }) {
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-card border-r border-border flex flex-col z-40">
-      <div className="p-6 border-b border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-md bg-primary/20 flex items-center justify-center">
+    <aside className="fixed left-0 top-0 h-screen w-56 bg-card border-r border-border flex flex-col z-40">
+      <div className="p-5 border-b border-border">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
             <Brain className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h1 className="font-heading text-sm font-bold text-foreground">YT Research</h1>
-            <p className="text-xs text-muted-foreground">Competitive Intel</p>
+            <h1 className="font-heading text-sm font-bold">YT Research</h1>
+            <p className="text-[10px] text-muted-foreground">Competitive Intel</p>
           </div>
         </div>
       </div>
       
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 p-3 space-y-1">
         {navItems.map((item) => (
           <NavLink
             key={item.path}
@@ -42,7 +43,7 @@ function Sidebar() {
             end={item.path === "/"}
             data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-200 ${
+              `flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-all ${
                 isActive
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -50,26 +51,31 @@ function Sidebar() {
             }
           >
             <item.icon className="w-4 h-4" />
-            <span className="text-sm font-medium">{item.label}</span>
+            <span className="font-medium">{item.label}</span>
           </NavLink>
         ))}
       </nav>
       
-      <div className="p-4 border-t border-border">
-        <p className="text-xs text-muted-foreground text-center">
-          Fintech YouTube Intelligence
-        </p>
+      <div className="p-3 border-t border-border">
+        <button
+          onClick={toggleTheme}
+          className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+          data-testid="theme-toggle"
+        >
+          <span className="font-medium">{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
+          {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+        </button>
       </div>
     </aside>
   );
 }
 
-function Layout({ children }) {
+function Layout({ children, theme, toggleTheme }) {
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar />
-      <main className="ml-64 min-h-screen">
-        <div className="p-8">
+      <Sidebar theme={theme} toggleTheme={toggleTheme} />
+      <main className="ml-56 min-h-screen">
+        <div className="p-6">
           {children}
         </div>
       </main>
@@ -89,9 +95,28 @@ export function LoadingSpinner({ text = "Loading..." }) {
 }
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    const saved = localStorage.getItem('theme');
+    return saved || 'dark';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
   return (
     <BrowserRouter>
-      <Layout>
+      <Layout theme={theme} toggleTheme={toggleTheme}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/channels" element={<ChannelsPage />} />
