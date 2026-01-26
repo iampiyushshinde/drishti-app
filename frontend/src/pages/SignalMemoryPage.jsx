@@ -201,7 +201,7 @@ export default function SignalMemoryPage() {
               <div className="grid grid-cols-2 gap-4">
                 {selectedMemory.performance_patterns?.whats_working?.length > 0 && (
                   <div className="p-4 rounded-lg bg-green-500/5 border border-green-500/20">
-                    <p className="text-xs font-medium text-green-500 mb-2">WHAT'S WORKING</p>
+                    <p className="text-xs font-medium text-green-500 mb-2">WHAT&apos;S WORKING</p>
                     <ul className="space-y-1">
                       {selectedMemory.performance_patterns.whats_working.map((item, i) => (
                         <li key={i} className="text-sm text-muted-foreground">• {item}</li>
@@ -332,7 +332,7 @@ export default function SignalMemoryPage() {
                     <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/30">
                       <div className="flex items-center gap-2 mb-3">
                         <TrendingUp className="w-4 h-4 text-green-500" />
-                        <p className="text-sm font-medium text-green-500">What's New</p>
+                        <p className="text-sm font-medium text-green-500">What&apos;s New</p>
                       </div>
                       <ul className="space-y-2">
                         {comparison.comparison.whats_new.map((item, i) => (
@@ -350,7 +350,7 @@ export default function SignalMemoryPage() {
                     <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/30">
                       <div className="flex items-center gap-2 mb-3">
                         <TrendingDown className="w-4 h-4 text-red-500" />
-                        <p className="text-sm font-medium text-red-500">What's Fading</p>
+                        <p className="text-sm font-medium text-red-500">What&apos;s Fading</p>
                       </div>
                       <ul className="space-y-2">
                         {comparison.comparison.whats_fading.map((item, i) => (
