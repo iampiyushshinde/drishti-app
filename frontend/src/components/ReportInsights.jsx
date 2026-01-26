@@ -304,32 +304,33 @@ export default function ReportInsights({ videos }) {
             </div>
           </div>
         )}
-        </div>
 
-        {/* Velocity by Format */}
-        <div className="p-4 rounded-lg bg-secondary/30 border">
-          <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-3.5 h-3.5 text-muted-foreground" />
-            <p className="text-[10px] font-medium text-muted-foreground uppercase">Velocity by Format</p>
-            <span className="text-[9px] text-muted-foreground">(views/day)</span>
+        {/* Velocity by Format - only show for mixed format reports */}
+        {!insights.isSingleFormat && (
+          <div className="p-4 rounded-lg bg-secondary/30 border">
+            <div className="flex items-center gap-2 mb-3">
+              <Zap className="w-3.5 h-3.5 text-muted-foreground" />
+              <p className="text-[10px] font-medium text-muted-foreground uppercase">Velocity by Format</p>
+              <span className="text-[9px] text-muted-foreground">(views/day)</span>
+            </div>
+            <div className="h-[140px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={insights.velocityData} layout="vertical">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                  <XAxis type="number" tick={{ fontSize: 9, fill: '#888' }} tickFormatter={fmt} />
+                  <YAxis type="category" dataKey="format" tick={{ fontSize: 10, fill: '#888' }} width={50} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Bar dataKey="velocity" radius={[0, 4, 4, 0]} name="Views/Day">
+                    {insights.velocityData.map((entry, i) => (
+                      <Cell key={i} fill={entry.fill} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="text-[9px] text-muted-foreground mt-1">Higher = faster viral pickup</p>
           </div>
-          <div className="h-[140px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={insights.velocityData} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis type="number" tick={{ fontSize: 9, fill: '#888' }} tickFormatter={fmt} />
-                <YAxis type="category" dataKey="format" tick={{ fontSize: 10, fill: '#888' }} width={50} />
-                <Tooltip content={<CustomTooltip />} />
-                <Bar dataKey="velocity" radius={[0, 4, 4, 0]} name="Views/Day">
-                  {insights.velocityData.map((entry, i) => (
-                    <Cell key={i} fill={entry.fill} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <p className="text-[9px] text-muted-foreground mt-1">Higher = faster viral pickup</p>
-        </div>
+        )}
 
         {/* Top Channels */}
         <div className="p-4 rounded-lg bg-secondary/30 border">
