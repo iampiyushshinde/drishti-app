@@ -10,10 +10,10 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-card border rounded-lg p-2 shadow-lg text-xs">
-        <p className="font-medium mb-1">{label}</p>
+        <p className="font-medium mb-1">Analysis {label}</p>
         {payload.map((p, i) => (
           <p key={i} style={{ color: p.color }}>
-            {p.name}: {typeof p.value === 'number' ? fmt(p.value) : p.value}
+            {p.name}: {typeof p.value === 'number' ? (p.name.includes('%') || p.name.includes('Engagement') ? `${p.value}%` : fmt(p.value)) : p.value}
           </p>
         ))}
       </div>
