@@ -15,83 +15,103 @@ The agent should operate in two modes:
 -   Persist Signal Memory updates in a database (MongoDB).
 -   Start with a simple form-based UI and text reports.
 -   Pre-configure a list of competitor channels, but keep the list editable.
+-   Analyze thumbnails for visual patterns.
+-   Provide a Historical Comparison feature to track changes over time.
+-   Allow for deep-dive analysis of individual videos.
+-   Incorporate trend analysis and graphs for key metrics.
+-   Implement a Content Gap Analysis feature to find underserved topics.
 
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application (React frontend, FastAPI backend) that serves as a YouTube competitive analysis tool. The application allows users to manage a list of competitor channels, run Signal Memory analyses, and generate Creative Briefs. The analysis uses the YouTube Data API to fetch video data and a multi-model LLM approach (Gemini Flash 3 for initial processing, GPT-5.2 for synthesis) to generate insights. The UI has been through several iterations and now features a clean, bento-style layout, a Top Performing Videos section with thumbnails, and support for both light and dark modes. The brief creation process has been refined to clearly distinguish newly created briefs from older ones.
+A full-stack application (React frontend, FastAPI backend) for YouTube competitive analysis. It features:
+-   **Signal Memory:** Runs analysis on competitor channels.
+-   **Creative Briefs:** Generates briefs from analysis.
+-   **Historical Comparison:** Compares two Signal Memory reports to show deltas.
+-   **Video Deep Dive:** Provides a detailed, evidence-based AI analysis of any video's performance (hook, format, timing, audience signals).
+-   **Report Insights:** An in-depth, per-report dashboard with charts for views distribution, format breakdown, velocity, top channels, and an engagement-vs-views scatter plot. This replaced a confusing cross-report trend view.
+-   **Content Gap Analysis:** An AI-powered feature to identify high-demand topics, format gaps, and strategic white space opportunities based on comment analysis. The logic was just refactored to run on specific Signal Memory reports for consistency.
+-   The UI uses a clean, bento-style layout with light/dark modes and is built with React and TailwindCSS. The backend is a monolithic FastAPI server.
 
 **Last working item**:
-    - Last item agent was working: The user requested the implementation of a Historical Comparison feature to see what has changed between different Signal Memory analyses. The agent had just started working on this by planning and inspecting the backend code to add a new API endpoint for this functionality.
+    - Last item agent was working: The agent was fixing the **Content Gap Analysis** feature after the user correctly pointed out two critical flaws: 1) the analysis was inconsistent because it fetched live data each time, and 2) it was arbitrary, not connected to any specific dataset the user had curated (like a Signal Memory report). The agent refactored the feature to be triggered from a selected Signal Memory report, ensuring consistent and intentional analysis.
     - Status: IN PROGRESS
     - Agent Testing Done: N
-    - User Testing Done: N
     - Which testing method agent to use? both
+    - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1: Implement the Historical Comparison feature (Priority: P0)
-  - Issue 2: Verify the UX for Just Created vs. Previous briefs is satisfactory (Priority: P1)
+  - Issue 1:  Complete and verify the Content Gap Analysis refactor (Priority: P0)
+  - Issue 2:  Implement Brand-Specific Briefs & Script Generation (Priority: P1)
+  - Issue 3:  Implement Thumbnail Visual Analysis (Priority: P2)
 
   Issues Detail:
   - Issue 1: 
-     - Attempted fixes: The agent has started backend work by planning to add a new API endpoint in . No code has been written for the feature itself yet.
+     - Attempted fixes: The backend was updated to accept a  for the gap analysis endpoint. The frontend () was updated with a dropdown to select a Signal Memory report. The sidebar was updated to show the source report for each analysis. The agent implemented these changes but has not yet tested the complete end-to-end flow of running a *new* analysis and verifying it's correctly linked and displayed.
      - Next debug checklist: 
-       1. Implement a new backend endpoint (e.g., ) that accepts two analysis IDs.
-       2. In the endpoint, fetch the two analysis documents from MongoDB.
-       3. Create a prompt for the LLM to generate a delta view comparing the insights (trends, hooks, opportunities) from both analyses.
-       4. Implement a new UI component on the  to allow users to select two analyses to compare.
-       5. Display the comparison result in a clear, easy-to-read format.
-     - Why fix this issue and what will be achieved with the fix? This is a core enhancement requested by the user to add significant value by showing trend evolution over time, helping to make the analysis more strategic.
+       1. On the  page, select a report from the new dropdown menu.
+       2. Click Find Gaps to run a new analysis.
+       3. Verify that the new entry in the left-hand sidebar correctly displays the label of the Signal Memory report it was generated from (e.g., from 60d • All • 180 videos).
+       4. Confirm the analysis results are consistent with the data from that specific report.
+     - Why fix this issue and what will be achieved with the fix? This makes the Content Gap Analysis feature intentional, consistent, and far more useful, as it will operate on a curated dataset chosen by the user, not a random, arbitrary pull of videos.
      - Status:  IN PROGRESS
      - Is recurring issue? N
      - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
   - Issue 2: 
-     - Attempted fixes: To solve the confusion during brief creation, the agent implemented a UI with two separate bento boxes: JUST CREATED and PREVIOUS. The state for just created briefs was initially lost on reload, but this was fixed. The final implementation with two distinct visual containers was shown to the user.
-     - Next debug checklist: The agent should ask the user for final confirmation that the current implementation of the briefs page, with two separate bento boxes, resolves their confusion.
-     - Why fix this issue and what will be achieved with the fix? To ensure the user experience is intuitive and provides clear feedback on actions taken within the app.
-     - Status:  USER VERIFICATION PENDING
-     - Is recurring issue? Y
-     - Should Test frontend/backend/both after fix? frontend
+     - Attempted fixes: This was discussed in detail with the user, outlining how brand profiles (tone, pillars, audience) could create tailored brief templates and lead to full script generation. The user approved of the idea but put it on hold to prioritize the Content Gap Analysis feature.
+     - Next debug checklist: 
+       1. Re-confirm with the user if they want to proceed with this feature.
+       2. Add a new page/DB collection for managing Brand Profiles.
+       3. Update the brief generation logic to incorporate brand profile settings.
+       4. Add a new endpoint to generate a full script from a brief.
+     - Why fix this issue and what will be achieved with the fix? It will make the briefs significantly more practical and actionable, bridging the gap from strategy to execution.
+     - Status:  NOT STARTED
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix? both
+     - Blocked on other issue: None
+  - Issue 3: 
+     - Attempted fixes: None. This is a missed requirement from the original problem statement. The agent implemented displaying thumbnails but never added any visual analysis.
+     - Next debug checklist: 
+       1. Use  to select an appropriate image-to-text model (e.g., via Gemini or OpenAI).
+       2. Update the  function in  to pass thumbnail URLs to the vision model.
+       3. Incorporate the visual insights (e.g., uses high-contrast text, features surprised facial expression) into the Signal Memory reports.
+     - Why fix this issue and what will be achieved with the fix? This fulfills a key requirement from the original prompt and provides deeper insights, as thumbnails are critical to a video's click-through rate.
+     - Status:  NOT STARTED
+     - Is recurring issue? N
+     - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
 
 **In progress Task List**:
-  - Task 1:  Complete the Historical Comparison feature.
-     - Where to resume: Continue implementation in  by adding the comparison endpoint logic as planned. The agent was inspecting the file around line 460.
-     - What will be achieved with this? Users will be able to compare two analyses side-by-side to understand changes in competitor strategy and audience signals over time.
+  - Task 1:  Verify the Content Gap Analysis refactor.
+     - Where to resume: From the  page in the browser. The UI is updated, but the new end-to-end flow needs to be tested.
+     - What will be achieved with this? A consistent and user-driven Content Gap Analysis feature.
      - Status:  IN PROGRESS
      - Should Test frontend/backend/both after fix? both
      - Blocked on something: None
 
 **Upcoming and Future Tasks**
     Upcoming Tasks:
-    - **Video Deep Dive (P1):** Allow users to click any top video to see a detailed breakdown including a transcript summary, comment themes, and an AI-generated explanation of why it performed well.
-    - **Export Reports (P1):** Add functionality to download Signal Memory reports and Creative Briefs as PDF or Markdown files for sharing.
+    - **Brand-Specific Briefs & Script Generation (P1):** Allow users to define brand profiles (tone, content pillars, audience) to customize brief templates and generate full video scripts.
+    - **Export Reports to PDF (P1):** The user requested PDF exports.  and  were installed, but only Markdown and CSV exports were fully implemented.
+    - **Thumbnail Visual Analysis (P1):** Implement AI-based analysis of thumbnail visuals as per the original PRD.
 
     Future Tasks:
-    - **Competitor Alerts (P2):** Implement a notification system for when a competitor posts a viral video (e.g., >100K views in 24h).
-    - **Content Calendar View (P2):** Create a calendar interface to visualize competitor posting schedules and identify content gaps.
-    - **Brief Templates (P3):** Allow users to save successful brief structures for quick reuse.
-    - **Automated Trend Detection (P3):** Develop a feature to automatically surface emerging topics or formats across all tracked channels before they become mainstream.
+    - **Competitor Alerts (P2):** The user was interested but wary of cost. A manual Check for Updates button was proposed as a scale-friendly MVP and put on hold.
+    - **Content Calendar View (P2):** A calendar interface to visualize competitor posting schedules.
+    - **Brief Templates (P3):** Allow users to save successful brief structures for reuse.
 
 **Completed work in this session**
-- **MVP Implementation:** A full-stack application was built from scratch with a React frontend, FastAPI backend, and MongoDB.
-- **Core Feature - Signal Memory:** Implemented the analysis feature using YouTube Data API and LLMs (GPT-5.2, Gemini Flash 3).
-- **Core Feature - Brief Generation:** Implemented the brief generation feature based on Signal Memory insights.
-- **UI/UX Redesign (Multiple Iterations):** The UI was significantly overhauled to be cleaner, more intuitive, and visually appealing. This included:
-    - Fixing raw JSON output in reports.
-    - Adding a Top Performing Videos section with thumbnails.
-    - Implementing a clean, bento-grid layout for insights.
-    - Redesigning the homepage for better layout and space utilization.
-    - Implementing a light/dark mode toggle.
-- **Bug Fix - Video Fetching:** Fixed a bug that limited the number of videos fetched from channels with many shorts.
-- **Bug Fix - Channel IDs:** Corrected outdated YouTube channel IDs for pre-configured channels.
-- **Bug Fix - Channel Management:** Fixed an issue where a soft-deleted channel could not be re-added.
-- **UX Improvement - Brief Creation:** Improved the brief creation flow by separating newly created briefs from the main list.
+- **Historical Comparison Feature:** Implemented a feature to compare two Signal Memory analyses, showing new, fading, and consistent trends.
+- **Video Format Categorization Fix:** Corrected the video classification logic to Shorts (≤3m), Mid (3-10m), and Long (10m+), with corresponding UI badges and filter options.
+- **Video Deep Dive Feature:** Implemented a modal for in-depth AI analysis of individual videos, covering hook, format, timing, and audience signals, with readability improved via bullet points.
+- **Report Insights Feature:** Pivoted from a confusing cross-report trend chart to a powerful per-report analytics panel with multiple charts (views distribution, format breakdown, velocity, etc.) using . The panel conditionally renders charts based on the report's content.
+- **Content Gap Analysis Feature:** Built a new page that analyzes comments to find high-demand topics, format gaps, and strategic White Space opportunities. The UI was significantly improved based on user feedback, and the core logic was refactored to be based on specific Signal Memory reports.
+- **Export Functionality:** Added backend endpoints and UI buttons for exporting Signal Memory reports as Markdown and CSV files.
 
 **Earlier issues found/mentioned but not fixed**
    - Issue 1: Thumbnail Analysis
-     - Debug checklist: The original problem statement required analyzing thumbnails (visual interpretation). The current implementation only *displays* them. The agent needs to incorporate an image-to-text model to analyze the visual content of thumbnails (e.g., facial expressions, text overlays, color schemes) and include these insights in the Signal Memory report. This could be added to the  function in .
+     - Debug checklist: The current implementation only *displays* thumbnails. The agent needs to incorporate an image-to-text model to analyze the visual content (e.g., facial expressions, text overlays, color schemes) and include these insights in the Signal Memory report.
      - Why to solve this issue and what will be achieved with this? This fulfills a key requirement from the original prompt and will provide deeper insights, as thumbnails are a critical factor in a video's success.
      - Should Test frontend/backend/both after fix: both
      - Is recurring issue? N
@@ -103,80 +123,82 @@ A full-stack application (React frontend, FastAPI backend) that serves as a YouT
 
 
 **Key Technical Concepts**
-- **Frontend:** React, Tailwind CSS, 
-- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver)
+- **Frontend:** React, Tailwind CSS, ,  for charting.
+- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver).
 - **Database:** MongoDB
-- **Integrations:** YouTube Data API,  library for LLM access.
-- **AI Strategy:** Multi-model approach using Gemini Flash 3 for initial data processing and GPT-5.2 for high-level synthesis and generation.
+- **Integrations:** YouTube Data API,  library for LLM access (GPT-5.2, Gemini Flash 3).
 
 **key DB schema**
   - **app_settings:** 
   - **channels:** 
   - **signal_memories:** 
   - **creative_briefs:** 
+  - **content_gap_analyses:** 
 
 **changes in tech stack**
-- None
+  - **Frontend:** Added , , and  to .
 
 **All files of reference**
-- : Core backend logic containing all models, API endpoints, and services.
-- : The main dashboard, which has undergone significant layout changes.
-- : Page for displaying analysis results, heavily redesigned into a bento layout.
-- : Page for managing creative briefs, updated to improve UX for new briefs.
-- : Main React component, updated to include the theme (light/dark mode) toggle.
-- : Global stylesheet updated with CSS variables for theming.
+- : Heavily modified to add endpoints for all new features and fix categorization logic.
+- : Overhauled to integrate the Report Insights panel and Video Deep Dive modal.
+- : New file created for the Content Gap Analysis feature, which was then significantly refactored.
+- : New file created for the per-report analytics charts.
+- : New file created for the single video analysis modal.
+- : Updated to add the route for .
 
 **Areas that need refactoring**:
--  has grown very large. It should be modularized by splitting Pydantic models, API routers, and service functions (e.g., YouTube fetching, LLM calls) into separate files (e.g., , , ).
+-  is now extremely large and complex. It urgently needs to be modularized by splitting logic into separate files for models (), API routes (), and services ().
 
 **key api endpoints**
-- : Triggers a new analysis.
-- : Fetches all historical analyses.
-- : Generates new creative briefs from an analysis.
-- : Fetches all tracked channels.
-- : Adds a new channel.
-- : Saves the YouTube API key.
+- 
+- 
+-  (Now accepts )
+- 
+- 
+- 
 
 **Critical Info for New Agent**
-- The application relies on the  library for a multi-model LLM approach. Gemini Flash 3 is used for speed on granular tasks (summarizing comments/transcripts), while GPT-5.2 is used for the final, high-quality synthesis of insights.
-- The UI has been a major focus. The user prefers clean, minimal, and uncluttered interfaces. The bento grid style has been positively received.
-- Soft deletes are used for channels (). The logic to handle re-adding a soft-deleted channel has already been implemented.
+- The  feature was just refactored to be dependent on a  report. You must test this new flow end-to-end to confirm it works as intended.
+- The user is highly engaged and provides specific, valuable feedback. Be prepared to pivot and iterate based on their input (e.g., the  change).
+- Several major features (Brand-Specific Briefs, Competitor Alerts) have been discussed and then put on hold by the user. Do not begin work on these without explicit user confirmation.
+- The monolithic backend () is becoming a technical debt risk. Proposing a refactor to modularize it would be a valuable long-term improvement.
 
 **documents and test reports created in this job**
-  - 
-  - 
+  -  (Updated)
   - 
   - 
 
 **Last 10 User Messages and any pending HUMAN messages** 
-- User requested Historical comparison enhancement and asked for other ideas. (In Progress)
-- User reported that stretched, full-height bento boxes on the homepage looked bad. (Completed)
-- User pointed out that the homepage still had a lot of empty space at the bottom. (Completed)
-- User requested cosmetic changes: colored tags for Short/Long videos, bigger homepage bentos, and a light/dark mode toggle. (Completed)
-- User reported that the separate bento boxes for briefs were still in a single scroll list. (Completed)
-- User confirmed they could add a channel after the fix. (Completed)
-- User was unable to re-add a channel after deleting it. (Completed)
-- User gave feedback on UI clutter and requested to see top-performing videos with thumbnails, and also reported a bug with low video counts. (Completed)
-- User reported that analysis results were showing as raw JSON. (Completed)
-- User provided their YouTube API key after being prompted. (Completed)
+ - User pointed out flaws in the Content Gap Analysis (inconsistent comment counts, arbitrary data source) and questioned how it's triggered. (In Progress)
+ - User gave feedback on Content Gap Analysis UI, asking for better clarity on labels, bullet points for readability, renaming Blue Ocean to White Space, and adding Create Brief buttons. (Completed)
+ - User asked for clarification on multiple UI/data issues with the Trend charts: 12 analyses label, zero values on hover, confusing hook patterns, unreadable deep-dive text, and unclear export button labels. (Completed)
+ - User requested major enhancements: Video Deep Dive, Export Reports, and Trend Graphs. Provided detailed specs for each, including the Velocity Half-Life metric. (Completed)
+ - User confirmed the fix for the Briefs page UI was satisfactory. (Completed)
+ - User pointed out that the Briefs page still had the old video format filters and a confusing Category input. (Completed)
+ - User reported a bug where the video format categorization was incorrect (e.g., 1-minute videos showing as Long-form). Provided specific definitions for Shorts/Mid/Long. (Completed)
+ - User confirmed they were satisfied with the UX of Just Created vs. Previous briefs. (Completed)
+ - User asked to prioritize Content Gap Analysis over Brand-specific briefs and alerts. (Decision made)
+ - User asked about the scalability and cost of Competitor Alerts, leading to a decision to hold the feature. (Decision made)
 
 **Project Health Check:**
-- Broken: The Historical Comparison feature is not yet implemented.
+- Broken: The Content Gap Analysis feature is in a transitional state. The new logic is implemented but the full end-to-end flow has not been verified.
 - Mocked: None
 
 **3rd Party Integrations**
 - **YouTube Data API v3:** Requires User API Key.
 - **OpenAI GPT-5.2:** Uses Emergent LLM Key.
 - **Gemini Flash 3:** Uses Emergent LLM Key.
+- **recharts:** For frontend charting.
 
 **Testing status**
   - Testing agent used after significant changes: YES
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created: [, , ]
+  - Test files created: [, , , , ]
   - Known regressions: None
 
 **Credentials to test flow:**
-The YouTube Data API key is saved in the application's database. No new credentials are required from the user for testing existing functionality.
+The YouTube Data API key is saved in the application's database. No credentials are required.
 
 **What agent forgot to execute**
-The original problem statement specified analyzing thumbnails (visual interpretation). The agent implemented displaying thumbnails but did not add any AI-based visual analysis of the thumbnails themselves. This is a missed requirement from the initial prompt.</analysis>
+- **Thumbnail Visual Analysis:** This was part of the original problem statement but has not been implemented. The app only displays thumbnails.
+- **PDF Export:** The  library was installed, but the functionality to export reports as PDF was not completed. Currently, only Markdown and CSV exports are working.</analysis>
