@@ -539,7 +539,7 @@ What changed? What's new? What's fading?"""
             if response_text.startswith("json"):
                 response_text = response_text[4:]
         comparison = json.loads(response_text)
-    except:
+    except Exception:
         comparison = {
             "whats_new": [],
             "whats_fading": [],
@@ -653,9 +653,9 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
     # Build context
     extra_context = ""
     if transcript_summaries:
-        extra_context += f"\n\nTRANSCRIPT INSIGHTS:\n" + "\n".join([f"• {t['title']}: {t['summary']}" for t in transcript_summaries])
+        extra_context += "\n\nTRANSCRIPT INSIGHTS:\n" + "\n".join([f"• {t['title']}: {t['summary']}" for t in transcript_summaries])
     if comment_clusters:
-        extra_context += f"\n\nAUDIENCE THEMES FROM COMMENTS:\n{comment_clusters[0]}"
+        extra_context += "\n\nAUDIENCE THEMES FROM COMMENTS:\n" + comment_clusters[0]
     
     # Use GPT-5.2 for main synthesis
     chat = await get_llm_chat(
