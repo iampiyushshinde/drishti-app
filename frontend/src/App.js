@@ -32,7 +32,7 @@ function Sidebar({ theme, toggleTheme, isAdmin }) {
       <div className="p-5 border-b border-border">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
-            <Brain className="w-5 h-5 text-primary" />
+            <Eye className="w-5 h-5 text-primary" />
           </div>
           <div>
             <h1 className="font-heading text-sm font-bold">Drishti</h1>
