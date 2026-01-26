@@ -35,7 +35,7 @@ function Sidebar({ theme, toggleTheme, isAdmin }) {
             <Brain className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h1 className="font-heading text-sm font-bold">YT Research</h1>
+            <h1 className="font-heading text-sm font-bold">Drishti</h1>
             <p className="text-[10px] text-muted-foreground">Competitive Intel</p>
           </div>
         </div>
