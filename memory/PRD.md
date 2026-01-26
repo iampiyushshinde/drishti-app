@@ -95,3 +95,26 @@ Build a YouTube Competitive Research Agent with two operational modes:
 - Left-border formatted insight lists with main point + supporting detail
 - Workflow indicator showing Analysis → Review → Generate flow
 - Brief detail panel with copy/download export options
+
+## Iteration 3 Updates (Jan 26, 2026)
+
+### UI/UX Overhaul
+- ✅ Completely redesigned all pages for clarity and reduced cognitive load
+- ✅ Added Top Performing Videos grid with thumbnails
+- ✅ Compact controls for analysis configuration
+- ✅ Tabbed insights (Summary, What's Working, Hooks, Audience)
+- ✅ Clean brief detail view with copy/download
+
+### Bug Fixes
+- ✅ Fixed video pagination - now fetches up to 150 videos per channel before filtering
+- ✅ Fixed channel IDs - updated with correct YouTube channel IDs
+- ✅ Video count now accurate (74+ videos for 30 days vs 15 before)
+
+### Channels Updated
+- Groww, Zerodha Varsity, Paytm, CRED, Upstox, Bajaj Finserv
+- Added: Akshat Shrivastava, Pranjal Kamra (popular fintech influencers)
+
+### Master Prompt Compliance
+- ✅ Thumbnails now displayed for top videos
+- ✅ Visual interpretation through video grid
+- ✅ Video duration shown on thumbnails
