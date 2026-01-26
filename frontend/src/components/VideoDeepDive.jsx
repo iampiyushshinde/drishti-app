@@ -108,22 +108,57 @@ export default function VideoDeepDive({ video, onClose }) {
                   <h3 className="font-semibold text-primary">Why This Video Worked</h3>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-4">
+                  {/* Hook Analysis */}
                   <div>
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">Hook Analysis</p>
-                    <p className="text-sm">{analysis.why_it_worked?.hook_analysis || 'N/A'}</p>
+                    <p className="text-[10px] font-medium text-primary uppercase mb-2">Hook Analysis</p>
+                    <ul className="space-y-1.5 text-sm">
+                      {(analysis.why_it_worked?.hook_analysis || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 4).map((point, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>{point.trim()}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
+                  
+                  {/* Format Fit */}
                   <div>
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">Format Fit</p>
-                    <p className="text-sm">{analysis.why_it_worked?.format_fit || 'N/A'}</p>
+                    <p className="text-[10px] font-medium text-primary uppercase mb-2">Format Fit</p>
+                    <ul className="space-y-1.5 text-sm">
+                      {(analysis.why_it_worked?.format_fit || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 3).map((point, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-primary mt-0.5">•</span>
+                          <span>{point.trim()}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">Timing Factor</p>
-                    <p className="text-sm">{analysis.why_it_worked?.timing_factor || 'N/A'}</p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">Audience Signals</p>
-                    <p className="text-sm">{analysis.why_it_worked?.audience_signals || 'N/A'}</p>
+                  
+                  {/* Timing & Audience in 2 columns */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-[10px] font-medium text-primary uppercase mb-2">Timing Factor</p>
+                      <ul className="space-y-1.5 text-sm">
+                        {(analysis.why_it_worked?.timing_factor || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 2).map((point, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="text-primary mt-0.5">•</span>
+                            <span>{point.trim()}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-medium text-primary uppercase mb-2">Audience Signals</p>
+                      <ul className="space-y-1.5 text-sm">
+                        {(analysis.why_it_worked?.audience_signals || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 2).map((point, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <span className="text-primary mt-0.5">•</span>
+                            <span>{point.trim()}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </div>
 
@@ -141,7 +176,7 @@ export default function VideoDeepDive({ video, onClose }) {
                 {analysis.why_it_worked?.replication_tips?.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-primary/10">
                     <p className="text-[10px] font-medium text-primary uppercase mb-2">How to Replicate</p>
-                    <ul className="space-y-1">
+                    <ul className="space-y-1.5">
                       {analysis.why_it_worked.replication_tips.map((tip, i) => (
                         <li key={i} className="text-sm flex items-start gap-2">
                           <span className="text-primary">→</span>
