@@ -1283,49 +1283,46 @@ async def export_briefs_markdown(brief_ids: str = None):
 # ============ CONTENT GAP ANALYSIS ============
 
 class ContentGapConfig(BaseModel):
-    max_videos_per_channel: int = 15
+    signal_memory_id: str  # Required - analyze gaps from this report
     max_comments_per_video: int = 30
 
 @api_router.post("/analyze-content-gaps")
-async def analyze_content_gaps(config: ContentGapConfig = ContentGapConfig()):
-    """Analyze content gaps across all tracked competitors"""
+async def analyze_content_gaps(config: ContentGapConfig):
+    """Analyze content gaps from a specific Signal Memory report"""
+    
+    # Get the Signal Memory report
+    memory = await db.signal_memory.find_one({"id": config.signal_memory_id}, {"_id": 0})
+    if not memory:
+        raise HTTPException(status_code=404, detail="Signal Memory report not found")
     
     api_key = await get_youtube_api_key()
     youtube = get_youtube_service(api_key)
     
-    # Get active channels
-    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(20)
-    if not channels:
-        raise HTTPException(status_code=400, detail="No channels configured")
+    # Use videos from the Signal Memory report
+    top_videos = memory.get('top_videos', [])
+    if not top_videos:
+        raise HTTPException(status_code=400, detail="No videos in this report")
     
-    # Fetch recent videos and their comments
     all_videos = []
     all_comments = []
     video_topics = []
     
-    published_after = (datetime.now(timezone.utc) - timedelta(days=90)).isoformat()
-    
-    for ch in channels:
-        videos = await fetch_channel_videos(
-            youtube, 
-            ch['channel_id'], 
-            max_results=config.max_videos_per_channel,
-            published_after=published_after
-        )
+    for v in top_videos:
+        all_videos.append({
+            'title': v.get('title', ''),
+            'channel': v.get('channel_name', ''),
+            'views': v.get('view_count', 0),
+            'format': 'Short' if v.get('duration_seconds', 0) <= 180 else 'Mid' if v.get('duration_seconds', 0) < 600 else 'Long'
+        })
+        video_topics.append(v.get('title', ''))
         
-        for v in videos[:10]:  # Top 10 videos per channel
-            all_videos.append({
-                'title': v['title'],
-                'channel': ch['channel_name'],
-                'views': v['view_count'],
-                'format': 'Short' if v['duration_seconds'] <= 180 else 'Mid' if v['duration_seconds'] < 600 else 'Long'
-            })
-            video_topics.append(v['title'])
-            
-            # Fetch comments for high-engagement videos
-            if v['comment_count'] > 10:
-                comments = await fetch_video_comments(youtube, v['video_id'], max_results=config.max_comments_per_video)
+        # Fetch comments
+        if v.get('comment_count', 0) > 5:
+            try:
+                comments = await fetch_video_comments(youtube, v.get('video_id', ''), max_results=config.max_comments_per_video)
                 all_comments.extend(comments)
+            except Exception as e:
+                logger.warning(f"Failed to fetch comments for {v.get('video_id')}: {e}")
     
     if not all_comments:
         return {
