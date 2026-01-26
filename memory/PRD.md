@@ -183,20 +183,44 @@ Build a YouTube Competitive Research Agent with two operational modes:
   - **High Demand Gaps** - Topics people want but competitors ignore (with evidence quotes)
   - **Format Gaps** - Topics covered in wrong format (e.g., should be Shorts, is Long)
   - **Underserved Questions** - Actual questions from comments + video ideas
-  - **Blue Ocean Opportunities** - Unique angles no one is taking
+  - **White Space Opportunities** - Unique angles no one is taking
 - ✅ Each gap shows: demand signal (HIGH/MEDIUM), suggested format, timing relevance
-- ✅ "Brief" button on each gap to quickly create content brief
+- ✅ "Create Brief" button on each gap to quickly create content brief
 - ✅ Analysis stored in database for historical reference
 
 ### Technical Details
-- Analyzes 90 days of videos across all tracked channels
-- Scans top 10 videos per channel + their comments
 - Uses GPT-5.2 to identify patterns and gaps
-- New endpoints: POST /api/analyze-content-gaps, GET /api/content-gaps
+- Endpoints: POST /api/analyze-content-gaps, GET /api/content-gaps
 
 ### Files Added
 - `/app/frontend/src/pages/ContentGapsPage.jsx` - New page component
 - `/app/backend/server.py` - Added content gap analysis endpoints
+
+## Iteration 7 Updates (Jan 26, 2026)
+
+### Content Gap Analysis Refactor (P0 - COMPLETE)
+- ✅ **Signal Memory Integration** - Analysis now runs on user-selected Signal Memory reports
+- ✅ **Dropdown Selector** - Choose which Signal Memory report to analyze for gaps
+- ✅ **Source Tracking** - Each analysis stores and displays its source report label
+- ✅ **Sidebar Labels** - Shows "From: [report label]" for each analysis
+- ✅ **Header Display** - "Based on: [report label] • X videos • Y comments"
+- ✅ **Consistent Data** - Analysis uses videos/comments from specific curated report, not arbitrary live data
+- ✅ **Backward Compatible** - Old analyses (without source labels) still display correctly
+
+### Why This Matters
+The refactor ensures Content Gap Analysis is:
+1. **Intentional** - User chooses which dataset to analyze
+2. **Consistent** - Same report always produces same base data
+3. **Traceable** - Clear audit trail of which report generated which gaps
+
+### Testing Results
+- Backend: 100% (17/17 tests passed)
+- Frontend: 100% (all features verified)
+- Test file: `/app/test_reports/iteration_6.json`
+
+### Files Modified
+- `/app/backend/server.py` - Updated ContentGapConfig to require signal_memory_id
+- `/app/frontend/src/pages/ContentGapsPage.jsx` - Added Signal Memory dropdown selector
 
 ## Prioritized Backlog
 
