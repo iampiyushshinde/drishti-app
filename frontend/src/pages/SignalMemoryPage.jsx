@@ -179,6 +179,9 @@ export default function SignalMemoryPage() {
                         <div className="relative aspect-video rounded overflow-hidden bg-secondary">
                           <img src={v.thumbnail_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                           <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] px-1 rounded">{fmtDur(v.duration_seconds)}</span>
+                          <span className={`absolute top-1 left-1 ${getVideoFormat(v.duration_seconds).color} text-white text-[8px] px-1.5 py-0.5 rounded font-medium`}>
+                            {getVideoFormat(v.duration_seconds).label}
+                          </span>
                         </div>
                         <p className="text-[11px] font-medium mt-1.5 line-clamp-2 group-hover:text-primary">{v.title}</p>
                         <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
