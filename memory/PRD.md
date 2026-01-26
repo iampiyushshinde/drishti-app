@@ -1,0 +1,70 @@
+# YouTube Competitive Research & Creative Brief Agent
+
+## Project Overview
+An AI-powered tool for analyzing competitor YouTube content and generating actionable creative briefs for fintech content creators.
+
+## Original Problem Statement
+Build a YouTube Competitive Research Agent with two operational modes:
+1. **Signal Memory Mode** - Periodic cumulative intelligence analysis
+2. **Brief Generation Mode** - On-demand tactical creative briefs
+
+## User Personas
+- **Content Strategists** - Need competitive intelligence to inform content decisions
+- **Marketing Teams** - Need ready-to-execute video briefs
+- **YouTube Creators** - Need data-driven content ideas in fintech space
+
+## Core Requirements (Static)
+- YouTube Data API v3 integration for video/channel data
+- OpenAI GPT-5.2 (via Emergent LLM key) for AI analysis
+- MongoDB for persistent Signal Memory storage
+- Simple form-based UI with text reports
+- Pre-configured Indian fintech channels
+
+## What's Been Implemented
+**Date: Jan 26, 2026**
+
+### Backend (FastAPI)
+- [x] Channel management (CRUD) with 8 pre-configured fintech channels
+- [x] Settings management for YouTube API key
+- [x] Signal Memory analysis endpoint with AI-powered insights
+- [x] Creative Brief generation endpoint
+- [x] YouTube video fetching (channel videos, stats)
+
+### Frontend (React)
+- [x] Dashboard with stats overview
+- [x] Channels management page
+- [x] Signal Memory analysis page with config options
+- [x] Creative Briefs generation and viewing page
+- [x] Settings page for API key configuration
+- [x] Dark theme UI (JetBrains Mono / IBM Plex Sans fonts)
+
+### Pre-configured Channels
+- Groww, Zerodha, Varsity by Zerodha, Paytm, CRED, Navi, Upstox, Bajaj Finserv
+
+## Tech Stack
+- **Frontend**: React 19, Tailwind CSS, Shadcn UI
+- **Backend**: FastAPI, Motor (async MongoDB)
+- **Database**: MongoDB
+- **AI**: OpenAI GPT-5.2 via Emergent LLM key
+- **API**: YouTube Data API v3
+
+## Prioritized Backlog
+
+### P0 (Critical)
+- User must add YouTube API key in Settings to use analysis features
+
+### P1 (Important)
+- Add video transcript analysis for deeper content insights
+- Comment sentiment analysis from YouTube comments
+- Export briefs to PDF/Markdown
+
+### P2 (Nice to Have)
+- Dashboard charts for trend visualization
+- Email notifications for monthly intelligence reports
+- Team collaboration features
+- Brief templates customization
+
+## Next Tasks
+1. User adds YouTube API key in Settings
+2. Run first Signal Memory analysis
+3. Generate creative briefs from intelligence
