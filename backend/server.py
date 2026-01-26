@@ -156,7 +156,7 @@ async def get_llm_chat(session_id: str, system_message: str) -> LlmChat:
     return chat
 
 async def fetch_channel_videos(youtube, channel_id: str, max_results: int = 20, published_after: str = None) -> List[dict]:
-    """Fetch recent videos from a channel"""
+    """Fetch recent videos from a channel with pagination"""
     try:
         # Get uploads playlist
         channel_response = youtube.channels().list(
@@ -170,54 +170,75 @@ async def fetch_channel_videos(youtube, channel_id: str, max_results: int = 20, 
         channel_info = channel_response['items'][0]
         uploads_playlist = channel_info['contentDetails']['relatedPlaylists']['uploads']
         channel_name = channel_info['snippet']['title']
+        channel_thumbnail = channel_info['snippet']['thumbnails'].get('default', {}).get('url', '')
         
-        # Get videos from uploads playlist
-        playlist_response = youtube.playlistItems().list(
-            part="snippet,contentDetails",
-            playlistId=uploads_playlist,
-            maxResults=max_results
-        ).execute()
+        # Paginate to get more videos (YouTube API returns max 50 per page)
+        all_video_ids = []
+        next_page_token = None
+        pages_fetched = 0
+        max_pages = 3  # Fetch up to 150 videos per channel to filter from
         
-        video_ids = [item['contentDetails']['videoId'] for item in playlist_response.get('items', [])]
+        while pages_fetched < max_pages:
+            playlist_request = youtube.playlistItems().list(
+                part="snippet,contentDetails",
+                playlistId=uploads_playlist,
+                maxResults=50,
+                pageToken=next_page_token
+            )
+            playlist_response = playlist_request.execute()
+            
+            for item in playlist_response.get('items', []):
+                all_video_ids.append(item['contentDetails']['videoId'])
+            
+            next_page_token = playlist_response.get('nextPageToken')
+            pages_fetched += 1
+            
+            if not next_page_token:
+                break
         
-        if not video_ids:
+        if not all_video_ids:
             return []
         
-        # Get video details
-        videos_response = youtube.videos().list(
-            part="snippet,statistics,contentDetails",
-            id=','.join(video_ids)
-        ).execute()
-        
+        # Get video details in batches of 50
         videos = []
-        for video in videos_response.get('items', []):
-            duration_seconds = parse_duration(video['contentDetails']['duration'])
+        for i in range(0, len(all_video_ids), 50):
+            batch_ids = all_video_ids[i:i+50]
+            videos_response = youtube.videos().list(
+                part="snippet,statistics,contentDetails",
+                id=','.join(batch_ids)
+            ).execute()
             
-            # Filter by published date if specified
-            published_at = video['snippet']['publishedAt']
-            if published_after:
-                pub_date = datetime.fromisoformat(published_at.replace('Z', '+00:00'))
-                after_date = datetime.fromisoformat(published_after.replace('Z', '+00:00'))
-                if pub_date < after_date:
-                    continue
-            
-            videos.append({
-                'video_id': video['id'],
-                'title': video['snippet']['title'],
-                'description': video['snippet'].get('description', '')[:500],
-                'thumbnail_url': video['snippet']['thumbnails'].get('high', {}).get('url', ''),
-                'published_at': published_at,
-                'view_count': int(video['statistics'].get('viewCount', 0)),
-                'like_count': int(video['statistics'].get('likeCount', 0)),
-                'comment_count': int(video['statistics'].get('commentCount', 0)),
-                'duration': video['contentDetails']['duration'],
-                'duration_seconds': duration_seconds,
-                'is_short': is_short(duration_seconds),
-                'channel_id': channel_id,
-                'channel_name': channel_name
-            })
+            for video in videos_response.get('items', []):
+                duration_seconds = parse_duration(video['contentDetails']['duration'])
+                
+                # Filter by published date if specified
+                published_at = video['snippet']['publishedAt']
+                if published_after:
+                    pub_date = datetime.fromisoformat(published_at.replace('Z', '+00:00'))
+                    after_date = datetime.fromisoformat(published_after.replace('Z', '+00:00'))
+                    if pub_date < after_date:
+                        continue
+                
+                videos.append({
+                    'video_id': video['id'],
+                    'title': video['snippet']['title'],
+                    'description': video['snippet'].get('description', '')[:500],
+                    'thumbnail_url': video['snippet']['thumbnails'].get('medium', video['snippet']['thumbnails'].get('high', {})).get('url', ''),
+                    'published_at': published_at,
+                    'view_count': int(video['statistics'].get('viewCount', 0)),
+                    'like_count': int(video['statistics'].get('likeCount', 0)),
+                    'comment_count': int(video['statistics'].get('commentCount', 0)),
+                    'duration': video['contentDetails']['duration'],
+                    'duration_seconds': duration_seconds,
+                    'is_short': is_short(duration_seconds),
+                    'channel_id': channel_id,
+                    'channel_name': channel_name,
+                    'channel_thumbnail': channel_thumbnail
+                })
         
-        return videos
+        # Return up to max_results, sorted by publish date
+        videos.sort(key=lambda x: x['published_at'], reverse=True)
+        return videos[:max_results]
     except HttpError as e:
         logger.error(f"YouTube API error for channel {channel_id}: {e}")
         return []
