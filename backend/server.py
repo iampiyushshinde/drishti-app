@@ -353,7 +353,25 @@ async def add_channel(channel_data: ChannelCreate):
     # Check if channel already exists
     existing = await db.channels.find_one({"channel_id": channel_data.channel_id})
     if existing:
-        raise HTTPException(status_code=400, detail="Channel already exists")
+        if existing.get('is_active'):
+            raise HTTPException(status_code=400, detail="Channel already exists")
+        else:
+            # Reactivate the soft-deleted channel
+            await db.channels.update_one(
+                {"channel_id": channel_data.channel_id},
+                {"$set": {
+                    "is_active": True,
+                    "channel_name": channel_data.channel_name,
+                    "brand_name": channel_data.brand_name,
+                    "thumbnail_url": channel_data.thumbnail_url
+                }}
+            )
+            existing['is_active'] = True
+            existing['channel_name'] = channel_data.channel_name
+            existing['brand_name'] = channel_data.brand_name
+            if isinstance(existing.get('created_at'), str):
+                existing['created_at'] = datetime.fromisoformat(existing['created_at'])
+            return Channel(**{k: v for k, v in existing.items() if k != '_id'})
     
     channel = Channel(**channel_data.model_dump())
     doc = channel.model_dump()
