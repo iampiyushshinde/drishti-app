@@ -893,6 +893,389 @@ async def delete_brief(brief_id: str):
         raise HTTPException(status_code=404, detail="Brief not found")
     return {"message": "Brief deleted"}
 
+# ============ VIDEO DEEP DIVE ============
+
+class VideoDeepDiveRequest(BaseModel):
+    video_id: str
+    title: str
+    channel_name: str
+    view_count: int
+    like_count: int
+    comment_count: int
+    duration_seconds: int
+    published_at: str
+
+@api_router.post("/video/deep-dive")
+async def video_deep_dive(request: VideoDeepDiveRequest):
+    """Generate deep dive analysis for a specific video"""
+    api_key = await get_youtube_api_key()
+    youtube = get_youtube_service(api_key)
+    
+    # Fetch transcript
+    transcript = await fetch_video_transcript(request.video_id)
+    transcript_summary = ""
+    
+    if transcript:
+        try:
+            gemini = await get_gemini_chat(
+                session_id=f"transcript-dive-{request.video_id[:8]}",
+                system_message="Summarize video transcripts. Extract: 1) Main topic, 2) Key talking points (3-5 bullets), 3) Unique angle or hook used."
+            )
+            transcript_summary = await gemini.send_message(UserMessage(text=f"Summarize this transcript:\n\n{transcript[:3000]}"))
+        except Exception as e:
+            logger.warning(f"Transcript summary failed: {e}")
+            transcript_summary = "Transcript available but summary failed."
+    else:
+        transcript_summary = "No transcript available for this video."
+    
+    # Fetch and analyze comments
+    comments = await fetch_video_comments(youtube, request.video_id, max_results=50)
+    comment_analysis = ""
+    
+    if comments:
+        try:
+            gemini = await get_gemini_chat(
+                session_id=f"comments-dive-{request.video_id[:8]}",
+                system_message="""Analyze YouTube comments. Output JSON:
+{
+    "themes": ["theme 1", "theme 2", "theme 3"],
+    "sentiment": "positive/mixed/negative",
+    "top_questions": ["question 1", "question 2"],
+    "audience_wants_more": ["topic 1", "topic 2"]
+}"""
+            )
+            comment_response = await gemini.send_message(UserMessage(text=f"Analyze these comments:\n\n{chr(10).join(comments[:30])}"))
+            # Parse JSON
+            response_text = comment_response.strip()
+            if response_text.startswith("```"):
+                response_text = response_text.split("```")[1]
+                if response_text.startswith("json"):
+                    response_text = response_text[4:]
+            comment_analysis = json.loads(response_text)
+        except Exception as e:
+            logger.warning(f"Comment analysis failed: {e}")
+            comment_analysis = {"themes": [], "sentiment": "unknown", "top_questions": [], "audience_wants_more": []}
+    else:
+        comment_analysis = {"themes": ["No comments available"], "sentiment": "N/A", "top_questions": [], "audience_wants_more": []}
+    
+    # Calculate engagement metrics
+    engagement_rate = round((request.like_count + request.comment_count) / max(request.view_count, 1) * 100, 2)
+    
+    # Calculate days since publish
+    try:
+        pub_date = datetime.fromisoformat(request.published_at.replace('Z', '+00:00'))
+        days_live = (datetime.now(timezone.utc) - pub_date).days
+        views_per_day = round(request.view_count / max(days_live, 1))
+    except Exception:
+        days_live = 0
+        views_per_day = request.view_count
+    
+    # Determine format
+    if request.duration_seconds <= 180:
+        format_type = "Short (≤3m)"
+    elif request.duration_seconds < 600:
+        format_type = "Mid-form (3-10m)"
+    else:
+        format_type = "Long-form (10m+)"
+    
+    # AI analysis: Why it worked (evidence-based)
+    chat = await get_llm_chat(
+        session_id=f"why-worked-{request.video_id[:8]}",
+        system_message="""You analyze why YouTube videos perform well. Be EVIDENCE-BASED, not generic.
+
+Output JSON:
+{
+    "hook_analysis": "What made the title/thumbnail compelling (be specific)",
+    "format_fit": "Why this format (short/mid/long) worked for this topic",
+    "timing_factor": "Any timing/trend relevance",
+    "audience_signals": "What audience need this addressed",
+    "key_success_factors": ["factor 1", "factor 2", "factor 3"],
+    "replication_tips": ["tip 1", "tip 2"]
+}"""
+    )
+    
+    why_prompt = f"""Analyze why this video performed well:
+
+TITLE: {request.title}
+CHANNEL: {request.channel_name}
+FORMAT: {format_type} ({request.duration_seconds}s)
+VIEWS: {request.view_count:,} ({views_per_day:,}/day over {days_live} days)
+ENGAGEMENT: {engagement_rate}% (likes + comments / views)
+LIKES: {request.like_count:,}
+COMMENTS: {request.comment_count:,}
+
+TRANSCRIPT SUMMARY:
+{transcript_summary[:1000] if transcript_summary else 'Not available'}
+
+COMMENT THEMES:
+{json.dumps(comment_analysis.get('themes', []) if isinstance(comment_analysis, dict) else [], indent=2)}
+
+Provide evidence-based analysis of why this worked. Be specific to THIS video."""
+
+    try:
+        why_response = await chat.send_message(UserMessage(text=why_prompt))
+        response_text = why_response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        why_analysis = json.loads(response_text)
+    except Exception as e:
+        logger.error(f"Why analysis failed: {e}")
+        why_analysis = {
+            "hook_analysis": "Analysis unavailable",
+            "format_fit": "Analysis unavailable",
+            "timing_factor": "Analysis unavailable",
+            "audience_signals": "Analysis unavailable",
+            "key_success_factors": [],
+            "replication_tips": []
+        }
+    
+    return {
+        "video_id": request.video_id,
+        "title": request.title,
+        "metrics": {
+            "views": request.view_count,
+            "likes": request.like_count,
+            "comments": request.comment_count,
+            "engagement_rate": engagement_rate,
+            "views_per_day": views_per_day,
+            "days_live": days_live,
+            "format": format_type
+        },
+        "transcript_summary": transcript_summary,
+        "comment_analysis": comment_analysis,
+        "why_it_worked": why_analysis
+    }
+
+# ============ TREND ANALYTICS ============
+
+@api_router.get("/analytics/trends")
+async def get_trend_analytics():
+    """Get trend data across all signal memories for visualization"""
+    memories = await db.signal_memory.find({}, {"_id": 0}).sort("analysis_date", 1).to_list(50)
+    
+    if len(memories) < 2:
+        return {"has_data": False, "message": "Need at least 2 analyses for trends"}
+    
+    # Prepare trend data
+    trend_data = []
+    format_trends = []
+    
+    for m in memories:
+        analysis_date = m.get('analysis_date', '')
+        if isinstance(analysis_date, str):
+            try:
+                date_obj = datetime.fromisoformat(analysis_date.replace('Z', '+00:00'))
+                date_label = date_obj.strftime('%b %d')
+            except Exception:
+                date_label = analysis_date[:10]
+        else:
+            date_label = str(analysis_date)[:10]
+        
+        top_videos = m.get('top_videos', [])
+        
+        # Calculate metrics
+        total_views = sum(v.get('view_count', 0) for v in top_videos)
+        avg_views = round(total_views / max(len(top_videos), 1))
+        
+        # Format breakdown
+        shorts_count = len([v for v in top_videos if v.get('duration_seconds', 0) <= 180])
+        mid_count = len([v for v in top_videos if 180 < v.get('duration_seconds', 0) < 600])
+        long_count = len([v for v in top_videos if v.get('duration_seconds', 0) >= 600])
+        
+        # Calculate avg engagement
+        total_engagement = sum(
+            (v.get('like_count', 0) + v.get('comment_count', 0)) / max(v.get('view_count', 1), 1) * 100 
+            for v in top_videos
+        )
+        avg_engagement = round(total_engagement / max(len(top_videos), 1), 2)
+        
+        # Velocity half-life proxy (estimated based on views/day pattern)
+        # Since we don't have daily view data, we estimate based on age and current views
+        velocity_scores = []
+        for v in top_videos:
+            try:
+                pub_date = datetime.fromisoformat(v.get('published_at', '').replace('Z', '+00:00'))
+                days_old = (datetime.now(timezone.utc) - pub_date).days
+                views = v.get('view_count', 0)
+                # Higher views_per_day for older videos suggests evergreen content
+                vpd = views / max(days_old, 1)
+                # Normalize: videos that maintain high vpd over time have longer half-life
+                velocity_scores.append(min(vpd / 1000, 100))  # Normalize to 0-100 scale
+            except Exception:
+                pass
+        
+        avg_velocity = round(sum(velocity_scores) / max(len(velocity_scores), 1), 1) if velocity_scores else 0
+        
+        trend_data.append({
+            "date": date_label,
+            "label": m.get('label', ''),
+            "id": m.get('id', ''),
+            "avg_views": avg_views,
+            "total_videos": len(top_videos),
+            "avg_engagement": avg_engagement,
+            "velocity_score": avg_velocity
+        })
+        
+        format_trends.append({
+            "date": date_label,
+            "shorts": shorts_count,
+            "mid": mid_count,
+            "long": long_count
+        })
+    
+    # Extract hook/topic trends from key insights
+    hook_trends = []
+    for m in memories[-5:]:  # Last 5 analyses
+        hooks = m.get('hook_evolution', {}).get('use', [])
+        for hook in hooks[:3]:
+            hook_trends.append(hook)
+    
+    # Count hook frequency
+    from collections import Counter
+    hook_counts = Counter(hook_trends)
+    top_hooks = [{"hook": h, "count": c} for h, c in hook_counts.most_common(8)]
+    
+    return {
+        "has_data": True,
+        "trend_data": trend_data,
+        "format_trends": format_trends,
+        "top_hooks": top_hooks,
+        "analysis_count": len(memories)
+    }
+
+# ============ EXPORT ENDPOINTS ============
+
+@api_router.get("/export/signal-memory/{memory_id}/markdown")
+async def export_signal_memory_markdown(memory_id: str):
+    """Export signal memory as Markdown"""
+    memory = await db.signal_memory.find_one({"id": memory_id}, {"_id": 0})
+    if not memory:
+        raise HTTPException(status_code=404, detail="Signal Memory not found")
+    
+    md = f"""# Signal Memory Report
+**Generated:** {memory.get('analysis_date', 'N/A')[:19]}
+**Period:** {memory.get('label', 'N/A')}
+**Channels:** {', '.join(memory.get('channels_analyzed', []))}
+
+---
+
+## Summary
+{memory.get('summary', 'No summary available')}
+
+## Key Insights
+"""
+    for insight in memory.get('key_insights', []):
+        md += f"- {insight}\n"
+    
+    md += "\n## What's Working\n"
+    for item in memory.get('performance_patterns', {}).get('whats_working', []):
+        md += f"- {item}\n"
+    
+    md += "\n## Opportunities\n"
+    for item in memory.get('performance_patterns', {}).get('opportunities', []):
+        md += f"- {item}\n"
+    
+    md += "\n## Hooks to Use\n"
+    for item in memory.get('hook_evolution', {}).get('use', []):
+        md += f"- {item}\n"
+    
+    md += "\n## Hooks to Avoid\n"
+    for item in memory.get('hook_evolution', {}).get('avoid', []):
+        md += f"- {item}\n"
+    
+    md += "\n## Audience Wants\n"
+    for item in memory.get('audience_signals', {}).get('wants', []):
+        md += f"- {item}\n"
+    
+    md += "\n## Top Videos\n"
+    for v in memory.get('top_videos', [])[:10]:
+        md += f"- **{v.get('title', 'Untitled')}** - {v.get('view_count', 0):,} views ({v.get('channel_name', '')})\n"
+    
+    return {"markdown": md, "filename": f"signal-memory-{memory_id[:8]}.md"}
+
+@api_router.get("/export/signal-memory/{memory_id}/csv")
+async def export_signal_memory_csv(memory_id: str):
+    """Export signal memory video data as CSV"""
+    memory = await db.signal_memory.find_one({"id": memory_id}, {"_id": 0})
+    if not memory:
+        raise HTTPException(status_code=404, detail="Signal Memory not found")
+    
+    import csv
+    import io
+    
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Header
+    writer.writerow(['Title', 'Channel', 'Views', 'Likes', 'Comments', 'Duration (s)', 'Format', 'Published'])
+    
+    # Data
+    for v in memory.get('top_videos', []):
+        dur = v.get('duration_seconds', 0)
+        fmt = 'Short' if dur <= 180 else 'Mid' if dur < 600 else 'Long'
+        writer.writerow([
+            v.get('title', ''),
+            v.get('channel_name', ''),
+            v.get('view_count', 0),
+            v.get('like_count', 0),
+            v.get('comment_count', 0),
+            dur,
+            fmt,
+            v.get('published_at', '')[:10]
+        ])
+    
+    return {"csv": output.getvalue(), "filename": f"signal-memory-{memory_id[:8]}.csv"}
+
+@api_router.get("/export/briefs/markdown")
+async def export_briefs_markdown(brief_ids: str = None):
+    """Export briefs as Markdown"""
+    query = {}
+    if brief_ids:
+        ids = brief_ids.split(',')
+        query = {"id": {"$in": ids}}
+    
+    briefs = await db.briefs.find(query, {"_id": 0}).sort("created_at", -1).to_list(50)
+    
+    if not briefs:
+        raise HTTPException(status_code=404, detail="No briefs found")
+    
+    md = "# Creative Briefs\n\n"
+    
+    for i, b in enumerate(briefs, 1):
+        md += f"""---
+
+## Brief {i}: {b.get('topic', 'Untitled')}
+
+**Format:** {b.get('format_type', 'N/A')}
+**Audience:** {b.get('target_audience', 'N/A')}
+
+### Hook
+> {b.get('hook_suggestion', 'N/A')}
+
+### Core Insight
+{b.get('core_insight', 'N/A')}
+
+### Narrative Approach
+{b.get('narrative_approach', 'N/A')}
+
+### Tone
+{b.get('tone', 'N/A')}
+
+### Call to Action
+{b.get('cta', 'N/A')}
+
+### Why Now
+{b.get('why_now', 'N/A')}
+
+### Competitor Gap
+{b.get('competitor_gap', 'N/A')}
+
+"""
+    
+    return {"markdown": md, "filename": f"creative-briefs-{len(briefs)}.md"}
+
 # Include the router in the main app
 app.include_router(api_router)
 
