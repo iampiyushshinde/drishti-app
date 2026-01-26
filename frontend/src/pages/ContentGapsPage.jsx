@@ -2,21 +2,20 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { Search, Loader2, Target, HelpCircle, Lightbulb, Layers, Clock, TrendingUp, ArrowRight, Sparkles, Compass, Brain } from "lucide-react";
+import { Search, Loader2, Clock, Sparkles, ChevronDown, ChevronUp, Brain } from "lucide-react";
 
 export default function ContentGapsPage() {
   const [analyses, setAnalyses] = useState([]);
   const [selectedAnalysis, setSelectedAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
-  const [creatingBrief, setCreatingBrief] = useState(null); // Track which gap is being processed
+  const [creatingBrief, setCreatingBrief] = useState(null);
+  const [expandedCards, setExpandedCards] = useState({});
   const navigate = useNavigate();
   
-  // Signal Memory reports for selection
   const [signalMemories, setSignalMemories] = useState([]);
   const [selectedMemoryId, setSelectedMemoryId] = useState("");
 
@@ -71,7 +70,6 @@ export default function ContentGapsPage() {
     }
   };
 
-  // Create brief from a gap
   const createBriefFromGap = async (gapType, gap) => {
     const gapKey = `${gapType}-${gap.topic || gap.question || gap.opportunity}`;
     setCreatingBrief(gapKey);
@@ -91,7 +89,6 @@ export default function ContentGapsPage() {
       
       if (res.data && res.data.id) {
         toast.success(`Brief created: "${res.data.topic}"`);
-        // Navigate to briefs page to see the new brief
         navigate('/briefs');
       }
     } catch (e) {
@@ -101,383 +98,255 @@ export default function ContentGapsPage() {
     }
   };
 
-  const getDemandColor = (demand) => {
-    if (demand === 'HIGH') return 'bg-red-500/20 text-red-400 border-red-500/30';
-    if (demand === 'MEDIUM') return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
-    return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
+  const toggleExpand = (key) => {
+    setExpandedCards(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const getFormatBadge = (format) => {
-    if (format === 'Short' || format === 'Shorts') return { label: 'Shorts', color: 'bg-purple-500 text-white' };
-    if (format === 'Mid') return { label: 'Mid-form', color: 'bg-blue-500 text-white' };
-    return { label: 'Long-form', color: 'bg-green-500 text-white' };
-  };
-
-  // Parse evidence into bullet points
-  const parseEvidence = (evidence) => {
-    if (!evidence) return [];
-    // Split by common separators and clean up
-    const points = evidence
-      .split(/[.;]/)
-      .map(s => s.trim())
-      .filter(s => s.length > 10);
-    return points.slice(0, 3);
+  const formatLabel = (format) => {
+    if (format === 'Short' || format === 'Shorts') return 'Shorts';
+    if (format === 'Mid') return 'Mid-form';
+    return 'Long-form';
   };
 
   if (loading) return <LoadingSpinner />;
 
+  // Combine all gaps into a single list for cleaner display
+  const getAllGaps = () => {
+    if (!selectedAnalysis?.gaps) return [];
+    
+    const gaps = [];
+    
+    (selectedAnalysis.gaps.high_demand_gaps || []).forEach((g, i) => {
+      gaps.push({ ...g, type: 'demand', key: `demand-${i}`, label: 'High Demand' });
+    });
+    
+    (selectedAnalysis.gaps.format_gaps || []).forEach((g, i) => {
+      gaps.push({ ...g, type: 'format', key: `format-${i}`, label: 'Format Gap' });
+    });
+    
+    (selectedAnalysis.gaps.underserved_questions || []).forEach((g, i) => {
+      gaps.push({ 
+        ...g, 
+        type: 'question', 
+        key: `question-${i}`, 
+        label: 'Underserved Question',
+        topic: g.question 
+      });
+    });
+    
+    (selectedAnalysis.gaps.blue_ocean_opportunities || []).forEach((g, i) => {
+      gaps.push({ 
+        ...g, 
+        type: 'whitespace', 
+        key: `whitespace-${i}`, 
+        label: 'White Space',
+        topic: g.opportunity 
+      });
+    });
+    
+    return gaps;
+  };
+
+  const allGaps = getAllGaps();
+
   return (
-    <div className="max-w-6xl mx-auto space-y-6" data-testid="content-gaps-page">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-heading font-bold flex items-center gap-2">
-            <Target className="w-5 h-5 text-primary" />
-            Content Gap Analysis
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">Find opportunities from your Signal Memory reports</p>
+    <div className="max-w-4xl mx-auto" data-testid="content-gaps-page">
+      {/* Header - Simple */}
+      <div className="mb-8">
+        <h1 className="text-lg font-medium mb-1">Content Gaps</h1>
+        <p className="text-sm text-muted-foreground">Opportunities from your competitor analysis</p>
+      </div>
+
+      {/* Controls - Compact */}
+      <div className="flex items-center gap-3 mb-8 pb-6 border-b border-border">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Brain className="w-4 h-4" />
+          <span>Source:</span>
         </div>
-        <div className="flex items-center gap-3">
-          {/* Report Selector */}
-          <div className="flex items-center gap-2">
-            <Brain className="w-4 h-4 text-muted-foreground" />
-            <Select value={selectedMemoryId} onValueChange={setSelectedMemoryId}>
-              <SelectTrigger className="w-[220px] h-9 text-sm">
-                <SelectValue placeholder="Select report to analyze" />
-              </SelectTrigger>
-              <SelectContent>
-                {signalMemories.map((m) => (
-                  <SelectItem key={m.id} value={m.id}>
-                    {m.label || `${m.config?.time_window_days}d analysis`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <Button onClick={runAnalysis} disabled={analyzing || !selectedMemoryId}>
-            {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
-            {analyzing ? "Analyzing..." : "Find Gaps"}
-          </Button>
-        </div>
+        <Select value={selectedMemoryId} onValueChange={setSelectedMemoryId}>
+          <SelectTrigger className="w-[200px] h-8 text-sm bg-transparent border-border">
+            <SelectValue placeholder="Select report" />
+          </SelectTrigger>
+          <SelectContent>
+            {signalMemories.map((m) => (
+              <SelectItem key={m.id} value={m.id} className="text-sm">
+                {m.label || `${m.config?.time_window_days}d analysis`}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button 
+          onClick={runAnalysis} 
+          disabled={analyzing || !selectedMemoryId} 
+          size="sm"
+          variant="outline"
+          className="ml-auto"
+        >
+          {analyzing ? <Loader2 className="w-3 h-3 animate-spin mr-1.5" /> : <Search className="w-3 h-3 mr-1.5" />}
+          {analyzing ? "Analyzing..." : "Find Gaps"}
+        </Button>
       </div>
 
       {signalMemories.length === 0 ? (
         <div className="text-center py-20">
-          <Brain className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
-          <h2 className="text-lg font-medium mb-2">No Signal Memory reports yet</h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            Run a Signal Memory analysis first, then come back to find content gaps
-          </p>
-          <Button asChild>
-            <a href="/signal-memory"><Brain className="w-4 h-4 mr-2" />Go to Signal Memory</a>
+          <p className="text-muted-foreground mb-4">Run a Signal Memory analysis first</p>
+          <Button variant="outline" size="sm" asChild>
+            <a href="/signal-memory">Go to Signal Memory</a>
           </Button>
         </div>
       ) : analyses.length === 0 ? (
         <div className="text-center py-20">
-          <Target className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
-          <h2 className="text-lg font-medium mb-2">No gap analyses yet</h2>
-          <p className="text-sm text-muted-foreground mb-6">
-            Select a Signal Memory report above and click &quot;Find Gaps&quot; to discover opportunities
-          </p>
-          <Button onClick={runAnalysis} disabled={analyzing || !selectedMemoryId}>
-            {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
-            Run First Analysis
+          <p className="text-muted-foreground mb-4">No gap analyses yet</p>
+          <Button onClick={runAnalysis} disabled={analyzing} size="sm" variant="outline">
+            {analyzing ? "Analyzing..." : "Run First Analysis"}
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-12 gap-6">
-          {/* Sidebar */}
-          <div className="col-span-3 space-y-2">
-            {analyses.map((a, i) => (
-              <button
-                key={a.id}
-                onClick={() => setSelectedAnalysis(a)}
-                className={`w-full text-left p-3 rounded-lg border text-sm transition-all ${
-                  selectedAnalysis?.id === a.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Clock className="w-3 h-3 text-muted-foreground" />
-                  <span className="font-medium">
-                    {new Date(a.analysis_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                  {i === 0 && <Badge className="text-[9px] px-1 py-0">Latest</Badge>}
-                </div>
-                {a.signal_memory_label && (
-                  <p className="text-xs text-primary mt-1 truncate">
-                    From: {a.signal_memory_label}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {a.videos_analyzed} videos • {a.comments_analyzed} comments
-                </p>
-              </button>
-            ))}
+        <div className="grid grid-cols-12 gap-8">
+          {/* Sidebar - Minimal */}
+          <div className="col-span-3">
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">History</p>
+            <div className="space-y-1">
+              {analyses.slice(0, 8).map((a, i) => (
+                <button
+                  key={a.id}
+                  onClick={() => setSelectedAnalysis(a)}
+                  className={`w-full text-left py-2 px-3 rounded text-sm transition-colors ${
+                    selectedAnalysis?.id === a.id 
+                      ? 'bg-secondary text-foreground' 
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-3 h-3 opacity-50" />
+                    <span>
+                      {new Date(a.analysis_date).toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric' 
+                      })}
+                    </span>
+                    {i === 0 && <span className="text-[10px] text-primary">Latest</span>}
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Main Content */}
-          {selectedAnalysis && (
-            <div className="col-span-9 space-y-6">
-              {/* Summary Stats */}
-              <div className="flex items-center gap-4 text-sm">
-                {selectedAnalysis.signal_memory_label && (
-                  <>
-                    <span className="text-primary font-medium">Based on: {selectedAnalysis.signal_memory_label}</span>
-                    <span className="text-muted-foreground">•</span>
-                  </>
+          {/* Main Content - Clean List */}
+          <div className="col-span-9">
+            {selectedAnalysis && (
+              <>
+                {/* Stats - Subtle */}
+                <div className="flex items-center gap-4 text-xs text-muted-foreground mb-6">
+                  <span>{selectedAnalysis.videos_analyzed} videos</span>
+                  <span>•</span>
+                  <span>{selectedAnalysis.comments_analyzed} comments</span>
+                  {selectedAnalysis.signal_memory_label && (
+                    <>
+                      <span>•</span>
+                      <span className="text-primary/70">{selectedAnalysis.signal_memory_label}</span>
+                    </>
+                  )}
+                </div>
+
+                {/* Gap List - Simple Cards */}
+                {allGaps.length > 0 ? (
+                  <div className="space-y-3">
+                    {allGaps.map((gap) => {
+                      const isExpanded = expandedCards[gap.key];
+                      const isCreating = creatingBrief === `${gap.type}-${gap.topic}`;
+                      
+                      return (
+                        <div 
+                          key={gap.key}
+                          className="group border border-border rounded-lg p-4 hover:border-border/80 transition-colors"
+                        >
+                          {/* Header Row */}
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                              {/* Type Label */}
+                              <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                                {gap.label}
+                                {gap.suggested_format && ` · ${formatLabel(gap.suggested_format)}`}
+                                {gap.opportunity_format && ` · ${formatLabel(gap.opportunity_format)}`}
+                                {gap.demand_signal && ` · ${gap.demand_signal.toLowerCase()} demand`}
+                              </span>
+                              
+                              {/* Title */}
+                              <h3 className="font-medium mt-1 text-sm leading-snug">
+                                {gap.topic}
+                              </h3>
+                            </div>
+                            
+                            {/* Create Brief Button */}
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity h-7 text-xs"
+                              disabled={isCreating}
+                              onClick={() => createBriefFromGap(gap.type, gap)}
+                            >
+                              {isCreating ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <>
+                                  <Sparkles className="w-3 h-3 mr-1" />
+                                  Brief
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          
+                          {/* Expandable Details */}
+                          {(gap.evidence || gap.why_now || gap.video_idea || gap.reasoning || gap.differentiation) && (
+                            <>
+                              <button 
+                                onClick={() => toggleExpand(gap.key)}
+                                className="mt-3 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                              >
+                                {isExpanded ? (
+                                  <>Less <ChevronUp className="w-3 h-3" /></>
+                                ) : (
+                                  <>More <ChevronDown className="w-3 h-3" /></>
+                                )}
+                              </button>
+                              
+                              {isExpanded && (
+                                <div className="mt-3 pt-3 border-t border-border/50 text-sm text-muted-foreground space-y-2">
+                                  {gap.evidence && (
+                                    <p><span className="text-foreground/70">Evidence:</span> {gap.evidence}</p>
+                                  )}
+                                  {gap.why_now && (
+                                    <p><span className="text-foreground/70">Why now:</span> {gap.why_now}</p>
+                                  )}
+                                  {gap.video_idea && (
+                                    <p><span className="text-foreground/70">Video idea:</span> {gap.video_idea}</p>
+                                  )}
+                                  {gap.reasoning && (
+                                    <p><span className="text-foreground/70">Reasoning:</span> {gap.reasoning}</p>
+                                  )}
+                                  {gap.differentiation && (
+                                    <p><span className="text-foreground/70">Differentiation:</span> {gap.differentiation}</p>
+                                  )}
+                                  {gap.frequency && (
+                                    <p><span className="text-foreground/70">Frequency:</span> {gap.frequency}</p>
+                                  )}
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-center py-12 text-muted-foreground text-sm">
+                    No gaps found in this analysis.
+                  </div>
                 )}
-                <span className="text-muted-foreground">{selectedAnalysis.videos_analyzed} videos</span>
-                <span className="text-muted-foreground">•</span>
-                <span className="text-muted-foreground">{selectedAnalysis.comments_analyzed} comments</span>
-              </div>
-
-              {/* High Demand Gaps */}
-              {selectedAnalysis.gaps?.high_demand_gaps?.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-red-500" />
-                    <h2 className="font-semibold">High Demand Gaps</h2>
-                    <span className="text-xs text-muted-foreground">Topics people want but competitors ignore</span>
-                  </div>
-                  <div className="space-y-3">
-                    {selectedAnalysis.gaps.high_demand_gaps.map((gap, i) => (
-                      <div key={i} className="p-4 rounded-lg bg-card border">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            {/* Header with badges */}
-                            <div className="flex items-center gap-2 mb-2">
-                              <Badge className={getDemandColor(gap.demand_signal)}>{gap.demand_signal} DEMAND</Badge>
-                              <Badge className={getFormatBadge(gap.suggested_format).color}>
-                                Best as {getFormatBadge(gap.suggested_format).label}
-                              </Badge>
-                            </div>
-                            
-                            {/* Title */}
-                            <h3 className="font-medium text-base">{gap.topic}</h3>
-                            
-                            {/* Evidence as bullets */}
-                            <div className="mt-3 space-y-1.5">
-                              <p className="text-[10px] font-medium text-muted-foreground uppercase">Evidence from comments:</p>
-                              <ul className="space-y-1">
-                                {parseEvidence(gap.evidence).map((point, j) => (
-                                  <li key={j} className="text-sm text-muted-foreground flex items-start gap-2">
-                                    <span className="text-primary mt-0.5">•</span>
-                                    <span>{point}</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                            
-                            {/* Timing */}
-                            {gap.why_now && (
-                              <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-500 bg-amber-500/10 px-2 py-1 rounded w-fit">
-                                <Clock className="w-3 h-3" />
-                                <span className="font-medium">Why now:</span>
-                                <span>{gap.why_now}</span>
-                              </div>
-                            )}
-                          </div>
-                          
-                          {/* Brief button */}
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="shrink-0"
-                            disabled={creatingBrief === `high_demand-${gap.topic}`}
-                            onClick={() => createBriefFromGap('high_demand', gap)}
-                          >
-                            {creatingBrief === `high_demand-${gap.topic}` ? (
-                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="w-3 h-3 mr-1.5" />
-                            )}
-                            {creatingBrief === `high_demand-${gap.topic}` ? 'Creating...' : 'Create Brief'}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Format Gaps */}
-              {selectedAnalysis.gaps?.format_gaps?.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-blue-500" />
-                    <h2 className="font-semibold">Format Gaps</h2>
-                    <span className="text-xs text-muted-foreground">Right topic, wrong format</span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3">
-                    {selectedAnalysis.gaps.format_gaps.map((gap, i) => (
-                      <div key={i} className="p-4 rounded-lg bg-card border">
-                        <h3 className="font-medium mb-3">{gap.topic}</h3>
-                        
-                        {/* Format transition - clear visual */}
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">Currently:</span>
-                            <Badge variant="outline" className="text-muted-foreground">
-                              {getFormatBadge(gap.current_format).label}
-                            </Badge>
-                          </div>
-                          <ArrowRight className="w-4 h-4 text-primary" />
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">Should be:</span>
-                            <Badge className={getFormatBadge(gap.opportunity_format).color}>
-                              {getFormatBadge(gap.opportunity_format).label}
-                            </Badge>
-                          </div>
-                        </div>
-                        
-                        {/* Reasoning */}
-                        <p className="text-sm text-muted-foreground bg-secondary/50 p-2 rounded">
-                          <span className="font-medium text-foreground">Why:</span> {gap.reasoning}
-                        </p>
-                        
-                        {/* Brief button */}
-                        <div className="mt-3 flex justify-end">
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="shrink-0"
-                            disabled={creatingBrief === `format-${gap.topic}`}
-                            onClick={() => createBriefFromGap('format', gap)}
-                          >
-                            {creatingBrief === `format-${gap.topic}` ? (
-                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="w-3 h-3 mr-1.5" />
-                            )}
-                            {creatingBrief === `format-${gap.topic}` ? 'Creating...' : 'Create Brief'}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Underserved Questions */}
-              {selectedAnalysis.gaps?.underserved_questions?.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <HelpCircle className="w-4 h-4 text-amber-500" />
-                    <h2 className="font-semibold">Underserved Questions</h2>
-                    <span className="text-xs text-muted-foreground">What audiences keep asking</span>
-                  </div>
-                  <div className="space-y-3">
-                    {selectedAnalysis.gaps.underserved_questions.map((q, i) => (
-                      <div key={i} className="p-4 rounded-lg bg-card border">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            {/* Question */}
-                            <div className="flex items-start gap-2 mb-3">
-                              <span className="text-amber-500 font-bold text-lg">&ldquo;</span>
-                              <p className="text-base font-medium italic">{q.question}</p>
-                              <span className="text-amber-500 font-bold text-lg">&rdquo;</span>
-                            </div>
-                            
-                            {/* Frequency */}
-                            <p className="text-xs text-muted-foreground mb-3">
-                              <span className="font-medium">Frequency:</span> {q.frequency}
-                            </p>
-                            
-                            {/* Video idea */}
-                            <div className="bg-primary/5 border border-primary/20 p-3 rounded">
-                              <div className="flex items-center gap-1.5 text-xs text-primary font-medium mb-1">
-                                <Lightbulb className="w-3 h-3" />
-                                Video Idea
-                              </div>
-                              <p className="text-sm">{q.video_idea}</p>
-                            </div>
-                          </div>
-                          
-                          {/* Brief button */}
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="shrink-0"
-                            disabled={creatingBrief === `underserved_questions-${q.question}`}
-                            onClick={() => createBriefFromGap('underserved_questions', q)}
-                          >
-                            {creatingBrief === `underserved_questions-${q.question}` ? (
-                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="w-3 h-3 mr-1.5" />
-                            )}
-                            {creatingBrief === `underserved_questions-${q.question}` ? 'Creating...' : 'Create Brief'}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* White Space Opportunities (formerly Blue Ocean) */}
-              {selectedAnalysis.gaps?.blue_ocean_opportunities?.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-green-500" />
-                    <h2 className="font-semibold">White Space</h2>
-                    <span className="text-xs text-muted-foreground">Unique angles no one is taking</span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3">
-                    {selectedAnalysis.gaps.blue_ocean_opportunities.map((opp, i) => (
-                      <div key={i} className="p-4 rounded-lg bg-gradient-to-r from-green-500/5 to-emerald-500/5 border border-green-500/20">
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            {/* Potential badge */}
-                            <Badge className={getDemandColor(opp.potential)} >
-                              {opp.potential} POTENTIAL
-                            </Badge>
-                            
-                            {/* Opportunity title */}
-                            <h3 className="font-medium text-base mt-2">{opp.opportunity}</h3>
-                            
-                            {/* Why it's differentiated */}
-                            <div className="mt-3 space-y-2">
-                              <p className="text-[10px] font-medium text-muted-foreground uppercase">What makes this unique:</p>
-                              <p className="text-sm text-muted-foreground">{opp.differentiation}</p>
-                            </div>
-                          </div>
-                          
-                          {/* Brief button */}
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="shrink-0 border-green-500/30 hover:bg-green-500/10"
-                            disabled={creatingBrief === `blue_ocean_opportunities-${opp.opportunity}`}
-                            onClick={() => createBriefFromGap('blue_ocean_opportunities', opp)}
-                          >
-                            {creatingBrief === `blue_ocean_opportunities-${opp.opportunity}` ? (
-                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
-                            ) : (
-                              <Sparkles className="w-3 h-3 mr-1.5" />
-                            )}
-                            {creatingBrief === `blue_ocean_opportunities-${opp.opportunity}` ? 'Creating...' : 'Create Brief'}
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Empty state */}
-              {(!selectedAnalysis.gaps?.high_demand_gaps?.length && 
-                !selectedAnalysis.gaps?.format_gaps?.length && 
-                !selectedAnalysis.gaps?.underserved_questions?.length && 
-                !selectedAnalysis.gaps?.blue_ocean_opportunities?.length) && (
-                <div className="text-center py-12 text-muted-foreground">
-                  <Target className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                  <p>No significant gaps found in this analysis.</p>
-                  <p className="text-sm mt-1">Try running a new analysis with more data.</p>
-                </div>
-              )}
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>
