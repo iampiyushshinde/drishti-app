@@ -237,42 +237,73 @@ export default function ReportInsights({ videos }) {
           </div>
         </div>
 
-        {/* Format Breakdown */}
-        <div className="p-4 rounded-lg bg-secondary/30 border">
-          <div className="flex items-center gap-2 mb-3">
-            <PieChartIcon className="w-3.5 h-3.5 text-muted-foreground" />
-            <p className="text-[10px] font-medium text-muted-foreground uppercase">Format Breakdown</p>
-          </div>
-          <div className="h-[140px] flex items-center">
-            <div className="w-1/2 h-full">
+        {/* Format Breakdown OR Duration Spread */}
+        {insights.isSingleFormat ? (
+          // Duration Spread for single-format reports
+          <div className="p-4 rounded-lg bg-secondary/30 border">
+            <div className="flex items-center gap-2 mb-3">
+              <BarChart3 className="w-3.5 h-3.5 text-muted-foreground" />
+              <p className="text-[10px] font-medium text-muted-foreground uppercase">Duration Spread</p>
+              <span className="text-[9px] text-muted-foreground">
+                ({insights.dominantFormat === 'short' ? 'Shorts' : insights.dominantFormat === 'mid' ? 'Mid-form' : 'Long-form'})
+              </span>
+            </div>
+            <div className="h-[140px]">
               <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={insights.formatData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={30}
-                    outerRadius={50}
-                    dataKey="value"
-                  >
-                    {insights.formatData.map((entry, i) => (
-                      <Cell key={i} fill={entry.color} />
-                    ))}
-                  </Pie>
+                <BarChart data={insights.durationSpread}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                  <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#888' }} />
+                  <YAxis tick={{ fontSize: 9, fill: '#888' }} />
                   <Tooltip content={<CustomTooltip />} />
-                </PieChart>
+                  <Bar 
+                    dataKey="count" 
+                    fill={insights.dominantFormat === 'short' ? COLORS.short : insights.dominantFormat === 'mid' ? COLORS.mid : COLORS.long} 
+                    radius={[4, 4, 0, 0]} 
+                    name="Videos" 
+                  />
+                </BarChart>
               </ResponsiveContainer>
             </div>
-            <div className="w-1/2 space-y-2">
-              {insights.formatData.map((f, i) => (
-                <div key={i} className="flex items-center gap-2 text-xs">
-                  <div className="w-3 h-3 rounded" style={{ backgroundColor: f.color }} />
-                  <span className="text-muted-foreground">{f.name}</span>
-                  <span className="font-medium ml-auto">{f.value}</span>
-                </div>
-              ))}
+          </div>
+        ) : (
+          // Format Breakdown for mixed-format reports
+          <div className="p-4 rounded-lg bg-secondary/30 border">
+            <div className="flex items-center gap-2 mb-3">
+              <PieChartIcon className="w-3.5 h-3.5 text-muted-foreground" />
+              <p className="text-[10px] font-medium text-muted-foreground uppercase">Format Breakdown</p>
+            </div>
+            <div className="h-[140px] flex items-center">
+              <div className="w-1/2 h-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={insights.formatData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={30}
+                      outerRadius={50}
+                      dataKey="value"
+                    >
+                      {insights.formatData.map((entry, i) => (
+                        <Cell key={i} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip content={<CustomTooltip />} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="w-1/2 space-y-2">
+                {insights.formatData.map((f, i) => (
+                  <div key={i} className="flex items-center gap-2 text-xs">
+                    <div className="w-3 h-3 rounded" style={{ backgroundColor: f.color }} />
+                    <span className="text-muted-foreground">{f.name}</span>
+                    <span className="font-medium ml-auto">{f.value}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
+        )}
         </div>
 
         {/* Velocity by Format */}
