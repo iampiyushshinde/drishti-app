@@ -3,38 +3,60 @@ import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Search, Loader2, Target, HelpCircle, Lightbulb, Layers, Clock, TrendingUp, ArrowRight, Sparkles, Compass } from "lucide-react";
+import { Search, Loader2, Target, HelpCircle, Lightbulb, Layers, Clock, TrendingUp, ArrowRight, Sparkles, Compass, Brain } from "lucide-react";
 
 export default function ContentGapsPage() {
   const [analyses, setAnalyses] = useState([]);
   const [selectedAnalysis, setSelectedAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
+  
+  // Signal Memory reports for selection
+  const [signalMemories, setSignalMemories] = useState([]);
+  const [selectedMemoryId, setSelectedMemoryId] = useState("");
 
   useEffect(() => {
-    fetchAnalyses();
+    fetchData();
   }, []);
 
-  const fetchAnalyses = async () => {
+  const fetchData = async () => {
     try {
-      const res = await axios.get(`${API}/content-gaps`);
-      setAnalyses(res.data);
-      if (res.data.length > 0) setSelectedAnalysis(res.data[0]);
+      const [gapsRes, memoriesRes] = await Promise.all([
+        axios.get(`${API}/content-gaps`),
+        axios.get(`${API}/signal-memory`)
+      ]);
+      setAnalyses(gapsRes.data);
+      setSignalMemories(memoriesRes.data);
+      if (gapsRes.data.length > 0) setSelectedAnalysis(gapsRes.data[0]);
+      if (memoriesRes.data.length > 0) setSelectedMemoryId(memoriesRes.data[0].id);
     } catch (e) {
-      console.error("Failed to fetch analyses");
+      console.error("Failed to fetch data");
     } finally {
       setLoading(false);
     }
   };
 
   const runAnalysis = async () => {
+    if (!selectedMemoryId) {
+      toast.error("Please select a Signal Memory report first");
+      return;
+    }
+    
     setAnalyzing(true);
     try {
-      const res = await axios.post(`${API}/analyze-content-gaps`, {});
+      const res = await axios.post(`${API}/analyze-content-gaps`, {
+        signal_memory_id: selectedMemoryId
+      });
       if (res.data.success) {
-        setAnalyses([res.data, ...analyses]);
-        setSelectedAnalysis(res.data);
+        const newAnalysis = {
+          ...res.data,
+          analysis_date: new Date().toISOString(),
+          signal_memory_label: res.data.signal_memory_label
+        };
+        setAnalyses([newAnalysis, ...analyses]);
+        setSelectedAnalysis(newAnalysis);
         toast.success("Gap analysis complete!");
       } else {
         toast.error(res.data.message || "Analysis failed");
