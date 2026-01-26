@@ -93,6 +93,7 @@ class SignalMemory(BaseModel):
     competitive_positioning: Dict[str, Any]
     summary: str
     raw_videos_count: int
+    top_videos: List[Dict[str, Any]] = []  # Top performing videos with thumbnails
 
 class CreativeBrief(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
