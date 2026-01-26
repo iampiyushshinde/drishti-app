@@ -175,6 +175,28 @@ export default function SignalMemoryPage() {
         </Button>
       </div>
 
+      {/* Trend Charts Section */}
+      {memories.length >= 2 && (
+        <div className="border rounded-lg overflow-hidden">
+          <button 
+            onClick={() => setShowTrends(!showTrends)}
+            className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              <span className="text-sm font-medium">Trend Analytics</span>
+              <Badge variant="secondary" className="text-[9px]">{memories.length} analyses</Badge>
+            </div>
+            <span className="text-xs text-muted-foreground">{showTrends ? 'Hide' : 'Show'}</span>
+          </button>
+          {showTrends && (
+            <div className="p-4 border-t">
+              <TrendCharts />
+            </div>
+          )}
+        </div>
+      )}
+
       {memories.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground">
           <p>No analyses yet. Run your first one above.</p>
@@ -204,10 +226,20 @@ export default function SignalMemoryPage() {
           {/* Main - Selected Report */}
           {selectedMemory && (
             <div className="col-span-9 space-y-6">
+              {/* Export Buttons */}
+              <div className="flex items-center justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={exportMarkdown}>
+                  <FileText className="w-3 h-3 mr-1" />MD
+                </Button>
+                <Button variant="outline" size="sm" onClick={exportCSV}>
+                  <Download className="w-3 h-3 mr-1" />CSV
+                </Button>
+              </div>
+
               {/* Top Videos */}
               {selectedMemory.top_videos?.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-3">TOP VIDEOS</p>
+                  <p className="text-xs font-medium text-muted-foreground mb-3">TOP VIDEOS <span className="text-[10px]">(click for deep dive)</span></p>
                   <div className="grid grid-cols-4 gap-3">
                     {selectedMemory.top_videos.slice(0, 8).map((v) => (
                       <a
