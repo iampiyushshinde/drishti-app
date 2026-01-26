@@ -226,15 +226,17 @@ The refactor ensures Content Gap Analysis is:
 
 ### P0 (Critical)
 - ✅ DONE - Content Gap Analysis
+- ✅ DONE - Content Gap Analysis Refactor (Signal Memory integration)
 
-### P1 (Important) - On Hold
-- Brand Profiles + Script Generation
-- Competitor Alerts (Manual "Check Updates")
+### P1 (Important)
+- Thumbnail Visual Analysis - Analyze thumbnail visuals with AI (original requirement)
+- Brand Profiles + Script Generation - On Hold
+- PDF Export - Libraries installed (jspdf, html2canvas), not implemented
 
 ### P2 (Nice to Have)
-- Thumbnail Visual Analysis
-- PDF Export
+- Competitor Alerts (Manual "Check Updates") - On Hold
 - Content Calendar View
+- Brief Templates
 
 ## Known Limitations
 - Content Gap Analysis requires comments to be available on videos
