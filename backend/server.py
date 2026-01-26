@@ -63,6 +63,8 @@ class AnalysisConfig(BaseModel):
     content_scope: str = "both"  # shorts, long_form, both
     time_window_days: int = 30
     max_videos_per_channel: int = 20
+    include_transcripts: bool = False
+    include_comments: bool = False
 
 class VideoData(BaseModel):
     video_id: str
