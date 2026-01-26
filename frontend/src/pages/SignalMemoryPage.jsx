@@ -61,19 +61,6 @@ export default function SignalMemoryPage() {
     }
   };
 
-  const fetchComparison = async (memoryId) => {
-    setLoadingComparison(true);
-    try {
-      const res = await axios.get(`${API}/signal-memory/compare/${memoryId}`);
-      setComparison(res.data);
-      setShowComparison(true);
-    } catch (e) {
-      toast.error("Failed to load comparison");
-    } finally {
-      setLoadingComparison(false);
-    }
-  };
-
   // Export functions
   const exportMarkdown = async () => {
     if (!selectedMemory) return;
