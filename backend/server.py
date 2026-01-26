@@ -142,8 +142,23 @@ def parse_duration(duration: str) -> int:
     seconds = int(match.group(3) or 0)
     return hours * 3600 + minutes * 60 + seconds
 
+def get_video_format(duration_seconds: int) -> str:
+    """
+    Categorize video by duration according to YouTube standards:
+    - Shorts: ≤ 3:00 (180 seconds)
+    - Short-Form: > 3:00 & < 10:00 (181-599 seconds)
+    - Long-Form: ≥ 10:00 (600+ seconds)
+    """
+    if duration_seconds <= 180:
+        return "short"
+    elif duration_seconds < 600:
+        return "short_form"
+    else:
+        return "long_form"
+
 def is_short(duration_seconds: int) -> bool:
-    return duration_seconds <= 60
+    """Legacy function - returns True for Shorts (≤3 min)"""
+    return duration_seconds <= 180
 
 async def get_llm_chat(session_id: str, system_message: str) -> LlmChat:
     api_key = os.environ.get('EMERGENT_LLM_KEY')
