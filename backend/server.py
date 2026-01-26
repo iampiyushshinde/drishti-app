@@ -263,6 +263,7 @@ async def fetch_channel_videos(youtube, channel_id: str, max_results: int = 20, 
                     'duration': video['contentDetails']['duration'],
                     'duration_seconds': duration_seconds,
                     'is_short': is_short(duration_seconds),
+                    'video_format': get_video_format(duration_seconds),
                     'channel_id': channel_id,
                     'channel_name': channel_name,
                     'channel_thumbnail': channel_thumbnail
