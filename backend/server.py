@@ -334,6 +334,12 @@ async def root():
     return {"message": "YouTube Competitive Research Agent API"}
 
 # --- Settings ---
+@api_router.get("/admin-mode")
+async def check_admin_mode():
+    """Check if admin mode is enabled"""
+    admin_mode = os.environ.get("ADMIN_MODE", "false").lower() == "true"
+    return {"admin_mode": admin_mode}
+
 @api_router.get("/settings")
 async def get_settings():
     settings = await db.settings.find_one({"type": "app_settings"}, {"_id": 0})
