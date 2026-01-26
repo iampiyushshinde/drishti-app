@@ -398,6 +398,337 @@ async def update_settings(settings: Settings):
     )
     return {"message": "Settings updated successfully"}
 
+# --- Competitor Alerts ---
+
+async def fetch_channel_videos_for_alert(youtube, channel_id: str, max_results: int = 20):
+    """Fetch recent videos from a channel for alert analysis"""
+    try:
+        # Get uploads playlist
+        channel_response = youtube.channels().list(
+            part="contentDetails",
+            id=channel_id
+        ).execute()
+        
+        if not channel_response.get("items"):
+            return []
+            
+        uploads_playlist = channel_response["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        
+        # Get recent videos
+        playlist_response = youtube.playlistItems().list(
+            part="snippet",
+            playlistId=uploads_playlist,
+            maxResults=max_results
+        ).execute()
+        
+        video_ids = [item["snippet"]["resourceId"]["videoId"] for item in playlist_response.get("items", [])]
+        
+        if not video_ids:
+            return []
+        
+        # Get video statistics
+        videos_response = youtube.videos().list(
+            part="statistics,contentDetails,snippet",
+            id=",".join(video_ids)
+        ).execute()
+        
+        videos = []
+        for item in videos_response.get("items", []):
+            duration_seconds = parse_duration(item["contentDetails"]["duration"])
+            published_at = datetime.fromisoformat(item["snippet"]["publishedAt"].replace('Z', '+00:00'))
+            hours_since_publish = max(1, (datetime.now(timezone.utc) - published_at).total_seconds() / 3600)
+            
+            view_count = int(item["statistics"].get("viewCount", 0))
+            comment_count = int(item["statistics"].get("commentCount", 0))
+            
+            videos.append({
+                "video_id": item["id"],
+                "title": item["snippet"]["title"],
+                "published_at": published_at,
+                "view_count": view_count,
+                "like_count": int(item["statistics"].get("likeCount", 0)),
+                "comment_count": comment_count,
+                "duration_seconds": duration_seconds,
+                "video_format": get_video_format(duration_seconds),
+                "velocity": view_count / hours_since_publish,  # views per hour
+                "engagement_ratio": comment_count / max(1, view_count) * 100,  # comments per 100 views
+                "hours_since_publish": hours_since_publish
+            })
+        
+        return videos
+    except Exception as e:
+        logger.error(f"Error fetching videos for channel {channel_id}: {e}")
+        return []
+
+async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: dict) -> List[Alert]:
+    """Detect alerts by comparing current state with previous snapshot"""
+    alerts = []
+    
+    if not current_videos:
+        return alerts
+    
+    channel_id = channel["channel_id"]
+    channel_name = channel.get("brand_name") or channel.get("channel_name")
+    
+    # Calculate current metrics
+    current_avg_views = sum(v["view_count"] for v in current_videos) / len(current_videos) if current_videos else 0
+    current_avg_velocity = sum(v["velocity"] for v in current_videos) / len(current_videos) if current_videos else 0
+    current_avg_engagement = sum(v["engagement_ratio"] for v in current_videos) / len(current_videos) if current_videos else 0
+    
+    # Format distribution
+    format_counts = {"shorts": 0, "short_form": 0, "long_form": 0}
+    for v in current_videos:
+        fmt = v.get("video_format", "long_form")
+        if fmt in format_counts:
+            format_counts[fmt] += 1
+    
+    # Get previous metrics (or use current as baseline)
+    prev_avg_views = previous_snapshot.get("avg_views", current_avg_views) if previous_snapshot else current_avg_views
+    prev_avg_velocity = previous_snapshot.get("avg_velocity", current_avg_velocity) if previous_snapshot else current_avg_velocity
+    prev_avg_engagement = previous_snapshot.get("avg_engagement_ratio", current_avg_engagement) if previous_snapshot else current_avg_engagement
+    prev_format_dist = previous_snapshot.get("format_distribution", format_counts) if previous_snapshot else format_counts
+    prev_video_count = previous_snapshot.get("video_count", len(current_videos)) if previous_snapshot else len(current_videos)
+    prev_posting_freq = previous_snapshot.get("posting_frequency", 0) if previous_snapshot else 0
+    prev_video_ids = set(v.get("video_id") for v in previous_snapshot.get("recent_videos", [])) if previous_snapshot else set()
+    
+    # 1. VIRAL SPIKE - Video getting 5x+ normal velocity
+    for video in current_videos[:5]:  # Check most recent 5
+        if prev_avg_velocity > 0 and video["velocity"] > prev_avg_velocity * 5:
+            alerts.append(Alert(
+                alert_type="viral_spike",
+                severity="high",
+                channel_id=channel_id,
+                channel_name=channel_name,
+                title=f"Viral spike detected",
+                description=f'"{video["title"][:50]}..." is getting {video["velocity"]:.0f} views/hour (5x their average)',
+                video_id=video["video_id"],
+                video_title=video["title"],
+                data={"velocity": video["velocity"], "avg_velocity": prev_avg_velocity, "multiplier": video["velocity"] / prev_avg_velocity}
+            ))
+    
+    # 2. BREAKOUT VIDEO - Video outperforming their avg by 3x+
+    for video in current_videos[:5]:
+        if prev_avg_views > 0 and video["view_count"] > prev_avg_views * 3 and video["hours_since_publish"] < 168:  # Within 1 week
+            alerts.append(Alert(
+                alert_type="breakout_video",
+                severity="high",
+                channel_id=channel_id,
+                channel_name=channel_name,
+                title=f"Breakout video performing 3x above average",
+                description=f'"{video["title"][:50]}..." has {video["view_count"]:,} views vs {prev_avg_views:,.0f} channel average',
+                video_id=video["video_id"],
+                video_title=video["title"],
+                data={"views": video["view_count"], "avg_views": prev_avg_views, "multiplier": video["view_count"] / prev_avg_views}
+            ))
+    
+    # 3. FORMAT SHIFT - Sudden change in format distribution
+    if previous_snapshot and prev_format_dist:
+        total_prev = sum(prev_format_dist.values()) or 1
+        total_curr = sum(format_counts.values()) or 1
+        
+        for fmt in ["shorts", "short_form", "long_form"]:
+            prev_pct = prev_format_dist.get(fmt, 0) / total_prev * 100
+            curr_pct = format_counts.get(fmt, 0) / total_curr * 100
+            
+            if curr_pct - prev_pct > 30:  # 30%+ shift
+                fmt_label = {"shorts": "Shorts", "short_form": "Mid-form", "long_form": "Long-form"}[fmt]
+                alerts.append(Alert(
+                    alert_type="format_shift",
+                    severity="medium",
+                    channel_id=channel_id,
+                    channel_name=channel_name,
+                    title=f"Format shift to {fmt_label}",
+                    description=f"{channel_name} shifted from {prev_pct:.0f}% to {curr_pct:.0f}% {fmt_label} content",
+                    data={"format": fmt, "prev_pct": prev_pct, "curr_pct": curr_pct}
+                ))
+    
+    # 4. RAMP UP - Posting frequency increased 50%+
+    # Calculate current posting frequency (videos per week based on last 10 videos)
+    if len(current_videos) >= 3:
+        dates = sorted([v["published_at"] for v in current_videos])
+        days_span = max(1, (dates[-1] - dates[0]).days)
+        current_freq = len(current_videos) / (days_span / 7)  # videos per week
+        
+        if prev_posting_freq > 0 and current_freq > prev_posting_freq * 1.5:
+            alerts.append(Alert(
+                alert_type="ramp_up",
+                severity="medium",
+                channel_id=channel_id,
+                channel_name=channel_name,
+                title=f"Posting ramp up detected",
+                description=f"{channel_name} increased from {prev_posting_freq:.1f} to {current_freq:.1f} videos/week (+{((current_freq/prev_posting_freq)-1)*100:.0f}%)",
+                data={"prev_freq": prev_posting_freq, "curr_freq": current_freq}
+            ))
+    
+    # 5. PERFORMANCE DIP - Last 5 videos underperforming
+    recent_5 = current_videos[:5]
+    if len(recent_5) >= 5 and prev_avg_views > 0:
+        recent_avg = sum(v["view_count"] for v in recent_5) / 5
+        if recent_avg < prev_avg_views * 0.5:  # Less than 50% of average
+            alerts.append(Alert(
+                alert_type="performance_dip",
+                severity="medium",
+                channel_id=channel_id,
+                channel_name=channel_name,
+                title=f"Performance dip - opportunity window",
+                description=f"{channel_name}'s last 5 videos averaging {recent_avg:,.0f} views vs {prev_avg_views:,.0f} usual ({(recent_avg/prev_avg_views)*100:.0f}%)",
+                data={"recent_avg": recent_avg, "historical_avg": prev_avg_views}
+            ))
+    
+    # 6. ENGAGEMENT ANOMALY - Comment/view ratio 3x higher than normal
+    for video in current_videos[:5]:
+        if prev_avg_engagement > 0 and video["engagement_ratio"] > prev_avg_engagement * 3:
+            alerts.append(Alert(
+                alert_type="engagement_anomaly",
+                severity="high",
+                channel_id=channel_id,
+                channel_name=channel_name,
+                title=f"High engagement - hot topic",
+                description=f'"{video["title"][:50]}..." has {video["engagement_ratio"]:.2f} comments/100 views (3x their normal)',
+                video_id=video["video_id"],
+                video_title=video["title"],
+                data={"engagement_ratio": video["engagement_ratio"], "avg_engagement": prev_avg_engagement, "comment_count": video["comment_count"]}
+            ))
+    
+    return alerts
+
+async def run_alert_check():
+    """Run alert check for all active channels"""
+    logger.info("Starting competitor alert check...")
+    
+    # Get API key
+    settings = await db.settings.find_one({"type": "app_settings"})
+    if not settings or not settings.get("youtube_api_key"):
+        logger.warning("No YouTube API key configured")
+        return {"error": "No API key"}
+    
+    youtube = get_youtube_service(settings["youtube_api_key"])
+    
+    # Get active channels
+    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+    if not channels:
+        logger.info("No active channels to monitor")
+        return {"message": "No channels"}
+    
+    all_alerts = []
+    
+    for channel in channels:
+        channel_id = channel["channel_id"]
+        
+        # Fetch current videos
+        current_videos = await fetch_channel_videos_for_alert(youtube, channel_id)
+        if not current_videos:
+            continue
+        
+        # Get previous snapshot
+        previous_snapshot = await db.channel_snapshots.find_one(
+            {"channel_id": channel_id},
+            {"_id": 0},
+            sort=[("snapshot_date", -1)]
+        )
+        
+        # Detect alerts
+        alerts = await detect_alerts(channel, current_videos, previous_snapshot)
+        
+        # Save alerts (avoid duplicates within 24h)
+        for alert in alerts:
+            # Check for recent similar alert
+            existing = await db.alerts.find_one({
+                "channel_id": alert.channel_id,
+                "alert_type": alert.alert_type,
+                "video_id": alert.video_id,
+                "created_at": {"$gte": datetime.now(timezone.utc) - timedelta(hours=24)}
+            })
+            
+            if not existing:
+                doc = alert.model_dump()
+                doc["created_at"] = doc["created_at"].isoformat()
+                await db.alerts.insert_one(doc)
+                all_alerts.append(alert)
+        
+        # Save new snapshot
+        format_counts = {"shorts": 0, "short_form": 0, "long_form": 0}
+        for v in current_videos:
+            fmt = v.get("video_format", "long_form")
+            if fmt in format_counts:
+                format_counts[fmt] += 1
+        
+        # Calculate posting frequency
+        dates = sorted([v["published_at"] for v in current_videos])
+        days_span = max(1, (dates[-1] - dates[0]).days) if len(dates) > 1 else 7
+        posting_freq = len(current_videos) / (days_span / 7)
+        
+        snapshot = ChannelSnapshot(
+            channel_id=channel_id,
+            channel_name=channel.get("brand_name") or channel.get("channel_name"),
+            video_count=len(current_videos),
+            avg_views=sum(v["view_count"] for v in current_videos) / len(current_videos) if current_videos else 0,
+            avg_velocity=sum(v["velocity"] for v in current_videos) / len(current_videos) if current_videos else 0,
+            avg_engagement_ratio=sum(v["engagement_ratio"] for v in current_videos) / len(current_videos) if current_videos else 0,
+            format_distribution=format_counts,
+            posting_frequency=posting_freq,
+            recent_videos=[{
+                "video_id": v["video_id"],
+                "title": v["title"],
+                "view_count": v["view_count"],
+                "published_at": v["published_at"].isoformat()
+            } for v in current_videos[:10]]
+        )
+        
+        snap_doc = snapshot.model_dump()
+        snap_doc["snapshot_date"] = snap_doc["snapshot_date"].isoformat()
+        await db.channel_snapshots.insert_one(snap_doc)
+    
+    logger.info(f"Alert check complete. Found {len(all_alerts)} new alerts.")
+    return {"alerts_found": len(all_alerts), "channels_checked": len(channels)}
+
+@api_router.get("/alerts")
+async def get_alerts(include_dismissed: bool = False):
+    """Get all alerts"""
+    query = {} if include_dismissed else {"is_dismissed": {"$ne": True}}
+    alerts = await db.alerts.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    # Parse dates and add metadata
+    for alert in alerts:
+        if isinstance(alert.get("created_at"), str):
+            alert["created_at"] = datetime.fromisoformat(alert["created_at"])
+        alert["type_info"] = ALERT_TYPES.get(alert.get("alert_type"), {})
+    
+    return alerts
+
+@api_router.get("/alerts/unread-count")
+async def get_unread_count():
+    """Get count of unread alerts"""
+    count = await db.alerts.count_documents({"is_read": False, "is_dismissed": {"$ne": True}})
+    return {"count": count}
+
+@api_router.post("/alerts/{alert_id}/read")
+async def mark_alert_read(alert_id: str):
+    """Mark alert as read"""
+    await db.alerts.update_one({"id": alert_id}, {"$set": {"is_read": True}})
+    return {"message": "Alert marked as read"}
+
+@api_router.post("/alerts/{alert_id}/dismiss")
+async def dismiss_alert(alert_id: str):
+    """Dismiss an alert"""
+    await db.alerts.update_one({"id": alert_id}, {"$set": {"is_dismissed": True, "is_read": True}})
+    return {"message": "Alert dismissed"}
+
+@api_router.post("/alerts/check-now")
+async def check_alerts_now(background_tasks: BackgroundTasks):
+    """Manually trigger alert check"""
+    background_tasks.add_task(run_alert_check)
+    return {"message": "Alert check started", "status": "running"}
+
+@api_router.get("/alerts/check-status")
+async def get_last_check():
+    """Get the last alert check timestamp"""
+    latest_snapshot = await db.channel_snapshots.find_one({}, {"_id": 0, "snapshot_date": 1}, sort=[("snapshot_date", -1)])
+    if latest_snapshot:
+        return {"last_check": latest_snapshot.get("snapshot_date")}
+    return {"last_check": None}
+
+
 async def get_youtube_api_key():
     settings = await db.settings.find_one({"type": "app_settings"})
     if not settings or not settings.get("youtube_api_key"):
