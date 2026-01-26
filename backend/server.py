@@ -700,53 +700,40 @@ async def generate_briefs(request: BriefGenerationRequest):
     
     chat = await get_llm_chat(
         session_id=f"brief-gen-{str(uuid.uuid4())[:8]}",
-        system_message="""You are an expert YouTube content strategist for fintech brands in India.
-        Generate creative briefs that are:
-        - Evidence-based (grounded in the provided intelligence)
-        - Differentiated (clearly better than competitor approaches)
-        - Actionable (ready to execute)
-        
-        Output ONLY a JSON array of briefs with this structure:
-        [
-            {
-                "topic": "Specific video topic",
-                "target_audience": "Who this is for",
-                "core_insight": "Evidence-backed insight driving this brief",
-                "hook_suggestion": "Specific title/thumbnail hook idea",
-                "format_type": "short" or "long",
-                "narrative_approach": "How to structure the content",
-                "tone": "Voice and style guidance",
-                "cta": "What viewer should do",
-                "success_metric": "How to measure success",
-                "why_now": "Why this should exist now",
-                "competitor_gap": "What competitors are doing wrong/missing"
-            }
-        ]"""
+        system_message="""You create YouTube video briefs. Be CONCISE and ACTIONABLE.
+
+Output JSON array:
+[
+    {
+        "topic": "Clear video topic (max 10 words)",
+        "target_audience": "Who watches this (max 8 words)",
+        "core_insight": "Why this works (1 sentence)",
+        "hook_suggestion": "Actual title idea",
+        "format_type": "short" or "long",
+        "narrative_approach": "Structure in 1-2 sentences",
+        "tone": "3-4 adjectives",
+        "cta": "What to do (1 sentence)",
+        "success_metric": "How to measure (1 sentence)",
+        "why_now": "Timing reason (1 sentence)",
+        "competitor_gap": "What's missing (1 sentence)"
+    }
+]"""
     )
     
-    format_instruction = ""
-    if request.format_preference == "shorts":
-        format_instruction = "Focus on SHORT-FORM content (under 60 seconds)."
-    elif request.format_preference == "long_form":
-        format_instruction = "Focus on LONG-FORM content (5-15 minutes)."
-    else:
-        format_instruction = "Include a mix of shorts and long-form briefs."
+    format_instruction = {"shorts": "Shorts only.", "long_form": "Long-form only.", "both": "Mix of formats."}[request.format_preference or "both"]
+    category_instruction = f"Category: {request.category_focus}." if request.category_focus else ""
     
-    category_instruction = f"Focus on this category: {request.category_focus}" if request.category_focus else ""
-    
-    prompt = f"""Based on this Signal Memory intelligence, generate {request.num_briefs} creative briefs.
+    prompt = f"""Create {request.num_briefs} video briefs based on this intelligence:
 
-SIGNAL MEMORY CONTEXT:
-{json.dumps(context, indent=2)}
+KEY INSIGHTS: {context.get('key_insights', [])}
+WHAT'S WORKING: {context.get('whats_working', [])}
+HOOKS TO USE: {context.get('hooks_to_use', [])}
+AUDIENCE WANTS: {context.get('audience_wants', [])}
+OPPORTUNITIES: {context.get('opportunities', [])}
 
-INSTRUCTIONS:
-- {format_instruction}
-- {category_instruction}
-- Each brief must clearly answer "Why should this exist now?"
-- Show how this brief improves on competitor approaches
-- Be specific with hook suggestions (actual title ideas, thumbnail concepts)
+{format_instruction} {category_instruction}
 
-Return ONLY a valid JSON array of {request.num_briefs} briefs."""
+Return ONLY valid JSON array."""
 
     try:
         response = await chat.send_message(UserMessage(text=prompt))
