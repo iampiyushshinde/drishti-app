@@ -294,7 +294,6 @@ DEFAULT_CHANNELS = [
     {"channel_id": "UCqW8jxh4tH1Z1sWPbkGWL4g", "channel_name": "Akshat Shrivastava", "brand_name": "Akshat Shrivastava"},
     {"channel_id": "UCLqZfnpWBVBmjfH-kVVYKFw", "channel_name": "Pranjal Kamra", "brand_name": "Pranjal Kamra"},
 ]
-]
 
 # ============ API ENDPOINTS ============
 
