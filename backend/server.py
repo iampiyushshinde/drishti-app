@@ -285,14 +285,15 @@ async def fetch_video_comments(youtube, video_id: str, max_results: int = 50) ->
 # ============ DEFAULT CHANNELS ============
 
 DEFAULT_CHANNELS = [
-    {"channel_id": "UCqW8jxh4tH1Z1sWPbkGWL4g", "channel_name": "Groww", "brand_name": "Groww"},
-    {"channel_id": "UCRe4GHQP5M1wVCXf2S4u-mQ", "channel_name": "Zerodha", "brand_name": "Zerodha"},
-    {"channel_id": "UCWhtDzHPLJzKh2u6qLgY6fg", "channel_name": "Varsity by Zerodha", "brand_name": "Zerodha"},
-    {"channel_id": "UCx2aeGd2tT3pP4Ax3HHSpPw", "channel_name": "Paytm", "brand_name": "Paytm"},
-    {"channel_id": "UCsOHb7i7sgZvj8yYw0vvXxQ", "channel_name": "CRED", "brand_name": "CRED"},
-    {"channel_id": "UC4xSvlVwChTbpAKhpFfXPsA", "channel_name": "Navi", "brand_name": "Navi"},
-    {"channel_id": "UCZoZlHAYAnmQFtEsqU5lLfg", "channel_name": "Upstox", "brand_name": "Upstox"},
-    {"channel_id": "UCy4MNxKFCq4bY8EAFwbXfcA", "channel_name": "Bajaj Finserv", "brand_name": "Bajaj Finserv"},
+    {"channel_id": "UCw5TLrz3qADabwezTEcOmgQ", "channel_name": "Groww", "brand_name": "Groww"},
+    {"channel_id": "UCQXwgooTlP6tk2a-u6vgyUA", "channel_name": "Varsity by Zerodha", "brand_name": "Zerodha"},
+    {"channel_id": "UCH5_cQC4qanr_kLR4MLdp_w", "channel_name": "Paytm", "brand_name": "Paytm"},
+    {"channel_id": "UCFx1nseXKTc1Culiu3neeSQ", "channel_name": "CRED", "brand_name": "CRED"},
+    {"channel_id": "UCDYnF9s3Svmzg8TnJDPwbgw", "channel_name": "Upstox", "brand_name": "Upstox"},
+    {"channel_id": "UCKDbW_oeKFiE9Oyqkh5Sa3A", "channel_name": "Bajaj Finserv", "brand_name": "Bajaj Finserv"},
+    {"channel_id": "UCqW8jxh4tH1Z1sWPbkGWL4g", "channel_name": "Akshat Shrivastava", "brand_name": "Akshat Shrivastava"},
+    {"channel_id": "UCLqZfnpWBVBmjfH-kVVYKFw", "channel_name": "Pranjal Kamra", "brand_name": "Pranjal Kamra"},
+]
 ]
 
 # ============ API ENDPOINTS ============
