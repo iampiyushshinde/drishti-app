@@ -1,15 +1,19 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, BackgroundTasks
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field
+from typing import List, Optional, Dict, Any
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+from emergentintegrations.llm.chat import LlmChat, UserMessage
+import asyncio
+import json
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,52 +23,631 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
+# Create the main app
 app = FastAPI()
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# YouTube API config
+YOUTUBE_API_SERVICE_NAME = "youtube"
+YOUTUBE_API_VERSION = "v3"
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# ============ MODELS ============
+
+class Channel(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    channel_id: str
+    channel_name: str
+    brand_name: str
+    thumbnail_url: Optional[str] = None
+    subscriber_count: Optional[int] = None
+    video_count: Optional[int] = None
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class ChannelCreate(BaseModel):
+    channel_id: str
+    channel_name: str
+    brand_name: str
+    thumbnail_url: Optional[str] = None
 
-# Add your routes to the router instead of directly to app
+class AnalysisConfig(BaseModel):
+    content_scope: str = "both"  # shorts, long_form, both
+    time_window_days: int = 30
+    max_videos_per_channel: int = 20
+
+class VideoData(BaseModel):
+    video_id: str
+    title: str
+    description: str
+    thumbnail_url: str
+    published_at: str
+    view_count: int
+    like_count: int
+    comment_count: int
+    duration: str
+    is_short: bool
+    channel_id: str
+    channel_name: str
+
+class SignalMemory(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    period_start: datetime
+    period_end: datetime
+    analysis_date: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    channels_analyzed: List[str]
+    config: Dict[str, Any]
+    performance_patterns: Dict[str, Any]
+    hook_evolution: Dict[str, Any]
+    audience_signals: Dict[str, Any]
+    competitive_positioning: Dict[str, Any]
+    summary: str
+    raw_videos_count: int
+
+class CreativeBrief(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    topic: str
+    target_audience: str
+    core_insight: str
+    hook_suggestion: str
+    format_type: str  # short, long
+    narrative_approach: str
+    tone: str
+    cta: str
+    success_metric: str
+    why_now: str
+    competitor_gap: str
+    based_on_signal_memory_id: Optional[str] = None
+
+class BriefGenerationRequest(BaseModel):
+    category_focus: Optional[str] = None
+    num_briefs: int = 3
+    format_preference: Optional[str] = None  # shorts, long_form, both
+
+class Settings(BaseModel):
+    youtube_api_key: Optional[str] = None
+
+# ============ HELPER FUNCTIONS ============
+
+def get_youtube_service(api_key: str):
+    return build(
+        YOUTUBE_API_SERVICE_NAME,
+        YOUTUBE_API_VERSION,
+        developerKey=api_key,
+        cache_discovery=False
+    )
+
+def parse_duration(duration: str) -> int:
+    """Parse ISO 8601 duration to seconds"""
+    import re
+    match = re.match(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', duration)
+    if not match:
+        return 0
+    hours = int(match.group(1) or 0)
+    minutes = int(match.group(2) or 0)
+    seconds = int(match.group(3) or 0)
+    return hours * 3600 + minutes * 60 + seconds
+
+def is_short(duration_seconds: int) -> bool:
+    return duration_seconds <= 60
+
+async def get_llm_chat(session_id: str, system_message: str) -> LlmChat:
+    api_key = os.environ.get('EMERGENT_LLM_KEY')
+    if not api_key:
+        raise HTTPException(status_code=500, detail="EMERGENT_LLM_KEY not configured")
+    
+    chat = LlmChat(
+        api_key=api_key,
+        session_id=session_id,
+        system_message=system_message
+    )
+    chat.with_model("openai", "gpt-5.2")
+    return chat
+
+async def fetch_channel_videos(youtube, channel_id: str, max_results: int = 20, published_after: str = None) -> List[dict]:
+    """Fetch recent videos from a channel"""
+    try:
+        # Get uploads playlist
+        channel_response = youtube.channels().list(
+            part="contentDetails,snippet,statistics",
+            id=channel_id
+        ).execute()
+        
+        if not channel_response.get('items'):
+            return []
+        
+        channel_info = channel_response['items'][0]
+        uploads_playlist = channel_info['contentDetails']['relatedPlaylists']['uploads']
+        channel_name = channel_info['snippet']['title']
+        
+        # Get videos from uploads playlist
+        playlist_response = youtube.playlistItems().list(
+            part="snippet,contentDetails",
+            playlistId=uploads_playlist,
+            maxResults=max_results
+        ).execute()
+        
+        video_ids = [item['contentDetails']['videoId'] for item in playlist_response.get('items', [])]
+        
+        if not video_ids:
+            return []
+        
+        # Get video details
+        videos_response = youtube.videos().list(
+            part="snippet,statistics,contentDetails",
+            id=','.join(video_ids)
+        ).execute()
+        
+        videos = []
+        for video in videos_response.get('items', []):
+            duration_seconds = parse_duration(video['contentDetails']['duration'])
+            
+            # Filter by published date if specified
+            published_at = video['snippet']['publishedAt']
+            if published_after:
+                pub_date = datetime.fromisoformat(published_at.replace('Z', '+00:00'))
+                after_date = datetime.fromisoformat(published_after.replace('Z', '+00:00'))
+                if pub_date < after_date:
+                    continue
+            
+            videos.append({
+                'video_id': video['id'],
+                'title': video['snippet']['title'],
+                'description': video['snippet'].get('description', '')[:500],
+                'thumbnail_url': video['snippet']['thumbnails'].get('high', {}).get('url', ''),
+                'published_at': published_at,
+                'view_count': int(video['statistics'].get('viewCount', 0)),
+                'like_count': int(video['statistics'].get('likeCount', 0)),
+                'comment_count': int(video['statistics'].get('commentCount', 0)),
+                'duration': video['contentDetails']['duration'],
+                'duration_seconds': duration_seconds,
+                'is_short': is_short(duration_seconds),
+                'channel_id': channel_id,
+                'channel_name': channel_name
+            })
+        
+        return videos
+    except HttpError as e:
+        logger.error(f"YouTube API error for channel {channel_id}: {e}")
+        return []
+
+# ============ DEFAULT CHANNELS ============
+
+DEFAULT_CHANNELS = [
+    {"channel_id": "UCqW8jxh4tH1Z1sWPbkGWL4g", "channel_name": "Groww", "brand_name": "Groww"},
+    {"channel_id": "UCRe4GHQP5M1wVCXf2S4u-mQ", "channel_name": "Zerodha", "brand_name": "Zerodha"},
+    {"channel_id": "UCWhtDzHPLJzKh2u6qLgY6fg", "channel_name": "Varsity by Zerodha", "brand_name": "Zerodha"},
+    {"channel_id": "UCx2aeGd2tT3pP4Ax3HHSpPw", "channel_name": "Paytm", "brand_name": "Paytm"},
+    {"channel_id": "UCsOHb7i7sgZvj8yYw0vvXxQ", "channel_name": "CRED", "brand_name": "CRED"},
+    {"channel_id": "UC4xSvlVwChTbpAKhpFfXPsA", "channel_name": "Navi", "brand_name": "Navi"},
+    {"channel_id": "UCZoZlHAYAnmQFtEsqU5lLfg", "channel_name": "Upstox", "brand_name": "Upstox"},
+    {"channel_id": "UCy4MNxKFCq4bY8EAFwbXfcA", "channel_name": "Bajaj Finserv", "brand_name": "Bajaj Finserv"},
+]
+
+# ============ API ENDPOINTS ============
+
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "YouTube Competitive Research Agent API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+# --- Settings ---
+@api_router.get("/settings")
+async def get_settings():
+    settings = await db.settings.find_one({"type": "app_settings"}, {"_id": 0})
+    if not settings:
+        return {"youtube_api_key": None, "has_key": False}
+    return {
+        "youtube_api_key": "***" + settings.get("youtube_api_key", "")[-4:] if settings.get("youtube_api_key") else None,
+        "has_key": bool(settings.get("youtube_api_key"))
+    }
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/settings")
+async def update_settings(settings: Settings):
+    await db.settings.update_one(
+        {"type": "app_settings"},
+        {"$set": {"youtube_api_key": settings.youtube_api_key, "type": "app_settings"}},
+        upsert=True
+    )
+    return {"message": "Settings updated successfully"}
+
+async def get_youtube_api_key():
+    settings = await db.settings.find_one({"type": "app_settings"})
+    if not settings or not settings.get("youtube_api_key"):
+        raise HTTPException(status_code=400, detail="YouTube API key not configured. Please add it in Settings.")
+    return settings["youtube_api_key"]
+
+# --- Channels ---
+@api_router.get("/channels", response_model=List[Channel])
+async def get_channels():
+    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    # If no channels, seed with defaults
+    if not channels:
+        for ch in DEFAULT_CHANNELS:
+            channel = Channel(**ch)
+            doc = channel.model_dump()
+            doc['created_at'] = doc['created_at'].isoformat()
+            await db.channels.insert_one(doc)
+        channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
     
-    return status_checks
+    # Parse dates
+    for ch in channels:
+        if isinstance(ch.get('created_at'), str):
+            ch['created_at'] = datetime.fromisoformat(ch['created_at'])
+    
+    return channels
+
+@api_router.post("/channels", response_model=Channel)
+async def add_channel(channel_data: ChannelCreate):
+    # Check if channel already exists
+    existing = await db.channels.find_one({"channel_id": channel_data.channel_id})
+    if existing:
+        raise HTTPException(status_code=400, detail="Channel already exists")
+    
+    channel = Channel(**channel_data.model_dump())
+    doc = channel.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.channels.insert_one(doc)
+    return channel
+
+@api_router.delete("/channels/{channel_id}")
+async def remove_channel(channel_id: str):
+    result = await db.channels.update_one(
+        {"channel_id": channel_id},
+        {"$set": {"is_active": False}}
+    )
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Channel not found")
+    return {"message": "Channel removed"}
+
+@api_router.post("/channels/refresh")
+async def refresh_channel_stats():
+    """Refresh channel statistics from YouTube"""
+    api_key = await get_youtube_api_key()
+    youtube = get_youtube_service(api_key)
+    
+    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+    updated = 0
+    
+    for ch in channels:
+        try:
+            response = youtube.channels().list(
+                part="statistics,snippet",
+                id=ch['channel_id']
+            ).execute()
+            
+            if response.get('items'):
+                item = response['items'][0]
+                stats = item['statistics']
+                snippet = item['snippet']
+                
+                await db.channels.update_one(
+                    {"channel_id": ch['channel_id']},
+                    {"$set": {
+                        "subscriber_count": int(stats.get('subscriberCount', 0)),
+                        "video_count": int(stats.get('videoCount', 0)),
+                        "thumbnail_url": snippet['thumbnails'].get('default', {}).get('url'),
+                        "channel_name": snippet['title']
+                    }}
+                )
+                updated += 1
+        except HttpError as e:
+            logger.error(f"Error refreshing channel {ch['channel_id']}: {e}")
+    
+    return {"message": f"Refreshed {updated} channels"}
+
+# --- Signal Memory ---
+@api_router.get("/signal-memory", response_model=List[SignalMemory])
+async def get_signal_memories():
+    memories = await db.signal_memory.find({}, {"_id": 0}).sort("analysis_date", -1).to_list(50)
+    for m in memories:
+        for date_field in ['period_start', 'period_end', 'analysis_date']:
+            if isinstance(m.get(date_field), str):
+                m[date_field] = datetime.fromisoformat(m[date_field])
+    return memories
+
+@api_router.get("/signal-memory/{memory_id}")
+async def get_signal_memory(memory_id: str):
+    memory = await db.signal_memory.find_one({"id": memory_id}, {"_id": 0})
+    if not memory:
+        raise HTTPException(status_code=404, detail="Signal Memory not found")
+    for date_field in ['period_start', 'period_end', 'analysis_date']:
+        if isinstance(memory.get(date_field), str):
+            memory[date_field] = datetime.fromisoformat(memory[date_field])
+    return memory
+
+@api_router.post("/signal-memory/analyze")
+async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: BackgroundTasks):
+    """Run Signal Memory analysis for the specified time window"""
+    api_key = await get_youtube_api_key()
+    youtube = get_youtube_service(api_key)
+    
+    # Get active channels
+    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+    if not channels:
+        raise HTTPException(status_code=400, detail="No channels configured")
+    
+    # Calculate time window
+    period_end = datetime.now(timezone.utc)
+    period_start = period_end - timedelta(days=config.time_window_days)
+    published_after = period_start.isoformat()
+    
+    # Fetch videos from all channels
+    all_videos = []
+    for ch in channels:
+        videos = await fetch_channel_videos(
+            youtube, 
+            ch['channel_id'], 
+            max_results=config.max_videos_per_channel,
+            published_after=published_after
+        )
+        
+        # Filter by content scope
+        if config.content_scope == "shorts":
+            videos = [v for v in videos if v['is_short']]
+        elif config.content_scope == "long_form":
+            videos = [v for v in videos if not v['is_short']]
+        
+        all_videos.extend(videos)
+    
+    if not all_videos:
+        raise HTTPException(status_code=400, detail="No videos found in the specified time window")
+    
+    # Prepare video data for AI analysis
+    video_summaries = []
+    for v in all_videos[:50]:  # Limit for AI context
+        video_summaries.append({
+            "channel": v['channel_name'],
+            "title": v['title'],
+            "views": v['view_count'],
+            "likes": v['like_count'],
+            "comments": v['comment_count'],
+            "is_short": v['is_short'],
+            "published": v['published_at'][:10]
+        })
+    
+    # Run AI analysis
+    chat = await get_llm_chat(
+        session_id=f"signal-memory-{str(uuid.uuid4())[:8]}",
+        system_message="""You are an expert YouTube content analyst specializing in fintech content in India. 
+        Analyze competitor video data and provide strategic intelligence. Be specific and evidence-based.
+        Output your analysis in JSON format with the following structure:
+        {
+            "performance_patterns": {
+                "formats_gaining_momentum": [],
+                "formats_losing_traction": [],
+                "shorts_vs_longform_effectiveness": "",
+                "top_performing_themes": []
+            },
+            "hook_evolution": {
+                "dominant_hook_types": [],
+                "emerging_hook_styles": [],
+                "fatigued_hooks": []
+            },
+            "audience_signals": {
+                "common_questions": [],
+                "trust_gaps": [],
+                "emotional_triggers": []
+            },
+            "competitive_positioning": {
+                "leaders": [],
+                "rising_players": [],
+                "stagnating_channels": []
+            },
+            "summary": "2-3 paragraph executive summary of key findings and opportunities"
+        }"""
+    )
+    
+    analysis_prompt = f"""Analyze this YouTube video data from Indian fintech channels over the last {config.time_window_days} days.
+
+VIDEO DATA:
+{json.dumps(video_summaries, indent=2)}
+
+CHANNELS ANALYZED: {', '.join([ch['brand_name'] for ch in channels])}
+
+Provide a comprehensive Signal Memory analysis identifying:
+1. Performance patterns - what formats/topics are working
+2. Hook evolution - title/thumbnail strategies being used
+3. Audience signals - what viewers are responding to
+4. Competitive positioning - who's winning and why
+
+Be specific with examples from the data. Return ONLY valid JSON."""
+
+    try:
+        response = await chat.send_message(UserMessage(text=analysis_prompt))
+        
+        # Parse JSON response
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        
+        analysis = json.loads(response_text)
+    except json.JSONDecodeError:
+        # If JSON parsing fails, create structured response from text
+        analysis = {
+            "performance_patterns": {"raw_analysis": response},
+            "hook_evolution": {},
+            "audience_signals": {},
+            "competitive_positioning": {},
+            "summary": response[:1000] if isinstance(response, str) else "Analysis completed"
+        }
+    except Exception as e:
+        logger.error(f"AI analysis error: {e}")
+        raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
+    
+    # Create Signal Memory record
+    signal_memory = SignalMemory(
+        period_start=period_start,
+        period_end=period_end,
+        channels_analyzed=[ch['brand_name'] for ch in channels],
+        config=config.model_dump(),
+        performance_patterns=analysis.get('performance_patterns', {}),
+        hook_evolution=analysis.get('hook_evolution', {}),
+        audience_signals=analysis.get('audience_signals', {}),
+        competitive_positioning=analysis.get('competitive_positioning', {}),
+        summary=analysis.get('summary', ''),
+        raw_videos_count=len(all_videos)
+    )
+    
+    # Save to database
+    doc = signal_memory.model_dump()
+    for date_field in ['period_start', 'period_end', 'analysis_date']:
+        doc[date_field] = doc[date_field].isoformat()
+    await db.signal_memory.insert_one(doc)
+    
+    return signal_memory
+
+# --- Creative Briefs ---
+@api_router.get("/briefs", response_model=List[CreativeBrief])
+async def get_briefs():
+    briefs = await db.briefs.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+    for b in briefs:
+        if isinstance(b.get('created_at'), str):
+            b['created_at'] = datetime.fromisoformat(b['created_at'])
+    return briefs
+
+@api_router.get("/briefs/{brief_id}")
+async def get_brief(brief_id: str):
+    brief = await db.briefs.find_one({"id": brief_id}, {"_id": 0})
+    if not brief:
+        raise HTTPException(status_code=404, detail="Brief not found")
+    if isinstance(brief.get('created_at'), str):
+        brief['created_at'] = datetime.fromisoformat(brief['created_at'])
+    return brief
+
+@api_router.post("/briefs/generate", response_model=List[CreativeBrief])
+async def generate_briefs(request: BriefGenerationRequest):
+    """Generate creative briefs based on Signal Memory intelligence"""
+    
+    # Get latest signal memory
+    latest_memory = await db.signal_memory.find_one(
+        {}, 
+        {"_id": 0},
+        sort=[("analysis_date", -1)]
+    )
+    
+    if not latest_memory:
+        raise HTTPException(status_code=400, detail="No Signal Memory available. Please run Signal Memory analysis first.")
+    
+    # Prepare context for brief generation
+    context = {
+        "performance_patterns": latest_memory.get('performance_patterns', {}),
+        "hook_evolution": latest_memory.get('hook_evolution', {}),
+        "audience_signals": latest_memory.get('audience_signals', {}),
+        "competitive_positioning": latest_memory.get('competitive_positioning', {}),
+        "summary": latest_memory.get('summary', '')
+    }
+    
+    chat = await get_llm_chat(
+        session_id=f"brief-gen-{str(uuid.uuid4())[:8]}",
+        system_message="""You are an expert YouTube content strategist for fintech brands in India.
+        Generate creative briefs that are:
+        - Evidence-based (grounded in the provided intelligence)
+        - Differentiated (clearly better than competitor approaches)
+        - Actionable (ready to execute)
+        
+        Output ONLY a JSON array of briefs with this structure:
+        [
+            {
+                "topic": "Specific video topic",
+                "target_audience": "Who this is for",
+                "core_insight": "Evidence-backed insight driving this brief",
+                "hook_suggestion": "Specific title/thumbnail hook idea",
+                "format_type": "short" or "long",
+                "narrative_approach": "How to structure the content",
+                "tone": "Voice and style guidance",
+                "cta": "What viewer should do",
+                "success_metric": "How to measure success",
+                "why_now": "Why this should exist now",
+                "competitor_gap": "What competitors are doing wrong/missing"
+            }
+        ]"""
+    )
+    
+    format_instruction = ""
+    if request.format_preference == "shorts":
+        format_instruction = "Focus on SHORT-FORM content (under 60 seconds)."
+    elif request.format_preference == "long_form":
+        format_instruction = "Focus on LONG-FORM content (5-15 minutes)."
+    else:
+        format_instruction = "Include a mix of shorts and long-form briefs."
+    
+    category_instruction = f"Focus on this category: {request.category_focus}" if request.category_focus else ""
+    
+    prompt = f"""Based on this Signal Memory intelligence, generate {request.num_briefs} creative briefs.
+
+SIGNAL MEMORY CONTEXT:
+{json.dumps(context, indent=2)}
+
+INSTRUCTIONS:
+- {format_instruction}
+- {category_instruction}
+- Each brief must clearly answer "Why should this exist now?"
+- Show how this brief improves on competitor approaches
+- Be specific with hook suggestions (actual title ideas, thumbnail concepts)
+
+Return ONLY a valid JSON array of {request.num_briefs} briefs."""
+
+    try:
+        response = await chat.send_message(UserMessage(text=prompt))
+        
+        # Parse JSON response
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        
+        briefs_data = json.loads(response_text)
+    except json.JSONDecodeError as e:
+        logger.error(f"JSON parse error: {e}, Response: {response[:500]}")
+        raise HTTPException(status_code=500, detail="Failed to parse AI response")
+    except Exception as e:
+        logger.error(f"Brief generation error: {e}")
+        raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)}")
+    
+    # Create and save briefs
+    created_briefs = []
+    for brief_data in briefs_data:
+        brief = CreativeBrief(
+            topic=brief_data.get('topic', 'Untitled'),
+            target_audience=brief_data.get('target_audience', ''),
+            core_insight=brief_data.get('core_insight', ''),
+            hook_suggestion=brief_data.get('hook_suggestion', ''),
+            format_type=brief_data.get('format_type', 'long'),
+            narrative_approach=brief_data.get('narrative_approach', ''),
+            tone=brief_data.get('tone', ''),
+            cta=brief_data.get('cta', ''),
+            success_metric=brief_data.get('success_metric', ''),
+            why_now=brief_data.get('why_now', ''),
+            competitor_gap=brief_data.get('competitor_gap', ''),
+            based_on_signal_memory_id=latest_memory.get('id')
+        )
+        
+        doc = brief.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        await db.briefs.insert_one(doc)
+        created_briefs.append(brief)
+    
+    return created_briefs
+
+@api_router.delete("/briefs/{brief_id}")
+async def delete_brief(brief_id: str):
+    result = await db.briefs.delete_one({"id": brief_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Brief not found")
+    return {"message": "Brief deleted"}
 
 # Include the router in the main app
 app.include_router(api_router)
@@ -76,13 +659,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
