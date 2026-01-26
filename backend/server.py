@@ -500,11 +500,14 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
     
     # Prepare video data for AI analysis
     video_summaries = []
-    transcript_data = []
-    comment_data = []
+    transcript_summaries = []
+    comment_clusters = []
+    
+    # Sort by views for prioritization
+    sorted_videos = sorted(all_videos, key=lambda x: x['view_count'], reverse=True)
     
     for v in all_videos[:50]:  # Limit for AI context
-        video_summary = {
+        video_summaries.append({
             "channel": v['channel_name'],
             "title": v['title'],
             "views": v['view_count'],
@@ -512,93 +515,83 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
             "comments": v['comment_count'],
             "is_short": v['is_short'],
             "published": v['published_at'][:10]
-        }
-        video_summaries.append(video_summary)
-        
-        # Fetch transcripts if enabled (limit to top 10 videos by views)
-        if config.include_transcripts and v in sorted(all_videos, key=lambda x: x['view_count'], reverse=True)[:10]:
+        })
+    
+    # Use Gemini Flash for transcript summarization (fast)
+    if config.include_transcripts:
+        for v in sorted_videos[:8]:
             transcript = await fetch_video_transcript(v['video_id'])
             if transcript:
-                transcript_data.append({
-                    "title": v['title'],
-                    "channel": v['channel_name'],
-                    "transcript_excerpt": transcript[:1500]
-                })
+                try:
+                    gemini = await get_gemini_chat(
+                        session_id=f"transcript-{v['video_id'][:8]}",
+                        system_message="Summarize video transcripts in 2-3 bullet points. Focus on main topics and key takeaways."
+                    )
+                    summary = await gemini.send_message(UserMessage(text=f"Summarize this transcript from '{v['title']}':\n\n{transcript[:2000]}"))
+                    transcript_summaries.append({"title": v['title'], "summary": summary[:300]})
+                except Exception as e:
+                    logger.warning(f"Transcript summary failed: {e}")
+    
+    # Use Gemini Flash for comment clustering (fast)
+    if config.include_comments:
+        all_comments = []
+        for v in sorted_videos[:8]:
+            comments = await fetch_video_comments(youtube, v['video_id'], max_results=20)
+            all_comments.extend(comments[:10])
         
-        # Fetch comments if enabled (limit to top 10 videos by views)
-        if config.include_comments and v in sorted(all_videos, key=lambda x: x['view_count'], reverse=True)[:10]:
-            comments = await fetch_video_comments(youtube, v['video_id'], max_results=30)
-            if comments:
-                comment_data.append({
-                    "title": v['title'],
-                    "channel": v['channel_name'],
-                    "sample_comments": comments[:15]
-                })
+        if all_comments:
+            try:
+                gemini = await get_gemini_chat(
+                    session_id=f"comments-{str(uuid.uuid4())[:8]}",
+                    system_message="Cluster YouTube comments into 3-5 themes. Output as simple bullet points."
+                )
+                clusters = await gemini.send_message(UserMessage(text=f"Cluster these comments into themes:\n\n{chr(10).join(all_comments[:50])}"))
+                comment_clusters = [clusters]
+            except Exception as e:
+                logger.warning(f"Comment clustering failed: {e}")
     
-    # Build enhanced context for AI
-    additional_context = ""
-    if transcript_data:
-        additional_context += f"\n\nTRANSCRIPT EXCERPTS (from top performing videos):\n{json.dumps(transcript_data, indent=2)}"
-    if comment_data:
-        additional_context += f"\n\nAUDIENCE COMMENTS (from top performing videos):\n{json.dumps(comment_data, indent=2)}"
+    # Build context
+    extra_context = ""
+    if transcript_summaries:
+        extra_context += f"\n\nTRANSCRIPT INSIGHTS:\n" + "\n".join([f"• {t['title']}: {t['summary']}" for t in transcript_summaries])
+    if comment_clusters:
+        extra_context += f"\n\nAUDIENCE THEMES FROM COMMENTS:\n{comment_clusters[0]}"
     
-    # Run AI analysis
+    # Use GPT-5.2 for main synthesis
     chat = await get_llm_chat(
         session_id=f"signal-memory-{str(uuid.uuid4())[:8]}",
-        system_message="""You are an expert YouTube content analyst specializing in fintech content in India. 
-        Analyze competitor video data and provide strategic intelligence. Be specific and evidence-based.
-        
-        IMPORTANT: For each insight, provide a clear, actionable statement. Avoid nested JSON objects in arrays.
-        Use simple string arrays where possible. For complex insights, use this format:
-        {"insight": "main point", "evidence": "supporting data", "action": "what to do"}
-        
-        Output your analysis in JSON format with the following structure:
-        {
-            "performance_patterns": {
-                "formats_gaining_momentum": ["format 1 - why it works", "format 2 - why it works"],
-                "formats_losing_traction": ["format 1 - why declining"],
-                "shorts_vs_longform_effectiveness": "clear comparison statement",
-                "top_performing_themes": ["theme 1 with example", "theme 2 with example"]
-            },
-            "hook_evolution": {
-                "dominant_hook_types": ["hook type 1 - example titles", "hook type 2 - example titles"],
-                "emerging_hook_styles": ["emerging style 1", "emerging style 2"],
-                "fatigued_hooks": ["overused hook 1", "overused hook 2"]
-            },
-            "audience_signals": {
-                "common_questions": ["question cluster 1", "question cluster 2"],
-                "trust_gaps": ["gap 1 - what's missing", "gap 2 - what's missing"],
-                "emotional_triggers": ["trigger 1 - how it works", "trigger 2 - how it works"]
-            },
-            "competitive_positioning": {
-                "leaders": ["Channel Name - why winning"],
-                "rising_players": ["Channel Name - momentum signals"],
-                "stagnating_channels": ["Channel Name - issues"]
-            },
-            "summary": "2-3 paragraph executive summary of key findings and opportunities. Write in clear prose, not bullet points."
-        }"""
+        system_message="""You are a YouTube content strategist. Analyze competitor data and provide ACTIONABLE insights.
+
+RULES:
+- Use SHORT bullet points (max 15 words each)
+- Be SPECIFIC (cite actual video titles, view counts)
+- Focus on WHAT TO DO, not just observations
+- No jargon, no fluff
+
+Output JSON:
+{
+    "key_insights": ["insight 1", "insight 2", "insight 3", "insight 4", "insight 5"],
+    "whats_working": ["format/theme 1", "format/theme 2", "format/theme 3"],
+    "hooks_to_use": ["hook style 1", "hook style 2", "hook style 3"],
+    "hooks_to_avoid": ["tired hook 1", "tired hook 2"],
+    "audience_wants": ["need 1", "need 2", "need 3"],
+    "opportunities": ["gap 1", "gap 2"],
+    "summary": "2-3 sentences max. What's the main takeaway?"
+}"""
     )
     
-    analysis_prompt = f"""Analyze this YouTube video data from Indian fintech channels over the last {config.time_window_days} days.
+    analysis_prompt = f"""Analyze {len(all_videos)} videos from {len(channels)} fintech channels (last {config.time_window_days} days).
 
-VIDEO DATA:
-{json.dumps(video_summaries, indent=2)}
+TOP VIDEOS BY VIEWS:
+{json.dumps(video_summaries[:20], indent=2)}
+{extra_context}
 
-CHANNELS ANALYZED: {', '.join([ch['brand_name'] for ch in channels])}
-{additional_context}
-
-Provide a comprehensive Signal Memory analysis identifying:
-1. Performance patterns - what formats/topics are working (with specific view counts and engagement rates)
-2. Hook evolution - title/thumbnail strategies being used (quote actual titles as examples)
-3. Audience signals - what viewers are responding to {"(use the comment data to identify real questions and sentiments)" if comment_data else ""}
-4. Competitive positioning - who's winning and why
-
-Be specific with examples from the data. Keep insights actionable and clear. Return ONLY valid JSON."""
+Give me actionable insights. What should I create? What's working? What's overdone?"""
 
     try:
         response = await chat.send_message(UserMessage(text=analysis_prompt))
         
-        # Parse JSON response
+        # Parse JSON
         response_text = response.strip()
         if response_text.startswith("```"):
             response_text = response_text.split("```")[1]
@@ -607,20 +600,21 @@ Be specific with examples from the data. Keep insights actionable and clear. Ret
         
         analysis = json.loads(response_text)
     except json.JSONDecodeError:
-        # If JSON parsing fails, create structured response from text
         analysis = {
-            "performance_patterns": {"raw_analysis": response},
-            "hook_evolution": {},
-            "audience_signals": {},
-            "competitive_positioning": {},
-            "summary": response[:1000] if isinstance(response, str) else "Analysis completed"
+            "key_insights": [response[:200] if isinstance(response, str) else "Analysis completed"],
+            "whats_working": [],
+            "hooks_to_use": [],
+            "hooks_to_avoid": [],
+            "audience_wants": [],
+            "opportunities": [],
+            "summary": response[:300] if isinstance(response, str) else "Analysis completed"
         }
     except Exception as e:
         logger.error(f"AI analysis error: {e}")
         raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
     
-    # Get top performing videos (sorted by views)
-    top_videos = sorted(all_videos, key=lambda x: x['view_count'], reverse=True)[:12]
+    # Get top performing videos
+    top_videos = sorted_videos[:12]
     top_videos_data = [{
         'video_id': v['video_id'],
         'title': v['title'],
@@ -634,19 +628,25 @@ Be specific with examples from the data. Keep insights actionable and clear. Ret
         'duration_seconds': v['duration_seconds']
     } for v in top_videos]
     
+    # Create label
+    scope_label = {"both": "All", "shorts": "Shorts", "long_form": "Long-form"}[config.content_scope]
+    label = f"{config.time_window_days}d • {scope_label} • {len(all_videos)} videos"
+    
     # Create Signal Memory record
     signal_memory = SignalMemory(
         period_start=period_start,
         period_end=period_end,
         channels_analyzed=[ch['brand_name'] for ch in channels],
         config=config.model_dump(),
-        performance_patterns=analysis.get('performance_patterns', {}),
-        hook_evolution=analysis.get('hook_evolution', {}),
-        audience_signals=analysis.get('audience_signals', {}),
-        competitive_positioning=analysis.get('competitive_positioning', {}),
+        performance_patterns={"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
+        hook_evolution={"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
+        audience_signals={"wants": analysis.get('audience_wants', [])},
+        competitive_positioning={},
         summary=analysis.get('summary', ''),
+        key_insights=analysis.get('key_insights', []),
         raw_videos_count=len(all_videos),
-        top_videos=top_videos_data
+        top_videos=top_videos_data,
+        label=label
     )
     
     # Save to database
