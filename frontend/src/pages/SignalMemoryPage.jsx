@@ -203,11 +203,11 @@ export default function SignalMemoryPage() {
                 )}
               </div>
 
-              {/* Hooks */}
+              {/* Hooks - Bento Grid */}
               <div className="grid grid-cols-2 gap-4">
                 {selectedMemory.hook_evolution?.use?.length > 0 && (
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground mb-2">HOOKS TO USE</p>
+                  <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/20">
+                    <p className="text-xs font-medium text-blue-400 mb-2">HOOKS TO USE</p>
                     <ul className="space-y-1">
                       {selectedMemory.hook_evolution.use.map((item, i) => (
                         <li key={i} className="text-sm text-muted-foreground">• {item}</li>
@@ -216,7 +216,7 @@ export default function SignalMemoryPage() {
                   </div>
                 )}
                 {selectedMemory.hook_evolution?.avoid?.length > 0 && (
-                  <div>
+                  <div className="p-4 rounded-lg bg-red-500/5 border border-red-500/20">
                     <p className="text-xs font-medium text-red-400 mb-2">HOOKS TO AVOID</p>
                     <ul className="space-y-1">
                       {selectedMemory.hook_evolution.avoid.map((item, i) => (
@@ -227,10 +227,10 @@ export default function SignalMemoryPage() {
                 )}
               </div>
 
-              {/* Audience Wants */}
+              {/* Audience Wants - Full width bento */}
               {selectedMemory.audience_signals?.wants?.length > 0 && (
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-2">AUDIENCE WANTS</p>
+                <div className="p-4 rounded-lg bg-purple-500/5 border border-purple-500/20">
+                  <p className="text-xs font-medium text-purple-400 mb-2">AUDIENCE WANTS</p>
                   <ul className="space-y-1">
                     {selectedMemory.audience_signals.wants.map((item, i) => (
                       <li key={i} className="text-sm text-muted-foreground">• {item}</li>
