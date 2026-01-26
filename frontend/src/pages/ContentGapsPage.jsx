@@ -117,28 +117,32 @@ export default function ContentGapsPage() {
       title: 'High Demand', 
       subtitle: 'Topics with strong audience interest',
       icon: TrendingUp,
-      color: 'text-red-400'
+      color: 'text-red-400',
+      bg: 'bg-red-500/10'
     },
     { 
       key: 'format_gaps', 
       title: 'Format Gaps', 
       subtitle: 'Right topic, wrong format',
       icon: Layers,
-      color: 'text-blue-400'
+      color: 'text-blue-400',
+      bg: 'bg-blue-500/10'
     },
     { 
       key: 'underserved_questions', 
       title: 'Underserved Questions', 
       subtitle: 'What audiences keep asking',
       icon: HelpCircle,
-      color: 'text-amber-400'
+      color: 'text-amber-400',
+      bg: 'bg-amber-500/10'
     },
     { 
       key: 'blue_ocean_opportunities', 
       title: 'White Space', 
       subtitle: 'Unique angles no one is taking',
       icon: Compass,
-      color: 'text-green-400'
+      color: 'text-green-400',
+      bg: 'bg-green-500/10'
     }
   ];
 
@@ -147,7 +151,7 @@ export default function ContentGapsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-lg font-medium">Content Gaps</h1>
+          <h1 className="text-xl font-bold font-mono">Content Gaps</h1>
           <p className="text-sm text-muted-foreground">Opportunities from your competitor analysis</p>
         </div>
         <div className="flex items-center gap-3">
@@ -195,7 +199,7 @@ export default function ContentGapsPage() {
         <div className="grid grid-cols-12 gap-6">
           {/* Sidebar */}
           <div className="col-span-3">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">History</p>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3 font-medium">History</p>
             <div className="space-y-1">
               {analyses.slice(0, 10).map((a, i) => (
                 <button
@@ -254,11 +258,14 @@ export default function ContentGapsPage() {
                   
                   return (
                     <div key={section.key}>
-                      {/* Section Header */}
-                      <div className="flex items-center gap-2 mb-4">
-                        <Icon className={`w-4 h-4 ${section.color}`} />
-                        <h2 className="font-medium">{section.title}</h2>
-                        <span className="text-xs text-muted-foreground">— {section.subtitle}</span>
+                      {/* Section Header - More prominent */}
+                      <div className={`flex items-center gap-3 mb-4 py-2 px-3 rounded-md ${section.bg}`}>
+                        <Icon className={`w-5 h-5 ${section.color}`} />
+                        <div>
+                          <h2 className={`font-bold font-mono ${section.color}`}>{section.title}</h2>
+                          <p className="text-xs text-muted-foreground">{section.subtitle}</p>
+                        </div>
+                        <span className="ml-auto text-xs text-muted-foreground">{gaps.length} found</span>
                       </div>
                       
                       {/* Gap Cards */}
@@ -279,19 +286,18 @@ export default function ContentGapsPage() {
                                 <div className="flex-1">
                                   {/* Format tag */}
                                   {(gap.suggested_format || gap.opportunity_format) && (
-                                    <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+                                    <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-medium">
                                       {formatLabel(gap.suggested_format || gap.opportunity_format)}
                                     </span>
                                   )}
                                   
                                   {/* Title */}
-                                  <h3 className="font-medium text-sm mt-1">{topic}</h3>
+                                  <h3 className="font-medium text-sm mt-1 font-mono">{topic}</h3>
                                 </div>
                                 
-                                {/* Brief Button - Always visible */}
+                                {/* Brief Button - Primary color, always visible */}
                                 <Button 
                                   size="sm" 
-                                  variant="outline"
                                   className="h-7 text-xs shrink-0"
                                   disabled={isCreating}
                                   onClick={() => createBriefFromGap(section.key, gap)}
@@ -301,7 +307,7 @@ export default function ContentGapsPage() {
                                   ) : (
                                     <Sparkles className="w-3 h-3 mr-1" />
                                   )}
-                                  {isCreating ? 'Creating...' : 'Brief'}
+                                  {isCreating ? 'Creating...' : 'Create Brief'}
                                 </Button>
                               </div>
                               
@@ -312,39 +318,43 @@ export default function ContentGapsPage() {
                                 </p>
                               )}
                               
-                              {/* Expandable Details */}
+                              {/* Expandable Details - More visible */}
                               {(gap.evidence || gap.why_now || gap.video_idea || gap.reasoning || gap.differentiation || gap.frequency) && (
                                 <>
                                   <button 
                                     onClick={() => toggleExpand(gapKey)}
-                                    className="mt-3 text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+                                    className={`mt-3 text-xs font-medium flex items-center gap-1 px-2 py-1 rounded transition-colors ${
+                                      isExpanded 
+                                        ? 'text-primary bg-primary/10' 
+                                        : 'text-primary/80 hover:text-primary hover:bg-primary/5'
+                                    }`}
                                   >
                                     {isExpanded ? (
-                                      <>Less <ChevronUp className="w-3 h-3" /></>
+                                      <>Hide Details <ChevronUp className="w-3 h-3" /></>
                                     ) : (
-                                      <>Details <ChevronDown className="w-3 h-3" /></>
+                                      <>Show Details <ChevronDown className="w-3 h-3" /></>
                                     )}
                                   </button>
                                   
                                   {isExpanded && (
                                     <div className="mt-3 pt-3 border-t border-border/50 text-xs text-muted-foreground space-y-2">
                                       {gap.evidence && (
-                                        <p><span className="text-foreground/80 font-medium">Evidence:</span> {gap.evidence}</p>
+                                        <p><span className="text-foreground font-medium">Evidence:</span> {gap.evidence}</p>
                                       )}
                                       {gap.why_now && (
-                                        <p><span className="text-foreground/80 font-medium">Why now:</span> {gap.why_now}</p>
+                                        <p><span className="text-foreground font-medium">Why now:</span> {gap.why_now}</p>
                                       )}
                                       {gap.video_idea && (
-                                        <p><span className="text-foreground/80 font-medium">Video idea:</span> {gap.video_idea}</p>
+                                        <p><span className="text-foreground font-medium">Video idea:</span> {gap.video_idea}</p>
                                       )}
                                       {gap.reasoning && (
-                                        <p><span className="text-foreground/80 font-medium">Reasoning:</span> {gap.reasoning}</p>
+                                        <p><span className="text-foreground font-medium">Reasoning:</span> {gap.reasoning}</p>
                                       )}
                                       {gap.differentiation && (
-                                        <p><span className="text-foreground/80 font-medium">What makes it unique:</span> {gap.differentiation}</p>
+                                        <p><span className="text-foreground font-medium">What makes it unique:</span> {gap.differentiation}</p>
                                       )}
                                       {gap.frequency && (
-                                        <p><span className="text-foreground/80 font-medium">Frequency:</span> {gap.frequency}</p>
+                                        <p><span className="text-foreground font-medium">Frequency:</span> {gap.frequency}</p>
                                       )}
                                     </div>
                                   )}
