@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-do
 import { Toaster } from "@/components/ui/sonner";
 import { Youtube, Brain, FileText, Settings, LayoutDashboard, Loader2, Sun, Moon, Target } from "lucide-react";
 import { useState, useEffect } from "react";
+import axios from "axios";
 import HomePage from "@/pages/HomePage";
 import ChannelsPage from "@/pages/ChannelsPage";
 import SignalMemoryPage from "@/pages/SignalMemoryPage";
@@ -13,16 +14,19 @@ import ContentGapsPage from "@/pages/ContentGapsPage";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-const navItems = [
+const baseNavItems = [
   { path: "/", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/channels", icon: Youtube, label: "Channels" },
   { path: "/signal-memory", icon: Brain, label: "Signal Memory" },
   { path: "/content-gaps", icon: Target, label: "Content Gaps" },
   { path: "/briefs", icon: FileText, label: "Briefs" },
-  { path: "/settings", icon: Settings, label: "Settings" },
 ];
 
-function Sidebar({ theme, toggleTheme }) {
+const adminNavItem = { path: "/settings", icon: Settings, label: "Settings" };
+
+function Sidebar({ theme, toggleTheme, isAdmin }) {
+  const navItems = isAdmin ? [...baseNavItems, adminNavItem] : baseNavItems;
+  
   return (
     <aside className="fixed left-0 top-0 h-screen w-56 bg-card border-r border-border flex flex-col z-40">
       <div className="p-5 border-b border-border">
@@ -72,10 +76,10 @@ function Sidebar({ theme, toggleTheme }) {
   );
 }
 
-function Layout({ children, theme, toggleTheme }) {
+function Layout({ children, theme, toggleTheme, isAdmin }) {
   return (
     <div className="min-h-screen bg-background">
-      <Sidebar theme={theme} toggleTheme={toggleTheme} />
+      <Sidebar theme={theme} toggleTheme={toggleTheme} isAdmin={isAdmin} />
       <main className="ml-56 min-h-screen">
         <div className="p-6">
           {children}
