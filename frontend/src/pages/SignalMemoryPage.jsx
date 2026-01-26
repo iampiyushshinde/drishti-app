@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, GitCompare, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3 } from "lucide-react";
 import VideoDeepDive from "@/components/VideoDeepDive";
-import TrendCharts from "@/components/TrendCharts";
+import ReportInsights from "@/components/ReportInsights";
 
 export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
