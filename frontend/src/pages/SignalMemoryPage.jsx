@@ -175,28 +175,6 @@ export default function SignalMemoryPage() {
         </Button>
       </div>
 
-      {/* Trend Charts Section */}
-      {memories.length >= 2 && (
-        <div className="border rounded-lg overflow-hidden">
-          <button 
-            onClick={() => setShowTrends(!showTrends)}
-            className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors"
-          >
-            <div className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium">Trend Analytics</span>
-              <Badge variant="secondary" className="text-[9px]">{memories.length} analyses</Badge>
-            </div>
-            <span className="text-xs text-muted-foreground">{showTrends ? 'Hide' : 'Show'}</span>
-          </button>
-          {showTrends && (
-            <div className="p-4 border-t">
-              <TrendCharts />
-            </div>
-          )}
-        </div>
-      )}
-
       {memories.length === 0 ? (
         <div className="text-center py-20 text-muted-foreground">
           <p>No analyses yet. Run your first one above.</p>
