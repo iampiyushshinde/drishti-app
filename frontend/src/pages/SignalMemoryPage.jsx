@@ -22,6 +22,11 @@ export default function SignalMemoryPage() {
     include_transcripts: false,
     include_comments: false
   });
+  
+  // Historical Comparison state
+  const [showComparison, setShowComparison] = useState(false);
+  const [comparison, setComparison] = useState(null);
+  const [loadingComparison, setLoadingComparison] = useState(false);
 
   useEffect(() => {
     fetchMemories();
