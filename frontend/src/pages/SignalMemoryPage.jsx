@@ -74,6 +74,13 @@ export default function SignalMemoryPage() {
   const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
   const fmtDur = (s) => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
   const fmtTime = (d) => new Date(d).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
+  
+  // Get video format based on duration (YouTube standards)
+  const getVideoFormat = (durationSeconds) => {
+    if (durationSeconds <= 180) return { label: 'Short', color: 'bg-purple-500' };
+    if (durationSeconds < 600) return { label: 'Mid', color: 'bg-blue-500' };
+    return { label: 'Long', color: 'bg-green-500' };
+  };
 
   if (loading) return <LoadingSpinner />;
 
