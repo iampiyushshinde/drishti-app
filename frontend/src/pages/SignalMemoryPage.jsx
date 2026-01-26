@@ -58,6 +58,19 @@ export default function SignalMemoryPage() {
     }
   };
 
+  const fetchComparison = async (memoryId) => {
+    setLoadingComparison(true);
+    try {
+      const res = await axios.get(`${API}/signal-memory/compare/${memoryId}`);
+      setComparison(res.data);
+      setShowComparison(true);
+    } catch (e) {
+      toast.error("Failed to load comparison");
+    } finally {
+      setLoadingComparison(false);
+    }
+  };
+
   const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
   const fmtDur = (s) => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
   const fmtTime = (d) => new Date(d).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
