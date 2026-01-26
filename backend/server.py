@@ -1408,18 +1408,23 @@ Be SPECIFIC. Quote actual comments as evidence. Focus on actionable opportunitie
     
     # Store analysis
     analysis_id = str(uuid.uuid4())
+    channels_in_report = list(set(v.get('channel_name', '') for v in top_videos))
+    
     await db.content_gaps.insert_one({
         "id": analysis_id,
         "analysis_date": datetime.now(timezone.utc).isoformat(),
+        "signal_memory_id": config.signal_memory_id,
+        "signal_memory_label": memory.get('label', ''),
         "videos_analyzed": len(all_videos),
         "comments_analyzed": len(all_comments),
-        "channels_analyzed": [ch['channel_name'] for ch in channels],
+        "channels_analyzed": channels_in_report,
         "gaps": gaps
     })
     
     return {
         "success": True,
         "id": analysis_id,
+        "signal_memory_label": memory.get('label', ''),
         "videos_analyzed": len(all_videos),
         "comments_analyzed": len(all_comments),
         "gaps": gaps
