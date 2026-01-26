@@ -98,6 +98,8 @@ export default function AlertsPage() {
       await axios.post(`${API}/alerts/${alertId}/dismiss`);
       setAlerts(alerts.filter(a => a.id !== alertId));
       toast.success("Alert dismissed");
+      // Notify App.js to update badge count
+      window.dispatchEvent(new Event('alertsChanged'));
     } catch (e) {
       toast.error("Failed to dismiss");
     }
@@ -107,6 +109,8 @@ export default function AlertsPage() {
     try {
       await axios.post(`${API}/alerts/${alertId}/read`);
       setAlerts(alerts.map(a => a.id === alertId ? {...a, is_read: true} : a));
+      // Notify App.js to update badge count
+      window.dispatchEvent(new Event('alertsChanged'));
     } catch (e) {
       console.error("Failed to mark as read");
     }
