@@ -334,6 +334,24 @@ export default function ContentGapsPage() {
                         <p className="text-sm text-muted-foreground bg-secondary/50 p-2 rounded">
                           <span className="font-medium text-foreground">Why:</span> {gap.reasoning}
                         </p>
+                        
+                        {/* Brief button */}
+                        <div className="mt-3 flex justify-end">
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="shrink-0"
+                            disabled={creatingBrief === `format-${gap.topic}`}
+                            onClick={() => createBriefFromGap('format', gap)}
+                          >
+                            {creatingBrief === `format-${gap.topic}` ? (
+                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3 h-3 mr-1.5" />
+                            )}
+                            {creatingBrief === `format-${gap.topic}` ? 'Creating...' : 'Create Brief'}
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
