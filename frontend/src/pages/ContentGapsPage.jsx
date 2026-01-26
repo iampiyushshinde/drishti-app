@@ -166,11 +166,16 @@ export default function ContentGapsPage() {
                 <div className="flex items-center gap-2">
                   <Clock className="w-3 h-3 text-muted-foreground" />
                   <span className="font-medium">
-                    {new Date(a.analysis_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                    {new Date(a.analysis_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                   </span>
                   {i === 0 && <Badge className="text-[9px] px-1 py-0">Latest</Badge>}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
+                {a.signal_memory_label && (
+                  <p className="text-xs text-primary mt-1 truncate">
+                    From: {a.signal_memory_label}
+                  </p>
+                )}
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {a.videos_analyzed} videos • {a.comments_analyzed} comments
                 </p>
               </button>
@@ -181,8 +186,16 @@ export default function ContentGapsPage() {
           {selectedAnalysis && (
             <div className="col-span-9 space-y-6">
               {/* Summary Stats */}
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span>{selectedAnalysis.videos_analyzed} videos analyzed</span>
+              <div className="flex items-center gap-4 text-sm">
+                {selectedAnalysis.signal_memory_label && (
+                  <>
+                    <span className="text-primary font-medium">Based on: {selectedAnalysis.signal_memory_label}</span>
+                    <span className="text-muted-foreground">•</span>
+                  </>
+                )}
+                <span className="text-muted-foreground">{selectedAnalysis.videos_analyzed} videos</span>
+                <span className="text-muted-foreground">•</span>
+                <span className="text-muted-foreground">{selectedAnalysis.comments_analyzed} comments</span>
                 <span>•</span>
                 <span>{selectedAnalysis.comments_analyzed} comments scanned</span>
                 <span>•</span>
