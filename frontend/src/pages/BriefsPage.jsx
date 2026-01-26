@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Sparkles, Trash2, Loader2, Copy, Brain, Check, ChevronDown, ChevronUp } from "lucide-react";
+import { Sparkles, Trash2, Loader2, Copy, Brain, Check, ChevronDown, ChevronUp, Download, FileText } from "lucide-react";
 
 // Get format display info
 const getFormatDisplay = (formatType) => {
