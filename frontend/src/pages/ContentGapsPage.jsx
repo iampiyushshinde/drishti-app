@@ -102,22 +102,56 @@ export default function ContentGapsPage() {
             <Target className="w-5 h-5 text-primary" />
             Content Gap Analysis
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Find opportunities your competitors missed</p>
+          <p className="text-sm text-muted-foreground mt-1">Find opportunities from your Signal Memory reports</p>
         </div>
-        <Button onClick={runAnalysis} disabled={analyzing}>
-          {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
-          {analyzing ? "Analyzing..." : "Find Gaps"}
-        </Button>
+        <div className="flex items-center gap-3">
+          {/* Report Selector */}
+          <div className="flex items-center gap-2">
+            <Brain className="w-4 h-4 text-muted-foreground" />
+            <Select value={selectedMemoryId} onValueChange={setSelectedMemoryId}>
+              <SelectTrigger className="w-[220px] h-9 text-sm">
+                <SelectValue placeholder="Select report to analyze" />
+              </SelectTrigger>
+              <SelectContent>
+                {signalMemories.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.label || `${m.config?.time_window_days}d analysis`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button onClick={runAnalysis} disabled={analyzing || !selectedMemoryId}>
+            {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+            {analyzing ? "Analyzing..." : "Find Gaps"}
+          </Button>
+        </div>
       </div>
 
-      {analyses.length === 0 ? (
+      {signalMemories.length === 0 ? (
+        <div className="text-center py-20">
+          <Brain className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
+          <h2 className="text-lg font-medium mb-2">No Signal Memory reports yet</h2>
+          <p className="text-sm text-muted-foreground mb-6">
+            Run a Signal Memory analysis first, then come back to find content gaps
+          </p>
+          <Button asChild>
+            <a href="/signal-memory"><Brain className="w-4 h-4 mr-2" />Go to Signal Memory</a>
+          </Button>
+        </div>
+      ) : analyses.length === 0 ? (
         <div className="text-center py-20">
           <Target className="w-16 h-16 mx-auto mb-4 text-muted-foreground/30" />
           <h2 className="text-lg font-medium mb-2">No gap analyses yet</h2>
           <p className="text-sm text-muted-foreground mb-6">
-            Analyze competitor videos and comments to find content opportunities
+            Select a Signal Memory report above and click &quot;Find Gaps&quot; to discover opportunities
           </p>
-          <Button onClick={runAnalysis} disabled={analyzing}>
+          <Button onClick={runAnalysis} disabled={analyzing || !selectedMemoryId}>
+            {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
+            Run First Analysis
+          </Button>
+        </div>
+      ) : (
             {analyzing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Search className="w-4 h-4 mr-2" />}
             Run First Analysis
           </Button>
