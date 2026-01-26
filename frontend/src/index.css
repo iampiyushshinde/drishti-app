@@ -23,6 +23,34 @@ code {
 
 @layer base {
     :root {
+        --background: 0 0% 100%;
+        --foreground: 240 10% 4%;
+        --card: 0 0% 98%;
+        --card-foreground: 240 10% 4%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 240 10% 4%;
+        --primary: 217 91% 50%;
+        --primary-foreground: 0 0% 100%;
+        --secondary: 240 5% 94%;
+        --secondary-foreground: 240 6% 10%;
+        --muted: 240 5% 94%;
+        --muted-foreground: 240 4% 46%;
+        --accent: 38 92% 50%;
+        --accent-foreground: 0 0% 0%;
+        --destructive: 0 84% 60%;
+        --destructive-foreground: 0 0% 100%;
+        --border: 240 6% 90%;
+        --input: 240 6% 90%;
+        --ring: 217 91% 50%;
+        --radius: 0.5rem;
+        --chart-1: 220 70% 50%;
+        --chart-2: 160 60% 45%;
+        --chart-3: 30 80% 55%;
+        --chart-4: 280 65% 60%;
+        --chart-5: 340 75% 55%;
+    }
+
+    .dark {
         --background: 240 10% 4%;
         --foreground: 0 0% 98%;
         --card: 240 6% 10%;
@@ -42,12 +70,6 @@ code {
         --border: 240 4% 16%;
         --input: 240 4% 16%;
         --ring: 217 91% 60%;
-        --radius: 0.5rem;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
     }
 }
 
