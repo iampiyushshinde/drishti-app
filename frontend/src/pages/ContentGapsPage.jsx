@@ -426,8 +426,19 @@ export default function ContentGapsPage() {
                           </div>
                           
                           {/* Brief button */}
-                          <Button size="sm" variant="outline" className="shrink-0 border-green-500/30 hover:bg-green-500/10" asChild>
-                            <a href="/briefs"><Sparkles className="w-3 h-3 mr-1.5" />Create Brief</a>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="shrink-0 border-green-500/30 hover:bg-green-500/10"
+                            disabled={creatingBrief === `blue_ocean_opportunities-${opp.opportunity}`}
+                            onClick={() => createBriefFromGap('blue_ocean_opportunities', opp)}
+                          >
+                            {creatingBrief === `blue_ocean_opportunities-${opp.opportunity}` ? (
+                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3 h-3 mr-1.5" />
+                            )}
+                            {creatingBrief === `blue_ocean_opportunities-${opp.opportunity}` ? 'Creating...' : 'Create Brief'}
                           </Button>
                         </div>
                       </div>
