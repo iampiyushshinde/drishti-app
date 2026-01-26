@@ -461,6 +461,86 @@ async def get_signal_memory(memory_id: str):
             memory[date_field] = datetime.fromisoformat(memory[date_field])
     return memory
 
+@api_router.get("/signal-memory/compare/{memory_id}")
+async def compare_signal_memories(memory_id: str):
+    """Compare a signal memory with the previous one"""
+    # Get the selected memory
+    current = await db.signal_memory.find_one({"id": memory_id}, {"_id": 0})
+    if not current:
+        raise HTTPException(status_code=404, detail="Signal Memory not found")
+    
+    # Get the previous memory (by analysis_date)
+    current_date = current.get('analysis_date')
+    if isinstance(current_date, str):
+        current_date = datetime.fromisoformat(current_date)
+    
+    previous = await db.signal_memory.find_one(
+        {"analysis_date": {"$lt": current_date.isoformat() if isinstance(current_date, datetime) else current_date}},
+        {"_id": 0},
+        sort=[("analysis_date", -1)]
+    )
+    
+    if not previous:
+        return {"has_comparison": False, "message": "No previous analysis to compare"}
+    
+    # Use AI to generate comparison
+    chat = await get_llm_chat(
+        session_id=f"compare-{str(uuid.uuid4())[:8]}",
+        system_message="""Compare two YouTube competitive analyses. Be CONCISE and ACTIONABLE.
+
+Output JSON:
+{
+    "time_gap": "X days between analyses",
+    "whats_new": ["new trend 1", "new trend 2"],
+    "whats_fading": ["fading trend 1"],
+    "consistent_winners": ["thing that still works"],
+    "key_shifts": ["major change 1", "major change 2"],
+    "recommendation": "One sentence on what to do based on changes"
+}"""
+    )
+    
+    comparison_prompt = f"""Compare these two analyses:
+
+PREVIOUS ({previous.get('label', 'older')}):
+- Key Insights: {previous.get('key_insights', [])}
+- What's Working: {previous.get('performance_patterns', {}).get('whats_working', [])}
+- Hooks: {previous.get('hook_evolution', {}).get('use', [])}
+- Summary: {previous.get('summary', '')[:500]}
+
+CURRENT ({current.get('label', 'newer')}):
+- Key Insights: {current.get('key_insights', [])}
+- What's Working: {current.get('performance_patterns', {}).get('whats_working', [])}
+- Hooks: {current.get('hook_evolution', {}).get('use', [])}
+- Summary: {current.get('summary', '')[:500]}
+
+What changed? What's new? What's fading?"""
+
+    try:
+        response = await chat.send_message(UserMessage(text=comparison_prompt))
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        comparison = json.loads(response_text)
+    except:
+        comparison = {
+            "whats_new": [],
+            "whats_fading": [],
+            "consistent_winners": [],
+            "key_shifts": ["Unable to generate comparison"],
+            "recommendation": "Run another analysis for better comparison data"
+        }
+    
+    return {
+        "has_comparison": True,
+        "current_label": current.get('label', ''),
+        "previous_label": previous.get('label', ''),
+        "current_date": current.get('analysis_date'),
+        "previous_date": previous.get('analysis_date'),
+        "comparison": comparison
+    }
+
 @api_router.post("/signal-memory/analyze")
 async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: BackgroundTasks):
     """Run Signal Memory analysis for the specified time window"""
