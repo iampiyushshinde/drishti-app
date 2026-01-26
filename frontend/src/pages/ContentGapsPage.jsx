@@ -376,8 +376,19 @@ export default function ContentGapsPage() {
                           </div>
                           
                           {/* Brief button */}
-                          <Button size="sm" variant="outline" className="shrink-0" asChild>
-                            <a href="/briefs"><Sparkles className="w-3 h-3 mr-1.5" />Create Brief</a>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            className="shrink-0"
+                            disabled={creatingBrief === `underserved_questions-${q.question}`}
+                            onClick={() => createBriefFromGap('underserved_questions', q)}
+                          >
+                            {creatingBrief === `underserved_questions-${q.question}` ? (
+                              <Loader2 className="w-3 h-3 mr-1.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3 h-3 mr-1.5" />
+                            )}
+                            {creatingBrief === `underserved_questions-${q.question}` ? 'Creating...' : 'Create Brief'}
                           </Button>
                         </div>
                       </div>
