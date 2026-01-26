@@ -242,12 +242,10 @@ export default function SignalMemoryPage() {
                   <p className="text-xs font-medium text-muted-foreground mb-3">TOP VIDEOS <span className="text-[10px]">(click for deep dive)</span></p>
                   <div className="grid grid-cols-4 gap-3">
                     {selectedMemory.top_videos.slice(0, 8).map((v) => (
-                      <a
+                      <button
                         key={v.video_id}
-                        href={`https://youtube.com/watch?v=${v.video_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group"
+                        onClick={() => setSelectedVideo(v)}
+                        className="group text-left"
                       >
                         <div className="relative aspect-video rounded overflow-hidden bg-secondary">
                           <img src={v.thumbnail_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -260,7 +258,7 @@ export default function SignalMemoryPage() {
                         <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
                           <Eye className="w-3 h-3" />{fmt(v.view_count)} • {v.channel_name}
                         </p>
-                      </a>
+                      </button>
                     ))}
                   </div>
                 </div>
