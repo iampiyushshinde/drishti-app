@@ -25,12 +25,7 @@ export default function SignalMemoryPage() {
     include_comments: false
   });
   
-  // Historical Comparison state
-  const [showComparison, setShowComparison] = useState(false);
-  const [comparison, setComparison] = useState(null);
-  const [loadingComparison, setLoadingComparison] = useState(false);
-  
-  // Video Deep Dive state
+  // Selected video for deep dive
   const [selectedVideo, setSelectedVideo] = useState(null);
   
   // Report Insights toggle
