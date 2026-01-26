@@ -132,7 +132,15 @@ function App() {
     fetchAlertCount();
     // Poll every 5 minutes
     const interval = setInterval(fetchAlertCount, 5 * 60 * 1000);
-    return () => clearInterval(interval);
+    
+    // Listen for alert changes from AlertsPage
+    const handleAlertChange = () => fetchAlertCount();
+    window.addEventListener('alertsChanged', handleAlertChange);
+    
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('alertsChanged', handleAlertChange);
+    };
   }, []);
 
   const toggleTheme = () => {
