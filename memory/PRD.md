@@ -175,25 +175,43 @@ Build a YouTube Competitive Research Agent with two operational modes:
 - `/app/frontend/src/pages/BriefsPage.jsx` - Added export button
 - `/app/backend/server.py` - Added 5 new endpoints
 
+## Iteration 6 Updates (Jan 26, 2026)
+
+### New Feature: Content Gap Analysis
+- ✅ **Find Gaps** button to analyze competitor videos + comments
+- ✅ Identifies 4 types of opportunities:
+  - **High Demand Gaps** - Topics people want but competitors ignore (with evidence quotes)
+  - **Format Gaps** - Topics covered in wrong format (e.g., should be Shorts, is Long)
+  - **Underserved Questions** - Actual questions from comments + video ideas
+  - **Blue Ocean Opportunities** - Unique angles no one is taking
+- ✅ Each gap shows: demand signal (HIGH/MEDIUM), suggested format, timing relevance
+- ✅ "Brief" button on each gap to quickly create content brief
+- ✅ Analysis stored in database for historical reference
+
+### Technical Details
+- Analyzes 90 days of videos across all tracked channels
+- Scans top 10 videos per channel + their comments
+- Uses GPT-5.2 to identify patterns and gaps
+- New endpoints: POST /api/analyze-content-gaps, GET /api/content-gaps
+
+### Files Added
+- `/app/frontend/src/pages/ContentGapsPage.jsx` - New page component
+- `/app/backend/server.py` - Added content gap analysis endpoints
+
 ## Prioritized Backlog
 
 ### P0 (Critical)
-- ✅ DONE - Historical Comparison feature
-- ✅ DONE - Video Deep Dive
-- ✅ DONE - Export Reports (MD/CSV)
-- ✅ DONE - Trend Analytics Charts
+- ✅ DONE - Content Gap Analysis
 
-### P1 (Important)
-- Thumbnail Visual Analysis - AI analysis of thumbnail visuals (colors, faces, text)
-- PDF Export - Add PDF format for reports
+### P1 (Important) - On Hold
+- Brand Profiles + Script Generation
+- Competitor Alerts (Manual "Check Updates")
 
 ### P2 (Nice to Have)
-- Competitor Alerts - Notifications for viral videos
-- Content Calendar View - Visualize competitor posting schedules
-- Brief Templates - Save successful brief structures
-- Automated Trend Detection - Surface emerging topics
+- Thumbnail Visual Analysis
+- PDF Export
+- Content Calendar View
 
 ## Known Limitations
-- Transcript fetch occasionally fails (API limitation) - analysis still works using comment data
-- Velocity Score is a proxy metric (true half-life needs historical view data tracking)
-- Thumbnail analysis currently displays thumbnails but doesn't use AI vision
+- Content Gap Analysis requires comments to be available on videos
+- Analysis takes 30-60 seconds due to LLM processing
