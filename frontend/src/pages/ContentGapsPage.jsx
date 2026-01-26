@@ -269,7 +269,6 @@ export default function ContentGapsPage() {
                                 {gap.label}
                                 {gap.suggested_format && ` · ${formatLabel(gap.suggested_format)}`}
                                 {gap.opportunity_format && ` · ${formatLabel(gap.opportunity_format)}`}
-                                {gap.demand_signal && ` · ${gap.demand_signal.toLowerCase()} demand`}
                               </span>
                               
                               {/* Title */}
