@@ -26,6 +26,20 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+const ScatterTooltip = ({ active, payload }) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="bg-card border rounded-lg p-2 shadow-lg text-xs max-w-[200px]">
+        <p className="font-medium mb-1 line-clamp-2">{data.title}</p>
+        <p className="text-muted-foreground">Views: {fmt(data.views)}</p>
+        <p className="text-muted-foreground">Engagement: {data.engagement.toFixed(2)}%</p>
+      </div>
+    );
+  }
+  return null;
+};
+
 export default function ReportInsights({ videos }) {
   const insights = useMemo(() => {
     if (!videos || videos.length === 0) return null;
