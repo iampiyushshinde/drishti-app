@@ -10,8 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { 
-  FileText, Sparkles, Target, MessageSquare, Lightbulb, Trash2, 
-  ChevronRight, Loader2, Brain, ArrowRight, Download, Copy, 
+  FileText, Sparkles, Trash2, Loader2, Brain, Download, Copy, 
   AlertCircle, Clock, CheckCircle
 } from "lucide-react";
 
@@ -41,6 +40,9 @@ export default function BriefsPage() {
       if (memoriesRes.data.length > 0) {
         setLatestMemory(memoriesRes.data[0]);
       }
+      if (briefsRes.data.length > 0) {
+        setSelectedBrief(briefsRes.data[0]);
+      }
     } catch (error) {
       toast.error("Failed to fetch data");
     } finally {
@@ -59,484 +61,313 @@ export default function BriefsPage() {
       const response = await axios.post(`${API}/briefs/generate`, payload);
       setBriefs([...response.data, ...briefs]);
       setSelectedBrief(response.data[0]);
-      toast.success(`Generated ${response.data.length} creative briefs!`);
+      toast.success(`Generated ${response.data.length} briefs!`);
     } catch (error) {
-      toast.error(error.response?.data?.detail || "Brief generation failed");
+      toast.error(error.response?.data?.detail || "Generation failed");
     } finally {
       setGenerating(false);
     }
   };
 
-  const deleteBrief = async (briefId) => {
+  const deleteBrief = async (briefId, e) => {
+    e.stopPropagation();
     try {
       await axios.delete(`${API}/briefs/${briefId}`);
-      setBriefs(briefs.filter(b => b.id !== briefId));
-      if (selectedBrief?.id === briefId) setSelectedBrief(null);
-      toast.success("Brief deleted");
+      const newBriefs = briefs.filter(b => b.id !== briefId);
+      setBriefs(newBriefs);
+      if (selectedBrief?.id === briefId) {
+        setSelectedBrief(newBriefs[0] || null);
+      }
+      toast.success("Deleted");
     } catch (error) {
-      toast.error("Failed to delete brief");
+      toast.error("Failed to delete");
     }
   };
 
-  const copyBriefAsMarkdown = (brief) => {
-    const markdown = `# ${brief.topic}
+  const copyBrief = () => {
+    if (!selectedBrief) return;
+    const text = `# ${selectedBrief.topic}
 
-**Format:** ${brief.format_type === 'short' ? 'Short-form (<60s)' : 'Long-form (5-15 min)'}
-**Target Audience:** ${brief.target_audience}
+**Format:** ${selectedBrief.format_type === 'short' ? 'Short (<60s)' : 'Long-form'}
+**Audience:** ${selectedBrief.target_audience}
 
-## Hook Suggestion
-> ${brief.hook_suggestion}
+## Hook
+> ${selectedBrief.hook_suggestion}
 
-## Core Insight
-${brief.core_insight}
+## Insight
+${selectedBrief.core_insight}
 
-## Narrative Approach
-${brief.narrative_approach}
+## Approach
+${selectedBrief.narrative_approach}
 
 ## Tone
-${brief.tone}
+${selectedBrief.tone}
 
-## Call to Action
-${brief.cta}
+## CTA
+${selectedBrief.cta}
 
-## Success Metric
-${brief.success_metric}
+## Why Now
+${selectedBrief.why_now}
 
----
-
-### Why This Should Exist Now
-${brief.why_now}
-
-### Competitor Gap
-${brief.competitor_gap}
-
----
-*Generated on ${new Date(brief.created_at).toLocaleDateString()}*
+## Competitor Gap
+${selectedBrief.competitor_gap}
 `;
-    
-    navigator.clipboard.writeText(markdown);
-    toast.success("Brief copied as Markdown!");
+    navigator.clipboard.writeText(text);
+    toast.success("Copied!");
   };
 
-  const downloadBriefAsMarkdown = (brief) => {
-    const markdown = `# ${brief.topic}
+  const downloadBrief = () => {
+    if (!selectedBrief) return;
+    const text = `# ${selectedBrief.topic}
 
-**Format:** ${brief.format_type === 'short' ? 'Short-form (<60s)' : 'Long-form (5-15 min)'}  
-**Target Audience:** ${brief.target_audience}  
-**Created:** ${new Date(brief.created_at).toLocaleDateString()}
+**Format:** ${selectedBrief.format_type === 'short' ? 'Short (<60s)' : 'Long-form'}  
+**Audience:** ${selectedBrief.target_audience}
 
 ---
 
 ## Hook Suggestion
 
-> ${brief.hook_suggestion}
-
----
+> ${selectedBrief.hook_suggestion}
 
 ## Core Insight
 
-${brief.core_insight}
-
----
+${selectedBrief.core_insight}
 
 ## Narrative Approach
 
-${brief.narrative_approach}
+${selectedBrief.narrative_approach}
 
----
+## Tone
 
-## Tone & Style
-
-${brief.tone}
-
----
+${selectedBrief.tone}
 
 ## Call to Action
 
-${brief.cta}
-
----
+${selectedBrief.cta}
 
 ## Success Metric
 
-${brief.success_metric}
+${selectedBrief.success_metric}
 
 ---
 
-## Strategic Context
+## Why This Should Exist Now
 
-### Why This Should Exist Now
+${selectedBrief.why_now}
 
-${brief.why_now}
+## Competitor Gap
 
-### Competitor Gap
-
-${brief.competitor_gap}
-
----
-
-*This creative brief was generated based on Signal Memory competitive intelligence analysis.*
+${selectedBrief.competitor_gap}
 `;
-
-    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const blob = new Blob([text], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `brief-${brief.topic.toLowerCase().replace(/[^a-z0-9]/g, '-').substring(0, 50)}.md`;
-    document.body.appendChild(a);
+    a.download = `brief-${selectedBrief.topic.toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 40)}.md`;
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    toast.success("Brief downloaded as Markdown!");
+    toast.success("Downloaded!");
   };
 
-  if (loading) return <LoadingSpinner text="Loading creative briefs..." />;
+  if (loading) return <LoadingSpinner text="Loading..." />;
 
   return (
-    <div className="space-y-8" data-testid="briefs-page">
-      <div className="page-header">
-        <h1>Creative Briefs</h1>
-        <p>Actionable video briefs based on competitive intelligence</p>
+    <div className="space-y-6" data-testid="briefs-page">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-heading font-bold">Creative Briefs</h1>
+          <p className="text-muted-foreground text-sm">Video ideas based on competitive intelligence</p>
+        </div>
+        {latestMemory ? (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <CheckCircle className="w-4 h-4 text-green-500" />
+            <span>Using analysis from {new Date(latestMemory.analysis_date).toLocaleDateString()}</span>
+          </div>
+        ) : (
+          <Button asChild variant="outline" size="sm">
+            <a href="/signal-memory">
+              <Brain className="w-4 h-4 mr-2" />
+              Run Analysis First
+            </a>
+          </Button>
+        )}
       </div>
 
-      {/* Signal Memory Connection */}
-      <Card className={`${latestMemory ? 'bg-secondary/30' : 'bg-destructive/10 border-destructive/30'}`}>
+      {/* Generate Card - Compact */}
+      <Card>
         <CardContent className="p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              {latestMemory ? (
-                <>
-                  <div className="w-10 h-10 rounded-md bg-primary/20 flex items-center justify-center">
-                    <Brain className="w-5 h-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                      Using intelligence from {new Date(latestMemory.analysis_date).toLocaleDateString()}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {latestMemory.raw_videos_count} videos analyzed from {[...new Set(latestMemory.channels_analyzed)].length} channels
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="w-10 h-10 rounded-md bg-destructive/20 flex items-center justify-center">
-                    <AlertCircle className="w-5 h-5 text-destructive" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">No Signal Memory available</p>
-                    <p className="text-xs text-muted-foreground">
-                      Run a Signal Memory analysis first to generate evidence-based briefs
-                    </p>
-                  </div>
-                </>
-              )}
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="flex-1 min-w-[200px]">
+              <Label className="text-xs text-muted-foreground">Category Focus (optional)</Label>
+              <Input
+                placeholder="e.g., beginner investing, market updates"
+                value={config.category_focus}
+                onChange={(e) => setConfig({...config, category_focus: e.target.value})}
+                className="h-9 mt-1"
+                data-testid="category-input"
+              />
             </div>
-            <Button variant="outline" size="sm" asChild>
-              <a href="/signal-memory" data-testid="go-to-signal-memory">
-                <Brain className="w-3 h-3 mr-1" />
-                {latestMemory ? 'View Analysis' : 'Run Analysis'}
-              </a>
+            
+            <div className="w-24">
+              <Label className="text-xs text-muted-foreground">Count</Label>
+              <Select value={String(config.num_briefs)} onValueChange={(v) => setConfig({...config, num_briefs: parseInt(v)})}>
+                <SelectTrigger className="h-9 mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1</SelectItem>
+                  <SelectItem value="3">3</SelectItem>
+                  <SelectItem value="5">5</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="w-32">
+              <Label className="text-xs text-muted-foreground">Format</Label>
+              <Select value={config.format_preference} onValueChange={(v) => setConfig({...config, format_preference: v})}>
+                <SelectTrigger className="h-9 mt-1">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="both">Any</SelectItem>
+                  <SelectItem value="shorts">Shorts</SelectItem>
+                  <SelectItem value="long_form">Long</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <Button onClick={generateBriefs} disabled={generating || !latestMemory} data-testid="generate-btn">
+              {generating ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
+              Generate
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      {/* Generation Config */}
-      <Card data-testid="generate-briefs-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-accent" />
-            Generate New Briefs
-          </CardTitle>
-          <CardDescription>
-            Convert your latest Signal Memory insights into ready-to-execute video briefs
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            <div className="space-y-2">
-              <Label>Category Focus (optional)</Label>
-              <Input
-                placeholder="e.g., Investment tips, App tutorials"
-                value={config.category_focus}
-                onChange={(e) => setConfig({...config, category_focus: e.target.value})}
-                data-testid="category-focus-input"
-              />
-              <p className="text-xs text-muted-foreground">Leave empty for general briefs</p>
-            </div>
-            
-            <div className="space-y-2">
-              <Label>Number of Briefs</Label>
-              <Select 
-                value={String(config.num_briefs)} 
-                onValueChange={(v) => setConfig({...config, num_briefs: parseInt(v)})}
-              >
-                <SelectTrigger data-testid="num-briefs-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1">1 brief</SelectItem>
-                  <SelectItem value="3">3 briefs</SelectItem>
-                  <SelectItem value="5">5 briefs</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="space-y-2">
-              <Label>Format Preference</Label>
-              <Select 
-                value={config.format_preference} 
-                onValueChange={(v) => setConfig({...config, format_preference: v})}
-              >
-                <SelectTrigger data-testid="format-preference-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="both">Mix of formats</SelectItem>
-                  <SelectItem value="shorts">Shorts only</SelectItem>
-                  <SelectItem value="long_form">Long-form only</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          
-          <Button 
-            onClick={generateBriefs} 
-            disabled={generating || !latestMemory}
-            className="w-full md:w-auto"
-            data-testid="generate-briefs-btn"
-          >
-            {generating ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Generating briefs...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-4 h-4 mr-2" />
-                Generate Creative Briefs
-              </>
-            )}
-          </Button>
-          
-          {!latestMemory && (
-            <p className="text-sm text-destructive mt-3">
-              You need to run a Signal Memory analysis before generating briefs.
-            </p>
-          )}
-          
-          {generating && (
-            <p className="text-sm text-muted-foreground mt-3">
-              Creating evidence-backed briefs from your competitive intelligence...
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Briefs List */}
+      {/* Main Content */}
       {briefs.length === 0 ? (
-        <Card>
-          <CardContent className="empty-state">
-            <FileText className="empty-state-icon" />
-            <h3 className="text-lg font-medium mb-2">No briefs generated yet</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              {latestMemory 
-                ? "Generate your first creative briefs based on the competitive intelligence above"
-                : "Run a Signal Memory analysis first, then generate creative briefs"
-              }
-            </p>
+        <Card className="py-16">
+          <CardContent className="text-center text-muted-foreground">
+            <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
+            <p>{latestMemory ? "Generate your first briefs above." : "Run a Signal Memory analysis first."}</p>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Brief List */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-xl font-semibold">Your Briefs</h2>
-              <Badge variant="outline">{briefs.length} brief{briefs.length !== 1 ? 's' : ''}</Badge>
-            </div>
-            <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2">
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">
+              {briefs.length} Brief{briefs.length !== 1 ? 's' : ''}
+            </p>
+            <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
               {briefs.map((brief) => (
-                <Card 
-                  key={brief.id} 
-                  className={`card-interactive cursor-pointer transition-all ${selectedBrief?.id === brief.id ? 'border-primary ring-1 ring-primary' : ''}`}
+                <button
+                  key={brief.id}
                   onClick={() => setSelectedBrief(brief)}
-                  data-testid={`brief-card-${brief.id}`}
+                  className={`w-full text-left p-3 rounded-md border transition-all group ${
+                    selectedBrief?.id === brief.id 
+                      ? 'border-primary bg-primary/10' 
+                      : 'border-border hover:border-primary/50'
+                  }`}
+                  data-testid={`brief-item-${brief.id}`}
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Badge 
-                            variant={brief.format_type === "short" ? "outline" : "default"}
-                            className={brief.format_type === "short" ? "badge-short" : "badge-long"}
-                          >
-                            {brief.format_type === "short" ? "Short" : "Long"}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {new Date(brief.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                        <h3 className="font-medium text-foreground line-clamp-2">{brief.topic}</h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2 mt-1">
-                          {brief.hook_suggestion}
-                        </p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge variant={brief.format_type === 'short' ? 'outline' : 'default'} className="text-[10px] px-1.5">
+                          {brief.format_type === 'short' ? 'Short' : 'Long'}
+                        </Badge>
+                        <span className="text-[10px] text-muted-foreground">
+                          {new Date(brief.created_at).toLocaleDateString()}
+                        </span>
                       </div>
-                      <div className="flex flex-col items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground hover:text-destructive h-8 w-8"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteBrief(brief.id);
-                          }}
-                          data-testid={`delete-brief-${brief.id}`}
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                        <ChevronRight className={`w-4 h-4 transition-colors ${selectedBrief?.id === brief.id ? 'text-primary' : 'text-muted-foreground'}`} />
-                      </div>
+                      <p className="text-sm font-medium line-clamp-2">{brief.topic}</p>
                     </div>
-                  </CardContent>
-                </Card>
+                    <button
+                      onClick={(e) => deleteBrief(brief.id, e)}
+                      className="opacity-0 group-hover:opacity-100 p-1 hover:text-destructive transition-all"
+                      data-testid={`delete-${brief.id}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
 
           {/* Brief Detail */}
-          <div className="lg:sticky lg:top-8 lg:self-start">
+          <div className="lg:col-span-2">
             {selectedBrief ? (
-              <Card data-testid="brief-detail-card" className="overflow-hidden">
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Badge 
-                          variant={selectedBrief.format_type === "short" ? "outline" : "default"}
-                          className={selectedBrief.format_type === "short" ? "badge-short" : "badge-long"}
-                        >
-                          {selectedBrief.format_type === "short" ? "Short-form (<60s)" : "Long-form (5-15min)"}
-                        </Badge>
-                      </div>
-                      <CardTitle className="text-xl leading-tight">{selectedBrief.topic}</CardTitle>
+              <Card>
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <Badge variant={selectedBrief.format_type === 'short' ? 'outline' : 'default'} className="mb-2">
+                        {selectedBrief.format_type === 'short' ? 'Short-form' : 'Long-form'}
+                      </Badge>
+                      <CardTitle className="text-lg leading-tight">{selectedBrief.topic}</CardTitle>
+                      <CardDescription className="mt-1">{selectedBrief.target_audience}</CardDescription>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => copyBriefAsMarkdown(selectedBrief)}
-                        title="Copy as Markdown"
-                        data-testid="copy-brief-btn"
-                      >
+                    <div className="flex gap-1">
+                      <Button variant="ghost" size="icon" onClick={copyBrief} title="Copy">
                         <Copy className="w-4 h-4" />
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => downloadBriefAsMarkdown(selectedBrief)}
-                        title="Download as Markdown"
-                        data-testid="download-brief-btn"
-                      >
+                      <Button variant="ghost" size="icon" onClick={downloadBrief} title="Download">
                         <Download className="w-4 h-4" />
                       </Button>
                     </div>
                   </div>
                 </CardHeader>
                 
-                <CardContent className="space-y-5 report-content max-h-[500px] overflow-y-auto">
-                  {/* Target Audience */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2 mb-2">
-                      <Target className="w-3 h-3" />
-                      Target Audience
-                    </h4>
-                    <p className="text-sm text-foreground">{selectedBrief.target_audience}</p>
+                <CardContent className="space-y-4">
+                  {/* Hook - Highlighted */}
+                  <div className="p-4 rounded-md bg-accent/10 border border-accent/20">
+                    <p className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">Hook Suggestion</p>
+                    <p className="text-sm font-medium">"{selectedBrief.hook_suggestion}"</p>
                   </div>
 
-                  <Separator />
-
-                  {/* Hook Suggestion */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2 mb-2">
-                      <Lightbulb className="w-3 h-3 text-accent" />
-                      Hook Suggestion
-                    </h4>
-                    <div className="p-3 rounded-md bg-accent/10 border border-accent/20">
-                      <p className="text-sm text-foreground font-medium italic">
-                        "{selectedBrief.hook_suggestion}"
-                      </p>
+                  {/* Core Content */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Core Insight</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.core_insight}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Narrative</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.narrative_approach}</p>
                     </div>
                   </div>
 
                   <Separator />
 
-                  {/* Core Insight */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                      Core Insight
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{selectedBrief.core_insight}</p>
-                  </div>
-
-                  {/* Narrative Approach */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                      Narrative Approach
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{selectedBrief.narrative_approach}</p>
-                  </div>
-
-                  {/* Tone */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                      Tone & Style
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{selectedBrief.tone}</p>
-                  </div>
-
-                  <Separator />
-
-                  {/* CTA */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2 mb-2">
-                      <MessageSquare className="w-3 h-3" />
-                      Call to Action
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{selectedBrief.cta}</p>
-                  </div>
-
-                  {/* Success Metric */}
-                  <div>
-                    <h4 className="font-heading text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
-                      Success Metric
-                    </h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{selectedBrief.success_metric}</p>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Tone</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.tone}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">CTA</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.cta}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Success Metric</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.success_metric}</p>
+                    </div>
                   </div>
 
                   <Separator />
 
                   {/* Strategic Context */}
-                  <div className="space-y-4">
-                    <h4 className="font-heading text-sm font-semibold">Strategic Context</h4>
-                    
-                    {/* Why Now */}
-                    <div className="p-4 rounded-md bg-primary/10 border border-primary/20">
-                      <h5 className="font-heading text-xs font-semibold uppercase tracking-wider text-primary mb-2">
-                        Why This Should Exist Now
-                      </h5>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{selectedBrief.why_now}</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-3 rounded-md bg-primary/5 border border-primary/10">
+                      <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">Why Now</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.why_now}</p>
                     </div>
-
-                    {/* Competitor Gap */}
-                    <div className="p-4 rounded-md bg-secondary border border-border">
-                      <h5 className="font-heading text-xs font-semibold uppercase tracking-wider text-foreground mb-2">
-                        Competitor Gap
-                      </h5>
-                      <p className="text-sm text-muted-foreground leading-relaxed">{selectedBrief.competitor_gap}</p>
+                    <div className="p-3 rounded-md bg-secondary">
+                      <p className="text-xs font-semibold uppercase tracking-wider mb-1">Competitor Gap</p>
+                      <p className="text-sm text-muted-foreground">{selectedBrief.competitor_gap}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -545,8 +376,7 @@ ${brief.competitor_gap}
               <Card className="h-[400px] flex items-center justify-center">
                 <CardContent className="text-center text-muted-foreground">
                   <FileText className="w-12 h-12 mx-auto mb-4 opacity-30" />
-                  <p className="font-medium">Select a brief to view details</p>
-                  <p className="text-sm mt-1">Click any brief from the list</p>
+                  <p>Select a brief to view</p>
                 </CardContent>
               </Card>
             )}
