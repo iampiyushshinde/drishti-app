@@ -719,9 +719,8 @@ Give me actionable insights. What should I create? What's working? What's overdo
         logger.error(f"AI analysis error: {e}")
         raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
     
-    # Get top performing videos
-    top_videos = sorted_videos[:12]
-    top_videos_data = [{
+    # Store ALL analyzed videos (not just top 12) for accurate insights
+    all_videos_data = [{
         'video_id': v['video_id'],
         'title': v['title'],
         'thumbnail_url': v['thumbnail_url'],
@@ -733,7 +732,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
         'is_short': v['is_short'],
         'video_format': v.get('video_format', 'short' if v['is_short'] else 'long_form'),
         'duration_seconds': v['duration_seconds']
-    } for v in top_videos]
+    } for v in sorted_videos]
     
     # Create label with new category names
     scope_labels = {
@@ -758,7 +757,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
         summary=analysis.get('summary', ''),
         key_insights=analysis.get('key_insights', []),
         raw_videos_count=len(all_videos),
-        top_videos=top_videos_data,
+        top_videos=all_videos_data,  # Now stores ALL videos, not just top 12
         label=label
     )
     
