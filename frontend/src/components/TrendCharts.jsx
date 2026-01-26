@@ -152,24 +152,6 @@ export default function TrendCharts() {
           <p className="text-[9px] text-muted-foreground mt-2">Higher = more evergreen content</p>
         </div>
       </div>
-
-      {/* Top Hooks */}
-      {data.top_hooks?.length > 0 && (
-        <div className="p-4 rounded-lg bg-secondary/30 border">
-          <div className="flex items-center gap-2 mb-3">
-            <Hash className="w-4 h-4 text-muted-foreground" />
-            <p className="text-[10px] font-medium text-muted-foreground uppercase">Trending Hook Patterns</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {data.top_hooks.map((h, i) => (
-              <div key={i} className="flex items-center gap-1.5 px-2 py-1 bg-primary/10 border border-primary/20 rounded text-xs">
-                <span>{h.hook}</span>
-                <span className="text-[10px] text-primary font-medium">×{h.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
