@@ -1,18 +1,14 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { 
-  Brain, Play, Calendar, Video, Eye, ThumbsUp, MessageSquare,
-  Loader2, Sparkles, ExternalLink, Clock
-} from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock } from "lucide-react";
 
 export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
@@ -33,13 +29,11 @@ export default function SignalMemoryPage() {
 
   const fetchMemories = async () => {
     try {
-      const response = await axios.get(`${API}/signal-memory`);
-      setMemories(response.data);
-      if (response.data.length > 0) {
-        setSelectedMemory(response.data[0]);
-      }
-    } catch (error) {
-      toast.error("Failed to fetch signal memories");
+      const res = await axios.get(`${API}/signal-memory`);
+      setMemories(res.data);
+      if (res.data.length > 0) setSelectedMemory(res.data[0]);
+    } catch (e) {
+      toast.error("Failed to load");
     } finally {
       setLoading(false);
     }
@@ -48,322 +42,217 @@ export default function SignalMemoryPage() {
   const runAnalysis = async () => {
     setAnalyzing(true);
     try {
-      const response = await axios.post(`${API}/signal-memory/analyze`, config);
-      setMemories([response.data, ...memories]);
-      setSelectedMemory(response.data);
-      toast.success("Analysis complete!");
-    } catch (error) {
-      toast.error(error.response?.data?.detail || "Analysis failed");
+      const res = await axios.post(`${API}/signal-memory/analyze`, config);
+      setMemories([res.data, ...memories]);
+      setSelectedMemory(res.data);
+      toast.success("Done!");
+    } catch (e) {
+      toast.error(e.response?.data?.detail || "Failed");
     } finally {
       setAnalyzing(false);
     }
   };
 
-  const formatViews = (num) => {
-    if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
-    if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
-    return num;
-  };
+  const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
+  const fmtDur = (s) => `${Math.floor(s/60)}:${(s%60).toString().padStart(2,'0')}`;
+  const fmtTime = (d) => new Date(d).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'});
 
-  const formatDuration = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  // Extract simple string insights from nested data
-  const getInsights = (data) => {
-    if (!data) return [];
-    if (Array.isArray(data)) {
-      return data.map(item => {
-        if (typeof item === 'string') return item;
-        // Extract main text from objects
-        return item.format || item.theme || item.hook_type || item.hook_style || 
-               item.insight || item.question_cluster || item.gap || item.trigger ||
-               item.channel || (typeof item === 'object' ? Object.values(item).find(v => typeof v === 'string') : null);
-      }).filter(Boolean).slice(0, 5);
-    }
-    if (typeof data === 'string') return [data];
-    return [];
-  };
-
-  if (loading) return <LoadingSpinner text="Loading..." />;
+  if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="space-y-6" data-testid="signal-memory-page">
+    <div className="max-w-6xl mx-auto space-y-6" data-testid="signal-memory-page">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-heading font-bold">Signal Memory</h1>
-          <p className="text-muted-foreground text-sm">Competitive intelligence from YouTube</p>
-        </div>
-        <Button asChild variant="outline" data-testid="go-to-briefs">
-          <a href="/briefs">
-            <Sparkles className="w-4 h-4 mr-2" />
-            Generate Briefs
-          </a>
+        <h1 className="text-xl font-heading font-bold">Signal Memory</h1>
+        <Button asChild variant="ghost" size="sm">
+          <a href="/briefs"><Sparkles className="w-4 h-4 mr-1" />Briefs</a>
         </Button>
       </div>
 
-      {/* Run Analysis Card - Compact */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="flex-1 min-w-[120px]">
-              <Label className="text-xs text-muted-foreground">Content</Label>
-              <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
-                <SelectTrigger className="h-9 mt-1" data-testid="content-scope-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="both">All</SelectItem>
-                  <SelectItem value="shorts">Shorts</SelectItem>
-                  <SelectItem value="long_form">Long-form</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <div className="flex-1 min-w-[120px]">
-              <Label className="text-xs text-muted-foreground">Period</Label>
-              <Select value={String(config.time_window_days)} onValueChange={(v) => setConfig({...config, time_window_days: parseInt(v)})}>
-                <SelectTrigger className="h-9 mt-1" data-testid="time-window-select">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="7">7 days</SelectItem>
-                  <SelectItem value="14">14 days</SelectItem>
-                  <SelectItem value="30">30 days</SelectItem>
-                  <SelectItem value="60">60 days</SelectItem>
-                  <SelectItem value="90">90 days</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+      {/* Controls - Single line */}
+      <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
+        <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
+          <SelectTrigger className="w-28 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="both">All</SelectItem>
+            <SelectItem value="shorts">Shorts</SelectItem>
+            <SelectItem value="long_form">Long</SelectItem>
+          </SelectContent>
+        </Select>
+        
+        <Select value={String(config.time_window_days)} onValueChange={(v) => setConfig({...config, time_window_days: parseInt(v)})}>
+          <SelectTrigger className="w-24 h-8 text-xs"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7">7 days</SelectItem>
+            <SelectItem value="14">14 days</SelectItem>
+            <SelectItem value="30">30 days</SelectItem>
+            <SelectItem value="60">60 days</SelectItem>
+            <SelectItem value="90">90 days</SelectItem>
+          </SelectContent>
+        </Select>
 
-            <div className="flex items-center gap-4 px-3 py-2 bg-secondary/50 rounded-md">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <Switch
-                  checked={config.include_transcripts}
-                  onCheckedChange={(v) => setConfig({...config, include_transcripts: v})}
-                  className="scale-75"
-                />
-                <span className="text-xs">Transcripts</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <Switch
-                  checked={config.include_comments}
-                  onCheckedChange={(v) => setConfig({...config, include_comments: v})}
-                  className="scale-75"
-                />
-                <span className="text-xs">Comments</span>
-              </label>
-            </div>
-            
-            <Button onClick={runAnalysis} disabled={analyzing} data-testid="run-analysis-btn">
-              {analyzing ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Play className="w-4 h-4 mr-2" />}
-              {analyzing ? "Analyzing..." : "Run Analysis"}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <Switch checked={config.include_transcripts} onCheckedChange={(v) => setConfig({...config, include_transcripts: v})} className="scale-75" />
+            <span>Transcripts</span>
+          </label>
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <Switch checked={config.include_comments} onCheckedChange={(v) => setConfig({...config, include_comments: v})} className="scale-75" />
+            <span>Comments</span>
+          </label>
+        </div>
+        
+        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto">
+          {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
+          <span className="ml-1.5">{analyzing ? "Analyzing..." : "Run"}</span>
+        </Button>
+      </div>
 
-      {/* Main Content */}
       {memories.length === 0 ? (
-        <Card className="py-16">
-          <CardContent className="text-center text-muted-foreground">
-            <Brain className="w-12 h-12 mx-auto mb-4 opacity-30" />
-            <p>No analyses yet. Run your first analysis above.</p>
-          </CardContent>
-        </Card>
+        <div className="text-center py-20 text-muted-foreground">
+          <p>No analyses yet. Run your first one above.</p>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Report List - Sidebar */}
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider px-1">Reports</p>
-            {memories.map((memory, idx) => (
+        <div className="grid grid-cols-12 gap-6">
+          {/* Sidebar - Reports */}
+          <div className="col-span-3 space-y-2">
+            {memories.map((m, i) => (
               <button
-                key={memory.id}
-                onClick={() => setSelectedMemory(memory)}
-                className={`w-full text-left p-3 rounded-md border transition-all ${
-                  selectedMemory?.id === memory.id 
-                    ? 'border-primary bg-primary/10' 
-                    : 'border-border hover:border-primary/50 hover:bg-secondary/50'
+                key={m.id}
+                onClick={() => setSelectedMemory(m)}
+                className={`w-full text-left p-3 rounded-lg border text-sm transition-all ${
+                  selectedMemory?.id === m.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
                 }`}
-                data-testid={`memory-item-${memory.id}`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">
-                    {new Date(memory.analysis_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                  </span>
-                  {idx === 0 && <Badge variant="default" className="text-[10px] px-1.5 py-0">Latest</Badge>}
+                <div className="flex items-center gap-2">
+                  <Clock className="w-3 h-3 text-muted-foreground" />
+                  <span className="font-medium">{fmtTime(m.analysis_date)}</span>
+                  {i === 0 && <Badge className="text-[9px] px-1 py-0">Latest</Badge>}
                 </div>
-                <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                  <span>{memory.config?.time_window_days}d</span>
-                  <span>•</span>
-                  <span>{memory.raw_videos_count} videos</span>
-                </div>
+                <p className="text-xs text-muted-foreground mt-1">{m.label || `${m.config?.time_window_days}d • ${m.raw_videos_count} videos`}</p>
               </button>
             ))}
           </div>
 
-          {/* Report Detail */}
+          {/* Main - Selected Report */}
           {selectedMemory && (
-            <div className="lg:col-span-3 space-y-6">
-              {/* Top Videos Grid */}
+            <div className="col-span-9 space-y-6">
+              {/* Top Videos */}
               {selectedMemory.top_videos?.length > 0 && (
-                <Card>
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2">
-                      <Video className="w-4 h-4" />
-                      Top Performing Videos
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                      {selectedMemory.top_videos.slice(0, 8).map((video) => (
-                        <a
-                          key={video.video_id}
-                          href={`https://youtube.com/watch?v=${video.video_id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="group block"
-                          data-testid={`video-${video.video_id}`}
-                        >
-                          <div className="relative aspect-video rounded-md overflow-hidden bg-secondary">
-                            <img 
-                              src={video.thumbnail_url} 
-                              alt={video.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                            />
-                            <div className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1 rounded">
-                              {formatDuration(video.duration_seconds)}
-                            </div>
-                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                              <ExternalLink className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </div>
-                          </div>
-                          <div className="mt-2">
-                            <p className="text-xs font-medium line-clamp-2 group-hover:text-primary transition-colors">
-                              {video.title}
-                            </p>
-                            <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
-                              <span>{video.channel_name}</span>
-                              <span>•</span>
-                              <span className="flex items-center gap-0.5">
-                                <Eye className="w-3 h-3" />
-                                {formatViews(video.view_count)}
-                              </span>
-                            </div>
-                          </div>
-                        </a>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground mb-3">TOP VIDEOS</p>
+                  <div className="grid grid-cols-4 gap-3">
+                    {selectedMemory.top_videos.slice(0, 8).map((v) => (
+                      <a
+                        key={v.video_id}
+                        href={`https://youtube.com/watch?v=${v.video_id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group"
+                      >
+                        <div className="relative aspect-video rounded overflow-hidden bg-secondary">
+                          <img src={v.thumbnail_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                          <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] px-1 rounded">{fmtDur(v.duration_seconds)}</span>
+                        </div>
+                        <p className="text-[11px] font-medium mt-1.5 line-clamp-2 group-hover:text-primary">{v.title}</p>
+                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                          <Eye className="w-3 h-3" />{fmt(v.view_count)} • {v.channel_name}
+                        </p>
+                      </a>
+                    ))}
+                  </div>
+                </div>
               )}
 
-              {/* Insights Tabs */}
-              <Card>
-                <Tabs defaultValue="summary" className="w-full">
-                  <CardHeader className="pb-0">
-                    <TabsList className="w-full justify-start h-auto p-1 bg-secondary/50">
-                      <TabsTrigger value="summary" className="text-xs">Summary</TabsTrigger>
-                      <TabsTrigger value="patterns" className="text-xs">What's Working</TabsTrigger>
-                      <TabsTrigger value="hooks" className="text-xs">Hooks</TabsTrigger>
-                      <TabsTrigger value="audience" className="text-xs">Audience</TabsTrigger>
-                    </TabsList>
-                  </CardHeader>
-                  
-                  <CardContent className="pt-4">
-                    <TabsContent value="summary" className="mt-0">
-                      <div className="prose prose-sm prose-invert max-w-none">
-                        <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
-                          {selectedMemory.summary}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap gap-2 mt-4 pt-4 border-t border-border">
-                        {[...new Set(selectedMemory.channels_analyzed)].map((ch, i) => (
-                          <Badge key={i} variant="outline" className="text-xs">{ch}</Badge>
-                        ))}
-                      </div>
-                    </TabsContent>
-                    
-                    <TabsContent value="patterns" className="mt-0 space-y-4">
-                      <div>
-                        <h4 className="text-xs font-semibold text-green-500 uppercase tracking-wider mb-2">Gaining Momentum</h4>
-                        <ul className="space-y-2">
-                          {getInsights(selectedMemory.performance_patterns?.formats_gaining_momentum).map((item, i) => (
-                            <li key={i} className="text-sm text-muted-foreground pl-3 border-l-2 border-green-500/50">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider mb-2">Top Themes</h4>
-                        <ul className="space-y-2">
-                          {getInsights(selectedMemory.performance_patterns?.top_performing_themes).map((item, i) => (
-                            <li key={i} className="text-sm text-muted-foreground pl-3 border-l-2 border-primary/50">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      {selectedMemory.performance_patterns?.shorts_vs_longform_effectiveness && (
-                        <div className="p-3 rounded-md bg-secondary/50 text-sm text-muted-foreground">
-                          <span className="font-medium text-foreground">Shorts vs Long-form: </span>
-                          {selectedMemory.performance_patterns.shorts_vs_longform_effectiveness}
-                        </div>
-                      )}
-                    </TabsContent>
-                    
-                    <TabsContent value="hooks" className="mt-0 space-y-4">
-                      <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider mb-2">Dominant Hooks</h4>
-                        <ul className="space-y-2">
-                          {getInsights(selectedMemory.hook_evolution?.dominant_hook_types).map((item, i) => (
-                            <li key={i} className="text-sm text-muted-foreground pl-3 border-l-2 border-primary/50">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-semibold text-accent uppercase tracking-wider mb-2">Emerging</h4>
-                        <ul className="space-y-2">
-                          {getInsights(selectedMemory.hook_evolution?.emerging_hook_styles).map((item, i) => (
-                            <li key={i} className="text-sm text-muted-foreground pl-3 border-l-2 border-accent/50">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </TabsContent>
-                    
-                    <TabsContent value="audience" className="mt-0 space-y-4">
-                      <div>
-                        <h4 className="text-xs font-semibold uppercase tracking-wider mb-2">Common Questions</h4>
-                        <ul className="space-y-2">
-                          {getInsights(selectedMemory.audience_signals?.common_questions).map((item, i) => (
-                            <li key={i} className="text-sm text-muted-foreground pl-3 border-l-2 border-primary/50">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-semibold text-orange-500 uppercase tracking-wider mb-2">Trust Gaps</h4>
-                        <ul className="space-y-2">
-                          {getInsights(selectedMemory.audience_signals?.trust_gaps).map((item, i) => (
-                            <li key={i} className="text-sm text-muted-foreground pl-3 border-l-2 border-orange-500/50">
-                              {item}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </TabsContent>
-                  </CardContent>
-                </Tabs>
-              </Card>
+              {/* Key Insights */}
+              {selectedMemory.key_insights?.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground mb-2">KEY INSIGHTS</p>
+                  <ul className="space-y-1.5">
+                    {selectedMemory.key_insights.map((insight, i) => (
+                      <li key={i} className="text-sm text-foreground flex items-start gap-2">
+                        <span className="text-primary mt-1">•</span>
+                        <span>{insight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* What's Working + Opportunities */}
+              <div className="grid grid-cols-2 gap-4">
+                {selectedMemory.performance_patterns?.whats_working?.length > 0 && (
+                  <div className="p-4 rounded-lg bg-green-500/5 border border-green-500/20">
+                    <p className="text-xs font-medium text-green-500 mb-2">WHAT'S WORKING</p>
+                    <ul className="space-y-1">
+                      {selectedMemory.performance_patterns.whats_working.map((item, i) => (
+                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {selectedMemory.performance_patterns?.opportunities?.length > 0 && (
+                  <div className="p-4 rounded-lg bg-accent/5 border border-accent/20">
+                    <p className="text-xs font-medium text-accent mb-2">OPPORTUNITIES</p>
+                    <ul className="space-y-1">
+                      {selectedMemory.performance_patterns.opportunities.map((item, i) => (
+                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Hooks */}
+              <div className="grid grid-cols-2 gap-4">
+                {selectedMemory.hook_evolution?.use?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground mb-2">HOOKS TO USE</p>
+                    <ul className="space-y-1">
+                      {selectedMemory.hook_evolution.use.map((item, i) => (
+                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {selectedMemory.hook_evolution?.avoid?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-red-400 mb-2">HOOKS TO AVOID</p>
+                    <ul className="space-y-1">
+                      {selectedMemory.hook_evolution.avoid.map((item, i) => (
+                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Audience Wants */}
+              {selectedMemory.audience_signals?.wants?.length > 0 && (
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground mb-2">AUDIENCE WANTS</p>
+                  <ul className="space-y-1">
+                    {selectedMemory.audience_signals.wants.map((item, i) => (
+                      <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Summary */}
+              {selectedMemory.summary && (
+                <div className="p-4 rounded-lg bg-secondary/50 border">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">SUMMARY</p>
+                  <p className="text-sm text-muted-foreground">{selectedMemory.summary}</p>
+                </div>
+              )}
+
+              {/* CTA */}
+              <div className="flex justify-end">
+                <Button asChild>
+                  <a href="/briefs"><Sparkles className="w-4 h-4 mr-2" />Generate Briefs from This</a>
+                </Button>
+              </div>
             </div>
           )}
         </div>
