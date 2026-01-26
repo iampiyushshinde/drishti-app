@@ -89,7 +89,8 @@ export default function ContentGapsPage() {
       
       if (res.data && res.data.id) {
         toast.success(`Brief created: "${res.data.topic}"`);
-        navigate('/briefs');
+        // Navigate with the new brief ID so it appears in "Just Created"
+        navigate(`/briefs?new=${res.data.id}`);
       }
     } catch (e) {
       toast.error(e.response?.data?.detail || "Failed to create brief");
