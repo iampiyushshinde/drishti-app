@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Youtube, Brain, FileText, ArrowRight, AlertCircle, Play, Settings } from "lucide-react";
 
@@ -40,20 +40,20 @@ export default function HomePage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="h-[calc(100vh-48px)] flex flex-col" data-testid="home-page">
+    <div data-testid="home-page">
       {/* Header */}
-      <div className="mb-6">
+      <div className="mb-8">
         <h1 className="text-2xl font-heading font-bold">Dashboard</h1>
         <p className="text-muted-foreground">YouTube competitive intelligence</p>
       </div>
 
       {/* API Key Warning */}
       {!data?.hasApiKey && (
-        <div className="flex items-center gap-4 p-5 rounded-xl bg-accent/10 border border-accent/30 mb-6">
+        <div className="flex items-center gap-4 p-5 rounded-xl bg-accent/10 border border-accent/30 mb-8">
           <AlertCircle className="w-6 h-6 text-accent flex-shrink-0" />
           <div className="flex-1">
             <p className="font-medium">YouTube API Key Required</p>
-            <p className="text-sm text-muted-foreground">Add your key in Settings to start analyzing competitor content.</p>
+            <p className="text-sm text-muted-foreground">Add your key in Settings to start analyzing.</p>
           </div>
           <Button asChild>
             <Link to="/settings"><Settings className="w-4 h-4 mr-2" />Setup</Link>
@@ -61,139 +61,167 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Main Grid - Fill remaining space */}
-      <div className="grid grid-cols-3 gap-6 flex-1 min-h-0">
-        {/* Stats - Left Column */}
-        <div className="flex flex-col gap-4">
-          <Card className="p-6 flex-1 flex flex-col justify-center">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-5xl font-heading font-bold">{data?.channels || 0}</p>
-                <p className="text-sm text-muted-foreground mt-2">Channels Tracked</p>
-              </div>
-              <div className="w-16 h-16 rounded-xl bg-red-500/10 flex items-center justify-center">
-                <Youtube className="w-8 h-8 text-red-500" />
-              </div>
+      {/* Stats Row */}
+      <div className="grid grid-cols-3 gap-5 mb-6">
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-4xl font-heading font-bold">{data?.channels || 0}</p>
+              <p className="text-sm text-muted-foreground mt-1">Channels</p>
             </div>
-            <Button asChild variant="ghost" size="sm" className="mt-6 w-full justify-start px-0">
-              <Link to="/channels">Manage channels <ArrowRight className="w-4 h-4 ml-auto" /></Link>
-            </Button>
-          </Card>
+            <div className="w-12 h-12 rounded-xl bg-red-500/10 flex items-center justify-center">
+              <Youtube className="w-6 h-6 text-red-500" />
+            </div>
+          </div>
+          <Button asChild variant="link" size="sm" className="px-0 mt-3">
+            <Link to="/channels">Manage <ArrowRight className="w-3 h-3 ml-1" /></Link>
+          </Button>
+        </Card>
 
-          <Card className="p-6 flex-1 flex flex-col justify-center">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-5xl font-heading font-bold">{data?.memories || 0}</p>
-                <p className="text-sm text-muted-foreground mt-2">Analyses Run</p>
-              </div>
-              <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Brain className="w-8 h-8 text-primary" />
-              </div>
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-4xl font-heading font-bold">{data?.memories || 0}</p>
+              <p className="text-sm text-muted-foreground mt-1">Analyses</p>
             </div>
-          </Card>
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Brain className="w-6 h-6 text-primary" />
+            </div>
+          </div>
+        </Card>
 
-          <Card className="p-6 flex-1 flex flex-col justify-center">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-5xl font-heading font-bold">{data?.briefs || 0}</p>
-                <p className="text-sm text-muted-foreground mt-2">Briefs Created</p>
-              </div>
-              <div className="w-16 h-16 rounded-xl bg-accent/10 flex items-center justify-center">
-                <FileText className="w-8 h-8 text-accent" />
-              </div>
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-4xl font-heading font-bold">{data?.briefs || 0}</p>
+              <p className="text-sm text-muted-foreground mt-1">Briefs</p>
             </div>
-          </Card>
-        </div>
+            <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
+              <FileText className="w-6 h-6 text-accent" />
+            </div>
+          </div>
+        </Card>
+      </div>
 
-        {/* Actions - Middle Column */}
-        <div className="flex flex-col gap-4">
-          <Card className="p-6 flex-1 flex flex-col hover:border-primary/50 transition-colors">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Brain className="w-6 h-6 text-primary" />
-              </div>
-              <h3 className="font-heading font-semibold text-lg">Signal Memory</h3>
+      {/* Main Content */}
+      <div className="grid grid-cols-3 gap-5">
+        {/* Signal Memory */}
+        <Card className="p-6 hover:border-primary/50 transition-colors">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Brain className="w-5 h-5 text-primary" />
             </div>
-            <p className="text-muted-foreground flex-1">
-              Analyze competitor videos. Discover what formats, hooks, and themes are working right now. Get actionable insights.
-            </p>
-            <Button asChild className="w-full mt-6" size="lg">
+            <h3 className="font-heading font-semibold">Signal Memory</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mb-5">
+            Analyze competitor videos. Find what formats, hooks, and themes are working.
+          </p>
+          <Button asChild className="w-full">
+            <Link to="/signal-memory">
+              <Play className="w-4 h-4 mr-2" />
+              Run Analysis
+            </Link>
+          </Button>
+        </Card>
+
+        {/* Creative Briefs */}
+        <Card className="p-6 hover:border-accent/50 transition-colors">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-11 h-11 rounded-xl bg-accent/10 flex items-center justify-center">
+              <FileText className="w-5 h-5 text-accent" />
+            </div>
+            <h3 className="font-heading font-semibold">Creative Briefs</h3>
+          </div>
+          <p className="text-sm text-muted-foreground mb-5">
+            Generate video ideas with hooks, narratives, and competitor gaps.
+          </p>
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/briefs">
+              Generate Briefs
+              <ArrowRight className="w-4 h-4 ml-2" />
+            </Link>
+          </Button>
+        </Card>
+
+        {/* Latest Analysis */}
+        {data?.latestMemory ? (
+          <Card className="p-6 row-span-2">
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Latest Analysis</p>
+              <span className="text-xs text-primary font-medium">{data.latestMemory.label}</span>
+            </div>
+            
+            {data.latestMemory.key_insights?.length > 0 && (
+              <div className="mb-5">
+                <p className="text-xs font-medium text-muted-foreground mb-2">Key Insights</p>
+                <ul className="space-y-2">
+                  {data.latestMemory.key_insights.slice(0, 3).map((insight, i) => (
+                    <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
+                      <span className="text-primary mt-0.5">•</span>
+                      <span className="line-clamp-2">{insight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            
+            <p className="text-sm text-muted-foreground line-clamp-4">{data.latestMemory.summary}</p>
+            
+            <Button asChild variant="link" className="px-0 mt-4">
               <Link to="/signal-memory">
-                <Play className="w-4 h-4 mr-2" />
-                Run Analysis
+                View full report <ArrowRight className="w-3 h-3 ml-1" />
               </Link>
             </Button>
           </Card>
-
-          <Card className="p-6 flex-1 flex flex-col hover:border-accent/50 transition-colors">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                <FileText className="w-6 h-6 text-accent" />
-              </div>
-              <h3 className="font-heading font-semibold text-lg">Creative Briefs</h3>
+        ) : (
+          <Card className="p-6 flex flex-col items-center justify-center text-center">
+            <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mb-4">
+              <Brain className="w-7 h-7 text-muted-foreground/50" />
             </div>
-            <p className="text-muted-foreground flex-1">
-              Generate video ideas with hooks, narratives, and competitor gaps based on your intelligence data.
-            </p>
-            <Button asChild variant="outline" className="w-full mt-6" size="lg">
-              <Link to="/briefs">
-                Generate Briefs
-                <ArrowRight className="w-4 h-4 ml-2" />
+            <h3 className="font-medium mb-1">No analyses yet</h3>
+            <p className="text-sm text-muted-foreground mb-4">Run your first analysis to get started.</p>
+            <Button asChild size="sm">
+              <Link to="/signal-memory">
+                <Play className="w-3 h-3 mr-1.5" />
+                Get Started
               </Link>
             </Button>
           </Card>
-        </div>
+        )}
 
-        {/* Latest Analysis - Right Column */}
-        <div className="flex flex-col">
-          {data?.latestMemory ? (
-            <Card className="p-6 flex-1 flex flex-col">
-              <div className="flex items-center justify-between mb-4">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Latest Analysis</p>
-                <span className="text-xs text-primary font-medium">{data.latestMemory.label}</span>
+        {/* Quick Tips - fills the space next to Latest Analysis */}
+        <Card className="p-6 col-span-2 bg-secondary/30">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">How it works</p>
+          <div className="grid grid-cols-3 gap-6">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span className="text-primary font-bold text-sm">1</span>
               </div>
-              
-              {data.latestMemory.key_insights?.length > 0 && (
-                <div className="mb-6">
-                  <p className="text-xs font-medium text-muted-foreground mb-3">Key Insights</p>
-                  <ul className="space-y-3">
-                    {data.latestMemory.key_insights.slice(0, 4).map((insight, i) => (
-                      <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
-                        <span className="text-primary mt-0.5">•</span>
-                        <span>{insight}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              
-              <div className="flex-1">
-                <p className="text-xs font-medium text-muted-foreground mb-2">Summary</p>
-                <p className="text-sm text-muted-foreground">{data.latestMemory.summary}</p>
+              <div>
+                <p className="font-medium text-sm">Add Channels</p>
+                <p className="text-xs text-muted-foreground">Track competitor YouTube channels</p>
               </div>
-              
-              <Button asChild variant="link" className="px-0 mt-6 justify-start">
-                <Link to="/signal-memory">
-                  View full report <ArrowRight className="w-4 h-4 ml-1" />
-                </Link>
-              </Button>
-            </Card>
-          ) : (
-            <Card className="p-6 flex-1 flex flex-col items-center justify-center text-center">
-              <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center mb-6">
-                <Brain className="w-10 h-10 text-muted-foreground/50" />
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span className="text-primary font-bold text-sm">2</span>
               </div>
-              <h3 className="font-medium text-lg mb-2">No analyses yet</h3>
-              <p className="text-sm text-muted-foreground mb-6">Run your first Signal Memory analysis to get competitive insights.</p>
-              <Button asChild size="lg">
-                <Link to="/signal-memory">
-                  <Play className="w-4 h-4 mr-2" />
-                  Get Started
-                </Link>
-              </Button>
-            </Card>
-          )}
-        </div>
+              <div>
+                <p className="font-medium text-sm">Run Analysis</p>
+                <p className="text-xs text-muted-foreground">Get insights on what's working</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <span className="text-primary font-bold text-sm">3</span>
+              </div>
+              <div>
+                <p className="font-medium text-sm">Generate Briefs</p>
+                <p className="text-xs text-muted-foreground">Create video ideas from intelligence</p>
+              </div>
+            </div>
+          </div>
+        </Card>
       </div>
     </div>
   );
