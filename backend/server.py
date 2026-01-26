@@ -222,6 +222,44 @@ async def fetch_channel_videos(youtube, channel_id: str, max_results: int = 20, 
         logger.error(f"YouTube API error for channel {channel_id}: {e}")
         return []
 
+async def fetch_video_transcript(video_id: str) -> str:
+    """Fetch transcript for a video using youtube-transcript-api"""
+    try:
+        from youtube_transcript_api import YouTubeTranscriptApi
+        transcript_list = YouTubeTranscriptApi.get_transcript(video_id, languages=['en', 'hi', 'en-IN'])
+        # Combine transcript text
+        full_text = ' '.join([t['text'] for t in transcript_list])
+        return full_text[:3000]  # Limit to 3000 chars for AI context
+    except Exception as e:
+        logger.warning(f"Could not fetch transcript for {video_id}: {e}")
+        return ""
+
+async def fetch_video_comments(youtube, video_id: str, max_results: int = 50) -> List[str]:
+    """Fetch top comments for a video"""
+    try:
+        response = youtube.commentThreads().list(
+            part="snippet",
+            videoId=video_id,
+            maxResults=max_results,
+            order="relevance"
+        ).execute()
+        
+        comments = []
+        for item in response.get('items', []):
+            comment_text = item['snippet']['topLevelComment']['snippet']['textDisplay']
+            # Clean HTML tags
+            import re
+            clean_text = re.sub(r'<[^>]+>', '', comment_text)
+            comments.append(clean_text[:300])  # Limit each comment length
+        
+        return comments
+    except HttpError as e:
+        if 'commentsDisabled' in str(e):
+            logger.info(f"Comments disabled for video {video_id}")
+        else:
+            logger.warning(f"Could not fetch comments for {video_id}: {e}")
+        return []
+
 # ============ DEFAULT CHANNELS ============
 
 DEFAULT_CHANNELS = [
