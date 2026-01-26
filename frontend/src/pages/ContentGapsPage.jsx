@@ -196,10 +196,6 @@ export default function ContentGapsPage() {
                 <span className="text-muted-foreground">{selectedAnalysis.videos_analyzed} videos</span>
                 <span className="text-muted-foreground">•</span>
                 <span className="text-muted-foreground">{selectedAnalysis.comments_analyzed} comments</span>
-                <span>•</span>
-                <span>{selectedAnalysis.comments_analyzed} comments scanned</span>
-                <span>•</span>
-                <span>{selectedAnalysis.channels_analyzed?.length || 0} channels</span>
               </div>
 
               {/* High Demand Gaps */}
