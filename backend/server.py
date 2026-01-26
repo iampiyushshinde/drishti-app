@@ -689,12 +689,13 @@ async def generate_briefs(request: BriefGenerationRequest):
     if not latest_memory:
         raise HTTPException(status_code=400, detail="No Signal Memory available. Please run Signal Memory analysis first.")
     
-    # Prepare context for brief generation
+    # Prepare context for brief generation (new simplified structure)
     context = {
-        "performance_patterns": latest_memory.get('performance_patterns', {}),
-        "hook_evolution": latest_memory.get('hook_evolution', {}),
-        "audience_signals": latest_memory.get('audience_signals', {}),
-        "competitive_positioning": latest_memory.get('competitive_positioning', {}),
+        "key_insights": latest_memory.get('key_insights', []),
+        "whats_working": latest_memory.get('performance_patterns', {}).get('whats_working', []),
+        "hooks_to_use": latest_memory.get('hook_evolution', {}).get('use', []),
+        "audience_wants": latest_memory.get('audience_signals', {}).get('wants', []),
+        "opportunities": latest_memory.get('performance_patterns', {}).get('opportunities', []),
         "summary": latest_memory.get('summary', '')
     }
     
