@@ -61,9 +61,9 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* TOP ROW: How it Works + Latest Analysis */}
-      <div className="grid grid-cols-3 gap-5 mb-6">
-        {/* How it Works */}
+      {/* Main Content - 3 column grid */}
+      <div className="grid grid-cols-3 gap-5">
+        {/* Quick Tips - How it works (top left, spans 2 cols) */}
         <Card className="p-6 col-span-2 bg-secondary/30">
           <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">How it works</p>
           <div className="grid grid-cols-3 gap-6">
@@ -97,19 +97,20 @@ export default function HomePage() {
           </div>
         </Card>
 
-        {/* Latest Analysis */}
+        {/* Latest Analysis (top right, spans 2 rows) */}
         {data?.latestMemory ? (
-          <Card className="p-6">
+          <Card className="p-6 row-span-2">
             <div className="flex items-center justify-between mb-4">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Latest Analysis</p>
               <span className="text-xs text-primary font-medium">{data.latestMemory.label}</span>
             </div>
             
             {data.latestMemory.key_insights?.length > 0 && (
-              <div className="mb-4">
-                <ul className="space-y-1.5">
-                  {data.latestMemory.key_insights.slice(0, 2).map((insight, i) => (
-                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2">
+              <div className="mb-5">
+                <p className="text-xs font-medium text-muted-foreground mb-2">Key Insights</p>
+                <ul className="space-y-2">
+                  {data.latestMemory.key_insights.slice(0, 3).map((insight, i) => (
+                    <li key={i} className="text-sm text-muted-foreground flex items-start gap-2">
                       <span className="text-primary mt-0.5">•</span>
                       <span className="line-clamp-2">{insight}</span>
                     </li>
@@ -118,18 +119,21 @@ export default function HomePage() {
               </div>
             )}
             
-            <Button asChild variant="link" className="px-0 text-xs">
+            <p className="text-sm text-muted-foreground line-clamp-4">{data.latestMemory.summary}</p>
+            
+            <Button asChild variant="link" className="px-0 mt-4">
               <Link to="/signal-memory">
                 View full report <ArrowRight className="w-3 h-3 ml-1" />
               </Link>
             </Button>
           </Card>
         ) : (
-          <Card className="p-6 flex flex-col items-center justify-center text-center">
-            <div className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center mb-3">
-              <Brain className="w-5 h-5 text-muted-foreground/50" />
+          <Card className="p-6 row-span-2 flex flex-col items-center justify-center text-center">
+            <div className="w-14 h-14 rounded-full bg-secondary flex items-center justify-center mb-4">
+              <Brain className="w-7 h-7 text-muted-foreground/50" />
             </div>
-            <p className="text-sm text-muted-foreground mb-3">No analyses yet</p>
+            <h3 className="font-medium mb-1">No analyses yet</h3>
+            <p className="text-sm text-muted-foreground mb-4">Run your first analysis to get started.</p>
             <Button asChild size="sm">
               <Link to="/signal-memory">
                 <Play className="w-3 h-3 mr-1.5" />
@@ -138,10 +142,7 @@ export default function HomePage() {
             </Button>
           </Card>
         )}
-      </div>
 
-      {/* MIDDLE ROW: Signal Memory + Creative Briefs */}
-      <div className="grid grid-cols-2 gap-5 mb-6">
         {/* Signal Memory */}
         <Card className="p-6 hover:border-primary/50 transition-colors">
           <div className="flex items-center gap-3 mb-4">
@@ -172,7 +173,7 @@ export default function HomePage() {
           <p className="text-sm text-muted-foreground mb-5">
             Generate video ideas with hooks, narratives, and competitor gaps.
           </p>
-          {/* Generate Briefs button - always accent colored, brighter on hover */}
+          {/* Generate Briefs button - always accent colored */}
           <Button asChild className="w-full bg-accent text-accent-foreground hover:bg-accent/80">
             <Link to="/briefs">
               Generate Briefs
@@ -182,8 +183,8 @@ export default function HomePage() {
         </Card>
       </div>
 
-      {/* BOTTOM ROW: Stats */}
-      <div className="grid grid-cols-3 gap-5">
+      {/* Stats Row - at bottom */}
+      <div className="grid grid-cols-3 gap-5 mt-6">
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <div>
