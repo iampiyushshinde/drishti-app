@@ -266,13 +266,150 @@ export default function SignalMemoryPage() {
               )}
 
               {/* CTA */}
-              <div className="flex justify-end">
+              <div className="flex justify-end gap-3">
+                {memories.length > 1 && (
+                  <Button 
+                    variant="outline" 
+                    onClick={() => fetchComparison(selectedMemory.id)}
+                    disabled={loadingComparison}
+                    data-testid="compare-btn"
+                  >
+                    {loadingComparison ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <GitCompare className="w-4 h-4 mr-2" />}
+                    Compare with Previous
+                  </Button>
+                )}
                 <Button asChild>
                   <a href="/briefs"><Sparkles className="w-4 h-4 mr-2" />Generate Briefs from This</a>
                 </Button>
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Historical Comparison Modal */}
+      {showComparison && comparison && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="comparison-modal">
+          <div className="bg-card rounded-xl border shadow-2xl w-full max-w-2xl max-h-[85vh] overflow-hidden">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 border-b bg-secondary/30">
+              <div className="flex items-center gap-3">
+                <GitCompare className="w-5 h-5 text-primary" />
+                <div>
+                  <h2 className="font-heading font-bold">Historical Comparison</h2>
+                  {comparison.has_comparison ? (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {comparison.previous_label} <ArrowRight className="w-3 h-3 inline mx-1" /> {comparison.current_label}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground mt-0.5">No previous analysis to compare</p>
+                  )}
+                </div>
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => setShowComparison(false)}>
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-4 overflow-y-auto max-h-[calc(85vh-80px)] space-y-4">
+              {!comparison.has_comparison ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  <GitCompare className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                  <p>{comparison.message || "Run more analyses to see how trends evolve over time."}</p>
+                </div>
+              ) : (
+                <>
+                  {/* Time Gap */}
+                  {comparison.comparison?.time_gap && (
+                    <div className="text-center py-2">
+                      <Badge variant="secondary" className="text-xs">{comparison.comparison.time_gap}</Badge>
+                    </div>
+                  )}
+
+                  {/* What's New */}
+                  {comparison.comparison?.whats_new?.length > 0 && (
+                    <div className="p-4 rounded-lg bg-green-500/10 border border-green-500/30">
+                      <div className="flex items-center gap-2 mb-3">
+                        <TrendingUp className="w-4 h-4 text-green-500" />
+                        <p className="text-sm font-medium text-green-500">What's New</p>
+                      </div>
+                      <ul className="space-y-2">
+                        {comparison.comparison.whats_new.map((item, i) => (
+                          <li key={i} className="text-sm text-foreground flex items-start gap-2">
+                            <span className="text-green-500 mt-1">+</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* What's Fading */}
+                  {comparison.comparison?.whats_fading?.length > 0 && (
+                    <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/30">
+                      <div className="flex items-center gap-2 mb-3">
+                        <TrendingDown className="w-4 h-4 text-red-500" />
+                        <p className="text-sm font-medium text-red-500">What's Fading</p>
+                      </div>
+                      <ul className="space-y-2">
+                        {comparison.comparison.whats_fading.map((item, i) => (
+                          <li key={i} className="text-sm text-foreground flex items-start gap-2">
+                            <span className="text-red-500 mt-1">−</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Consistent Winners */}
+                  {comparison.comparison?.consistent_winners?.length > 0 && (
+                    <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Minus className="w-4 h-4 text-blue-500" />
+                        <p className="text-sm font-medium text-blue-500">Consistent Winners</p>
+                      </div>
+                      <ul className="space-y-2">
+                        {comparison.comparison.consistent_winners.map((item, i) => (
+                          <li key={i} className="text-sm text-foreground flex items-start gap-2">
+                            <span className="text-blue-500 mt-1">●</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Key Shifts */}
+                  {comparison.comparison?.key_shifts?.length > 0 && (
+                    <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                      <div className="flex items-center gap-2 mb-3">
+                        <ArrowRight className="w-4 h-4 text-amber-500" />
+                        <p className="text-sm font-medium text-amber-500">Key Shifts</p>
+                      </div>
+                      <ul className="space-y-2">
+                        {comparison.comparison.key_shifts.map((item, i) => (
+                          <li key={i} className="text-sm text-foreground flex items-start gap-2">
+                            <span className="text-amber-500 mt-1">→</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Recommendation */}
+                  {comparison.comparison?.recommendation && (
+                    <div className="p-4 rounded-lg bg-primary/10 border border-primary/30">
+                      <p className="text-xs font-medium text-primary mb-2">RECOMMENDATION</p>
+                      <p className="text-sm text-foreground">{comparison.comparison.recommendation}</p>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
