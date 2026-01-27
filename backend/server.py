@@ -65,6 +65,7 @@ class AnalysisConfig(BaseModel):
     max_videos_per_channel: int = 20
     include_transcripts: bool = False
     include_comments: bool = False
+    channel_ids: Optional[List[str]] = None  # None = all channels, or list of specific channel IDs
 
 class VideoData(BaseModel):
     video_id: str
