@@ -56,28 +56,6 @@ export default function VideoDeepDive({ video, onClose }) {
 
   const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
 
-  const renderBullets = (content) => {
-    if (!content) return <li className="text-sm text-muted-foreground">N/A</li>;
-    
-    // If it's already an array, render directly
-    if (Array.isArray(content)) {
-      return content.map((point, i) => (
-        <li key={i} className="flex items-start gap-2">
-          <span className="text-primary mt-0.5">•</span>
-          <span>{point}</span>
-        </li>
-      ));
-    }
-    
-    // If it's a string, split and render
-    return content.split(/[.!?]+/).filter(s => s.trim()).slice(0, 4).map((point, i) => (
-      <li key={i} className="flex items-start gap-2">
-        <span className="text-primary mt-0.5">•</span>
-        <span>{point.trim()}</span>
-      </li>
-    ));
-  };
-
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="video-deep-dive-modal">
       <div className="bg-card rounded-xl border shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
