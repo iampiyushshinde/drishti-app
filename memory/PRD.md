@@ -238,6 +238,28 @@ The refactor ensures Content Gap Analysis is:
 - Content Calendar View
 - Brief Templates
 
+## Iteration 8 Updates (Jan 27, 2026)
+
+### New Feature: Channel Filter for Signal Memory (P0 - COMPLETE)
+- ✅ **Multi-Select Dropdown** - Filter analysis to specific channels instead of "All Channels"
+- ✅ **Channel Selection UI** - Popover with checkboxes for each active channel
+- ✅ **Dynamic Button Text** - Shows "All Channels", single channel name, or "N Channels"
+- ✅ **Backend Filter** - `channel_ids` parameter in AnalysisConfig model
+- ✅ **Filtered Analysis** - Only selected channels are included in analysis
+
+### Bug Fix: Report Insights Video Count (P0 - VERIFIED)
+- ✅ **All Videos Stored** - Reports now store ALL analyzed videos (not limited to 12)
+- ✅ **Accurate Insights** - Report Insights charts reflect true dataset size
+
+### Testing Results
+- Backend: 100% (8/8 tests passed)
+- Frontend: 100% (all features verified)
+- Test file: `/app/test_reports/iteration_7.json`
+
+### Files Modified
+- `/app/frontend/src/pages/SignalMemoryPage.jsx` - Added channel filter UI (lines 131-172)
+- `/app/backend/server.py` - Added channel_ids parameter and filtering logic (lines 68, 944-950)
+
 ## Known Limitations
 - Content Gap Analysis requires comments to be available on videos
 - Analysis takes 30-60 seconds due to LLM processing
