@@ -135,12 +135,7 @@ export default function VideoDeepDive({ video, onClose }) {
                   <div>
                     <p className="text-[10px] font-medium text-primary uppercase mb-2">Hook Analysis</p>
                     <ul className="space-y-1.5 text-sm">
-                      {(analysis.why_it_worked?.hook_analysis || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 4).map((point, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="text-primary mt-0.5">•</span>
-                          <span>{point.trim()}</span>
-                        </li>
-                      ))}
+                      {renderBullets(analysis.why_it_worked?.hook_analysis)}
                     </ul>
                   </div>
                   
@@ -148,12 +143,7 @@ export default function VideoDeepDive({ video, onClose }) {
                   <div>
                     <p className="text-[10px] font-medium text-primary uppercase mb-2">Format Fit</p>
                     <ul className="space-y-1.5 text-sm">
-                      {(analysis.why_it_worked?.format_fit || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 3).map((point, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="text-primary mt-0.5">•</span>
-                          <span>{point.trim()}</span>
-                        </li>
-                      ))}
+                      {renderBullets(analysis.why_it_worked?.format_fit)}
                     </ul>
                   </div>
                   
@@ -162,23 +152,13 @@ export default function VideoDeepDive({ video, onClose }) {
                     <div>
                       <p className="text-[10px] font-medium text-primary uppercase mb-2">Timing Factor</p>
                       <ul className="space-y-1.5 text-sm">
-                        {(analysis.why_it_worked?.timing_factor || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 2).map((point, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <span className="text-primary mt-0.5">•</span>
-                            <span>{point.trim()}</span>
-                          </li>
-                        ))}
+                        {renderBullets(analysis.why_it_worked?.timing_factor)}
                       </ul>
                     </div>
                     <div>
                       <p className="text-[10px] font-medium text-primary uppercase mb-2">Audience Signals</p>
                       <ul className="space-y-1.5 text-sm">
-                        {(analysis.why_it_worked?.audience_signals || 'N/A').split(/[.!?]+/).filter(s => s.trim()).slice(0, 2).map((point, i) => (
-                          <li key={i} className="flex items-start gap-2">
-                            <span className="text-primary mt-0.5">•</span>
-                            <span>{point.trim()}</span>
-                          </li>
-                        ))}
+                        {renderBullets(analysis.why_it_worked?.audience_signals)}
                       </ul>
                     </div>
                   </div>
