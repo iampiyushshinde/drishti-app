@@ -10,6 +10,29 @@ export default function VideoDeepDive({ video, onClose }) {
   const [loading, setLoading] = useState(false);
   const [analysis, setAnalysis] = useState(null);
 
+  // Helper to render bullet points - handles both array and string formats
+  const renderBullets = (content, maxItems = 3) => {
+    if (!content) return <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>N/A</span></li>;
+    
+    // If already an array, render directly
+    if (Array.isArray(content)) {
+      return content.slice(0, maxItems).map((point, i) => (
+        <li key={i} className="flex items-start gap-2">
+          <span className="text-primary mt-0.5">•</span>
+          <span>{point}</span>
+        </li>
+      ));
+    }
+    
+    // If string, just show as single item (don't split by periods to avoid broken sentences)
+    return (
+      <li className="flex items-start gap-2">
+        <span className="text-primary mt-0.5">•</span>
+        <span>{content}</span>
+      </li>
+    );
+  };
+
   const loadAnalysis = async () => {
     setLoading(true);
     try {
