@@ -1473,14 +1473,19 @@ async def video_deep_dive(request: VideoDeepDiveRequest):
     # AI analysis: Why it worked (evidence-based)
     chat = await get_llm_chat(
         session_id=f"why-worked-{request.video_id[:8]}",
-        system_message="""You analyze why YouTube videos perform well. Be EVIDENCE-BASED, not generic.
+        system_message="""Analyze why YouTube videos perform well. Be SPECIFIC and CONCISE.
+
+RULES:
+- Each field is an ARRAY of short bullet points (max 12 words each)
+- NO long paragraphs - only crisp insights
+- Be specific to THIS video, not generic advice
 
 Output JSON:
 {
-    "hook_analysis": "What made the title/thumbnail compelling (be specific)",
-    "format_fit": "Why this format (short/mid/long) worked for this topic",
-    "timing_factor": "Any timing/trend relevance",
-    "audience_signals": "What audience need this addressed",
+    "hook_analysis": ["Title uses X technique", "Thumbnail does Y"],
+    "format_fit": ["Duration matches topic depth", "Short format suits quick answer"],
+    "timing_factor": ["Relevant to current trend X"],
+    "audience_signals": ["Targets beginners seeking Y", "Addresses common pain point Z"],
     "key_success_factors": ["factor 1", "factor 2", "factor 3"],
     "replication_tips": ["tip 1", "tip 2"]
 }"""
