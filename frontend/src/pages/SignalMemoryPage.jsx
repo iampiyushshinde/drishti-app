@@ -7,13 +7,16 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3 } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown } from "lucide-react";
 import VideoDeepDive from "@/components/VideoDeepDive";
 import ReportInsights from "@/components/ReportInsights";
 
 export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
+  const [channels, setChannels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState(null);
@@ -22,7 +25,8 @@ export default function SignalMemoryPage() {
     time_window_days: 30,
     max_videos_per_channel: 30,
     include_transcripts: false,
-    include_comments: false
+    include_comments: false,
+    channel_ids: []  // Empty = all channels
   });
   
   // Selected video for deep dive
@@ -32,14 +36,18 @@ export default function SignalMemoryPage() {
   const [showTrends, setShowTrends] = useState(true);
 
   useEffect(() => {
-    fetchMemories();
+    fetchData();
   }, []);
 
-  const fetchMemories = async () => {
+  const fetchData = async () => {
     try {
-      const res = await axios.get(`${API}/signal-memory`);
-      setMemories(res.data);
-      if (res.data.length > 0) setSelectedMemory(res.data[0]);
+      const [memoriesRes, channelsRes] = await Promise.all([
+        axios.get(`${API}/signal-memory`),
+        axios.get(`${API}/channels`)
+      ]);
+      setMemories(memoriesRes.data);
+      setChannels(channelsRes.data.filter(c => c.is_active));
+      if (memoriesRes.data.length > 0) setSelectedMemory(memoriesRes.data[0]);
     } catch (e) {
       toast.error("Failed to load");
     } finally {
