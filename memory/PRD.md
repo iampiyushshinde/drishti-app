@@ -227,16 +227,20 @@ The refactor ensures Content Gap Analysis is:
 ### P0 (Critical)
 - ✅ DONE - Content Gap Analysis
 - ✅ DONE - Content Gap Analysis Refactor (Signal Memory integration)
+- ✅ DONE - Channel Filter for Signal Memory (Jan 27, 2026)
+- ✅ DONE - Report Insights Video Count Fix (Jan 27, 2026)
 
 ### P1 (Important)
+- 180-day time window option for Signal Memory
 - Thumbnail Visual Analysis - Analyze thumbnail visuals with AI (original requirement)
-- Brand Profiles + Script Generation - On Hold
 - PDF Export - Libraries installed (jspdf, html2canvas), not implemented
 
 ### P2 (Nice to Have)
-- Competitor Alerts (Manual "Check Updates") - On Hold
+- Intelligence Layer - Cross-report pattern analysis
+- Competitor Alerts Enhancements - Scheduled checks, email/Slack notifications
 - Content Calendar View
 - Brief Templates
+- Backend Refactoring - Modularize server.py
 
 ## Iteration 8 Updates (Jan 27, 2026)
 
