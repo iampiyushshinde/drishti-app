@@ -127,6 +127,50 @@ export default function SignalMemoryPage() {
 
       {/* Controls - Single line */}
       <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
+        {/* Channel Selector */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-8 text-xs gap-1">
+              <Users className="w-3 h-3" />
+              {config.channel_ids.length === 0 
+                ? "All Channels" 
+                : config.channel_ids.length === 1 
+                  ? channels.find(c => c.channel_id === config.channel_ids[0])?.brand_name || "1 Channel"
+                  : `${config.channel_ids.length} Channels`
+              }
+              <ChevronDown className="w-3 h-3 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-56 p-2" align="start">
+            <div className="space-y-1">
+              <button
+                onClick={() => setConfig({...config, channel_ids: []})}
+                className={`w-full text-left px-2 py-1.5 rounded text-sm transition-colors ${
+                  config.channel_ids.length === 0 ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'
+                }`}
+              >
+                All Channels
+              </button>
+              <div className="h-px bg-border my-1" />
+              {channels.map(ch => (
+                <label key={ch.channel_id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-secondary cursor-pointer">
+                  <Checkbox
+                    checked={config.channel_ids.includes(ch.channel_id)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setConfig({...config, channel_ids: [...config.channel_ids, ch.channel_id]});
+                      } else {
+                        setConfig({...config, channel_ids: config.channel_ids.filter(id => id !== ch.channel_id)});
+                      }
+                    }}
+                  />
+                  <span className="text-sm truncate">{ch.brand_name}</span>
+                </label>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+        
         <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
           <SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
           <SelectContent>
