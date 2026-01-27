@@ -1,5 +1,5 @@
 <analysis>**original_problem_statement:**
-The user wants to build a YouTube Competitive Research and Creative Brief Agent.
+The user wants to build a YouTube Competitive Research and Creative Brief Agent named Drishti.
 Its primary responsibilities are to:
 1.  Continuously analyze competitor YouTube content (titles, thumbnails, metrics, transcripts, comments).
 2.  Maintain an evolving understanding of what is effective, what is failing, and what is changing in the content landscape.
@@ -16,7 +16,7 @@ The agent should operate in two modes:
 -   Start with a simple form-based UI and text reports.
 -   Pre-configure a list of competitor channels, but keep the list editable.
 -   Analyze thumbnails for visual patterns.
--   Provide a Historical Comparison feature to track changes over time.
+-   Provide a Historical Comparison feature to track changes over time (This was built and later removed by user request).
 -   Allow for deep-dive analysis of individual videos.
 -   Incorporate trend analysis and graphs for key metrics.
 -   Implement a Content Gap Analysis feature to find underserved topics.
@@ -24,96 +24,101 @@ The agent should operate in two modes:
 **User's preferred language**: English
 
 **what currently exists?**
-A full-stack application (React frontend, FastAPI backend) for YouTube competitive analysis. It features:
--   **Signal Memory:** Runs analysis on competitor channels.
--   **Creative Briefs:** Generates briefs from analysis.
--   **Historical Comparison:** Compares two Signal Memory reports to show deltas.
--   **Video Deep Dive:** Provides a detailed, evidence-based AI analysis of any video's performance (hook, format, timing, audience signals).
--   **Report Insights:** An in-depth, per-report dashboard with charts for views distribution, format breakdown, velocity, top channels, and an engagement-vs-views scatter plot. This replaced a confusing cross-report trend view.
--   **Content Gap Analysis:** An AI-powered feature to identify high-demand topics, format gaps, and strategic white space opportunities based on comment analysis. The logic was just refactored to run on specific Signal Memory reports for consistency.
--   The UI uses a clean, bento-style layout with light/dark modes and is built with React and TailwindCSS. The backend is a monolithic FastAPI server.
+A full-stack application (React frontend, FastAPI backend) rebranded as Drishti. It provides YouTube competitive analysis and features:
+-   **Signal Memory:** Runs analysis on competitor channels. The UI was just updated with a channel filter.
+-   **Creative Briefs:** Generates briefs from analysis or from Content Gap suggestions.
+-   **Video Deep Dive:** Provides a detailed, evidence-based AI analysis of any video's performance.
+-   **Report Insights:** An in-depth, per-report dashboard with charts. The underlying logic was fixed to use all analyzed videos, not just the top 12.
+-   **Content Gap Analysis:** An AI-powered feature to identify opportunities from a selected Signal Memory report. The UI has been through multiple iterations to improve clarity and usability.
+-   **Competitor Alerts:** A new feature that automatically monitors and alerts on 6 key triggers (e.g., Viral Spikes, Format Shifts) with a dedicated filterable UI.
+-   **Settings Page:** Contains the YouTube API key input field. It is now always visible to all users to avoid race conditions and deployment confusion.
 
 **Last working item**:
-    - Last item agent was working: The agent was fixing the **Content Gap Analysis** feature after the user correctly pointed out two critical flaws: 1) the analysis was inconsistent because it fetched live data each time, and 2) it was arbitrary, not connected to any specific dataset the user had curated (like a Signal Memory report). The agent refactored the feature to be triggered from a selected Signal Memory report, ensuring consistent and intentional analysis.
+    - Last item agent was working: Implementing a multi-select channel filter on the Signal Memory page. The user requested this to allow for more targeted analysis on specific channels instead of all active channels at once.
     - Status: IN PROGRESS
     - Agent Testing Done: N
     - Which testing method agent to use? both
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1:  Complete and verify the Content Gap Analysis refactor (Priority: P0)
-  - Issue 2:  Implement Brand-Specific Briefs & Script Generation (Priority: P1)
-  - Issue 3:  Implement Thumbnail Visual Analysis (Priority: P2)
+  - Issue 1:  Complete and verify the channel filter on the Signal Memory page. (Priority: P0)
+  - Issue 2:  Verify that the Report Insights feature is truly using all analyzed videos. (Priority: P0)
+  - Issue 3:  Implement Thumbnail Visual Analysis. (Priority: P1)
 
   Issues Detail:
   - Issue 1: 
-     - Attempted fixes: The backend was updated to accept a  for the gap analysis endpoint. The frontend () was updated with a dropdown to select a Signal Memory report. The sidebar was updated to show the source report for each analysis. The agent implemented these changes but has not yet tested the complete end-to-end flow of running a *new* analysis and verifying it's correctly linked and displayed.
+     - Attempted fixes: The agent added a multi-select dropdown to the  frontend and updated the backend  model and  function to accept and process a list of .
      - Next debug checklist: 
-       1. On the  page, select a report from the new dropdown menu.
-       2. Click Find Gaps to run a new analysis.
-       3. Verify that the new entry in the left-hand sidebar correctly displays the label of the Signal Memory report it was generated from (e.g., from 60d • All • 180 videos).
-       4. Confirm the analysis results are consistent with the data from that specific report.
-     - Why fix this issue and what will be achieved with the fix? This makes the Content Gap Analysis feature intentional, consistent, and far more useful, as it will operate on a curated dataset chosen by the user, not a random, arbitrary pull of videos.
+       1. Click the All Channels dropdown on the  page to confirm it populates with the list of active channels.
+       2. Select one or more specific channels.
+       3. Run a new analysis.
+       4. Verify the backend API call includes the  and that the resulting analysis only contains data from the selected channels.
+     - Why fix this issue and what will be achieved with the fix? It gives the user crucial control to run more focused and granular analysis (e.g., direct head-to-head comparisons or single-channel deep dives).
      - Status:  IN PROGRESS
      - Is recurring issue? N
      - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
   - Issue 2: 
-     - Attempted fixes: This was discussed in detail with the user, outlining how brand profiles (tone, pillars, audience) could create tailored brief templates and lead to full script generation. The user approved of the idea but put it on hold to prioritize the Content Gap Analysis feature.
+     - Attempted fixes: The user reported a discrepancy where an analysis of 58 videos only showed insights for 12. The agent found the backend was hardcoded to store only the top 12 videos (). The agent removed the slice , intending to store all videos.
      - Next debug checklist: 
-       1. Re-confirm with the user if they want to proceed with this feature.
-       2. Add a new page/DB collection for managing Brand Profiles.
-       3. Update the brief generation logic to incorporate brand profile settings.
-       4. Add a new endpoint to generate a full script from a brief.
-     - Why fix this issue and what will be achieved with the fix? It will make the briefs significantly more practical and actionable, bridging the gap from strategy to execution.
-     - Status:  NOT STARTED
+       1. Run a new Signal Memory analysis that is expected to find more than 12 videos.
+       2. Check the  component and its charts. Verify that the stats (e.g., total views, average views, chart data points) reflect the total number of videos analyzed, not just 12.
+       3. Inspect the network response for the Signal Memory report to confirm the  array contains all videos.
+     - Why fix this issue and what will be achieved with the fix? This is critical for user trust. The insights must accurately reflect the dataset they are based on.
+     - Status:  TESTING PENDING
      - Is recurring issue? N
      - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
   - Issue 3: 
-     - Attempted fixes: None. This is a missed requirement from the original problem statement. The agent implemented displaying thumbnails but never added any visual analysis.
+     - Attempted fixes: None. This is a missed requirement from the original PRD. The agent has confirmed its feasibility, explaining it would use a vision model API (like Gemini or GPT-4 Vision) and would not be computationally heavy on the application server.
      - Next debug checklist: 
-       1. Use  to select an appropriate image-to-text model (e.g., via Gemini or OpenAI).
-       2. Update the  function in  to pass thumbnail URLs to the vision model.
-       3. Incorporate the visual insights (e.g., uses high-contrast text, features surprised facial expression) into the Signal Memory reports.
-     - Why fix this issue and what will be achieved with the fix? This fulfills a key requirement from the original prompt and provides deeper insights, as thumbnails are critical to a video's click-through rate.
+       1. Use  to get the playbook for a suitable image-to-text model (e.g., Gemini Vision).
+       2. Update the  function in  to loop through video thumbnails, pass their URLs to the vision model, and collect the insights.
+       3. Incorporate these visual insights (e.g., uses high-contrast text, features surprised facial expression) into the Signal Memory report data.
+       4. Display these new insights in the UI, likely within the  modal or  panel.
+     - Why fix this issue and what will be achieved with the fix? This fulfills a key requirement from the original prompt and provides deeper strategic insights, as thumbnails are critical to a video's click-through rate.
      - Status:  NOT STARTED
      - Is recurring issue? N
      - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
 
 **In progress Task List**:
-  - Task 1:  Verify the Content Gap Analysis refactor.
-     - Where to resume: From the  page in the browser. The UI is updated, but the new end-to-end flow needs to be tested.
-     - What will be achieved with this? A consistent and user-driven Content Gap Analysis feature.
+  - Task 1:  Verify the new channel filter on the Signal Memory page.
+     - Where to resume: From the  page. The UI dropdown has been added. The next step is to test the full end-to-end flow of selecting channels and running an analysis.
+     - What will be achieved with this? A more flexible and powerful Signal Memory analysis tool.
      - Status:  IN PROGRESS
      - Should Test frontend/backend/both after fix? both
      - Blocked on something: None
 
 **Upcoming and Future Tasks**
     Upcoming Tasks:
-    - **Brand-Specific Briefs & Script Generation (P1):** Allow users to define brand profiles (tone, content pillars, audience) to customize brief templates and generate full video scripts.
-    - **Export Reports to PDF (P1):** The user requested PDF exports.  and  were installed, but only Markdown and CSV exports were fully implemented.
-    - **Thumbnail Visual Analysis (P1):** Implement AI-based analysis of thumbnail visuals as per the original PRD.
+    - **(P1) Add 180-day option to Signal Memory time window:** A simple UI change requested by the user.
+    - **(P1) Implement Thumbnail Visual Analysis:** A core PRD requirement. The user has shown interest and asked about its technical requirements.
+    - **(P2) Export Reports to PDF:** The required libraries are installed, but the functionality remains unimplemented.
 
     Future Tasks:
-    - **Competitor Alerts (P2):** The user was interested but wary of cost. A manual Check for Updates button was proposed as a scale-friendly MVP and put on hold.
-    - **Content Calendar View (P2):** A calendar interface to visualize competitor posting schedules.
-    - **Brief Templates (P3):** Allow users to save successful brief structures for reuse.
+    - **(P2) Intelligence Layer:** Implement cross-report analysis to build a pattern database and generate strategic recommendations, aligning with the user's long-term vision.
+    - **(P2) Competitor Alerts Enhancements:** Implement scheduled background checks (cron job) and add email/Slack notifications.
+    - **(P2) Content Calendar View:** A visual interface to track competitor posting schedules.
+    - **(P3) Brief Templates:** Allow users to save and reuse successful brief structures.
+    - **(P3) Backend Refactoring:** Modularize the monolithic  file to improve maintainability.
 
 **Completed work in this session**
-- **Historical Comparison Feature:** Implemented a feature to compare two Signal Memory analyses, showing new, fading, and consistent trends.
-- **Video Format Categorization Fix:** Corrected the video classification logic to Shorts (≤3m), Mid (3-10m), and Long (10m+), with corresponding UI badges and filter options.
-- **Video Deep Dive Feature:** Implemented a modal for in-depth AI analysis of individual videos, covering hook, format, timing, and audience signals, with readability improved via bullet points.
-- **Report Insights Feature:** Pivoted from a confusing cross-report trend chart to a powerful per-report analytics panel with multiple charts (views distribution, format breakdown, velocity, etc.) using . The panel conditionally renders charts based on the report's content.
-- **Content Gap Analysis Feature:** Built a new page that analyzes comments to find high-demand topics, format gaps, and strategic White Space opportunities. The UI was significantly improved based on user feedback, and the core logic was refactored to be based on specific Signal Memory reports.
-- **Export Functionality:** Added backend endpoints and UI buttons for exporting Signal Memory reports as Markdown and CSV files.
+- **App Rebranding:** Renamed the app to Drishti, with a new logo and tagline (Clarity before action).
+- **Competitor Alerts Feature:** Implemented a new page to automatically detect and display 6 types of actionable alerts (e.g., Viral Spikes, Format Shifts) with filtering capabilities.
+- **Content Gap Page UI/UX Overhaul:** Performed multiple refactors based on user feedback to create a clean, balanced, and usable interface with clear sections and improved actionability.
+- **Create Brief from Content Gap:** Fixed the feature to correctly generate a brief from a specific gap suggestion and display it in the Just Created section on the Briefs page.
+- **Homepage Layout Refactor:** Reorganized the dashboard layout as requested by the user.
+- **Video Count Discrepancy Fix:** Modified the backend to store all analyzed videos in a report, not just the top 12, to ensure Report Insights are accurate.
+- **Admin Mode Simplification:** Implemented and then removed a complex Admin Mode for the Settings page, opting to make it always visible to fix race conditions and user frustration.
+- **Historical Comparison Removal:** Completely removed the Compare with Previous feature from the Signal Memory page as requested.
+- **Deployment Fixes:** Removed the platform's branding badge from  and addressed deployment-related issues.
 
 **Earlier issues found/mentioned but not fixed**
-   - Issue 1: Thumbnail Analysis
-     - Debug checklist: The current implementation only *displays* thumbnails. The agent needs to incorporate an image-to-text model to analyze the visual content (e.g., facial expressions, text overlays, color schemes) and include these insights in the Signal Memory report.
-     - Why to solve this issue and what will be achieved with this? This fulfills a key requirement from the original prompt and will provide deeper insights, as thumbnails are a critical factor in a video's success.
-     - Should Test frontend/backend/both after fix: both
+   - Issue 1: PDF Export
+     - Debug checklist: The libraries  and  are in , but the export button and associated logic have not been implemented for the PDF format. Need to add a PDF option to the export function and wire it up.
+     - Why to solve this issue and what will be achieved with this? Provides users with a professional, shareable format for their reports.
+     - Should Test frontend/backend/both after fix: frontend
      - Is recurring issue? N
 
 **Known issue recurrence from previous fork**
@@ -124,64 +129,68 @@ A full-stack application (React frontend, FastAPI backend) for YouTube competiti
 
 **Key Technical Concepts**
 - **Frontend:** React, Tailwind CSS, ,  for charting.
-- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver).
+- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver), BackgroundTasks for async operations.
 - **Database:** MongoDB
-- **Integrations:** YouTube Data API,  library for LLM access (GPT-5.2, Gemini Flash 3).
+- **Integrations:** YouTube Data API,  library for LLM access.
 
 **key DB schema**
   - **app_settings:** 
   - **channels:** 
-  - **signal_memories:** 
+  - **signal_memories:**  (Note:  now stores ALL videos, should be refactored to ).
   - **creative_briefs:** 
   - **content_gap_analyses:** 
+  - **channel_snapshots:** 
+  - **alerts:** 
 
 **changes in tech stack**
-  - **Frontend:** Added , , and  to .
+  - No new dependencies were installed in this session.
 
 **All files of reference**
-- : Heavily modified to add endpoints for all new features and fix categorization logic.
-- : Overhauled to integrate the Report Insights panel and Video Deep Dive modal.
-- : New file created for the Content Gap Analysis feature, which was then significantly refactored.
-- : New file created for the per-report analytics charts.
-- : New file created for the single video analysis modal.
-- : Updated to add the route for .
+- : Heavily modified to add alerts logic, fix video storage, and add channel filtering to signal memory.
+- : Major UI/UX refactor.
+- : Updated to handle navigation from content gaps.
+- : Layout refactored.
+- : New file created for the alerts feature.
+- : Removed comparison feature and added a new channel filter.
+- : Modified to handle routing, alert counts, and the removal of admin mode logic.
+- : Rebranded app name and logo.
+- : Removed platform branding/badge.
 
 **Areas that need refactoring**:
--  is now extremely large and complex. It urgently needs to be modularized by splitting logic into separate files for models (), API routes (), and services ().
+-  is critically monolithic. It urgently needs to be modularized by splitting logic into separate files for models (), API routes (), and services ().
+- The  field in the  collection and Pydantic model is misleading as it now holds all videos. It should be renamed to  for clarity across the stack.
 
 **key api endpoints**
 - 
 - 
--  (Now accepts )
 - 
 - 
-- 
+-  (Now accepts an optional  list)
 
 **Critical Info for New Agent**
-- The  feature was just refactored to be dependent on a  report. You must test this new flow end-to-end to confirm it works as intended.
-- The user is highly engaged and provides specific, valuable feedback. Be prepared to pivot and iterate based on their input (e.g., the  change).
-- Several major features (Brand-Specific Briefs, Competitor Alerts) have been discussed and then put on hold by the user. Do not begin work on these without explicit user confirmation.
-- The monolithic backend () is becoming a technical debt risk. Proposing a refactor to modularize it would be a valuable long-term improvement.
+- The user is very hands-on and provides specific design and functionality feedback. Expect to iterate on UI/UX. Be prepared to simplify or revert features (like the Admin Mode) if they cause user friction.
+- The user has a clear strategic vision for the app revolving around building intelligence on findings. Future work and suggestions should align with this goal.
+- User trust was impacted by a data discrepancy. Verifying the fix (Issue #2) is a top priority to rebuild that trust.
+- The  monolith is a significant risk. Proposing and executing a refactor should be prioritized after the immediate pending issues.
 
 **documents and test reports created in this job**
   -  (Updated)
   - 
-  - 
 
 **Last 10 User Messages and any pending HUMAN messages** 
- - User pointed out flaws in the Content Gap Analysis (inconsistent comment counts, arbitrary data source) and questioned how it's triggered. (In Progress)
- - User gave feedback on Content Gap Analysis UI, asking for better clarity on labels, bullet points for readability, renaming Blue Ocean to White Space, and adding Create Brief buttons. (Completed)
- - User asked for clarification on multiple UI/data issues with the Trend charts: 12 analyses label, zero values on hover, confusing hook patterns, unreadable deep-dive text, and unclear export button labels. (Completed)
- - User requested major enhancements: Video Deep Dive, Export Reports, and Trend Graphs. Provided detailed specs for each, including the Velocity Half-Life metric. (Completed)
- - User confirmed the fix for the Briefs page UI was satisfactory. (Completed)
- - User pointed out that the Briefs page still had the old video format filters and a confusing Category input. (Completed)
- - User reported a bug where the video format categorization was incorrect (e.g., 1-minute videos showing as Long-form). Provided specific definitions for Shorts/Mid/Long. (Completed)
- - User confirmed they were satisfied with the UX of Just Created vs. Previous briefs. (Completed)
- - User asked to prioritize Content Gap Analysis over Brand-specific briefs and alerts. (Decision made)
- - User asked about the scalability and cost of Competitor Alerts, leading to a decision to hold the feature. (Decision made)
+ - User wants to add a channel filter to the Signal Memory page. (In Progress)
+ - User asked about adding a 180-day view, the possibility of building intelligence, and the compute needs for thumbnail analysis. (Agent Answered)
+ - User asked to remove the Compare with previous feature completely. (Completed)
+ - User wants to build the Competitor Alerts feature and asked for ideas on actionable triggers. (Completed)
+- User reported an issue with the settings page appearing/disappearing inconsistently after deployment, which was a race condition. (Completed by making settings always visible).
+- User reported a discrepancy between the number of videos analyzed and the number shown in Report Insights, questioning the app's trustworthiness. (Fix implemented, verification pending).
+- User requested a rollback of a logo change but to keep the new tagline. (Completed)
+- User provided logos and taglines for rebranding the app to Drishti. (Completed)
+- User wanted to hide the settings/quota page from end-users, leading to the Admin Mode implementation. (Completed and later reverted)
+- User was unhappy with a cluttered UI on the homepage and Content Gaps page, requesting cleaner, more minimal designs. (Completed)
 
 **Project Health Check:**
-- Broken: The Content Gap Analysis feature is in a transitional state. The new logic is implemented but the full end-to-end flow has not been verified.
+- Broken: None
 - Mocked: None
 
 **3rd Party Integrations**
@@ -191,14 +200,14 @@ A full-stack application (React frontend, FastAPI backend) for YouTube competiti
 - **recharts:** For frontend charting.
 
 **Testing status**
-  - Testing agent used after significant changes: YES
+  - Testing agent used after significant changes: YES (for Content Gap Analysis refactor)
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created: [, , , , ]
+  - Test files created: None in this session.
   - Known regressions: None
 
 **Credentials to test flow:**
-The YouTube Data API key is saved in the application's database. No credentials are required.
+The user needs to enter their YouTube API key on the  page for the application to function.
 
 **What agent forgot to execute**
-- **Thumbnail Visual Analysis:** This was part of the original problem statement but has not been implemented. The app only displays thumbnails.
-- **PDF Export:** The  library was installed, but the functionality to export reports as PDF was not completed. Currently, only Markdown and CSV exports are working.</analysis>
+- **Thumbnail Visual Analysis:** This was part of the original problem statement but has not been implemented.
+- **PDF Export:** The  library was installed in a previous session, but the functionality to export reports as PDF was not completed.</analysis>
