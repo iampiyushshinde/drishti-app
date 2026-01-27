@@ -940,8 +940,15 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
     api_key = await get_youtube_api_key()
     youtube = get_youtube_service(api_key)
     
-    # Get active channels
-    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+    # Get channels - either selected ones or all active
+    if config.channel_ids and len(config.channel_ids) > 0:
+        channels = await db.channels.find(
+            {"channel_id": {"$in": config.channel_ids}, "is_active": True}, 
+            {"_id": 0}
+        ).to_list(100)
+    else:
+        channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+    
     if not channels:
         raise HTTPException(status_code=400, detail="No channels configured")
     
