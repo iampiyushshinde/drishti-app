@@ -101,11 +101,11 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-28 pb-10 md:pt-32 md:pb-12">
+      <section className="relative min-h-screen flex items-center pt-20 pb-16">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[700px] bg-gradient-radial from-blue-500/20 via-transparent to-transparent blur-3xl pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-6 md:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-14 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-center">
             {/* Left: Copy - 2 columns */}
             <motion.div
               initial="initial"
@@ -115,13 +115,13 @@ export default function LandingPage() {
             >
               <motion.p 
                 variants={fadeUp}
-                className="text-xs font-mono tracking-widest uppercase text-blue-400 mb-4"
+                className="text-xs font-mono tracking-widest uppercase text-blue-400 mb-5"
               >
                 Content Strategy for Creators
               </motion.p>
               <motion.h1 
                 variants={fadeUp}
-                className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
+                className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-8"
                 style={{ fontFamily: "Manrope, sans-serif" }}
               >
                 Intelligence<br />
