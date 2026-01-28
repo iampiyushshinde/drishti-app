@@ -473,7 +473,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-32 md:py-44 bg-gradient-to-t from-blue-500/5 to-transparent">
+      <section className="py-20 md:py-28 bg-gradient-to-t from-blue-500/5 to-transparent">
         <div className="max-w-2xl mx-auto px-6 md:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
