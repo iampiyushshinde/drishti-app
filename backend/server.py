@@ -1980,8 +1980,15 @@ async def get_waitlist():
 
 @api_router.post("/verify-password")
 async def verify_password(request: PasswordVerifyRequest):
-    """Verify dashboard access password"""
+    """Verify dashboard access password and log the login"""
     if request.password == DASHBOARD_PASSWORD:
+        # Log successful login
+        if request.email:
+            await db.login_logs.insert_one({
+                "email": request.email,
+                "logged_in_at": datetime.utcnow(),
+                "success": True
+            })
         return {"success": True, "message": "Access granted"}
     raise HTTPException(status_code=401, detail="Invalid password")
 
