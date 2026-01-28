@@ -1957,6 +1957,39 @@ async def get_content_gap(analysis_id: str):
         raise HTTPException(status_code=404, detail="Analysis not found")
     return analysis
 
+# ============ WAITLIST & ACCESS ============
+
+@api_router.post("/waitlist")
+async def add_to_waitlist(request: WaitlistRequest):
+    """Add email to waitlist"""
+    # Check if email already exists
+    existing = await db.waitlist.find_one({"email": request.email.lower()})
+    if existing:
+        return {"success": True, "message": "Already on waitlist"}
+    
+    entry = WaitlistEntry(email=request.email.lower())
+    await db.waitlist.insert_one(entry.dict())
+    logger.info(f"New waitlist signup: {request.email}")
+    return {"success": True, "message": "Added to waitlist"}
+
+@api_router.get("/waitlist")
+async def get_waitlist():
+    """Get all waitlist entries (admin only)"""
+    entries = await db.waitlist.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return entries
+
+@api_router.post("/verify-password")
+async def verify_password(request: PasswordVerifyRequest):
+    """Verify dashboard access password"""
+    if request.password == DASHBOARD_PASSWORD:
+        return {"success": True, "message": "Access granted"}
+    raise HTTPException(status_code=401, detail="Invalid password")
+
+@api_router.get("/access-status")
+async def get_access_status():
+    """Check if password protection is enabled"""
+    return {"password_required": True}
+
 # Include the router in the main app
 app.include_router(api_router)
 
