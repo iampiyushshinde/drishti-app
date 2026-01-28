@@ -174,7 +174,6 @@ class PasswordVerifyRequest(BaseModel):
 
 # Dashboard access password (can be changed in .env)
 DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
-    recent_videos: List[Dict[str, Any]] = []  # last 10 videos with stats
 
 # ============ HELPER FUNCTIONS ============
 
