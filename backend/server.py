@@ -158,6 +158,22 @@ class ChannelSnapshot(BaseModel):
     avg_engagement_ratio: float = 0  # comments / views
     format_distribution: Dict[str, int] = {}  # shorts, short_form, long_form counts
     posting_frequency: float = 0  # videos per week
+
+# Waitlist model
+class WaitlistEntry(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    email: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    status: str = "pending"  # pending, approved, rejected
+
+class WaitlistRequest(BaseModel):
+    email: str
+
+class PasswordVerifyRequest(BaseModel):
+    password: str
+
+# Dashboard access password (can be changed in .env)
+DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
     recent_videos: List[Dict[str, Any]] = []  # last 10 videos with stats
 
 # ============ HELPER FUNCTIONS ============
