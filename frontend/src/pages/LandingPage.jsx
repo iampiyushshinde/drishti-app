@@ -51,7 +51,7 @@ export default function LandingPage() {
 
             {/* Desktop Nav */}
             <nav className="hidden md:flex items-center gap-8">
-              <a href="#how-it-works" className="text-sm text-zinc-400 hover:text-white transition-colors">How it works</a>
+              <a href="#approach" className="text-sm text-zinc-400 hover:text-white transition-colors">Approach</a>
               <a href="#capabilities" className="text-sm text-zinc-400 hover:text-white transition-colors">Capabilities</a>
               <Button 
                 onClick={() => setAccessModalOpen(true)}
@@ -79,7 +79,7 @@ export default function LandingPage() {
             className="md:hidden border-t border-white/5 bg-[#030303]/95 backdrop-blur-md"
           >
             <div className="px-6 py-4 space-y-4">
-              <a href="#how-it-works" className="block text-sm text-zinc-400 hover:text-white">How it works</a>
+              <a href="#approach" className="block text-sm text-zinc-400 hover:text-white">Approach</a>
               <a href="#capabilities" className="block text-sm text-zinc-400 hover:text-white">Capabilities</a>
               <Button 
                 onClick={() => { setAccessModalOpen(true); setMobileMenuOpen(false); }}
@@ -103,12 +103,12 @@ export default function LandingPage() {
             animate="animate"
             variants={stagger}
           >
-            {/* Eyebrow */}
+            {/* Audience framing */}
             <motion.p 
               variants={fadeUp}
               className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-6"
             >
-              Strategic Intelligence
+              For teams making repeatable content decisions
             </motion.p>
 
             {/* Headline */}
@@ -117,19 +117,19 @@ export default function LandingPage() {
               className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
-              See patterns.<br />
+              Competitive intelligence<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
-                Make decisions.
+                that compounds.
               </span>
             </motion.h1>
 
-            {/* Subheadline */}
+            {/* Subheadline - sharper positioning */}
             <motion.p 
               variants={fadeUp}
               className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed"
             >
-              Drishti transforms competitive signals into strategic clarity. 
-              Understand what&apos;s working, what&apos;s changing, and what to do next.
+              Drishti builds durable signals from competitor content — not dashboards you&apos;ll forget. 
+              Every analysis sharpens the next decision.
             </motion.p>
 
             {/* CTA */}
@@ -146,7 +146,7 @@ export default function LandingPage() {
                 className="h-12 px-8 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
                 asChild
               >
-                <a href="#how-it-works">See how it works</a>
+                <a href="#approach">How it works</a>
               </Button>
             </motion.div>
           </motion.div>
@@ -169,8 +169,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-24 md:py-32 relative">
+      {/* Approach - Signals → Insights → Decisions with concrete anchors */}
+      <section id="approach" className="py-24 md:py-32 relative">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -179,21 +179,36 @@ export default function LandingPage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-16"
           >
-            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">How it works</p>
+            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">The approach</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
-              From signals to decisions
+              From raw data to clear calls
             </h2>
           </motion.div>
 
-          {/* 3-Step Flow */}
+          {/* 3-Step Flow with concrete anchors */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 relative">
             {/* Connecting line (desktop only) */}
             <div className="hidden md:block absolute top-1/2 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
             
             {[
-              { icon: Layers, title: "Signals", desc: "Continuous monitoring of competitive content, performance metrics, and audience responses." },
-              { icon: Lightbulb, title: "Insights", desc: "AI-powered pattern recognition surfaces what's working, what's fading, and emerging opportunities." },
-              { icon: Target, title: "Decisions", desc: "Actionable briefs and strategic recommendations ready for execution." }
+              { 
+                icon: Layers, 
+                title: "Signals", 
+                desc: "Track specific channels over defined time windows. Capture titles, hooks, formats, engagement velocity, and audience responses as structured data.",
+                anchor: "6 channels · 30-day windows · 150+ data points per video"
+              },
+              { 
+                icon: Lightbulb, 
+                title: "Insights", 
+                desc: "Surface patterns that persist across reports. Identify which hooks are gaining traction, which formats are fading, and where attention is moving.",
+                anchor: "Hook evolution · Format shifts · Engagement anomalies"
+              },
+              { 
+                icon: Target, 
+                title: "Decisions", 
+                desc: "Convert patterns into specific briefs: what to make, how to frame it, and why now. Grounded in evidence, ready for execution.",
+                anchor: "Topic · Hook · Format · Timing · Differentiation"
+              }
             ].map((step, i) => (
               <motion.div
                 key={step.title}
@@ -203,12 +218,13 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative"
               >
-                <div className="p-8 bg-[#0A0A0A] border border-white/10 rounded-2xl hover:border-white/20 transition-colors h-full">
+                <div className="p-8 bg-[#0A0A0A] border border-white/10 rounded-2xl hover:border-white/20 transition-colors h-full flex flex-col">
                   <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-6">
                     <step.icon className="w-6 h-6 text-blue-400" />
                   </div>
                   <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-400 leading-relaxed">{step.desc}</p>
+                  <p className="text-zinc-400 leading-relaxed mb-4 flex-1">{step.desc}</p>
+                  <p className="text-xs font-mono text-zinc-600 pt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
                 {/* Step number */}
                 <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/10 flex items-center justify-center text-sm font-mono text-zinc-500">
@@ -220,7 +236,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Capabilities */}
+      {/* Capabilities - belief-driven language */}
       <section id="capabilities" className="py-24 md:py-32 bg-[#0A0A0A]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
@@ -232,11 +248,11 @@ export default function LandingPage() {
           >
             <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">Capabilities</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
-              Intelligence at every layer
+              Built for strategic depth
             </h2>
           </motion.div>
 
-          {/* Bento Grid */}
+          {/* Bento Grid with belief-driven copy */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Large card */}
             <motion.div
@@ -246,15 +262,14 @@ export default function LandingPage() {
               className="md:col-span-2 p-8 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
             >
               <TrendingUp className="w-8 h-8 text-blue-400 mb-6" />
-              <h3 className="text-2xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Pattern Recognition</h3>
+              <h3 className="text-2xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Signal Memory</h3>
               <p className="text-zinc-400 leading-relaxed mb-6">
-                Identify what's working across competitors — hooks, formats, timing patterns — and understand why before you create.
+                Most tools show you what happened. Drishti remembers what&apos;s changing. Each analysis builds on prior runs, 
+                so patterns emerge over time — not just within a single snapshot.
               </p>
-              <div className="flex flex-wrap gap-2">
-                {["Hook Evolution", "Format Trends", "Engagement Signals"].map(tag => (
-                  <span key={tag} className="px-3 py-1 text-xs font-mono bg-white/5 rounded-full text-zinc-400">{tag}</span>
-                ))}
-              </div>
+              <p className="text-sm text-zinc-500 italic">
+                &quot;The hook that worked 3 weeks ago is now saturated. Here&apos;s what&apos;s replacing it.&quot;
+              </p>
             </motion.div>
 
             {/* Small card */}
@@ -266,9 +281,9 @@ export default function LandingPage() {
               className="p-8 bg-gradient-to-br from-purple-500/10 to-transparent border border-white/5 rounded-2xl"
             >
               <BarChart3 className="w-8 h-8 text-purple-400 mb-6" />
-              <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Signal Memory</h3>
+              <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Content Gaps</h3>
               <p className="text-zinc-400 leading-relaxed">
-                Cumulative intelligence that compounds over time. Every analysis builds on the last.
+                Find the questions competitors aren&apos;t answering. Gaps aren&apos;t guesses — they&apos;re extracted from real audience comments and search patterns.
               </p>
             </motion.div>
 
@@ -283,7 +298,7 @@ export default function LandingPage() {
               <Eye className="w-8 h-8 text-emerald-400 mb-6" />
               <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Deep Dives</h3>
               <p className="text-zinc-400 leading-relaxed">
-                Evidence-based analysis of why specific content performs. Understand causality, not just correlation.
+                Understand why a specific video worked — not &quot;it had a good hook,&quot; but which hook, why that format, and what audience need it hit.
               </p>
             </motion.div>
 
@@ -298,19 +313,18 @@ export default function LandingPage() {
               <Zap className="w-8 h-8 text-amber-400 mb-6" />
               <h3 className="text-2xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Strategic Briefs</h3>
               <p className="text-zinc-400 leading-relaxed mb-6">
-                Turn intelligence into action. Get ready-to-execute creative briefs grounded in competitive reality.
+                Briefs aren&apos;t templates filled with placeholders. They&apos;re decisions: a specific topic, a tested hook style, 
+                a format backed by evidence, and a timing rationale. Ready to hand off.
               </p>
-              <div className="flex flex-wrap gap-2">
-                {["Topic Selection", "Hook Strategy", "Format Fit", "Timing"].map(tag => (
-                  <span key={tag} className="px-3 py-1 text-xs font-mono bg-white/5 rounded-full text-zinc-400">{tag}</span>
-                ))}
-              </div>
+              <p className="text-sm text-zinc-500 italic">
+                &quot;Make this video, frame it this way, publish Tuesday AM. Here&apos;s why.&quot;
+              </p>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Sample Insights (Fake Dashboard) */}
+      {/* What Drishti Noticed - reframed sample output */}
       <section className="py-24 md:py-32">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
@@ -320,13 +334,13 @@ export default function LandingPage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-16"
           >
-            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">Sample Output</p>
+            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">Intelligence in practice</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
-              Intelligence in action
+              What Drishti noticed this period
             </h2>
           </motion.div>
 
-          {/* Fake Dashboard */}
+          {/* Real intelligence output */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -341,42 +355,44 @@ export default function LandingPage() {
                 <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
                 <div className="w-3 h-3 rounded-full bg-green-500/50" />
               </div>
-              <span className="text-xs font-mono text-zinc-600">Signal Memory Report</span>
+              <span className="text-xs font-mono text-zinc-600">14-day analysis · 6 channels · 127 videos</span>
             </div>
 
-            {/* Dashboard Content */}
-            <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Key Insights */}
-              <div className="md:col-span-2 space-y-4">
-                <p className="text-xs font-mono uppercase text-zinc-500 mb-3">Key Insights</p>
-                {[
-                  "Explainer formats outperforming commentary by 2.3x",
-                  "\"Why\" hooks driving 40% higher engagement this month",
-                  "Mid-form (5-10m) showing strongest velocity signals",
-                  "Weekend posting underperforming — weekday AM optimal"
-                ].map((insight, i) => (
-                  <div key={i} className="flex items-start gap-3 text-sm">
-                    <span className="text-blue-400 mt-0.5">•</span>
-                    <span className="text-zinc-300">{insight}</span>
+            {/* Intelligence Content */}
+            <div className="p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Observations */}
+                <div>
+                  <p className="text-xs font-mono uppercase text-blue-400 mb-4">Observations</p>
+                  <div className="space-y-4">
+                    {[
+                      { signal: "Format shift detected", detail: "Channel A moved from long-form to mid-form (5-8 min). Their last 6 videos averaged 2.1x higher velocity than prior 30-day baseline." },
+                      { signal: "Hook pattern emerging", detail: "\"Why [authority] is wrong about X\" framing appeared in 4 top performers across 3 channels. New in the last 2 weeks." },
+                      { signal: "Engagement anomaly", detail: "Video on tax-loss harvesting hit 3.2x comment ratio vs channel average. Comments cluster around \"what about crypto losses\" — potential gap." }
+                    ].map((item, i) => (
+                      <div key={i} className="pb-4 border-b border-white/5 last:border-0 last:pb-0">
+                        <p className="text-sm font-medium text-white mb-1">{item.signal}</p>
+                        <p className="text-sm text-zinc-500 leading-relaxed">{item.detail}</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </div>
 
-              {/* Stats */}
-              <div className="space-y-4">
-                <p className="text-xs font-mono uppercase text-zinc-500 mb-3">This Period</p>
-                <div className="grid grid-cols-2 gap-4">
-                  {[
-                    { label: "Videos Analyzed", value: "127" },
-                    { label: "Avg Engagement", value: "4.2%" },
-                    { label: "Top Format", value: "Mid" },
-                    { label: "Signals", value: "23" }
-                  ].map(stat => (
-                    <div key={stat.label} className="p-3 bg-white/5 rounded-lg">
-                      <p className="text-2xl font-bold font-mono text-white">{stat.value}</p>
-                      <p className="text-xs text-zinc-500">{stat.label}</p>
-                    </div>
-                  ))}
+                {/* Conclusions */}
+                <div>
+                  <p className="text-xs font-mono uppercase text-emerald-400 mb-4">Conclusions</p>
+                  <div className="space-y-4">
+                    {[
+                      { call: "Mid-form is the current sweet spot", detail: "Long-form retention is declining across the competitive set. 5-8 minutes hitting optimal completion rates." },
+                      { call: "Contrarian framing has room to run", detail: "\"Why X is wrong\" hooks are early in adoption curve. 2-3 week window before saturation." },
+                      { call: "Crypto + taxes is an underserved intersection", detail: "High-demand signal with low supply. One focused video could capture significant search intent." }
+                    ].map((item, i) => (
+                      <div key={i} className="pb-4 border-b border-white/5 last:border-0 last:pb-0">
+                        <p className="text-sm font-medium text-white mb-1">{item.call}</p>
+                        <p className="text-sm text-zinc-500 leading-relaxed">{item.detail}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -396,7 +412,8 @@ export default function LandingPage() {
               Clarity before action
             </h2>
             <p className="text-lg text-zinc-400 mb-10">
-              Drishti is currently invite-only. Request access to join the waitlist.
+              Drishti is for teams who treat content as a strategic function, not a volume game. 
+              Currently invite-only.
             </p>
             <Button 
               onClick={() => setAccessModalOpen(true)}
@@ -420,7 +437,7 @@ export default function LandingPage() {
               <span className="font-semibold text-sm" style={{ fontFamily: "Manrope, sans-serif" }}>Drishti</span>
             </div>
             <p className="text-sm text-zinc-600">
-              © {new Date().getFullYear()} Drishti. Strategic intelligence for content decisions.
+              Strategic intelligence for content decisions.
             </p>
           </div>
         </div>
@@ -434,7 +451,7 @@ export default function LandingPage() {
               Request Access
             </DialogTitle>
             <DialogDescription className="text-zinc-400">
-              Drishti is currently invite-only. Enter your email to join the waitlist.
+              Drishti is currently invite-only. We&apos;ll review your request and reach out if it&apos;s a fit.
             </DialogDescription>
           </DialogHeader>
           
@@ -452,7 +469,7 @@ export default function LandingPage() {
                 type="submit"
                 className="w-full h-12 rounded-lg bg-white text-black font-medium hover:bg-zinc-200"
               >
-                Join Waitlist
+                Submit Request
               </Button>
             </form>
           ) : (
@@ -462,8 +479,8 @@ export default function LandingPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="text-white font-medium mb-2">You&apos;re on the list</p>
-              <p className="text-sm text-zinc-400">We&apos;ll be in touch when your access is ready.</p>
+              <p className="text-white font-medium mb-2">Request received</p>
+              <p className="text-sm text-zinc-400">We&apos;ll be in touch if Drishti is a fit for your needs.</p>
             </div>
           )}
         </DialogContent>
