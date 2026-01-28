@@ -104,7 +104,7 @@ export default function LandingPage() {
                 variants={fadeUp}
                 className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-5"
               >
-                Competitive intelligence for content teams
+                For content teams
               </motion.p>
 
               <motion.h1 
