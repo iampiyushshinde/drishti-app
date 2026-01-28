@@ -106,44 +106,44 @@ export default function VideoDeepDive({ video, onClose }) {
             <div className="space-y-6">
               {/* Metrics Row */}
               <div className="grid grid-cols-4 gap-3">
-                <div className="p-3 rounded-lg bg-secondary/50 text-center">
-                  <p className="text-2xl font-bold">{fmt(analysis.metrics.views)}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Views</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <p className="text-2xl font-bold text-white">{fmt(analysis.metrics.views)}</p>
+                  <p className="text-[10px] text-zinc-500 uppercase">Views</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary/50 text-center">
-                  <p className="text-2xl font-bold">{analysis.metrics.engagement_rate}%</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Engagement</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <p className="text-2xl font-bold text-white">{analysis.metrics.engagement_rate}%</p>
+                  <p className="text-[10px] text-zinc-500 uppercase">Engagement</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary/50 text-center">
-                  <p className="text-2xl font-bold">{fmt(analysis.metrics.views_per_day)}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Views/Day</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <p className="text-2xl font-bold text-white">{fmt(analysis.metrics.views_per_day)}</p>
+                  <p className="text-[10px] text-zinc-500 uppercase">Views/Day</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary/50 text-center">
-                  <p className="text-2xl font-bold">{analysis.metrics.days_live}</p>
-                  <p className="text-[10px] text-muted-foreground uppercase">Days Live</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 text-center">
+                  <p className="text-2xl font-bold text-white">{analysis.metrics.days_live}</p>
+                  <p className="text-[10px] text-zinc-500 uppercase">Days Live</p>
                 </div>
               </div>
 
               {/* Why It Worked - Main Section */}
-              <div className="p-4 rounded-lg bg-primary/5 border border-primary/20">
+              <div className="p-5 rounded-xl bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20">
                 <div className="flex items-center gap-2 mb-4">
-                  <Target className="w-5 h-5 text-primary" />
-                  <h3 className="font-semibold text-primary">Why This Video Worked</h3>
+                  <Target className="w-5 h-5 text-blue-400" />
+                  <h3 className="font-semibold text-blue-400">Why This Video Worked</h3>
                 </div>
                 
                 <div className="space-y-4">
                   {/* Hook Analysis */}
                   <div>
-                    <p className="text-[10px] font-medium text-primary uppercase mb-2">Hook Analysis</p>
-                    <ul className="space-y-1.5 text-sm">
+                    <p className="text-[10px] font-mono tracking-wider text-blue-400 uppercase mb-2">Hook Analysis</p>
+                    <ul className="space-y-1.5 text-sm text-zinc-300">
                       {renderBullets(analysis.why_it_worked?.hook_analysis)}
                     </ul>
                   </div>
                   
                   {/* Format Fit */}
                   <div>
-                    <p className="text-[10px] font-medium text-primary uppercase mb-2">Format Fit</p>
-                    <ul className="space-y-1.5 text-sm">
+                    <p className="text-[10px] font-mono tracking-wider text-blue-400 uppercase mb-2">Format Fit</p>
+                    <ul className="space-y-1.5 text-sm text-zinc-300">
                       {renderBullets(analysis.why_it_worked?.format_fit)}
                     </ul>
                   </div>
@@ -151,14 +151,14 @@ export default function VideoDeepDive({ video, onClose }) {
                   {/* Timing & Audience in 2 columns */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-[10px] font-medium text-primary uppercase mb-2">Timing Factor</p>
-                      <ul className="space-y-1.5 text-sm">
+                      <p className="text-[10px] font-mono tracking-wider text-blue-400 uppercase mb-2">Timing Factor</p>
+                      <ul className="space-y-1.5 text-sm text-zinc-300">
                         {renderBullets(analysis.why_it_worked?.timing_factor)}
                       </ul>
                     </div>
                     <div>
-                      <p className="text-[10px] font-medium text-primary uppercase mb-2">Audience Signals</p>
-                      <ul className="space-y-1.5 text-sm">
+                      <p className="text-[10px] font-mono tracking-wider text-blue-400 uppercase mb-2">Audience Signals</p>
+                      <ul className="space-y-1.5 text-sm text-zinc-300">
                         {renderBullets(analysis.why_it_worked?.audience_signals)}
                       </ul>
                     </div>
@@ -166,23 +166,23 @@ export default function VideoDeepDive({ video, onClose }) {
                 </div>
 
                 {analysis.why_it_worked?.key_success_factors?.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-primary/10">
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase mb-2">Key Success Factors</p>
+                  <div className="mt-4 pt-4 border-t border-blue-500/10">
+                    <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">Key Success Factors</p>
                     <div className="flex flex-wrap gap-2">
                       {analysis.why_it_worked.key_success_factors.map((f, i) => (
-                        <Badge key={i} variant="secondary" className="text-xs">{f}</Badge>
+                        <Badge key={i} className="text-xs bg-white/10 text-zinc-300 border-0">{f}</Badge>
                       ))}
                     </div>
                   </div>
                 )}
 
                 {analysis.why_it_worked?.replication_tips?.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-primary/10">
-                    <p className="text-[10px] font-medium text-primary uppercase mb-2">How to Replicate</p>
+                  <div className="mt-4 pt-4 border-t border-blue-500/10">
+                    <p className="text-[10px] font-mono tracking-wider text-blue-400 uppercase mb-2">How to Replicate</p>
                     <ul className="space-y-1.5">
                       {analysis.why_it_worked.replication_tips.map((tip, i) => (
-                        <li key={i} className="text-sm flex items-start gap-2">
-                          <span className="text-primary">→</span>
+                        <li key={i} className="text-sm flex items-start gap-2 text-zinc-300">
+                          <span className="text-blue-400">→</span>
                           <span>{tip}</span>
                         </li>
                       ))}
@@ -192,21 +192,21 @@ export default function VideoDeepDive({ video, onClose }) {
               </div>
 
               {/* Transcript Summary */}
-              <div className="p-4 rounded-lg bg-secondary/30 border">
+              <div className="p-5 rounded-xl bg-white/5 border border-white/10">
                 <div className="flex items-center gap-2 mb-3">
-                  <Clock className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="font-semibold text-sm">Transcript Summary</h3>
+                  <Clock className="w-4 h-4 text-zinc-500" />
+                  <h3 className="font-semibold text-sm text-white">Transcript Summary</h3>
                 </div>
-                <p className="text-sm text-muted-foreground whitespace-pre-line">{analysis.transcript_summary}</p>
+                <p className="text-sm text-zinc-400 whitespace-pre-line">{analysis.transcript_summary}</p>
               </div>
 
               {/* Comment Analysis */}
-              <div className="p-4 rounded-lg bg-secondary/30 border">
+              <div className="p-5 rounded-xl bg-white/5 border border-white/10">
                 <div className="flex items-center gap-2 mb-3">
-                  <Users className="w-4 h-4 text-muted-foreground" />
-                  <h3 className="font-semibold text-sm">Comment Analysis</h3>
+                  <Users className="w-4 h-4 text-zinc-500" />
+                  <h3 className="font-semibold text-sm text-white">Comment Analysis</h3>
                   {analysis.comment_analysis?.sentiment && (
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge className="text-[10px] bg-white/10 text-zinc-400 border-0">
                       {analysis.comment_analysis.sentiment}
                     </Badge>
                   )}
@@ -215,10 +215,10 @@ export default function VideoDeepDive({ video, onClose }) {
                 <div className="grid grid-cols-2 gap-4">
                   {analysis.comment_analysis?.themes?.length > 0 && (
                     <div>
-                      <p className="text-[10px] font-medium text-muted-foreground uppercase mb-2">Themes</p>
+                      <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">Themes</p>
                       <ul className="space-y-1">
                         {analysis.comment_analysis.themes.map((t, i) => (
-                          <li key={i} className="text-sm text-muted-foreground">• {t}</li>
+                          <li key={i} className="text-sm text-zinc-400">• {t}</li>
                         ))}
                       </ul>
                     </div>
@@ -226,10 +226,10 @@ export default function VideoDeepDive({ video, onClose }) {
                   
                   {analysis.comment_analysis?.top_questions?.length > 0 && (
                     <div>
-                      <p className="text-[10px] font-medium text-muted-foreground uppercase mb-2">Top Questions</p>
+                      <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">Top Questions</p>
                       <ul className="space-y-1">
                         {analysis.comment_analysis.top_questions.map((q, i) => (
-                          <li key={i} className="text-sm text-muted-foreground">• {q}</li>
+                          <li key={i} className="text-sm text-zinc-400">• {q}</li>
                         ))}
                       </ul>
                     </div>
@@ -237,11 +237,11 @@ export default function VideoDeepDive({ video, onClose }) {
                 </div>
 
                 {analysis.comment_analysis?.audience_wants_more?.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-border">
-                    <p className="text-[10px] font-medium text-muted-foreground uppercase mb-2">Audience Wants More</p>
+                  <div className="mt-4 pt-4 border-t border-white/10">
+                    <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">Audience Wants More</p>
                     <div className="flex flex-wrap gap-2">
                       {analysis.comment_analysis.audience_wants_more.map((item, i) => (
-                        <Badge key={i} variant="outline" className="text-xs">{item}</Badge>
+                        <Badge key={i} className="text-xs bg-white/10 text-zinc-300 border-0">{item}</Badge>
                       ))}
                     </div>
                   </div>
@@ -250,7 +250,7 @@ export default function VideoDeepDive({ video, onClose }) {
 
               {/* Watch Video Button */}
               <div className="flex justify-center pt-2">
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
                   <a href={`https://youtube.com/watch?v=${video.video_id}`} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="w-4 h-4 mr-2" />
                     Watch on YouTube
