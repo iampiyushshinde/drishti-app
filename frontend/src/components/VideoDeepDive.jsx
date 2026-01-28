@@ -12,13 +12,13 @@ export default function VideoDeepDive({ video, onClose }) {
 
   // Helper to render bullet points - handles both array and string formats
   const renderBullets = (content, maxItems = 3) => {
-    if (!content) return <li className="flex items-start gap-2"><span className="text-primary mt-0.5">•</span><span>N/A</span></li>;
+    if (!content) return <li className="flex items-start gap-2"><span className="text-blue-400 mt-0.5">•</span><span>N/A</span></li>;
     
     // If already an array, render directly
     if (Array.isArray(content)) {
       return content.slice(0, maxItems).map((point, i) => (
         <li key={i} className="flex items-start gap-2">
-          <span className="text-primary mt-0.5">•</span>
+          <span className="text-blue-400 mt-0.5">•</span>
           <span>{point}</span>
         </li>
       ));
@@ -27,7 +27,7 @@ export default function VideoDeepDive({ video, onClose }) {
     // If string, just show as single item (don't split by periods to avoid broken sentences)
     return (
       <li className="flex items-start gap-2">
-        <span className="text-primary mt-0.5">•</span>
+        <span className="text-blue-400 mt-0.5">•</span>
         <span>{content}</span>
       </li>
     );
@@ -57,37 +57,37 @@ export default function VideoDeepDive({ video, onClose }) {
   const fmt = (n) => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(0)+'K' : n;
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="video-deep-dive-modal">
-      <div className="bg-card rounded-xl border shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4" data-testid="video-deep-dive-modal">
+      <div className="bg-[#0A0A0A] rounded-2xl border border-white/10 shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div className="flex items-start justify-between p-4 border-b bg-secondary/30">
+        <div className="flex items-start justify-between p-5 border-b border-white/10 bg-white/5">
           <div className="flex gap-4 flex-1">
-            <div className="relative w-48 aspect-video rounded overflow-hidden bg-secondary shrink-0">
+            <div className="relative w-48 aspect-video rounded-lg overflow-hidden bg-white/5 shrink-0">
               <img src={video.thumbnail_url} alt="" className="w-full h-full object-cover" />
               <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1.5 rounded">
                 {Math.floor(video.duration_seconds/60)}:{(video.duration_seconds%60).toString().padStart(2,'0')}
               </span>
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="font-heading font-bold text-lg line-clamp-2">{video.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{video.channel_name}</p>
-              <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+              <h2 className="font-semibold text-lg text-white line-clamp-2">{video.title}</h2>
+              <p className="text-sm text-zinc-500 mt-1">{video.channel_name}</p>
+              <div className="flex items-center gap-4 mt-2 text-xs text-zinc-500">
                 <span className="flex items-center gap-1"><Eye className="w-3 h-3" />{fmt(video.view_count)}</span>
                 <span className="flex items-center gap-1"><ThumbsUp className="w-3 h-3" />{fmt(video.like_count)}</span>
                 <span className="flex items-center gap-1"><MessageSquare className="w-3 h-3" />{fmt(video.comment_count)}</span>
               </div>
             </div>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose}><X className="w-4 h-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={onClose} className="text-zinc-500 hover:text-white hover:bg-white/10"><X className="w-4 h-4" /></Button>
         </div>
 
         {/* Content */}
-        <div className="p-4 overflow-y-auto max-h-[calc(90vh-140px)]">
+        <div className="p-5 overflow-y-auto max-h-[calc(90vh-140px)]">
           {!analysis && !loading && (
             <div className="text-center py-12">
-              <Zap className="w-12 h-12 mx-auto mb-4 text-primary/50" />
-              <p className="text-muted-foreground mb-4">Get AI-powered analysis of why this video performed well</p>
-              <Button onClick={loadAnalysis}>
+              <Zap className="w-12 h-12 mx-auto mb-4 text-blue-400/50" />
+              <p className="text-zinc-500 mb-4">Get AI-powered analysis of why this video performed well</p>
+              <Button onClick={loadAnalysis} className="bg-blue-500 hover:bg-blue-600 text-white">
                 <Lightbulb className="w-4 h-4 mr-2" />
                 Analyze Video
               </Button>
@@ -96,9 +96,9 @@ export default function VideoDeepDive({ video, onClose }) {
 
           {loading && (
             <div className="text-center py-12">
-              <Loader2 className="w-8 h-8 mx-auto animate-spin text-primary mb-4" />
-              <p className="text-muted-foreground">Analyzing transcript, comments, and performance...</p>
-              <p className="text-xs text-muted-foreground mt-2">This may take 15-30 seconds</p>
+              <Loader2 className="w-8 h-8 mx-auto animate-spin text-blue-400 mb-4" />
+              <p className="text-zinc-500">Analyzing transcript, comments, and performance...</p>
+              <p className="text-xs text-zinc-600 mt-2">This may take 15-30 seconds</p>
             </div>
           )}
 
