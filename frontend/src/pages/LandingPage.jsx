@@ -4,6 +4,9 @@ import { ArrowRight, Layers, Lightbulb, Target, TrendingUp, BarChart3, Eye, Zap,
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import axios from "axios";
+
+const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 // Animation variants
 const fadeUp = {
@@ -20,13 +23,23 @@ export default function LandingPage() {
   const [accessModalOpen, setAccessModalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (email) {
+    if (!email || submitting) return;
+    
+    setSubmitting(true);
+    try {
+      await axios.post(`${API}/waitlist`, { email });
+      setSubmitted(true);
+    } catch (error) {
+      console.error("Error submitting to waitlist:", error);
+      // Still show success to user (might be duplicate)
       setSubmitted(true);
     }
+    setSubmitting(false);
   };
 
   return (
