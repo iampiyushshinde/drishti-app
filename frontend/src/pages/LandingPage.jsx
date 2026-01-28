@@ -410,7 +410,7 @@ export default function LandingPage() {
       </section>
 
       {/* Sample Output */}
-      <section className="py-24 md:py-32">
+      <section className="py-32 md:py-44">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -419,11 +419,11 @@ export default function LandingPage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-16"
           >
-            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">Sample output</p>
+            <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">Sample output</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
               What Drishti surfaces
             </h2>
-            <p className="text-zinc-500 mt-4 text-sm">Illustrative example based on anonymized data</p>
+            <p className="text-zinc-600 mt-4 text-sm">Illustrative example</p>
           </motion.div>
 
           <motion.div
@@ -431,30 +431,30 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
-            className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden shadow-2xl"
+            className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden shadow-2xl max-w-5xl mx-auto"
           >
             <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-red-500/50" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
-                <div className="w-3 h-3 rounded-full bg-green-500/50" />
+                <div className="w-3 h-3 rounded-full bg-white/10" />
+                <div className="w-3 h-3 rounded-full bg-white/10" />
+                <div className="w-3 h-3 rounded-full bg-white/10" />
               </div>
-              <span className="text-xs font-mono text-zinc-600">Analysis #8 · Multi-channel · 14 days</span>
+              <span className="text-[11px] font-mono text-zinc-600">Analysis #8 · Multi-channel · 14 days</span>
             </div>
 
-            <div className="p-6 md:p-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="p-8 md:p-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                 {/* Observations */}
                 <div>
-                  <p className="text-xs font-mono uppercase text-blue-400 mb-4">Observations</p>
-                  <div className="space-y-4">
+                  <p className="text-[11px] font-mono uppercase text-blue-400 mb-5 tracking-wide">Observations</p>
+                  <div className="space-y-5">
                     {[
-                      { signal: "Format shift detected", detail: "One competitor moved from long-form to mid-form. Their recent videos show 2.1x higher velocity than their prior baseline." },
+                      { signal: "Format shift detected", detail: "One competitor moved from long-form to mid-form. Recent videos show 2.1x higher velocity than prior baseline." },
                       { signal: "Hook pattern emerging", detail: "Contrarian framing appearing in top performers across multiple channels. New in the last two analysis periods." },
-                      { signal: "Engagement anomaly", detail: "Video on a niche topic hit 3.2x comment ratio vs channel average. Comments cluster around an adjacent question." }
+                      { signal: "Engagement anomaly", detail: "Video on niche topic hit 3.2x comment ratio vs channel average. Comments cluster around adjacent question." }
                     ].map((item, i) => (
-                      <div key={i} className="pb-4 border-b border-white/5 last:border-0 last:pb-0">
-                        <p className="text-sm font-medium text-white mb-1">{item.signal}</p>
+                      <div key={i} className="pb-5 border-b border-white/5 last:border-0 last:pb-0">
+                        <p className="text-sm font-medium text-white mb-1.5">{item.signal}</p>
                         <p className="text-sm text-zinc-500 leading-relaxed">{item.detail}</p>
                       </div>
                     ))}
@@ -463,15 +463,15 @@ export default function LandingPage() {
 
                 {/* Conclusions */}
                 <div>
-                  <p className="text-xs font-mono uppercase text-emerald-400 mb-4">Conclusions</p>
-                  <div className="space-y-4">
+                  <p className="text-[11px] font-mono uppercase text-emerald-400 mb-5 tracking-wide">Conclusions</p>
+                  <div className="space-y-5">
                     {[
-                      { call: "Mid-form is the current sweet spot", detail: "Long-form retention declining across the competitive set. 5-8 minute videos hitting optimal completion rates." },
-                      { call: "Contrarian framing has room to run", detail: "This hook style is early in adoption. Window before saturation remains open." },
-                      { call: "Adjacent topic is underserved", detail: "High engagement signal with low supply. One focused video could capture significant intent." }
+                      { call: "Mid-form is the current sweet spot", detail: "Long-form retention declining across competitive set. 5-8 minute videos hitting optimal completion." },
+                      { call: "Contrarian framing has room to run", detail: "Hook style early in adoption. Window before saturation remains open." },
+                      { call: "Adjacent topic is underserved", detail: "High engagement signal with low supply. Focused video could capture significant intent." }
                     ].map((item, i) => (
-                      <div key={i} className="pb-4 border-b border-white/5 last:border-0 last:pb-0">
-                        <p className="text-sm font-medium text-white mb-1">{item.call}</p>
+                      <div key={i} className="pb-5 border-b border-white/5 last:border-0 last:pb-0">
+                        <p className="text-sm font-medium text-white mb-1.5">{item.call}</p>
                         <p className="text-sm text-zinc-500 leading-relaxed">{item.detail}</p>
                       </div>
                     ))}
@@ -484,8 +484,8 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 md:py-32 bg-gradient-to-t from-blue-500/5 to-transparent">
-        <div className="max-w-3xl mx-auto px-6 md:px-8 text-center">
+      <section className="py-32 md:py-44 bg-gradient-to-t from-blue-500/5 to-transparent">
+        <div className="max-w-2xl mx-auto px-6 md:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -495,12 +495,12 @@ export default function LandingPage() {
               Clarity before action
             </h2>
             <p className="text-lg text-zinc-400 mb-10">
-              Drishti is for teams who treat content as a strategic function.<br className="hidden md:block" />
-              Currently invite-only.
+              For teams who treat content as a strategic function.<br className="hidden md:block" />
+              Invite-only.
             </p>
             <Button 
               onClick={() => setAccessModalOpen(true)}
-              className="h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)]"
+              className="h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.15)]"
             >
               Request Access
               <ArrowRight className="w-4 h-4 ml-2" />
