@@ -311,52 +311,51 @@ export default function LandingPage() {
       </section>
 
       {/* Capabilities */}
-      <section id="capabilities" className="py-24 md:py-32 bg-[#0A0A0A]">
+      <section id="capabilities" className="py-32 md:py-44 bg-[#0A0A0A]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-16"
+            className="text-center mb-20"
           >
-            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">Capabilities</p>
+            <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">Capabilities</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
               Built for strategic depth
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {/* Signal Memory - Hero card */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="md:col-span-3 p-8 md:p-10 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/5 border border-blue-500/20 rounded-2xl relative overflow-hidden"
+              className="md:col-span-3 p-10 md:p-12 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/5 border border-blue-500/20 rounded-2xl relative overflow-hidden"
             >
-              <div className="absolute top-0 right-0 w-64 h-64 bg-blue-500/10 blur-3xl rounded-full" />
-              <div className="relative">
-                <div className="flex items-center gap-3 mb-4">
+              <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 blur-3xl rounded-full" />
+              <div className="relative max-w-2xl">
+                <div className="flex items-center gap-3 mb-5">
                   <TrendingUp className="w-8 h-8 text-blue-400" />
-                  <span className="text-xs font-mono text-blue-400 bg-blue-500/10 px-2 py-1 rounded">CORE CAPABILITY</span>
+                  <span className="text-[10px] font-mono text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded tracking-wide">CORE CAPABILITY</span>
                 </div>
                 <h3 className="text-2xl md:text-3xl font-semibold mb-4" style={{ fontFamily: "Manrope, sans-serif" }}>Signal Memory</h3>
-                <p className="text-zinc-400 leading-relaxed max-w-2xl mb-6">
-                  Most tools show you a snapshot. Drishti remembers. Each analysis adds to a persistent memory of what works, 
-                  what&apos;s changing, and what&apos;s emerging. Run it once and you get insights. Run it repeatedly and you get intelligence.
+                <p className="text-zinc-400 leading-relaxed text-lg mb-8">
+                  Most tools show snapshots. Drishti remembers. Each analysis compounds into persistent intelligence about what works, what&apos;s changing, and what&apos;s next.
                 </p>
-                <div className="flex flex-wrap gap-4 text-sm">
-                  <div className="flex items-center gap-2 text-zinc-500">
+                <div className="flex flex-wrap gap-6 text-sm">
+                  <div className="flex items-center gap-2 text-zinc-400">
                     <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span>Emerging patterns detected</span>
+                    <span>Emerging patterns</span>
                   </div>
-                  <div className="flex items-center gap-2 text-zinc-500">
+                  <div className="flex items-center gap-2 text-zinc-400">
                     <div className="w-2 h-2 rounded-full bg-amber-400" />
-                    <span>Fading signals flagged</span>
+                    <span>Fading signals</span>
                   </div>
-                  <div className="flex items-center gap-2 text-zinc-500">
+                  <div className="flex items-center gap-2 text-zinc-400">
                     <div className="w-2 h-2 rounded-full bg-blue-400" />
-                    <span>Stable winners tracked</span>
+                    <span>Stable winners</span>
                   </div>
                 </div>
               </div>
@@ -368,12 +367,12 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="p-8 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
+              className="p-8 md:p-10 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
             >
-              <BarChart3 className="w-8 h-8 text-purple-400 mb-6" />
+              <BarChart3 className="w-7 h-7 text-purple-400 mb-5" />
               <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Content Gaps</h3>
-              <p className="text-zinc-400 leading-relaxed">
-                Surface the questions competitors aren&apos;t answering. Gaps are extracted from real audience comments and engagement patterns, not guesswork.
+              <p className="text-zinc-400 leading-relaxed text-[15px]">
+                Find questions competitors aren&apos;t answering. Extracted from real audience signals.
               </p>
             </motion.div>
 
@@ -383,12 +382,12 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
-              className="p-8 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
+              className="p-8 md:p-10 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
             >
-              <Eye className="w-8 h-8 text-emerald-400 mb-6" />
+              <Eye className="w-7 h-7 text-emerald-400 mb-5" />
               <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Deep Dives</h3>
-              <p className="text-zinc-400 leading-relaxed">
-                Understand why a specific video worked. Not &quot;it had a good hook,&quot; but which hook, why that format, and what audience need it addressed.
+              <p className="text-zinc-400 leading-relaxed text-[15px]">
+                Understand why specific content performed. Which hook, why that format, what need it addressed.
               </p>
             </motion.div>
 
@@ -398,12 +397,12 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3 }}
-              className="p-8 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
+              className="p-8 md:p-10 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
             >
-              <Zap className="w-8 h-8 text-amber-400 mb-6" />
+              <Zap className="w-7 h-7 text-amber-400 mb-5" />
               <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Strategic Briefs</h3>
-              <p className="text-zinc-400 leading-relaxed">
-                Briefs are decisions, not templates. A specific topic, a tested hook style, a format backed by evidence, and a timing rationale. Ready to execute.
+              <p className="text-zinc-400 leading-relaxed text-[15px]">
+                Briefs are decisions. Topic, hook, format, timing, rationale. Ready to execute.
               </p>
             </motion.div>
           </div>
