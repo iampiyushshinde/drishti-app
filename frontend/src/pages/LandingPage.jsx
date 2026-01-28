@@ -438,10 +438,10 @@ export default function LandingPage() {
               <span className="text-[11px] font-mono text-zinc-600">Analysis #8 · Multi-channel · 14 days</span>
             </div>
 
-            <div className="p-8 md:p-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                {/* Observations */}
-                <div>
+            <div className="p-6 md:p-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Observations - Blue accent */}
+                <div className="p-6 bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 rounded-xl">
                   <p className="text-[11px] font-mono uppercase text-blue-400 mb-5 tracking-wide">Observations</p>
                   <div className="space-y-5">
                     {[
@@ -457,8 +457,8 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Conclusions */}
-                <div>
+                {/* Conclusions - Emerald accent */}
+                <div className="p-6 bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20 rounded-xl">
                   <p className="text-[11px] font-mono uppercase text-emerald-400 mb-5 tracking-wide">Conclusions</p>
                   <div className="space-y-5">
                     {[
