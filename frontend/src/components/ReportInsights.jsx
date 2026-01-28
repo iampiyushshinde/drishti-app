@@ -13,8 +13,8 @@ const COLORS = {
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-card border rounded-lg p-2 shadow-lg text-xs">
-        <p className="font-medium mb-1">{label}</p>
+      <div className="bg-[#0A0A0A] border border-white/10 rounded-lg p-2 shadow-lg text-xs">
+        <p className="font-medium mb-1 text-white">{label}</p>
         {payload.map((p, i) => (
           <p key={i} style={{ color: p.color || '#888' }}>
             {p.name}: {typeof p.value === 'number' ? fmt(p.value) : p.value}
@@ -30,10 +30,10 @@ const ScatterTooltip = ({ active, payload }) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="bg-card border rounded-lg p-2 shadow-lg text-xs max-w-[200px]">
-        <p className="font-medium mb-1 line-clamp-2">{data.title}</p>
-        <p className="text-muted-foreground">Views: {fmt(data.views)}</p>
-        <p className="text-muted-foreground">Engagement: {data.engagement.toFixed(2)}%</p>
+      <div className="bg-[#0A0A0A] border border-white/10 rounded-lg p-2 shadow-lg text-xs max-w-[200px]">
+        <p className="font-medium mb-1 line-clamp-2 text-white">{data.title}</p>
+        <p className="text-zinc-500">Views: {fmt(data.views)}</p>
+        <p className="text-zinc-500">Engagement: {data.engagement.toFixed(2)}%</p>
       </div>
     );
   }
