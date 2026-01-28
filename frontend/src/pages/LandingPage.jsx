@@ -100,13 +100,6 @@ export default function LandingPage() {
               variants={stagger}
               className="lg:col-span-2"
             >
-              <motion.p 
-                variants={fadeUp}
-                className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-5"
-              >
-                For content teams
-              </motion.p>
-
               <motion.h1 
                 variants={fadeUp}
                 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
