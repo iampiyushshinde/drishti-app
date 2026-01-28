@@ -1,9 +1,10 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route, NavLink, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Eye, Bell, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import LandingPage from "@/pages/LandingPage";
 import HomePage from "@/pages/HomePage";
 import ChannelsPage from "@/pages/ChannelsPage";
 import SignalMemoryPage from "@/pages/SignalMemoryPage";
@@ -16,20 +17,20 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
 const navItems = [
-  { path: "/", icon: LayoutDashboard, label: "Dashboard" },
-  { path: "/channels", icon: Youtube, label: "Channels" },
-  { path: "/signal-memory", icon: Brain, label: "Signal Memory" },
-  { path: "/content-gaps", icon: Target, label: "Content Gaps" },
-  { path: "/briefs", icon: FileText, label: "Briefs" },
-  { path: "/alerts", icon: Bell, label: "Alerts", hasBadge: true },
-  { path: "/settings", icon: Settings, label: "Settings" },
+  { path: "/app", icon: LayoutDashboard, label: "Dashboard" },
+  { path: "/app/channels", icon: Youtube, label: "Channels" },
+  { path: "/app/signal-memory", icon: Brain, label: "Signal Memory" },
+  { path: "/app/content-gaps", icon: Target, label: "Content Gaps" },
+  { path: "/app/briefs", icon: FileText, label: "Briefs" },
+  { path: "/app/alerts", icon: Bell, label: "Alerts", hasBadge: true },
+  { path: "/app/settings", icon: Settings, label: "Settings" },
 ];
 
 function Sidebar({ theme, toggleTheme, alertCount }) {
   return (
     <aside className="fixed left-0 top-0 h-screen w-56 bg-card border-r border-border flex flex-col z-40">
       <div className="p-5 border-b border-border">
-        <div className="flex items-center gap-2.5">
+        <a href="/" className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
             <Eye className="w-5 h-5 text-primary" />
           </div>
@@ -37,7 +38,7 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
             <h1 className="font-heading text-sm font-bold">Drishti</h1>
             <p className="text-[10px] text-muted-foreground">Clarity before action</p>
           </div>
-        </div>
+        </a>
       </div>
       
       <nav className="flex-1 p-3 space-y-1">
@@ -45,7 +46,7 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
           <NavLink
             key={item.path}
             to={item.path}
-            end={item.path === "/"}
+            end={item.path === "/app"}
             data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
             className={({ isActive }) =>
               `flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-all ${
@@ -80,7 +81,7 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
   );
 }
 
-function Layout({ children, theme, toggleTheme, alertCount }) {
+function DashboardLayout({ children, theme, toggleTheme, alertCount }) {
   return (
     <div className="min-h-screen bg-background">
       <Sidebar theme={theme} toggleTheme={toggleTheme} alertCount={alertCount} />
@@ -104,7 +105,10 @@ export function LoadingSpinner({ text = "Loading..." }) {
   );
 }
 
-function App() {
+function AppContent() {
+  const location = useLocation();
+  const isLandingPage = location.pathname === "/";
+  
   const [theme, setTheme] = useState(() => {
     const saved = localStorage.getItem('theme');
     return saved || 'dark';
@@ -122,7 +126,9 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    // Fetch alert count
+    // Fetch alert count only for dashboard pages
+    if (isLandingPage) return;
+    
     const fetchAlertCount = () => {
       axios.get(`${API}/alerts/unread-count`)
         .then(res => setAlertCount(res.data.count))
@@ -130,10 +136,8 @@ function App() {
     };
     
     fetchAlertCount();
-    // Poll every 5 minutes
     const interval = setInterval(fetchAlertCount, 5 * 60 * 1000);
     
-    // Listen for alert changes from AlertsPage
     const handleAlertChange = () => fetchAlertCount();
     window.addEventListener('alertsChanged', handleAlertChange);
     
@@ -141,26 +145,41 @@ function App() {
       clearInterval(interval);
       window.removeEventListener('alertsChanged', handleAlertChange);
     };
-  }, []);
+  }, [isLandingPage]);
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
+  // Landing page - no sidebar
+  if (isLandingPage) {
+    return <LandingPage />;
+  }
+
+  // Dashboard pages - with sidebar
+  return (
+    <DashboardLayout theme={theme} toggleTheme={toggleTheme} alertCount={alertCount}>
+      <Routes>
+        <Route path="/app" element={<HomePage />} />
+        <Route path="/app/channels" element={<ChannelsPage />} />
+        <Route path="/app/signal-memory" element={<SignalMemoryPage />} />
+        <Route path="/app/content-gaps" element={<ContentGapsPage />} />
+        <Route path="/app/briefs" element={<BriefsPage />} />
+        <Route path="/app/alerts" element={<AlertsPage />} />
+        <Route path="/app/settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
+      </Routes>
+    </DashboardLayout>
+  );
+}
+
+function App() {
   return (
     <BrowserRouter>
-      <Layout theme={theme} toggleTheme={toggleTheme} alertCount={alertCount}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/channels" element={<ChannelsPage />} />
-          <Route path="/signal-memory" element={<SignalMemoryPage />} />
-          <Route path="/content-gaps" element={<ContentGapsPage />} />
-          <Route path="/briefs" element={<BriefsPage />} />
-          <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Layout>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/*" element={<AppContent />} />
+      </Routes>
       <Toaster position="bottom-right" />
     </BrowserRouter>
   );
