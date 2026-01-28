@@ -29,15 +29,15 @@ const navItems = [
 
 function Sidebar({ theme, toggleTheme, alertCount }) {
   return (
-    <aside className="fixed left-0 top-0 h-screen w-56 bg-card border-r border-border flex flex-col z-40">
-      <div className="p-5 border-b border-border">
-        <a href="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center">
-            <Eye className="w-5 h-5 text-primary" />
+    <aside className="fixed left-0 top-0 h-screen w-60 bg-[#030303] border-r border-white/5 flex flex-col z-40">
+      <div className="p-5 border-b border-white/5">
+        <a href="/" className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+            <span className="text-white text-sm font-bold">D</span>
           </div>
           <div>
-            <h1 className="font-heading text-sm font-bold">Drishti</h1>
-            <p className="text-[10px] text-muted-foreground">Clarity before action</p>
+            <h1 className="text-sm font-semibold text-white">Drishti</h1>
+            <p className="text-[10px] text-zinc-500">Clarity before action</p>
           </div>
         </a>
       </div>
@@ -50,10 +50,10 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
             end={item.path === "/app"}
             data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
             className={({ isActive }) =>
-              `flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm transition-all ${
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
                 isActive
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                  ? "bg-white/10 text-white"
+                  : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
               }`
             }
           >
@@ -68,13 +68,13 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
         ))}
       </nav>
       
-      <div className="p-3 border-t border-border">
+      <div className="p-3 border-t border-white/5">
         <button
           onClick={toggleTheme}
-          className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+          className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-zinc-500 hover:bg-white/5 hover:text-zinc-300 transition-all"
           data-testid="theme-toggle"
         >
-          <span className="font-medium">{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
+          <span className="font-medium">{theme === 'dark' ? 'Dark' : 'Light'}</span>
           {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
         </button>
       </div>
@@ -84,10 +84,10 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
 
 function DashboardLayout({ children, theme, toggleTheme, alertCount }) {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-[#030303]">
       <Sidebar theme={theme} toggleTheme={toggleTheme} alertCount={alertCount} />
-      <main className="ml-56 min-h-screen">
-        <div className="p-6">
+      <main className="ml-60 min-h-screen">
+        <div className="p-8">
           {children}
         </div>
       </main>
