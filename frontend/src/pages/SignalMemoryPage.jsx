@@ -356,11 +356,11 @@ export default function SignalMemoryPage() {
                   </div>
                 )}
                 {selectedMemory.hook_evolution?.avoid?.length > 0 && (
-                  <div className="p-4 rounded-lg bg-red-500/5 border border-red-500/20">
-                    <p className="text-xs font-medium text-red-400 mb-2">HOOKS TO AVOID</p>
-                    <ul className="space-y-1">
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-red-500/10 to-transparent border border-red-500/20">
+                    <p className="text-xs font-mono tracking-wider uppercase text-red-400 mb-3">HOOKS TO AVOID</p>
+                    <ul className="space-y-1.5">
                       {selectedMemory.hook_evolution.avoid.map((item, i) => (
-                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                        <li key={i} className="text-sm text-zinc-400">• {item}</li>
                       ))}
                     </ul>
                   </div>
@@ -369,11 +369,11 @@ export default function SignalMemoryPage() {
 
               {/* Audience Wants - Full width bento */}
               {selectedMemory.audience_signals?.wants?.length > 0 && (
-                <div className="p-4 rounded-lg bg-purple-500/5 border border-purple-500/20">
-                  <p className="text-xs font-medium text-purple-400 mb-2">AUDIENCE WANTS</p>
-                  <ul className="space-y-1">
+                <div className="p-5 rounded-xl bg-gradient-to-br from-purple-500/10 to-transparent border border-purple-500/20">
+                  <p className="text-xs font-mono tracking-wider uppercase text-purple-400 mb-3">AUDIENCE WANTS</p>
+                  <ul className="space-y-1.5">
                     {selectedMemory.audience_signals.wants.map((item, i) => (
-                      <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                      <li key={i} className="text-sm text-zinc-400">• {item}</li>
                     ))}
                   </ul>
                 </div>
@@ -381,16 +381,16 @@ export default function SignalMemoryPage() {
 
               {/* Summary */}
               {selectedMemory.summary && (
-                <div className="p-4 rounded-lg bg-secondary/50 border">
-                  <p className="text-xs font-medium text-muted-foreground mb-2">SUMMARY</p>
-                  <p className="text-sm text-muted-foreground">{selectedMemory.summary}</p>
+                <div className="p-5 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-xs font-mono tracking-wider uppercase text-zinc-500 mb-3">SUMMARY</p>
+                  <p className="text-sm text-zinc-400">{selectedMemory.summary}</p>
                 </div>
               )}
 
               {/* CTA */}
               <div className="flex justify-end gap-3">
-                <Button asChild>
-                  <a href="/briefs"><Sparkles className="w-4 h-4 mr-2" />Generate Briefs from This</a>
+                <Button asChild className="bg-blue-500 hover:bg-blue-600 text-white">
+                  <a href="/app/briefs"><Sparkles className="w-4 h-4 mr-2" />Generate Briefs from This</a>
                 </Button>
               </div>
             </div>
