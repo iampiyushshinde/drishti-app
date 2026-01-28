@@ -157,20 +157,22 @@ function AppContent() {
     return <LandingPage />;
   }
 
-  // Dashboard pages - with sidebar
+  // Dashboard pages - with sidebar, protected by password
   return (
-    <DashboardLayout theme={theme} toggleTheme={toggleTheme} alertCount={alertCount}>
-      <Routes>
-        <Route path="/app" element={<HomePage />} />
-        <Route path="/app/channels" element={<ChannelsPage />} />
-        <Route path="/app/signal-memory" element={<SignalMemoryPage />} />
-        <Route path="/app/content-gaps" element={<ContentGapsPage />} />
-        <Route path="/app/briefs" element={<BriefsPage />} />
-        <Route path="/app/alerts" element={<AlertsPage />} />
-        <Route path="/app/settings" element={<SettingsPage />} />
-        <Route path="*" element={<Navigate to="/app" replace />} />
-      </Routes>
-    </DashboardLayout>
+    <PasswordGate>
+      <DashboardLayout theme={theme} toggleTheme={toggleTheme} alertCount={alertCount}>
+        <Routes>
+          <Route path="/app" element={<HomePage />} />
+          <Route path="/app/channels" element={<ChannelsPage />} />
+          <Route path="/app/signal-memory" element={<SignalMemoryPage />} />
+          <Route path="/app/content-gaps" element={<ContentGapsPage />} />
+          <Route path="/app/briefs" element={<BriefsPage />} />
+          <Route path="/app/alerts" element={<AlertsPage />} />
+          <Route path="/app/settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Routes>
+      </DashboardLayout>
+    </PasswordGate>
   );
 }
 
