@@ -88,30 +88,31 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-radial from-blue-500/15 via-transparent to-transparent blur-3xl pointer-events-none" />
+      <section className="relative min-h-screen flex items-center pt-20 pb-16">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[700px] bg-gradient-radial from-blue-500/20 via-transparent to-transparent blur-3xl pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-6 md:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left: Copy */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-20 items-center">
+            {/* Left: Copy - 2 columns */}
             <motion.div
               initial="initial"
               animate="animate"
               variants={stagger}
+              className="lg:col-span-2"
             >
               <motion.p 
                 variants={fadeUp}
-                className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-6"
+                className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-5"
               >
                 For teams making repeatable content decisions
               </motion.p>
 
               <motion.h1 
                 variants={fadeUp}
-                className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6"
+                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] mb-5"
                 style={{ fontFamily: "Manrope, sans-serif" }}
               >
-                Competitive intelligence<br />
+                Competitive<br />intelligence<br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
                   that compounds.
                 </span>
@@ -119,23 +120,22 @@ export default function LandingPage() {
 
               <motion.p 
                 variants={fadeUp}
-                className="text-lg text-zinc-400 max-w-xl mb-8 leading-relaxed"
+                className="text-base text-zinc-400 max-w-md mb-8 leading-relaxed"
               >
-                Every analysis sharpens the next decision. Drishti builds persistent signals from competitor content, 
-                so patterns become clearer the longer you use it.
+                Patterns get sharper with every analysis. Drishti builds persistent signals, not snapshots.
               </motion.p>
 
-              <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4">
+              <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
                 <Button 
                   onClick={() => setAccessModalOpen(true)}
-                  className="h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)] group"
+                  className="h-11 px-7 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.15)] group"
                 >
                   Request Access
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 <Button 
                   variant="ghost"
-                  className="h-12 px-8 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
+                  className="h-11 px-7 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
                   asChild
                 >
                   <a href="#approach">How it works</a>
@@ -143,82 +143,88 @@ export default function LandingPage() {
               </motion.div>
             </motion.div>
 
-            {/* Right: Signal Memory Visualization */}
+            {/* Right: Signal Memory Visualization - 3 columns, larger */}
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
+              initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.3 }}
-              className="relative hidden lg:block"
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="relative hidden lg:block lg:col-span-3"
             >
-              <div className="bg-[#0A0A0A] border border-white/10 rounded-xl overflow-hidden shadow-2xl">
+              <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
                 {/* Window chrome */}
-                <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
+                <div className="px-5 py-3.5 border-b border-white/5 flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
                   <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
                   <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
-                  <span className="ml-3 text-[10px] font-mono text-zinc-600">Signal Memory</span>
+                  <span className="ml-4 text-[11px] font-mono text-zinc-600">Signal Memory · Analysis #8</span>
                 </div>
                 
                 {/* Content */}
-                <div className="p-5 space-y-4">
-                  {/* Signal strength bars */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="font-mono text-zinc-500">PATTERN CONFIDENCE</span>
-                      <span className="font-mono text-emerald-400">+12% vs last period</span>
+                <div className="p-6">
+                  {/* Pattern confidence over time */}
+                  <div className="mb-6">
+                    <div className="flex items-center justify-between text-[11px] mb-3">
+                      <span className="font-mono text-zinc-500 tracking-wide">PATTERN CONFIDENCE OVER TIME</span>
+                      <span className="font-mono text-emerald-400">+12% vs prior period</span>
                     </div>
-                    <div className="flex gap-1">
-                      {[85, 72, 68, 91, 78, 82, 88, 94].map((v, i) => (
-                        <div key={i} className="flex-1 bg-white/5 rounded-sm overflow-hidden h-8">
+                    <div className="flex gap-1.5 items-end h-16">
+                      {[45, 52, 58, 55, 68, 72, 78, 82, 85, 91].map((v, i) => (
+                        <div key={i} className="flex-1 bg-white/5 rounded-sm overflow-hidden h-full flex flex-col justify-end">
                           <motion.div 
-                            className="bg-gradient-to-t from-blue-500/60 to-blue-400/80 rounded-sm"
+                            className="bg-gradient-to-t from-blue-600/70 to-blue-400/90 rounded-sm"
                             initial={{ height: 0 }}
                             animate={{ height: `${v}%` }}
-                            transition={{ duration: 0.5, delay: 0.5 + i * 0.05 }}
+                            transition={{ duration: 0.6, delay: 0.4 + i * 0.04 }}
                           />
                         </div>
                       ))}
                     </div>
-                    <div className="flex justify-between text-[9px] font-mono text-zinc-600">
-                      <span>Week 1</span>
-                      <span>Week 8</span>
+                    <div className="flex justify-between text-[9px] font-mono text-zinc-600 mt-2">
+                      <span>Analysis 1</span>
+                      <span>Analysis 10</span>
                     </div>
                   </div>
 
-                  {/* Emerging signal */}
-                  <div className="p-3 bg-white/5 rounded-lg border border-white/5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span className="text-[10px] font-mono text-emerald-400">EMERGING</span>
+                  {/* Signal cards grid */}
+                  <div className="grid grid-cols-3 gap-3">
+                    {/* Emerging */}
+                    <div className="p-4 bg-emerald-500/5 rounded-xl border border-emerald-500/10">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="text-[10px] font-mono text-emerald-400 tracking-wide">EMERGING</span>
+                      </div>
+                      <p className="text-sm text-zinc-200 font-medium mb-1">&quot;Why [X] is wrong&quot;</p>
+                      <p className="text-[11px] text-zinc-500">Contrarian hook pattern</p>
+                      <p className="text-[10px] text-zinc-600 mt-2">3 channels · 2 weeks</p>
                     </div>
-                    <p className="text-xs text-zinc-300">&quot;Why [X] is wrong&quot; hook pattern</p>
-                    <p className="text-[10px] text-zinc-500 mt-1">Detected across 3 channels, 2 weeks running</p>
-                  </div>
 
-                  {/* Fading signal */}
-                  <div className="p-3 bg-white/5 rounded-lg border border-white/5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                      <span className="text-[10px] font-mono text-amber-400">FADING</span>
+                    {/* Fading */}
+                    <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/10">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-2 h-2 rounded-full bg-amber-400" />
+                        <span className="text-[10px] font-mono text-amber-400 tracking-wide">FADING</span>
+                      </div>
+                      <p className="text-sm text-zinc-200 font-medium mb-1">Long-form commentary</p>
+                      <p className="text-[11px] text-zinc-500">Format losing velocity</p>
+                      <p className="text-[10px] text-zinc-600 mt-2">Down 34% · 4 analyses</p>
                     </div>
-                    <p className="text-xs text-zinc-300">Long-form commentary format</p>
-                    <p className="text-[10px] text-zinc-500 mt-1">Engagement down 34% over 4 analyses</p>
-                  </div>
 
-                  {/* Stable signal */}
-                  <div className="p-3 bg-white/5 rounded-lg border border-white/5">
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-blue-400" />
-                      <span className="text-[10px] font-mono text-blue-400">STABLE</span>
+                    {/* Stable */}
+                    <div className="p-4 bg-blue-500/5 rounded-xl border border-blue-500/10">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-2 h-2 rounded-full bg-blue-400" />
+                        <span className="text-[10px] font-mono text-blue-400 tracking-wide">STABLE</span>
+                      </div>
+                      <p className="text-sm text-zinc-200 font-medium mb-1">Mid-form explainers</p>
+                      <p className="text-[11px] text-zinc-500">Consistent performer</p>
+                      <p className="text-[10px] text-zinc-600 mt-2">Top format · 6 analyses</p>
                     </div>
-                    <p className="text-xs text-zinc-300">Mid-form explainers (5-8 min)</p>
-                    <p className="text-[10px] text-zinc-500 mt-1">Consistent top performer, 6 analyses</p>
                   </div>
                 </div>
               </div>
 
               {/* Glow effect */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 blur-2xl -z-10 rounded-3xl" />
+              <div className="absolute -inset-6 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 blur-3xl -z-10 rounded-3xl" />
             </motion.div>
           </div>
         </div>
