@@ -109,7 +109,7 @@ export default function LandingPage() {
 
               <motion.h1 
                 variants={fadeUp}
-                className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] mb-5"
+                className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
                 style={{ fontFamily: "Manrope, sans-serif" }}
               >
                 Competitive<br />intelligence<br />
@@ -120,7 +120,7 @@ export default function LandingPage() {
 
               <motion.p 
                 variants={fadeUp}
-                className="text-base text-zinc-400 max-w-md mb-8 leading-relaxed"
+                className="text-lg text-zinc-400 max-w-md mb-8 leading-relaxed"
               >
                 Patterns get sharper with every analysis. Drishti builds persistent signals, not snapshots.
               </motion.p>
@@ -128,14 +128,14 @@ export default function LandingPage() {
               <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
                 <Button 
                   onClick={() => setAccessModalOpen(true)}
-                  className="h-11 px-7 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.15)] group"
+                  className="h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.15)] group"
                 >
                   Request Access
                   <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
                 <Button 
                   variant="ghost"
-                  className="h-11 px-7 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
+                  className="h-12 px-8 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
                   asChild
                 >
                   <a href="#approach">How it works</a>
