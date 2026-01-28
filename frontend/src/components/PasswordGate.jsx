@@ -8,6 +8,7 @@ const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function PasswordGate({ children }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -26,9 +27,15 @@ export default function PasswordGate({ children }) {
     e.preventDefault();
     setError("");
     
+    if (!email) {
+      setError("Please enter your email");
+      return;
+    }
+    
     try {
-      await axios.post(`${API}/verify-password`, { password });
+      await axios.post(`${API}/verify-password`, { email, password });
       localStorage.setItem("drishti_access", "granted");
+      localStorage.setItem("drishti_user_email", email);
       setIsAuthenticated(true);
     } catch (err) {
       setError("Invalid password");
@@ -57,18 +64,26 @@ export default function PasswordGate({ children }) {
           <h1 className="text-2xl font-bold text-white mb-2" style={{ fontFamily: "Manrope, sans-serif" }}>
             Drishti
           </h1>
-          <p className="text-zinc-500 text-sm">Enter password to access dashboard</p>
+          <p className="text-zinc-500 text-sm">Sign in to access dashboard</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="h-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600"
+            autoFocus
+          />
+          
           <div className="relative">
             <Input
               type={showPassword ? "text" : "password"}
-              placeholder="Enter password"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="h-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 pr-12"
-              autoFocus
             />
             <button
               type="button"
@@ -87,7 +102,7 @@ export default function PasswordGate({ children }) {
             type="submit"
             className="w-full h-12 rounded-lg bg-white text-black font-medium hover:bg-zinc-200"
           >
-            Access Dashboard
+            Sign In
           </Button>
         </form>
 
