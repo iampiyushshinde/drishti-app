@@ -117,7 +117,7 @@ export default function LandingPage() {
                 variants={fadeUp}
                 className="text-xs font-mono tracking-widest uppercase text-blue-400 mb-5"
               >
-                Content Strategy for Creators
+                Know What Content Works. And Why.
               </motion.p>
               <motion.h1 
                 variants={fadeUp}
