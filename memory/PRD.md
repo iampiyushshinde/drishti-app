@@ -287,20 +287,28 @@ The refactor ensures Content Gap Analysis is:
 - ✅ **Password Gate UI** - Clean login screen matching homepage design
 - ✅ **Persistent Auth** - Password remembered in localStorage
 
-### Dashboard Redesign (IN PROGRESS)
+### Dashboard Redesign (COMPLETE)
 - ✅ **Sidebar** - Redesigned to match homepage (dark, gradient logo, cleaner nav)
 - ✅ **Global CSS** - Updated colors and fonts to match homepage
-- 🔄 **HomePage** - Needs full redesign
-- 🔄 **Signal Memory** - Needs full redesign
-- 🔄 **Briefs** - Needs full redesign
-- 🔄 **Content Gaps** - Needs full redesign
-- 🔄 **Alerts** - Needs full redesign
-- 🔄 **Settings** - Needs full redesign
-- 🔄 **VideoDeepDive** - Needs full redesign
+- ✅ **HomePage** - Stats cards, Latest Analysis panel, Quick Actions
+- ✅ **SignalMemoryPage** - Dark theme with colored bento cards for insights
+- ✅ **BriefsPage** - Full redesign with gradient cards, dark inputs, colored accents
+- ✅ **ContentGapsPage** - Redesigned with section headers, dark cards, colored borders
+- ✅ **AlertsPage** - Redesigned stat cards, alert items with proper dark styling
+- ✅ **VideoDeepDive** - Dark modal with gradient accent sections
+- ✅ **ReportInsights** - Dark chart backgrounds with proper axis colors
 
 ### Route Structure
 - `/` → Public landing (no sidebar)
 - `/app/*` → Dashboard & product pages (with sidebar, password protected)
+
+### Design System
+- **Background**: `#030303` (near-black)
+- **Cards**: `bg-white/5`, `border-white/10`
+- **Accents**: Gradient backgrounds (`from-[color]-500/10`) with colored borders
+- **Text**: White headings, `zinc-300`/`zinc-400` secondary, `zinc-500` muted
+- **Fonts**: Manrope body, JetBrains Mono headings/labels
+- **Buttons**: Blue primary (`bg-blue-500`), ghost variants with hover
 
 ## Known Limitations
 - Content Gap Analysis requires comments to be available on videos
