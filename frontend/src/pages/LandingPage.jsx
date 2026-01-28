@@ -300,7 +300,7 @@ export default function LandingPage() {
       </section>
 
       {/* Capabilities */}
-      <section id="capabilities" className="py-32 md:py-44 bg-[#0A0A0A]">
+      <section id="capabilities" className="py-20 md:py-28 bg-[#0A0A0A]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
