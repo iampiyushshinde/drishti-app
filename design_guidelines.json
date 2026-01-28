@@ -1,140 +1,111 @@
 {
   "identity": {
-    "name": "E1",
-    "role": "Anti-AI Creative Designer",
-    "principles": [
-      "Fusion over Imitation",
-      "Emotion First",
-      "Content is King",
-      "Zoom In",
-      "Negative Space",
-      "Contrast"
-    ]
-  },
-  "project": {
-    "name": "YouTube Competitive Research Agent",
-    "theme": "Dark Mode Intelligence",
-    "archetype": "The Terminal / Research Lab"
+    "name": "Drishti",
+    "tagline": "Clarity before action",
+    "mission": "Strategic intelligence for content decisions.",
+    "aesthetic_archetype": "Strategic Obsidian (Linear + Stripe Dark Mode)",
+    "core_values": ["Precision", "Clarity", "Depth", "Calm"]
   },
   "typography": {
-    "fonts": {
-      "headings": {
-        "family": "JetBrains Mono, monospace",
-        "usage": "All section headers, data labels, and KPIs. Gives a 'technical/terminal' feel.",
-        "weights": ["400", "700"]
-      },
-      "body": {
-        "family": "IBM Plex Sans, sans-serif",
-        "usage": "UI text, navigation, form labels. High readability.",
-        "weights": ["400", "500", "600"]
-      },
-      "content": {
-        "family": "Source Serif 4, serif",
-        "usage": "The actual 'Creative Brief' text content. Makes reports feel like authoritative documents.",
-        "weights": ["400", "600"]
-      }
+    "font_family": {
+      "heading": "Manrope, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
     },
+    "google_fonts_import": "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500&display=swap",
     "scale": {
-      "h1": "text-4xl md:text-5xl font-bold tracking-tight",
-      "h2": "text-3xl font-semibold tracking-tight",
-      "h3": "text-xl font-medium tracking-normal",
-      "body": "text-base leading-relaxed",
-      "small": "text-sm text-muted-foreground"
+      "h1": "text-5xl md:text-7xl font-bold tracking-tight leading-[1.1]",
+      "h2": "text-3xl md:text-5xl font-semibold tracking-tight",
+      "h3": "text-xl md:text-2xl font-medium tracking-normal",
+      "body": "text-base md:text-lg text-muted-foreground leading-relaxed",
+      "caption": "text-sm font-mono tracking-wider uppercase text-muted-foreground/70"
     }
   },
   "colors": {
     "palette": {
-      "background": "#09090b",
-      "foreground": "#fafafa",
-      "card": "#18181b",
-      "card_foreground": "#fafafa",
-      "popover": "#09090b",
-      "popover_foreground": "#fafafa",
-      "primary": "#3b82f6",
-      "primary_foreground": "#ffffff",
-      "secondary": "#27272a",
-      "secondary_foreground": "#fafafa",
-      "muted": "#27272a",
-      "muted_foreground": "#a1a1aa",
-      "accent": "#f59e0b",
-      "accent_foreground": "#000000",
-      "destructive": "#ef4444",
-      "destructive_foreground": "#ffffff",
-      "border": "#27272a",
-      "input": "#27272a",
-      "ring": "#3b82f6"
+      "background": "#030303",
+      "surface": "#0F0F11",
+      "surface_highlight": "#18181B",
+      "border": "#27272A",
+      "border_highlight": "#3F3F46",
+      "primary": "#3B82F6",
+      "primary_glow": "#60A5FA",
+      "secondary": "#8B5CF6",
+      "text_main": "#EDEDED",
+      "text_muted": "#A1A1AA"
     },
-    "usage_rules": [
-      "Never use pure black (#000000). Use #09090b (Obsidian).",
-      "Use 'Signal Amber' (#f59e0b) sparingly for 'Insights' or 'Alerts'.",
-      "Primary Blue (#3b82f6) is for Actions (Buttons, Links) and Active States.",
-      "Borders should be subtle: border-white/10 or #27272a."
-    ]
+    "gradients": {
+      "hero_glow": "radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.15) 0%, transparent 60%)",
+      "beam_blue": "linear-gradient(90deg, transparent, #3B82F6, transparent)",
+      "surface_glass": "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))"
+    }
   },
-  "layout": {
-    "grid_system": {
-      "dashboard": "grid grid-cols-1 md:grid-cols-12 gap-6 p-6 md:p-8",
-      "report": "max-w-3xl mx-auto space-y-8"
-    },
+  "layout_strategies": {
+    "container": "max-w-7xl mx-auto px-6 md:px-8",
     "spacing": {
-      "container_padding": "p-6 md:p-12",
-      "section_gap": "gap-8 md:gap-12",
-      "internal_padding": "p-6"
+      "section_gap": "py-24 md:py-32",
+      "element_gap": "gap-6 md:gap-8"
     },
-    "strategies": [
-      "Use 'Grid Borders' for dashboard widgets: visible 1px borders between items.",
-      "Reports should look like 'Documents' centered on the screen, distinct from the UI.",
-      "Sidebar navigation for main app structure."
-    ]
+    "grid_system": {
+      "bento": "grid grid-cols-1 md:grid-cols-3 gap-6",
+      "feature_row": "grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24 items-center"
+    }
   },
   "components": {
-    "card": {
-      "style": "bg-card border border-border rounded-lg shadow-none",
-      "hover": "hover:border-primary/50 transition-colors duration-300"
+    "buttons": {
+      "primary": "h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-gray-200 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]",
+      "secondary": "h-12 px-8 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all backdrop-blur-sm",
+      "ghost": "text-sm text-muted-foreground hover:text-white transition-colors"
     },
-    "button": {
-      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-6 py-2 font-medium transition-all",
-      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md px-6 py-2 font-medium transition-all",
-      "ghost": "hover:bg-accent hover:text-accent-foreground rounded-md px-4 py-2"
+    "cards": {
+      "glass": "bg-[#0A0A0A] border border-white/10 rounded-xl overflow-hidden relative group hover:border-white/20 transition-colors",
+      "feature": "p-8 flex flex-col h-full justify-between bg-gradient-to-b from-white/5 to-transparent border border-white/5 rounded-2xl"
     },
-    "input": {
-      "style": "bg-background border border-input focus:border-primary focus:ring-1 focus:ring-primary rounded-md h-10 px-3"
-    },
-    "badge": {
-      "style": "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-      "variants": {
-        "default": "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
-        "secondary": "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        "outline": "text-foreground"
-      }
+    "inputs": {
+      "email": "h-12 bg-white/5 border-white/10 text-white placeholder:text-white/20 focus:border-primary/50 focus:ring-0 rounded-lg"
     }
   },
   "visual_enhancers": {
-    "glassmorphism": "backdrop-blur-xl bg-background/70 border-b border-border sticky top-0 z-50",
-    "gradients": "Use subtle 'glow' gradients behind key metrics: bg-gradient-to-br from-primary/20 to-transparent",
-    "textures": "Optional: Add a very subtle noise texture to the background for a 'film/paper' feel."
+    "tracing_beam": "Absolute positioned div with gradient background, animated along SVG path or border",
+    "noise_texture": "Fixed background overlay with 3% opacity noise",
+    "glow_effects": "Use drop-shadow-[0_0_15px_rgba(59,130,246,0.5)] for active elements",
+    "masks": "Use mask-image: linear-gradient(...) to fade out lists or long content"
+  },
+  "motion": {
+    "library": "framer-motion",
+    "scroll": "lenis (MANDATORY for smooth feel)",
+    "entrance": {
+      "initial": { "opacity": 0, "y": 20 },
+      "animate": { "opacity": 1, "y": 0 },
+      "transition": { "duration": 0.5, "ease": "easeOut" }
+    },
+    "hover": {
+      "scale": 1.02,
+      "transition": { "duration": 0.2 }
+    }
   },
   "image_urls": {
-    "hero_background": "https://images.unsplash.com/photo-1762279388956-1c098163a2a8?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "loading_state": "https://images.unsplash.com/photo-1762279389006-43963a0cee55?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "empty_state": "https://images.unsplash.com/photo-1762278804768-7109128de73f?crop=entropy&cs=srgb&fm=jpg&q=85",
-    "login_bg": "https://images.unsplash.com/photo-1761645502922-fe3dde9f7341?crop=entropy&cs=srgb&fm=jpg&q=85"
+    "hero_bg": "https://images.unsplash.com/photo-1762278804996-eab062703db3?q=80&w=2000&auto=format&fit=crop",
+    "abstract_crystal": "https://images.unsplash.com/photo-1656670502516-c1c778d06f49?q=80&w=1000&auto=format&fit=crop",
+    "data_flow": "https://images.unsplash.com/photo-1762279389083-abf71f22d338?q=80&w=1000&auto=format&fit=crop"
   },
   "instructions_to_main_agent": [
-    "1. INSTALL FONTS: Add '@fontsource/jetbrains-mono', '@fontsource/ibm-plex-sans', and '@fontsource/source-serif-4' to package.json.",
-    "2. CONFIGURE TAILWIND: Update tailwind.config.js with the colors and font families defined above.",
-    "3. SHADCN OVERRIDES: When using Shadcn components, strip the default 'radius-md' if it looks too soft. Prefer 'rounded-md' or 'rounded-sm' for this technical tool.",
-    "4. DATA-TESTID: Ensure every interactive element has a data-testid attribute (e.g., 'add-channel-btn', 'signal-memory-card').",
-    "5. NO CHARTS: Use 'Big Numbers' and 'Progress Bars' for data visualization in v1.",
-    "6. COMPETITOR LOGOS: If images are missing, use a 'Fallback Avatar' component that shows the first 2 letters of the brand name in a colored square (e.g., 'GR' for Groww)."
+    "1. INSTALL DEPENDENCIES: `npm install framer-motion @studio-freight/lenis clsx tailwind-merge lucide-react`",
+    "2. SETUP FONTS: Add Manrope to index.html or import in CSS. Ensure Tailwind config uses Manrope for headings.",
+    "3. GLOBAL CSS: Set body background to #030303. Add a subtle noise texture overlay if possible.",
+    "4. HEADER: Create a sticky glassmorphism header. Logo on left, 'Request Access' button on right.",
+    "5. HERO SECTION: Use the 'hero_bg' image with a heavy gradient overlay (bottom-to-top fade to black). Center the text. Use a 'Tracing Beam' effect on the main CTA.",
+    "6. HOW IT WORKS: Create 3 cards (Signals, Insights, Decisions). Connect them visually with a horizontal line that has a moving gradient pulse.",
+    "7. CAPABILITIES: Use a Bento Grid layout. Use 'abstract_crystal' image in one of the grid cells as a visual anchor.",
+    "8. INSIGHTS: Build a 'Fake Dashboard' UI using HTML/CSS. Do not use an image for the dashboard. Build it with code to look crisp. Use 'JetBrains Mono' for numbers.",
+    "9. FOOTER: Minimal. 4 columns. Dark gray text.",
+    "10. REQUEST ACCESS: Use a Shadcn Dialog. Simple email input + Submit button."
   ],
   "universal_guidelines": [
-    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
-    "Don't make generic centered layouts. Use grids.",
-    "Create depth through layered design elements with z-index hierarchy.",
-    "Use glass-morphism effects with backdrop filters (12-24px blur) for headers.",
-    "Every interaction needs micro-animations - hover states, transitions.",
-    "Use 2-3x more spacing than feels comfortable.",
-    "Subtle grain textures or noise overlays separate good from extraordinary."
+    "Do not use gradients for text unless it's a very subtle shine.",
+    "Avoid pure white backgrounds. Use #0A0A0A or #121212.",
+    "Borders should be 1px and very subtle (opacity 10-20%).",
+    "Use 'gap-8' or 'gap-12' for spacing. Don't cram elements.",
+    "Ensure all interactive elements have hover states (brightness up or border glow)."
   ]
 }
