@@ -195,7 +195,7 @@ export default function ReportInsights({ videos }) {
 
   if (!insights) {
     return (
-      <div className="text-center py-8 text-muted-foreground text-sm">
+      <div className="text-center py-8 text-zinc-500 text-sm">
         <BarChart3 className="w-8 h-8 mx-auto mb-2 opacity-50" />
         <p>No video data available</p>
       </div>
@@ -207,10 +207,10 @@ export default function ReportInsights({ videos }) {
       {/* Header Stats */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-primary" />
-          <h3 className="text-sm font-semibold">Report Insights</h3>
+          <BarChart3 className="w-4 h-4 text-blue-400" />
+          <h3 className="text-sm font-semibold text-white">Report Insights</h3>
         </div>
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-4 text-xs text-zinc-500">
           <span>{insights.totalVideos} videos</span>
           <span>Avg: {fmt(insights.avgViews)} views</span>
         </div>
@@ -219,17 +219,17 @@ export default function ReportInsights({ videos }) {
       {/* Charts Grid */}
       <div className="grid grid-cols-2 gap-4">
         {/* Views Distribution */}
-        <div className="p-4 rounded-lg bg-secondary/30 border">
+        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
           <div className="flex items-center gap-2 mb-3">
-            <BarChart3 className="w-3.5 h-3.5 text-muted-foreground" />
-            <p className="text-[10px] font-medium text-muted-foreground uppercase">Views Distribution</p>
+            <BarChart3 className="w-3.5 h-3.5 text-zinc-500" />
+            <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">Views Distribution</p>
           </div>
           <div className="h-[140px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={insights.viewBuckets}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#888' }} />
-                <YAxis tick={{ fontSize: 9, fill: '#888' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#222" />
+                <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#666' }} />
+                <YAxis tick={{ fontSize: 9, fill: '#666' }} />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="count" fill="#3b82f6" radius={[4, 4, 0, 0]} name="Videos" />
               </BarChart>
@@ -239,21 +239,20 @@ export default function ReportInsights({ videos }) {
 
         {/* Format Breakdown OR Duration Spread */}
         {insights.isSingleFormat ? (
-          // Duration Spread for single-format reports
-          <div className="p-4 rounded-lg bg-secondary/30 border">
+          <div className="p-4 rounded-xl bg-white/5 border border-white/10">
             <div className="flex items-center gap-2 mb-3">
-              <BarChart3 className="w-3.5 h-3.5 text-muted-foreground" />
-              <p className="text-[10px] font-medium text-muted-foreground uppercase">Duration Spread</p>
-              <span className="text-[9px] text-muted-foreground">
+              <BarChart3 className="w-3.5 h-3.5 text-zinc-500" />
+              <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">Duration Spread</p>
+              <span className="text-[9px] text-zinc-600">
                 ({insights.dominantFormat === 'short' ? 'Shorts' : insights.dominantFormat === 'mid' ? 'Mid-form' : 'Long-form'})
               </span>
             </div>
             <div className="h-[140px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={insights.durationSpread}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                  <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#888' }} />
-                  <YAxis tick={{ fontSize: 9, fill: '#888' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#222" />
+                  <XAxis dataKey="range" tick={{ fontSize: 9, fill: '#666' }} />
+                  <YAxis tick={{ fontSize: 9, fill: '#666' }} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar 
                     dataKey="count" 
@@ -266,11 +265,10 @@ export default function ReportInsights({ videos }) {
             </div>
           </div>
         ) : (
-          // Format Breakdown for mixed-format reports
-          <div className="p-4 rounded-lg bg-secondary/30 border">
+          <div className="p-4 rounded-xl bg-white/5 border border-white/10">
             <div className="flex items-center gap-2 mb-3">
-              <PieChartIcon className="w-3.5 h-3.5 text-muted-foreground" />
-              <p className="text-[10px] font-medium text-muted-foreground uppercase">Format Breakdown</p>
+              <PieChartIcon className="w-3.5 h-3.5 text-zinc-500" />
+              <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">Format Breakdown</p>
             </div>
             <div className="h-[140px] flex items-center">
               <div className="w-1/2 h-full">
@@ -296,8 +294,8 @@ export default function ReportInsights({ videos }) {
                 {insights.formatData.map((f, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs">
                     <div className="w-3 h-3 rounded" style={{ backgroundColor: f.color }} />
-                    <span className="text-muted-foreground">{f.name}</span>
-                    <span className="font-medium ml-auto">{f.value}</span>
+                    <span className="text-zinc-500">{f.name}</span>
+                    <span className="font-medium ml-auto text-zinc-300">{f.value}</span>
                   </div>
                 ))}
               </div>
@@ -307,18 +305,18 @@ export default function ReportInsights({ videos }) {
 
         {/* Velocity by Format - only show for mixed format reports */}
         {!insights.isSingleFormat && (
-          <div className="p-4 rounded-lg bg-secondary/30 border">
+          <div className="p-4 rounded-xl bg-white/5 border border-white/10">
             <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-3.5 h-3.5 text-muted-foreground" />
-              <p className="text-[10px] font-medium text-muted-foreground uppercase">Velocity by Format</p>
-              <span className="text-[9px] text-muted-foreground">(views/day)</span>
+              <Zap className="w-3.5 h-3.5 text-zinc-500" />
+              <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">Velocity by Format</p>
+              <span className="text-[9px] text-zinc-600">(views/day)</span>
             </div>
             <div className="h-[140px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={insights.velocityData} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                  <XAxis type="number" tick={{ fontSize: 9, fill: '#888' }} tickFormatter={fmt} />
-                  <YAxis type="category" dataKey="format" tick={{ fontSize: 10, fill: '#888' }} width={50} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#222" />
+                  <XAxis type="number" tick={{ fontSize: 9, fill: '#666' }} tickFormatter={fmt} />
+                  <YAxis type="category" dataKey="format" tick={{ fontSize: 10, fill: '#666' }} width={50} />
                   <Tooltip content={<CustomTooltip />} />
                   <Bar dataKey="velocity" radius={[0, 4, 4, 0]} name="Views/Day">
                     {insights.velocityData.map((entry, i) => (
@@ -328,22 +326,22 @@ export default function ReportInsights({ videos }) {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-            <p className="text-[9px] text-muted-foreground mt-1">Higher = faster viral pickup</p>
+            <p className="text-[9px] text-zinc-600 mt-1">Higher = faster viral pickup</p>
           </div>
         )}
 
         {/* Top Channels */}
-        <div className="p-4 rounded-lg bg-secondary/30 border">
+        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
           <div className="flex items-center gap-2 mb-3">
-            <Users className="w-3.5 h-3.5 text-muted-foreground" />
-            <p className="text-[10px] font-medium text-muted-foreground uppercase">Top Channels</p>
+            <Users className="w-3.5 h-3.5 text-zinc-500" />
+            <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">Top Channels</p>
           </div>
           <div className="h-[140px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={insights.topChannels} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis type="number" tick={{ fontSize: 9, fill: '#888' }} tickFormatter={fmt} />
-                <YAxis type="category" dataKey="name" tick={{ fontSize: 9, fill: '#888' }} width={80} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#222" />
+                <XAxis type="number" tick={{ fontSize: 9, fill: '#666' }} tickFormatter={fmt} />
+                <YAxis type="category" dataKey="name" tick={{ fontSize: 9, fill: '#666' }} width={80} />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="views" fill="#f59e0b" radius={[0, 4, 4, 0]} name="Total Views" />
               </BarChart>
@@ -353,18 +351,18 @@ export default function ReportInsights({ videos }) {
       </div>
 
       {/* Engagement vs Views Scatter - Full Width */}
-      <div className="p-4 rounded-lg bg-secondary/30 border">
+      <div className="p-4 rounded-xl bg-white/5 border border-white/10">
         <div className="flex items-center gap-2 mb-3">
-          <TrendingUp className="w-3.5 h-3.5 text-muted-foreground" />
-          <p className="text-[10px] font-medium text-muted-foreground uppercase">Engagement vs Views</p>
-          <span className="text-[9px] text-muted-foreground">(find high-engagement gems)</span>
+          <TrendingUp className="w-3.5 h-3.5 text-zinc-500" />
+          <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase">Engagement vs Views</p>
+          <span className="text-[9px] text-zinc-600">(find high-engagement gems)</span>
         </div>
         <div className="h-[160px]">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 10, right: 10, bottom: 10, left: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-              <XAxis type="number" dataKey="views" name="Views" tick={{ fontSize: 9, fill: '#888' }} tickFormatter={fmt} />
-              <YAxis type="number" dataKey="engagement" name="Engagement %" tick={{ fontSize: 9, fill: '#888' }} tickFormatter={(v) => `${v.toFixed(1)}%`} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#222" />
+              <XAxis type="number" dataKey="views" name="Views" tick={{ fontSize: 9, fill: '#666' }} tickFormatter={fmt} />
+              <YAxis type="number" dataKey="engagement" name="Engagement %" tick={{ fontSize: 9, fill: '#666' }} tickFormatter={(v) => `${v.toFixed(1)}%`} />
               <ZAxis range={[50, 50]} />
               <Tooltip 
                 cursor={{ strokeDasharray: '3 3' }}
@@ -374,7 +372,7 @@ export default function ReportInsights({ videos }) {
             </ScatterChart>
           </ResponsiveContainer>
         </div>
-        <p className="text-[9px] text-muted-foreground mt-1">Top-right = high views + high engagement (viral potential)</p>
+        <p className="text-[9px] text-zinc-600 mt-1">Top-right = high views + high engagement (viral potential)</p>
       </div>
     </div>
   );
