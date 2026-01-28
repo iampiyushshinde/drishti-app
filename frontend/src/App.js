@@ -12,6 +12,7 @@ import BriefsPage from "@/pages/BriefsPage";
 import SettingsPage from "@/pages/SettingsPage";
 import ContentGapsPage from "@/pages/ContentGapsPage";
 import AlertsPage from "@/pages/AlertsPage";
+import PasswordGate from "@/components/PasswordGate";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
