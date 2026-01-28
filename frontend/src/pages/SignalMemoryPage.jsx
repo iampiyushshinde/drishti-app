@@ -207,14 +207,14 @@ export default function SignalMemoryPage() {
           </label>
         </div>
         
-        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto">
+        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto bg-blue-500 hover:bg-blue-600 text-white">
           {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
           <span className="ml-1.5">{analyzing ? "Analyzing..." : "Run"}</span>
         </Button>
       </div>
 
       {memories.length === 0 ? (
-        <div className="text-center py-20 text-muted-foreground">
+        <div className="text-center py-20 text-zinc-500">
           <p>No analyses yet. Run your first one above.</p>
         </div>
       ) : (
@@ -225,16 +225,18 @@ export default function SignalMemoryPage() {
               <button
                 key={m.id}
                 onClick={() => setSelectedMemory(m)}
-                className={`w-full text-left p-3 rounded-lg border text-sm transition-all ${
-                  selectedMemory?.id === m.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+                className={`w-full text-left p-3 rounded-xl border text-sm transition-all ${
+                  selectedMemory?.id === m.id 
+                    ? 'border-blue-500/50 bg-blue-500/10' 
+                    : 'border-white/10 hover:border-white/20 bg-white/5'
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <Clock className="w-3 h-3 text-muted-foreground" />
-                  <span className="font-medium">{fmtTime(m.analysis_date)}</span>
-                  {i === 0 && <Badge className="text-[9px] px-1 py-0">Latest</Badge>}
+                  <Clock className="w-3 h-3 text-zinc-500" />
+                  <span className="font-medium text-white">{fmtTime(m.analysis_date)}</span>
+                  {i === 0 && <Badge className="text-[9px] px-1.5 py-0 bg-blue-500/20 text-blue-400 border-0">Latest</Badge>}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">{m.label || `${m.config?.time_window_days}d • ${m.raw_videos_count} videos`}</p>
+                <p className="text-xs text-zinc-500 mt-1">{m.label || `${m.config?.time_window_days}d • ${m.raw_videos_count} videos`}</p>
               </button>
             ))}
           </div>
@@ -244,10 +246,10 @@ export default function SignalMemoryPage() {
             <div className="col-span-9 space-y-6">
               {/* Export Buttons */}
               <div className="flex items-center justify-end gap-2">
-                <Button variant="outline" size="sm" onClick={exportMarkdown}>
+                <Button variant="outline" size="sm" onClick={exportMarkdown} className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
                   <FileText className="w-3 h-3 mr-1.5" />Export Report
                 </Button>
-                <Button variant="outline" size="sm" onClick={exportCSV}>
+                <Button variant="outline" size="sm" onClick={exportCSV} className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
                   <Download className="w-3 h-3 mr-1.5" />Export Data
                 </Button>
               </div>
@@ -255,7 +257,7 @@ export default function SignalMemoryPage() {
               {/* Top Videos */}
               {selectedMemory.top_videos?.length > 0 && (
                 <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-3">TOP VIDEOS <span className="text-[10px]">(click for deep dive)</span></p>
+                  <p className="text-xs font-mono tracking-wider uppercase text-zinc-500 mb-3">TOP VIDEOS <span className="text-zinc-600">(click for deep dive)</span></p>
                   <div className="grid grid-cols-4 gap-3">
                     {selectedMemory.top_videos.slice(0, 8).map((v) => (
                       <button
@@ -263,15 +265,15 @@ export default function SignalMemoryPage() {
                         onClick={() => setSelectedVideo(v)}
                         className="group text-left"
                       >
-                        <div className="relative aspect-video rounded overflow-hidden bg-secondary">
+                        <div className="relative aspect-video rounded-lg overflow-hidden bg-white/5">
                           <img src={v.thumbnail_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                           <span className="absolute bottom-1 right-1 bg-black/80 text-white text-[9px] px-1 rounded">{fmtDur(v.duration_seconds)}</span>
                           <span className={`absolute top-1 left-1 ${getVideoFormat(v.duration_seconds).color} text-white text-[8px] px-1.5 py-0.5 rounded font-medium`}>
                             {getVideoFormat(v.duration_seconds).label}
                           </span>
                         </div>
-                        <p className="text-[11px] font-medium mt-1.5 line-clamp-2 group-hover:text-primary">{v.title}</p>
-                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5">
+                        <p className="text-[11px] font-medium mt-1.5 line-clamp-2 text-zinc-300 group-hover:text-white">{v.title}</p>
+                        <p className="text-[10px] text-zinc-500 flex items-center gap-1 mt-0.5">
                           <Eye className="w-3 h-3" />{fmt(v.view_count)} • {v.channel_name}
                         </p>
                       </button>
@@ -282,12 +284,12 @@ export default function SignalMemoryPage() {
 
               {/* Key Insights */}
               {selectedMemory.key_insights?.length > 0 && (
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground mb-2">KEY INSIGHTS</p>
-                  <ul className="space-y-1.5">
+                <div className="p-5 bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 rounded-xl">
+                  <p className="text-xs font-mono tracking-wider uppercase text-blue-400 mb-3">KEY INSIGHTS</p>
+                  <ul className="space-y-2">
                     {selectedMemory.key_insights.map((insight, i) => (
-                      <li key={i} className="text-sm text-foreground flex items-start gap-2">
-                        <span className="text-primary mt-1">•</span>
+                      <li key={i} className="text-sm text-zinc-300 flex items-start gap-2">
+                        <span className="text-blue-400 mt-0.5">•</span>
                         <span>{insight}</span>
                       </li>
                     ))}
@@ -297,20 +299,20 @@ export default function SignalMemoryPage() {
 
               {/* Report Insights - Charts */}
               {selectedMemory.top_videos?.length > 0 && (
-                <div className="border rounded-lg overflow-hidden">
+                <div className="border border-white/10 rounded-xl overflow-hidden">
                   <button 
                     onClick={() => setShowTrends(!showTrends)}
-                    className="w-full flex items-center justify-between p-3 bg-secondary/30 hover:bg-secondary/50 transition-colors"
+                    className="w-full flex items-center justify-between p-4 bg-white/5 hover:bg-white/10 transition-colors"
                   >
                     <div className="flex items-center gap-2">
-                      <BarChart3 className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-medium">Report Insights</span>
-                      <Badge variant="secondary" className="text-[9px]">{selectedMemory.top_videos.length} videos</Badge>
+                      <BarChart3 className="w-4 h-4 text-blue-400" />
+                      <span className="text-sm font-medium text-white">Report Insights</span>
+                      <Badge className="text-[9px] bg-white/10 text-zinc-400 border-0">{selectedMemory.top_videos.length} videos</Badge>
                     </div>
-                    <span className="text-xs text-muted-foreground">{showTrends ? 'Hide' : 'Show'}</span>
+                    <span className="text-xs text-zinc-500">{showTrends ? 'Hide' : 'Show'}</span>
                   </button>
                   {showTrends && (
-                    <div className="p-4 border-t">
+                    <div className="p-4 border-t border-white/10">
                       <ReportInsights videos={selectedMemory.top_videos} />
                     </div>
                   )}
@@ -320,21 +322,21 @@ export default function SignalMemoryPage() {
               {/* What's Working + Opportunities */}
               <div className="grid grid-cols-2 gap-4">
                 {selectedMemory.performance_patterns?.whats_working?.length > 0 && (
-                  <div className="p-4 rounded-lg bg-green-500/5 border border-green-500/20">
-                    <p className="text-xs font-medium text-green-500 mb-2">WHAT&apos;S WORKING</p>
-                    <ul className="space-y-1">
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20">
+                    <p className="text-xs font-mono tracking-wider uppercase text-emerald-400 mb-3">WHAT&apos;S WORKING</p>
+                    <ul className="space-y-1.5">
                       {selectedMemory.performance_patterns.whats_working.map((item, i) => (
-                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                        <li key={i} className="text-sm text-zinc-400">• {item}</li>
                       ))}
                     </ul>
                   </div>
                 )}
                 {selectedMemory.performance_patterns?.opportunities?.length > 0 && (
-                  <div className="p-4 rounded-lg bg-accent/5 border border-accent/20">
-                    <p className="text-xs font-medium text-accent mb-2">OPPORTUNITIES</p>
-                    <ul className="space-y-1">
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-amber-500/10 to-transparent border border-amber-500/20">
+                    <p className="text-xs font-mono tracking-wider uppercase text-amber-400 mb-3">OPPORTUNITIES</p>
+                    <ul className="space-y-1.5">
                       {selectedMemory.performance_patterns.opportunities.map((item, i) => (
-                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                        <li key={i} className="text-sm text-zinc-400">• {item}</li>
                       ))}
                     </ul>
                   </div>
@@ -344,11 +346,11 @@ export default function SignalMemoryPage() {
               {/* Hooks - Bento Grid */}
               <div className="grid grid-cols-2 gap-4">
                 {selectedMemory.hook_evolution?.use?.length > 0 && (
-                  <div className="p-4 rounded-lg bg-blue-500/5 border border-blue-500/20">
-                    <p className="text-xs font-medium text-blue-400 mb-2">HOOKS TO USE</p>
-                    <ul className="space-y-1">
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20">
+                    <p className="text-xs font-mono tracking-wider uppercase text-blue-400 mb-3">HOOKS TO USE</p>
+                    <ul className="space-y-1.5">
                       {selectedMemory.hook_evolution.use.map((item, i) => (
-                        <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+                        <li key={i} className="text-sm text-zinc-400">• {item}</li>
                       ))}
                     </ul>
                   </div>
