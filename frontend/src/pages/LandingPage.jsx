@@ -112,10 +112,9 @@ export default function LandingPage() {
                 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
                 style={{ fontFamily: "Manrope, sans-serif" }}
               >
-                Competitive intelligence
-                <br className="hidden sm:block" />
+                Intelligence<br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">
-                  {" "}that compounds.
+                  that compounds.
                 </span>
               </motion.h1>
 
