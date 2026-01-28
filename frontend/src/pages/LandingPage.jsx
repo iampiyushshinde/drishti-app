@@ -552,9 +552,10 @@ export default function LandingPage() {
               />
               <Button 
                 type="submit"
-                className="w-full h-12 rounded-lg bg-white text-black font-medium hover:bg-zinc-200"
+                disabled={submitting}
+                className="w-full h-12 rounded-lg bg-white text-black font-medium hover:bg-zinc-200 disabled:opacity-50"
               >
-                Submit Request
+                {submitting ? "Submitting..." : "Submit Request"}
               </Button>
             </form>
           ) : (
