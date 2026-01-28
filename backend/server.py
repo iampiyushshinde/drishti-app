@@ -170,6 +170,7 @@ class WaitlistRequest(BaseModel):
     email: str
 
 class PasswordVerifyRequest(BaseModel):
+    email: str = ""
     password: str
 
 # Dashboard access password (can be changed in .env)
