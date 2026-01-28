@@ -243,7 +243,7 @@ export default function LandingPage() {
       </section>
 
       {/* Approach */}
-      <section id="approach" className="py-10 md:py-14 relative">
+      <section id="approach" className="py-14 md:py-20 relative">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -319,7 +319,7 @@ export default function LandingPage() {
       </section>
 
       {/* Capabilities */}
-      <section id="capabilities" className="py-10 md:py-14 bg-[#0A0A0A]">
+      <section id="capabilities" className="py-14 md:py-20 bg-[#0A0A0A]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -418,7 +418,7 @@ export default function LandingPage() {
       </section>
 
       {/* Sample Output */}
-      <section className="py-10 md:py-14">
+      <section className="py-14 md:py-20">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -492,7 +492,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-10 md:py-14 bg-gradient-to-t from-blue-500/5 to-transparent">
+      <section className="py-14 md:py-20 bg-gradient-to-t from-blue-500/5 to-transparent">
         <div className="max-w-2xl mx-auto px-6 md:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
