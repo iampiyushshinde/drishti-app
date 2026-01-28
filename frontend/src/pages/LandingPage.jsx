@@ -503,8 +503,7 @@ export default function LandingPage() {
               Clarity before action
             </h2>
             <p className="text-lg text-zinc-400 mb-10">
-              For teams who treat content as a strategic function.<br className="hidden md:block" />
-              Invite-only.
+              For teams who treat content as a strategic function.
             </p>
             <Button 
               onClick={() => setAccessModalOpen(true)}
