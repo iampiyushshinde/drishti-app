@@ -231,42 +231,42 @@ export default function LandingPage() {
       </section>
 
       {/* Approach */}
-      <section id="approach" className="py-24 md:py-32 relative">
+      <section id="approach" className="py-32 md:py-44 relative">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-16"
+            className="text-center mb-20"
           >
-            <p className="text-sm font-mono tracking-wider uppercase text-zinc-500 mb-4">The approach</p>
+            <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">The approach</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
               From raw data to clear calls
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 relative">
-            <div className="hidden md:block absolute top-1/2 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-transparent via-blue-500/50 to-transparent" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 relative">
+            <div className="hidden md:block absolute top-1/2 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
             
             {[
               { 
                 icon: Layers, 
                 title: "Signals", 
-                desc: "Track competitor channels over custom time windows. Capture titles, hooks, formats, engagement patterns, and audience responses as structured data.",
-                anchor: "Any channel count · Up to 180-day windows"
+                desc: "Track competitor channels over custom time windows. Capture structured data on titles, hooks, formats, and engagement.",
+                anchor: "Any channel count · Up to 180 days"
               },
               { 
                 icon: Lightbulb, 
                 title: "Patterns", 
-                desc: "Each analysis builds on the last. Drishti identifies which signals persist, which are fading, and which are emerging. Patterns get sharper over time.",
-                anchor: "Cross-report tracking · Signal persistence scoring"
+                desc: "Each analysis builds on the last. Signals that persist get stronger. Signals that fade get flagged.",
+                anchor: "Cross-report tracking · Persistence scoring"
               },
               { 
                 icon: Target, 
                 title: "Decisions", 
-                desc: "Convert accumulated intelligence into specific briefs: what to make, how to frame it, and why now. Grounded in evidence from multiple analyses.",
-                anchor: "Topic · Hook · Format · Timing · Rationale"
+                desc: "Convert accumulated intelligence into briefs: what to make, how to frame it, why now.",
+                anchor: "Topic · Hook · Format · Timing"
               }
             ].map((step, i) => (
               <motion.div
@@ -282,7 +282,7 @@ export default function LandingPage() {
                     <step.icon className="w-6 h-6 text-blue-400" />
                   </div>
                   <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-400 leading-relaxed mb-4 flex-1">{step.desc}</p>
+                  <p className="text-zinc-400 leading-relaxed mb-4 flex-1 text-[15px]">{step.desc}</p>
                   <p className="text-xs font-mono text-zinc-600 pt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
                 <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/10 flex items-center justify-center text-sm font-mono text-zinc-500">
@@ -291,6 +291,22 @@ export default function LandingPage() {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Sparse rhythm break */}
+      <section className="py-20 md:py-28">
+        <div className="max-w-3xl mx-auto px-6 md:px-8 text-center">
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-2xl md:text-3xl font-medium text-zinc-300 leading-relaxed"
+            style={{ fontFamily: "Manrope, sans-serif" }}
+          >
+            Run it once and you get insights.<br />
+            <span className="text-zinc-500">Run it repeatedly and you get intelligence.</span>
+          </motion.p>
         </div>
       </section>
 
