@@ -101,11 +101,11 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20 pb-16">
+      <section className="relative pt-32 pb-12 md:pt-40 md:pb-16">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[700px] bg-gradient-radial from-blue-500/20 via-transparent to-transparent blur-3xl pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-6 md:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-20 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-center">
             {/* Left: Copy - 2 columns */}
             <motion.div
               initial="initial"
@@ -113,6 +113,12 @@ export default function LandingPage() {
               variants={stagger}
               className="lg:col-span-2"
             >
+              <motion.p 
+                variants={fadeUp}
+                className="text-xs font-mono tracking-widest uppercase text-blue-400 mb-4"
+              >
+                YouTube Intelligence for Creators
+              </motion.p>
               <motion.h1 
                 variants={fadeUp}
                 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
@@ -237,7 +243,7 @@ export default function LandingPage() {
       </section>
 
       {/* Approach */}
-      <section id="approach" className="py-20 md:py-28 relative">
+      <section id="approach" className="py-12 md:py-16 relative">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -313,7 +319,7 @@ export default function LandingPage() {
       </section>
 
       {/* Capabilities */}
-      <section id="capabilities" className="py-20 md:py-28 bg-[#0A0A0A]">
+      <section id="capabilities" className="py-12 md:py-16 bg-[#0A0A0A]">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -412,7 +418,7 @@ export default function LandingPage() {
       </section>
 
       {/* Sample Output */}
-      <section className="py-20 md:py-28">
+      <section className="py-12 md:py-16">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -486,7 +492,7 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 md:py-28 bg-gradient-to-t from-blue-500/5 to-transparent">
+      <section className="py-12 md:py-16 bg-gradient-to-t from-blue-500/5 to-transparent">
         <div className="max-w-2xl mx-auto px-6 md:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -565,8 +571,8 @@ export default function LandingPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="text-white font-medium mb-2">Request received</p>
-              <p className="text-sm text-zinc-400">We&apos;ll be in touch if Drishti is a fit.</p>
+              <p className="text-white font-medium mb-2">You&apos;re on the list!</p>
+              <p className="text-sm text-zinc-400">We&apos;ll reach out soon.</p>
             </div>
           )}
         </DialogContent>
