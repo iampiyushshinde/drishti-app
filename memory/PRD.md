@@ -272,27 +272,35 @@ The refactor ensures Content Gap Analysis is:
 
 ### New Feature: Public Landing Page (COMPLETE)
 - ✅ **World-class homepage** - Linear + Stripe inspired, dark-mode, minimal
-- ✅ **Hero Section** - "See patterns. Make decisions." tagline with gradient
-- ✅ **How It Works** - 3-step flow: Signals → Insights → Decisions
-- ✅ **Capabilities Bento Grid** - Pattern Recognition, Signal Memory, Deep Dives, Strategic Briefs
-- ✅ **Sample Insights** - Fake dashboard showcasing intelligence output
-- ✅ **Request Access Modal** - Email capture for invite-only waitlist
-- ✅ **Fully Responsive** - Mobile hamburger menu, stacked cards on mobile
-- ✅ **Sticky Header** - Glassmorphism effect with navigation
+- ✅ **Hero Section** - "Intelligence that compounds." with gradient accent
+- ✅ **How It Works** - 3-step flow: Signals → Patterns → Decisions (color-coded cards)
+- ✅ **Capabilities Bento Grid** - Signal Memory (featured), Content Gaps, Deep Dives, Strategic Briefs
+- ✅ **Sample Output** - Observations/Conclusions with color-coded panels
+- ✅ **Request Access Modal** - Email capture saves to MongoDB
+- ✅ **Fully Responsive** - Mobile hamburger menu, stacked layouts
 - ✅ **Favicon** - Custom favicon for browser tabs
 
-### Route Restructure
-- `/` → Public landing page (no sidebar)
-- `/app` → Dashboard (with sidebar)
-- `/app/signal-memory`, `/app/briefs`, etc. → Product pages
+### New Feature: Access Control (COMPLETE)
+- ✅ **Waitlist Collection** - Emails saved to MongoDB via POST /api/waitlist
+- ✅ **Admin Waitlist View** - GET /api/waitlist returns all submissions
+- ✅ **Password Protection** - Dashboard protected (default password: drishti2026)
+- ✅ **Password Gate UI** - Clean login screen matching homepage design
+- ✅ **Persistent Auth** - Password remembered in localStorage
 
-### Files Added
-- `/app/frontend/src/pages/LandingPage.jsx` - New landing page component
-- `/app/design_guidelines.json` - Design system documentation
+### Dashboard Redesign (IN PROGRESS)
+- ✅ **Sidebar** - Redesigned to match homepage (dark, gradient logo, cleaner nav)
+- ✅ **Global CSS** - Updated colors and fonts to match homepage
+- 🔄 **HomePage** - Needs full redesign
+- 🔄 **Signal Memory** - Needs full redesign
+- 🔄 **Briefs** - Needs full redesign
+- 🔄 **Content Gaps** - Needs full redesign
+- 🔄 **Alerts** - Needs full redesign
+- 🔄 **Settings** - Needs full redesign
+- 🔄 **VideoDeepDive** - Needs full redesign
 
-### Dependencies Added
-- `framer-motion` - Animations
-- `clsx`, `tailwind-merge` - Utility classes
+### Route Structure
+- `/` → Public landing (no sidebar)
+- `/app/*` → Dashboard & product pages (with sidebar, password protected)
 
 ## Known Limitations
 - Content Gap Analysis requires comments to be available on videos
