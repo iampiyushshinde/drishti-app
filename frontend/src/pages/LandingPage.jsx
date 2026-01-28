@@ -248,26 +248,38 @@ export default function LandingPage() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            <div className="hidden md:block absolute top-1/2 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
+            <div className="hidden md:block absolute top-1/2 left-[20%] right-[20%] h-px bg-gradient-to-r from-transparent via-blue-500/30 to-transparent" />
             
             {[
               { 
                 icon: Layers, 
                 title: "Signals", 
                 desc: "Track competitor channels over custom time windows. Capture structured data on titles, hooks, formats, and engagement.",
-                anchor: "Any channel count · Up to 180 days"
+                anchor: "Any channel count · Up to 180 days",
+                gradient: "from-blue-500/10 to-transparent",
+                iconBg: "bg-blue-500/15",
+                iconColor: "text-blue-400",
+                borderColor: "border-blue-500/20 hover:border-blue-500/40"
               },
               { 
                 icon: Lightbulb, 
                 title: "Patterns", 
                 desc: "Each analysis builds on the last. Signals that persist get stronger. Signals that fade get flagged.",
-                anchor: "Cross-report tracking · Persistence scoring"
+                anchor: "Cross-report tracking · Persistence scoring",
+                gradient: "from-purple-500/10 to-transparent",
+                iconBg: "bg-purple-500/15",
+                iconColor: "text-purple-400",
+                borderColor: "border-purple-500/20 hover:border-purple-500/40"
               },
               { 
                 icon: Target, 
                 title: "Decisions", 
                 desc: "Convert accumulated intelligence into briefs: what to make, how to frame it, why now.",
-                anchor: "Topic · Hook · Format · Timing"
+                anchor: "Topic · Hook · Format · Timing",
+                gradient: "from-emerald-500/10 to-transparent",
+                iconBg: "bg-emerald-500/15",
+                iconColor: "text-emerald-400",
+                borderColor: "border-emerald-500/20 hover:border-emerald-500/40"
               }
             ].map((step, i) => (
               <motion.div
@@ -278,15 +290,15 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative"
               >
-                <div className="p-8 bg-[#0A0A0A] border border-white/10 rounded-2xl hover:border-white/20 transition-colors h-full">
-                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-6">
-                    <step.icon className="w-6 h-6 text-blue-400" />
+                <div className={`p-8 bg-gradient-to-br ${step.gradient} border ${step.borderColor} rounded-2xl transition-all duration-300 h-full`}>
+                  <div className={`w-12 h-12 rounded-xl ${step.iconBg} flex items-center justify-center mb-6`}>
+                    <step.icon className={`w-6 h-6 ${step.iconColor}`} />
                   </div>
                   <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
                   <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
                   <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
-                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/10 flex items-center justify-center text-sm font-mono text-zinc-500">
+                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/20 flex items-center justify-center text-sm font-mono text-zinc-400">
                   {i + 1}
                 </div>
               </motion.div>
