@@ -255,14 +255,44 @@ The refactor ensures Content Gap Analysis is:
 - ✅ **All Videos Stored** - Reports now store ALL analyzed videos (not limited to 12)
 - ✅ **Accurate Insights** - Report Insights charts reflect true dataset size
 
+### Bug Fix: Video Deep Dive Formatting
+- ✅ **Fixed broken bullet points** - AI now returns arrays instead of long paragraphs
+- ✅ **Reduced verbosity** - Each insight limited to 12 words max
+- ✅ **Backward compatible** - Handles both old (string) and new (array) formats
+
+### Cache-Busting
+- ✅ **Added meta tags** - Prevents browser from caching old versions
+
 ### Testing Results
 - Backend: 100% (8/8 tests passed)
 - Frontend: 100% (all features verified)
 - Test file: `/app/test_reports/iteration_7.json`
 
-### Files Modified
-- `/app/frontend/src/pages/SignalMemoryPage.jsx` - Added channel filter UI (lines 131-172)
-- `/app/backend/server.py` - Added channel_ids parameter and filtering logic (lines 68, 944-950)
+## Iteration 9 Updates (Jan 28, 2026)
+
+### New Feature: Public Landing Page (COMPLETE)
+- ✅ **World-class homepage** - Linear + Stripe inspired, dark-mode, minimal
+- ✅ **Hero Section** - "See patterns. Make decisions." tagline with gradient
+- ✅ **How It Works** - 3-step flow: Signals → Insights → Decisions
+- ✅ **Capabilities Bento Grid** - Pattern Recognition, Signal Memory, Deep Dives, Strategic Briefs
+- ✅ **Sample Insights** - Fake dashboard showcasing intelligence output
+- ✅ **Request Access Modal** - Email capture for invite-only waitlist
+- ✅ **Fully Responsive** - Mobile hamburger menu, stacked cards on mobile
+- ✅ **Sticky Header** - Glassmorphism effect with navigation
+- ✅ **Favicon** - Custom favicon for browser tabs
+
+### Route Restructure
+- `/` → Public landing page (no sidebar)
+- `/app` → Dashboard (with sidebar)
+- `/app/signal-memory`, `/app/briefs`, etc. → Product pages
+
+### Files Added
+- `/app/frontend/src/pages/LandingPage.jsx` - New landing page component
+- `/app/design_guidelines.json` - Design system documentation
+
+### Dependencies Added
+- `framer-motion` - Animations
+- `clsx`, `tailwind-merge` - Utility classes
 
 ## Known Limitations
 - Content Gap Analysis requires comments to be available on videos
