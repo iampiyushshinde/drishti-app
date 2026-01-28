@@ -119,7 +119,8 @@ export default function ContentGapsPage() {
       subtitle: 'Topics with strong audience interest',
       icon: TrendingUp,
       color: 'text-red-400',
-      bg: 'bg-red-500/10'
+      bg: 'bg-red-500/10',
+      border: 'border-red-500/20'
     },
     { 
       key: 'format_gaps', 
@@ -127,7 +128,8 @@ export default function ContentGapsPage() {
       subtitle: 'Right topic, wrong format',
       icon: Layers,
       color: 'text-blue-400',
-      bg: 'bg-blue-500/10'
+      bg: 'bg-blue-500/10',
+      border: 'border-blue-500/20'
     },
     { 
       key: 'underserved_questions', 
@@ -135,35 +137,37 @@ export default function ContentGapsPage() {
       subtitle: 'What audiences keep asking',
       icon: HelpCircle,
       color: 'text-amber-400',
-      bg: 'bg-amber-500/10'
+      bg: 'bg-amber-500/10',
+      border: 'border-amber-500/20'
     },
     { 
       key: 'blue_ocean_opportunities', 
       title: 'White Space', 
       subtitle: 'Unique angles no one is taking',
       icon: Compass,
-      color: 'text-green-400',
-      bg: 'bg-green-500/10'
+      color: 'text-emerald-400',
+      bg: 'bg-emerald-500/10',
+      border: 'border-emerald-500/20'
     }
   ];
 
   return (
     <div className="max-w-5xl mx-auto" data-testid="content-gaps-page">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-xl font-bold font-mono">Content Gaps</h1>
-          <p className="text-sm text-muted-foreground">Opportunities from your competitor analysis</p>
+          <h1 className="text-2xl font-bold text-white">Content Gaps</h1>
+          <p className="text-zinc-500 text-sm">Opportunities from your competitor analysis</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-zinc-500">
             <Brain className="w-4 h-4" />
           </div>
           <Select value={selectedMemoryId} onValueChange={setSelectedMemoryId}>
-            <SelectTrigger className="w-[180px] h-8 text-sm">
+            <SelectTrigger className="w-[180px] h-9 text-sm bg-transparent border-white/10 text-zinc-300">
               <SelectValue placeholder="Select report" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-[#0A0A0A] border-white/10">
               {signalMemories.map((m) => (
                 <SelectItem key={m.id} value={m.id} className="text-sm">
                   {m.label || `${m.config?.time_window_days}d analysis`}
@@ -175,6 +179,7 @@ export default function ContentGapsPage() {
             onClick={runAnalysis} 
             disabled={analyzing || !selectedMemoryId} 
             size="sm"
+            className="bg-blue-500 hover:bg-blue-600 text-white"
           >
             {analyzing ? <Loader2 className="w-3 h-3 animate-spin mr-1.5" /> : <Search className="w-3 h-3 mr-1.5" />}
             {analyzing ? "Analyzing..." : "Find Gaps"}
@@ -184,15 +189,15 @@ export default function ContentGapsPage() {
 
       {signalMemories.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-muted-foreground mb-4">Run a Signal Memory analysis first</p>
-          <Button variant="outline" size="sm" asChild>
-            <a href="/signal-memory">Go to Signal Memory</a>
+          <p className="text-zinc-500 mb-4">Run a Signal Memory analysis first</p>
+          <Button variant="outline" size="sm" asChild className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
+            <a href="/app/signal-memory">Go to Signal Memory</a>
           </Button>
         </div>
       ) : analyses.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-muted-foreground mb-4">No gap analyses yet</p>
-          <Button onClick={runAnalysis} disabled={analyzing} size="sm">
+          <p className="text-zinc-500 mb-4">No gap analyses yet</p>
+          <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="bg-blue-500 hover:bg-blue-600 text-white">
             {analyzing ? "Analyzing..." : "Run First Analysis"}
           </Button>
         </div>
@@ -200,21 +205,21 @@ export default function ContentGapsPage() {
         <div className="grid grid-cols-12 gap-6">
           {/* Sidebar */}
           <div className="col-span-3">
-            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3 font-medium">History</p>
+            <p className="text-xs font-mono tracking-wider uppercase text-zinc-500 mb-3">History</p>
             <div className="space-y-1">
               {analyses.slice(0, 10).map((a, i) => (
                 <button
                   key={a.id}
                   onClick={() => setSelectedAnalysis(a)}
-                  className={`w-full text-left py-2 px-3 rounded-md text-sm transition-colors ${
+                  className={`w-full text-left py-2.5 px-3 rounded-xl text-sm transition-colors ${
                     selectedAnalysis?.id === a.id 
-                      ? 'bg-primary/10 border border-primary/30' 
-                      : 'hover:bg-secondary/50'
+                      ? 'bg-blue-500/10 border border-blue-500/50' 
+                      : 'hover:bg-white/5 border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Clock className="w-3 h-3 text-muted-foreground" />
-                    <span>
+                    <Clock className="w-3 h-3 text-zinc-500" />
+                    <span className="text-zinc-300">
                       {new Date(a.analysis_date).toLocaleDateString('en-US', { 
                         month: 'short', 
                         day: 'numeric',
@@ -224,7 +229,7 @@ export default function ContentGapsPage() {
                     </span>
                   </div>
                   {a.signal_memory_label && (
-                    <p className="text-[10px] text-muted-foreground mt-1 truncate pl-5">
+                    <p className="text-[10px] text-zinc-600 mt-1 truncate pl-5">
                       {a.signal_memory_label}
                     </p>
                   )}
@@ -238,14 +243,14 @@ export default function ContentGapsPage() {
             {selectedAnalysis && (
               <>
                 {/* Stats */}
-                <div className="flex items-center gap-3 text-xs text-muted-foreground pb-4 border-b border-border">
+                <div className="flex items-center gap-3 text-xs text-zinc-500 pb-4 border-b border-white/10">
                   <span>{selectedAnalysis.videos_analyzed} videos</span>
                   <span>•</span>
                   <span>{selectedAnalysis.comments_analyzed} comments</span>
                   {selectedAnalysis.signal_memory_label && (
                     <>
                       <span>•</span>
-                      <span className="text-primary">{selectedAnalysis.signal_memory_label}</span>
+                      <span className="text-blue-400">{selectedAnalysis.signal_memory_label}</span>
                     </>
                   )}
                 </div>
@@ -259,14 +264,14 @@ export default function ContentGapsPage() {
                   
                   return (
                     <div key={section.key}>
-                      {/* Section Header - More prominent */}
-                      <div className={`flex items-center gap-3 mb-4 py-2 px-3 rounded-md ${section.bg}`}>
+                      {/* Section Header */}
+                      <div className={`flex items-center gap-3 mb-4 py-3 px-4 rounded-xl ${section.bg} border ${section.border}`}>
                         <Icon className={`w-5 h-5 ${section.color}`} />
                         <div>
-                          <h2 className={`font-bold font-mono ${section.color}`}>{section.title}</h2>
-                          <p className="text-xs text-muted-foreground">{section.subtitle}</p>
+                          <h2 className={`font-semibold ${section.color}`}>{section.title}</h2>
+                          <p className="text-xs text-zinc-500">{section.subtitle}</p>
                         </div>
-                        <span className="ml-auto text-xs text-muted-foreground">{gaps.length} found</span>
+                        <span className="ml-auto text-xs text-zinc-500">{gaps.length} found</span>
                       </div>
                       
                       {/* Gap Cards */}
@@ -280,12 +285,12 @@ export default function ContentGapsPage() {
                           return (
                             <div 
                               key={gapKey}
-                              className="border border-border rounded-lg p-4"
+                              className="border border-white/10 rounded-xl p-4 bg-white/5"
                             >
                               {/* Card Header */}
                               <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1">
-                                  {/* Format tag - highlighted badge */}
+                                  {/* Format tag */}
                                   {(gap.suggested_format || gap.opportunity_format) && section.key !== 'format_gaps' && (
                                     <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
                                       (gap.suggested_format || gap.opportunity_format) === 'Short' || (gap.suggested_format || gap.opportunity_format) === 'Shorts'
@@ -299,9 +304,9 @@ export default function ContentGapsPage() {
                                   )}
                                   
                                   {/* Title */}
-                                  <h3 className="font-medium text-sm mt-1 font-mono">{topic}</h3>
+                                  <h3 className="font-medium text-sm mt-1.5 text-zinc-200">{topic}</h3>
                                   
-                                  {/* Format Gap specific - show transition with badges */}
+                                  {/* Format Gap specific */}
                                   {section.key === 'format_gaps' && (gap.current_format || gap.opportunity_format) && (
                                     <div className="flex items-center gap-2 mt-2">
                                       <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
@@ -313,7 +318,7 @@ export default function ContentGapsPage() {
                                       }`}>
                                         {formatLabel(gap.current_format)}
                                       </span>
-                                      <span className="text-muted-foreground">→</span>
+                                      <span className="text-zinc-600">→</span>
                                       <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
                                         gap.opportunity_format === 'Short' || gap.opportunity_format === 'Shorts'
                                           ? 'bg-purple-500/20 text-purple-400'
@@ -327,10 +332,10 @@ export default function ContentGapsPage() {
                                   )}
                                 </div>
                                 
-                                {/* Brief Button - Primary color, always visible */}
+                                {/* Brief Button */}
                                 <Button 
                                   size="sm" 
-                                  className="h-7 text-xs shrink-0"
+                                  className="h-7 text-xs shrink-0 bg-blue-500 hover:bg-blue-600 text-white"
                                   disabled={isCreating}
                                   onClick={() => createBriefFromGap(section.key, gap)}
                                 >
@@ -343,15 +348,15 @@ export default function ContentGapsPage() {
                                 </Button>
                               </div>
                               
-                              {/* Expandable Details - More visible */}
+                              {/* Expandable Details */}
                               {(gap.evidence || gap.why_now || gap.video_idea || gap.reasoning || gap.differentiation || gap.frequency) && (
                                 <>
                                   <button 
                                     onClick={() => toggleExpand(gapKey)}
                                     className={`mt-3 text-xs font-medium flex items-center gap-1 px-2 py-1 rounded transition-colors ${
                                       isExpanded 
-                                        ? 'text-primary bg-primary/10' 
-                                        : 'text-primary/80 hover:text-primary hover:bg-primary/5'
+                                        ? 'text-blue-400 bg-blue-500/10' 
+                                        : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'
                                     }`}
                                   >
                                     {isExpanded ? (
@@ -362,24 +367,24 @@ export default function ContentGapsPage() {
                                   </button>
                                   
                                   {isExpanded && (
-                                    <div className="mt-3 pt-3 border-t border-border/50 text-xs text-muted-foreground space-y-2">
+                                    <div className="mt-3 pt-3 border-t border-white/10 text-xs text-zinc-500 space-y-2">
                                       {gap.evidence && (
-                                        <p><span className="text-foreground font-medium">Evidence:</span> {gap.evidence}</p>
+                                        <p><span className="text-zinc-300 font-medium">Evidence:</span> {gap.evidence}</p>
                                       )}
                                       {gap.why_now && (
-                                        <p><span className="text-foreground font-medium">Why now:</span> {gap.why_now}</p>
+                                        <p><span className="text-zinc-300 font-medium">Why now:</span> {gap.why_now}</p>
                                       )}
                                       {gap.video_idea && (
-                                        <p><span className="text-foreground font-medium">Video idea:</span> {gap.video_idea}</p>
+                                        <p><span className="text-zinc-300 font-medium">Video idea:</span> {gap.video_idea}</p>
                                       )}
                                       {gap.reasoning && (
-                                        <p><span className="text-foreground font-medium">Reasoning:</span> {gap.reasoning}</p>
+                                        <p><span className="text-zinc-300 font-medium">Reasoning:</span> {gap.reasoning}</p>
                                       )}
                                       {gap.differentiation && (
-                                        <p><span className="text-foreground font-medium">What makes it unique:</span> {gap.differentiation}</p>
+                                        <p><span className="text-zinc-300 font-medium">What makes it unique:</span> {gap.differentiation}</p>
                                       )}
                                       {gap.frequency && (
-                                        <p><span className="text-foreground font-medium">Frequency:</span> {gap.frequency}</p>
+                                        <p><span className="text-zinc-300 font-medium">Frequency:</span> {gap.frequency}</p>
                                       )}
                                     </div>
                                   )}
@@ -395,7 +400,7 @@ export default function ContentGapsPage() {
 
                 {/* Empty state */}
                 {!sections.some(s => (selectedAnalysis.gaps?.[s.key] || []).length > 0) && (
-                  <div className="text-center py-12 text-muted-foreground text-sm">
+                  <div className="text-center py-12 text-zinc-500 text-sm">
                     No gaps found in this analysis.
                   </div>
                 )}
