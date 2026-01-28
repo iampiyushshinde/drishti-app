@@ -116,22 +116,25 @@ export default function SignalMemoryPage() {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6" data-testid="signal-memory-page">
+    <div className="max-w-6xl" data-testid="signal-memory-page">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-heading font-bold">Signal Memory</h1>
-        <Button asChild variant="ghost" size="sm">
-          <a href="/briefs"><Sparkles className="w-4 h-4 mr-1" />Briefs</a>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Signal Memory</h1>
+          <p className="text-zinc-500 text-sm">Analyze competitor patterns over time</p>
+        </div>
+        <Button asChild variant="ghost" className="text-zinc-400 hover:text-white hover:bg-white/10">
+          <a href="/app/briefs"><Sparkles className="w-4 h-4 mr-1" />Generate Briefs</a>
         </Button>
       </div>
 
       {/* Controls - Single line */}
-      <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
+      <div className="flex items-center gap-3 p-4 bg-white/5 border border-white/10 rounded-xl mb-6">
         {/* Channel Selector */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="h-8 text-xs gap-1">
-              <Users className="w-3 h-3" />
+            <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5 bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
+              <Users className="w-3.5 h-3.5" />
               {config.channel_ids.length === 0 
                 ? "All Channels" 
                 : config.channel_ids.length === 1 
@@ -141,19 +144,19 @@ export default function SignalMemoryPage() {
               <ChevronDown className="w-3 h-3 opacity-50" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-56 p-2" align="start">
+          <PopoverContent className="w-56 p-2 bg-[#0A0A0A] border-white/10" align="start">
             <div className="space-y-1">
               <button
                 onClick={() => setConfig({...config, channel_ids: []})}
                 className={`w-full text-left px-2 py-1.5 rounded text-sm transition-colors ${
-                  config.channel_ids.length === 0 ? 'bg-primary/10 text-primary' : 'hover:bg-secondary'
+                  config.channel_ids.length === 0 ? 'bg-blue-500/20 text-blue-400' : 'text-zinc-300 hover:bg-white/5'
                 }`}
               >
                 All Channels
               </button>
-              <div className="h-px bg-border my-1" />
+              <div className="h-px bg-white/10 my-1" />
               {channels.map(ch => (
-                <label key={ch.channel_id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-secondary cursor-pointer">
+                <label key={ch.channel_id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-white/5 cursor-pointer text-zinc-300">
                   <Checkbox
                     checked={config.channel_ids.includes(ch.channel_id)}
                     onCheckedChange={(checked) => {
@@ -172,8 +175,8 @@ export default function SignalMemoryPage() {
         </Popover>
         
         <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
-          <SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectTrigger className="w-32 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
+          <SelectContent className="bg-[#0A0A0A] border-white/10">
             <SelectItem value="both">All Formats</SelectItem>
             <SelectItem value="shorts">Shorts (≤3m)</SelectItem>
             <SelectItem value="short_form">Short (3-10m)</SelectItem>
@@ -182,22 +185,23 @@ export default function SignalMemoryPage() {
         </Select>
         
         <Select value={String(config.time_window_days)} onValueChange={(v) => setConfig({...config, time_window_days: parseInt(v)})}>
-          <SelectTrigger className="w-24 h-8 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectTrigger className="w-28 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
+          <SelectContent className="bg-[#0A0A0A] border-white/10">
             <SelectItem value="7">7 days</SelectItem>
             <SelectItem value="14">14 days</SelectItem>
             <SelectItem value="30">30 days</SelectItem>
             <SelectItem value="60">60 days</SelectItem>
             <SelectItem value="90">90 days</SelectItem>
+            <SelectItem value="180">180 days</SelectItem>
           </SelectContent>
         </Select>
 
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <label className="flex items-center gap-1.5 cursor-pointer">
+        <div className="flex items-center gap-4 text-xs text-zinc-500">
+          <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
             <Switch checked={config.include_transcripts} onCheckedChange={(v) => setConfig({...config, include_transcripts: v})} className="scale-75" />
             <span>Transcripts</span>
           </label>
-          <label className="flex items-center gap-1.5 cursor-pointer">
+          <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
             <Switch checked={config.include_comments} onCheckedChange={(v) => setConfig({...config, include_comments: v})} className="scale-75" />
             <span>Comments</span>
           </label>
