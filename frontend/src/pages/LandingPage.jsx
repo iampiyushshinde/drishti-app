@@ -63,6 +63,7 @@ export default function LandingPage() {
             <nav className="hidden md:flex items-center gap-8">
               <a href="#approach" className="text-sm text-zinc-400 hover:text-white transition-colors">Approach</a>
               <a href="#capabilities" className="text-sm text-zinc-400 hover:text-white transition-colors">Capabilities</a>
+              <a href="/app" className="text-sm text-zinc-400 hover:text-white transition-colors">Login</a>
               <Button 
                 onClick={() => setAccessModalOpen(true)}
                 className="h-10 px-6 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all"
@@ -89,6 +90,7 @@ export default function LandingPage() {
             <div className="px-6 py-4 space-y-4">
               <a href="#approach" className="block text-sm text-zinc-400 hover:text-white">Approach</a>
               <a href="#capabilities" className="block text-sm text-zinc-400 hover:text-white">Capabilities</a>
+              <a href="/app" className="block text-sm text-zinc-400 hover:text-white">Login</a>
               <Button 
                 onClick={() => { setAccessModalOpen(true); setMobileMenuOpen(false); }}
                 className="w-full h-10 rounded-full bg-white text-black font-medium"
