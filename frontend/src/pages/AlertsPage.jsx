@@ -251,15 +251,15 @@ export default function AlertsPage() {
 
       {/* Empty State */}
       {alerts.length === 0 && (
-        <div className="text-center py-16">
-          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
-            <Bell className="w-8 h-8 text-muted-foreground/50" />
+        <div className="text-center py-20">
+          <div className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mx-auto mb-4 border border-white/10">
+            <Bell className="w-8 h-8 text-zinc-600" />
           </div>
-          <h3 className="font-medium mb-2">No alerts yet</h3>
-          <p className="text-sm text-muted-foreground mb-4">
+          <h3 className="font-medium text-white mb-2">No alerts yet</h3>
+          <p className="text-sm text-zinc-500 mb-4">
             Run a check to scan your competitors for notable changes
           </p>
-          <Button onClick={runCheck} disabled={checking}>
+          <Button onClick={runCheck} disabled={checking} className="bg-blue-500 hover:bg-blue-600 text-white">
             {checking ? "Checking..." : "Run First Check"}
           </Button>
         </div>
@@ -268,9 +268,10 @@ export default function AlertsPage() {
       {/* No results after filter */}
       {alerts.length > 0 && filteredAlerts.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No alerts match your filters</p>
+          <p className="text-zinc-500">No alerts match your filters</p>
           <Button 
             variant="link" 
+            className="text-blue-400"
             onClick={() => { setFilterType("all"); setFilterSeverity("all"); setFilterChannel("all"); }}
           >
             Clear filters
@@ -282,49 +283,49 @@ export default function AlertsPage() {
       {unreadAlerts.length > 0 && (
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-4">
-            <h2 className="font-medium">New Alerts</h2>
-            <Badge variant="destructive" className="text-xs">{unreadAlerts.length}</Badge>
+            <h2 className="font-medium text-white">New Alerts</h2>
+            <Badge className="text-xs bg-red-500 text-white border-0">{unreadAlerts.length}</Badge>
           </div>
           <div className="space-y-3">
             {unreadAlerts.map(alert => {
               const Icon = ALERT_ICONS[alert.alert_type] || Bell;
-              const colorClass = ALERT_COLORS[alert.alert_type] || "bg-secondary";
+              const colorClass = ALERT_COLORS[alert.alert_type] || "bg-white/5";
               
               return (
                 <div 
                   key={alert.id}
-                  className={`p-4 rounded-lg border ${colorClass} relative`}
+                  className={`p-5 rounded-xl border ${colorClass} relative`}
                   onClick={() => markAsRead(alert.id)}
                 >
-                  <div className="flex items-start gap-3">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${colorClass}`}>
+                  <div className="flex items-start gap-4">
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${colorClass}`}>
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-sm">{alert.channel_name}</span>
-                        <span className="text-xs text-muted-foreground">•</span>
-                        <span className="text-xs text-muted-foreground">{ALERT_LABELS[alert.alert_type]}</span>
-                        <Badge variant={alert.severity === "high" ? "destructive" : "secondary"} className="text-[10px] ml-auto">
+                        <span className="font-medium text-sm text-white">{alert.channel_name}</span>
+                        <span className="text-xs text-zinc-600">•</span>
+                        <span className="text-xs text-zinc-500">{ALERT_LABELS[alert.alert_type]}</span>
+                        <Badge className={`text-[10px] ml-auto border-0 ${alert.severity === "high" ? "bg-red-500/20 text-red-400" : "bg-white/10 text-zinc-400"}`}>
                           {alert.severity}
                         </Badge>
                       </div>
-                      <h3 className="font-medium text-sm">{alert.title}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">{alert.description}</p>
+                      <h3 className="font-medium text-sm text-zinc-200">{alert.title}</h3>
+                      <p className="text-sm text-zinc-500 mt-1">{alert.description}</p>
                       
                       {alert.video_id && (
                         <a 
                           href={`https://youtube.com/watch?v=${alert.video_id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-primary mt-2 hover:underline"
+                          className="inline-flex items-center gap-1 text-xs text-blue-400 mt-2 hover:underline"
                           onClick={e => e.stopPropagation()}
                         >
                           Watch video <ExternalLink className="w-3 h-3" />
                         </a>
                       )}
                       
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground mt-2">
+                      <div className="flex items-center gap-1 text-xs text-zinc-600 mt-2">
                         <Clock className="w-3 h-3" />
                         {formatTimeAgo(alert.created_at)}
                       </div>
@@ -333,7 +334,7 @@ export default function AlertsPage() {
                     <Button 
                       variant="ghost" 
                       size="icon" 
-                      className="shrink-0 h-8 w-8"
+                      className="shrink-0 h-8 w-8 text-zinc-500 hover:text-white hover:bg-white/10"
                       onClick={(e) => { e.stopPropagation(); dismissAlert(alert.id); }}
                     >
                       <X className="w-4 h-4" />
@@ -350,8 +351,8 @@ export default function AlertsPage() {
       {readAlerts.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-4">
-            <CheckCheck className="w-4 h-4 text-muted-foreground" />
-            <h2 className="font-medium text-muted-foreground">Previously Viewed</h2>
+            <CheckCheck className="w-4 h-4 text-zinc-500" />
+            <h2 className="font-medium text-zinc-500">Previously Viewed</h2>
           </div>
           <div className="space-y-2 opacity-60">
             {readAlerts.slice(0, 10).map(alert => {
@@ -360,20 +361,20 @@ export default function AlertsPage() {
               return (
                 <div 
                   key={alert.id}
-                  className="p-3 rounded-lg border border-border bg-secondary/30 flex items-center gap-3"
+                  className="p-4 rounded-xl border border-white/10 bg-white/5 flex items-center gap-3"
                 >
-                  <Icon className="w-4 h-4 text-muted-foreground" />
+                  <Icon className="w-4 h-4 text-zinc-500" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm truncate">
-                      <span className="font-medium">{alert.channel_name}</span>
-                      <span className="text-muted-foreground"> — {alert.title}</span>
+                    <p className="text-sm truncate text-zinc-400">
+                      <span className="font-medium text-zinc-300">{alert.channel_name}</span>
+                      <span className="text-zinc-500"> — {alert.title}</span>
                     </p>
                   </div>
-                  <span className="text-xs text-muted-foreground shrink-0">{formatTimeAgo(alert.created_at)}</span>
+                  <span className="text-xs text-zinc-600 shrink-0">{formatTimeAgo(alert.created_at)}</span>
                   <Button 
                     variant="ghost" 
                     size="icon" 
-                    className="h-6 w-6 shrink-0"
+                    className="h-6 w-6 shrink-0 text-zinc-600 hover:text-white hover:bg-white/10"
                     onClick={() => dismissAlert(alert.id)}
                   >
                     <X className="w-3 h-3" />
