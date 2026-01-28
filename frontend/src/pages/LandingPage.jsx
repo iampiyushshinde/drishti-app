@@ -231,7 +231,7 @@ export default function LandingPage() {
       </section>
 
       {/* Approach */}
-      <section id="approach" className="py-32 md:py-44 relative">
+      <section id="approach" className="py-32 md:py-40 relative">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -246,7 +246,7 @@ export default function LandingPage() {
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 relative">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
             <div className="hidden md:block absolute top-1/2 left-[16.67%] right-[16.67%] h-px bg-gradient-to-r from-transparent via-blue-500/40 to-transparent" />
             
             {[
@@ -277,13 +277,13 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative"
               >
-                <div className="p-8 bg-[#0A0A0A] border border-white/10 rounded-2xl hover:border-white/20 transition-colors h-full flex flex-col">
+                <div className="p-8 bg-[#0A0A0A] border border-white/10 rounded-2xl hover:border-white/20 transition-colors h-full">
                   <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-6">
                     <step.icon className="w-6 h-6 text-blue-400" />
                   </div>
                   <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-400 leading-relaxed mb-4 flex-1 text-[15px]">{step.desc}</p>
-                  <p className="text-xs font-mono text-zinc-600 pt-4 border-t border-white/5">{step.anchor}</p>
+                  <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
+                  <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
                 <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/10 flex items-center justify-center text-sm font-mono text-zinc-500">
                   {i + 1}
@@ -291,22 +291,6 @@ export default function LandingPage() {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Sparse rhythm break */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-3xl mx-auto px-6 md:px-8 text-center">
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-2xl md:text-3xl font-medium text-zinc-300 leading-relaxed"
-            style={{ fontFamily: "Manrope, sans-serif" }}
-          >
-            Run it once and you get insights.<br />
-            <span className="text-zinc-500">Run it repeatedly and you get intelligence.</span>
-          </motion.p>
         </div>
       </section>
 
