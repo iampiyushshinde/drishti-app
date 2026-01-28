@@ -98,7 +98,6 @@ export default function AlertsPage() {
       await axios.post(`${API}/alerts/${alertId}/dismiss`);
       setAlerts(alerts.filter(a => a.id !== alertId));
       toast.success("Alert dismissed");
-      // Notify App.js to update badge count
       window.dispatchEvent(new Event('alertsChanged'));
     } catch (e) {
       toast.error("Failed to dismiss");
@@ -109,7 +108,6 @@ export default function AlertsPage() {
     try {
       await axios.post(`${API}/alerts/${alertId}/read`);
       setAlerts(alerts.map(a => a.id === alertId ? {...a, is_read: true} : a));
-      // Notify App.js to update badge count
       window.dispatchEvent(new Event('alertsChanged'));
     } catch (e) {
       console.error("Failed to mark as read");
@@ -154,17 +152,17 @@ export default function AlertsPage() {
   return (
     <div className="max-w-4xl mx-auto" data-testid="alerts-page">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-xl font-bold font-mono flex items-center gap-2">
-            <Bell className="w-5 h-5" />
+          <h1 className="text-2xl font-bold text-white flex items-center gap-3">
+            <Bell className="w-6 h-6" />
             Competitor Alerts
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-zinc-500 text-sm">
             {lastCheck ? `Last checked: ${formatTimeAgo(lastCheck)}` : "Never checked"}
           </p>
         </div>
-        <Button onClick={runCheck} disabled={checking}>
+        <Button onClick={runCheck} disabled={checking} className="bg-blue-500 hover:bg-blue-600 text-white">
           {checking ? (
             <Loader2 className="w-4 h-4 animate-spin mr-2" />
           ) : (
@@ -176,13 +174,13 @@ export default function AlertsPage() {
 
       {/* Filters */}
       {alerts.length > 0 && (
-        <div className="flex items-center gap-3 mb-6 p-3 rounded-lg bg-secondary/30 border border-border">
-          <Filter className="w-4 h-4 text-muted-foreground" />
+        <div className="flex items-center gap-3 mb-6 p-4 rounded-xl bg-white/5 border border-white/10">
+          <Filter className="w-4 h-4 text-zinc-500" />
           <Select value={filterType} onValueChange={setFilterType}>
-            <SelectTrigger className="w-[160px] h-8 text-sm">
+            <SelectTrigger className="w-[160px] h-9 text-sm bg-transparent border-white/10 text-zinc-300">
               <SelectValue placeholder="Alert Type" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-[#0A0A0A] border-white/10">
               <SelectItem value="all">All Types</SelectItem>
               <SelectItem value="viral_spike">Viral Spike</SelectItem>
               <SelectItem value="breakout_video">Breakout Video</SelectItem>
@@ -194,10 +192,10 @@ export default function AlertsPage() {
           </Select>
           
           <Select value={filterSeverity} onValueChange={setFilterSeverity}>
-            <SelectTrigger className="w-[120px] h-8 text-sm">
+            <SelectTrigger className="w-[120px] h-9 text-sm bg-transparent border-white/10 text-zinc-300">
               <SelectValue placeholder="Severity" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-[#0A0A0A] border-white/10">
               <SelectItem value="all">All Severity</SelectItem>
               <SelectItem value="high">High</SelectItem>
               <SelectItem value="medium">Medium</SelectItem>
@@ -205,10 +203,10 @@ export default function AlertsPage() {
           </Select>
           
           <Select value={filterChannel} onValueChange={setFilterChannel}>
-            <SelectTrigger className="w-[160px] h-8 text-sm">
+            <SelectTrigger className="w-[160px] h-9 text-sm bg-transparent border-white/10 text-zinc-300">
               <SelectValue placeholder="Channel" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-[#0A0A0A] border-white/10">
               <SelectItem value="all">All Channels</SelectItem>
               {uniqueChannels.map(ch => (
                 <SelectItem key={ch} value={ch}>{ch}</SelectItem>
@@ -220,14 +218,14 @@ export default function AlertsPage() {
             <Button 
               variant="ghost" 
               size="sm" 
-              className="h-8 text-xs"
+              className="h-9 text-xs text-zinc-500 hover:text-white hover:bg-white/5"
               onClick={() => { setFilterType("all"); setFilterSeverity("all"); setFilterChannel("all"); }}
             >
               Clear
             </Button>
           )}
           
-          <span className="ml-auto text-xs text-muted-foreground">
+          <span className="ml-auto text-xs text-zinc-500">
             {filteredAlerts.length} of {alerts.length} alerts
           </span>
         </div>
@@ -236,17 +234,17 @@ export default function AlertsPage() {
       {/* Alert Stats */}
       {alerts.length > 0 && !hasActiveFilters && (
         <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="p-4 rounded-lg bg-red-500/10 border border-red-500/20">
-            <p className="text-2xl font-bold text-red-400">{highPriority.length}</p>
-            <p className="text-xs text-muted-foreground">High Priority</p>
+          <div className="p-5 rounded-xl bg-gradient-to-br from-red-500/10 to-transparent border border-red-500/20">
+            <p className="text-3xl font-bold text-red-400">{highPriority.length}</p>
+            <p className="text-xs text-zinc-500">High Priority</p>
           </div>
-          <div className="p-4 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <p className="text-2xl font-bold text-amber-400">{mediumPriority.length}</p>
-            <p className="text-xs text-muted-foreground">Medium Priority</p>
+          <div className="p-5 rounded-xl bg-gradient-to-br from-amber-500/10 to-transparent border border-amber-500/20">
+            <p className="text-3xl font-bold text-amber-400">{mediumPriority.length}</p>
+            <p className="text-xs text-zinc-500">Medium Priority</p>
           </div>
-          <div className="p-4 rounded-lg bg-secondary">
-            <p className="text-2xl font-bold">{alerts.length}</p>
-            <p className="text-xs text-muted-foreground">Total Alerts</p>
+          <div className="p-5 rounded-xl bg-white/5 border border-white/10">
+            <p className="text-3xl font-bold text-white">{alerts.length}</p>
+            <p className="text-xs text-zinc-500">Total Alerts</p>
           </div>
         </div>
       )}
