@@ -22,21 +22,21 @@ const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
   return (
     <button
       onClick={() => onSelect(brief)}
-      className={`w-full text-left p-2.5 rounded-md text-sm transition-all group ${
-        selectedBriefId === brief.id ? 'bg-primary/10 border border-primary' : 'hover:bg-secondary/50'
+      className={`w-full text-left p-2.5 rounded-lg text-sm transition-all group ${
+        selectedBriefId === brief.id ? 'bg-blue-500/10 border border-blue-500/50' : 'hover:bg-white/5 border border-transparent'
       }`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 mb-0.5">
-            <Badge className={`text-[9px] px-1.5 py-0 ${format.color}`}>
+            <Badge className={`text-[9px] px-1.5 py-0 border-0 ${format.color}`}>
               {format.label}
             </Badge>
-            {isNew && <span className="text-[9px] text-green-500 font-medium">NEW</span>}
+            {isNew && <span className="text-[9px] text-emerald-400 font-medium">NEW</span>}
           </div>
-          <p className="font-medium text-xs line-clamp-2">{brief.topic}</p>
+          <p className="font-medium text-xs line-clamp-2 text-zinc-300">{brief.topic}</p>
         </div>
-        <button onClick={(e) => onDelete(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-destructive">
+        <button onClick={(e) => onDelete(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-red-400 text-zinc-500">
           <Trash2 className="w-3 h-3" />
         </button>
       </div>
@@ -135,62 +135,65 @@ export default function BriefsPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6" data-testid="briefs-page">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl font-heading font-bold">Creative Briefs</h1>
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Creative Briefs</h1>
+          <p className="text-zinc-500 text-sm">Generate video ideas from your intelligence</p>
+        </div>
+        <div className="flex items-center gap-3">
+          {latestMemory && (
+            <div className="flex items-center gap-2 text-xs text-zinc-500">
+              <Brain className="w-3 h-3" />
+              <span>Using: {latestMemory.label}</span>
+            </div>
+          )}
           {briefs.length > 0 && (
-            <Button variant="outline" size="sm" onClick={exportAllBriefs}>
-              <FileText className="w-3 h-3 mr-1" />Export All
+            <Button variant="outline" size="sm" onClick={exportAllBriefs} className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
+              <FileText className="w-3 h-3 mr-1.5" />Export All
             </Button>
           )}
         </div>
-        {latestMemory && (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <Brain className="w-3 h-3" />
-            <span>Using: {latestMemory.label}</span>
-          </div>
-        )}
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-3 p-3 bg-card rounded-lg border">
+      <div className="flex items-center gap-3 p-4 bg-white/5 border border-white/10 rounded-xl">
         <Input
           placeholder="Focus topic (e.g., tax tips, SIPs)"
           value={config.category_focus}
           onChange={(e) => setConfig({...config, category_focus: e.target.value})}
-          className="max-w-[200px] h-8 text-xs"
+          className="max-w-[200px] h-9 text-xs bg-transparent border-white/10 text-zinc-300 placeholder:text-zinc-600"
         />
         <Select value={String(config.num_briefs)} onValueChange={(v) => setConfig({...config, num_briefs: parseInt(v)})}>
-          <SelectTrigger className="w-20 h-8 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectTrigger className="w-24 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
+          <SelectContent className="bg-[#0A0A0A] border-white/10">
             <SelectItem value="1">1 brief</SelectItem>
             <SelectItem value="3">3 briefs</SelectItem>
             <SelectItem value="5">5 briefs</SelectItem>
           </SelectContent>
         </Select>
         <Select value={config.format_preference} onValueChange={(v) => setConfig({...config, format_preference: v})}>
-          <SelectTrigger className="w-32 h-8 text-xs"><SelectValue /></SelectTrigger>
-          <SelectContent>
+          <SelectTrigger className="w-36 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
+          <SelectContent className="bg-[#0A0A0A] border-white/10">
             <SelectItem value="both">All Formats</SelectItem>
             <SelectItem value="shorts">Shorts (≤3m)</SelectItem>
             <SelectItem value="short_form">Short (3-10m)</SelectItem>
             <SelectItem value="long_form">Long (10m+)</SelectItem>
           </SelectContent>
         </Select>
-        <Button onClick={generate} disabled={generating || !latestMemory} size="sm" className="ml-auto">
+        <Button onClick={generate} disabled={generating || !latestMemory} size="sm" className="ml-auto bg-blue-500 hover:bg-blue-600 text-white">
           {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
           <span className="ml-1.5">{generating ? "Creating..." : "Generate"}</span>
         </Button>
       </div>
 
       {!latestMemory && (
-        <div className="text-center py-10 text-muted-foreground text-sm">
-          Run a Signal Memory analysis first → <Button asChild variant="link" className="px-1"><a href="/signal-memory">Go</a></Button>
+        <div className="text-center py-16 text-zinc-500 text-sm">
+          Run a Signal Memory analysis first → <Button asChild variant="link" className="px-1 text-blue-400"><a href="/app/signal-memory">Go</a></Button>
         </div>
       )}
 
       {briefs.length === 0 && latestMemory && (
-        <div className="text-center py-20 text-muted-foreground">
+        <div className="text-center py-20 text-zinc-500">
           <p>No briefs yet. Generate your first batch above.</p>
         </div>
       )}
@@ -202,11 +205,11 @@ export default function BriefsPage() {
             
             {/* BENTO 1: Just Created */}
             {justCreated.length > 0 && (
-              <div className="p-4 rounded-lg bg-green-500/5 border border-green-500/30">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20">
                 <div className="flex items-center gap-2 mb-3">
-                  <Check className="w-4 h-4 text-green-500" />
-                  <p className="text-xs font-semibold text-green-500 uppercase tracking-wider">Just Created</p>
-                  <span className="text-xs text-green-500/70">({justCreated.length})</span>
+                  <Check className="w-4 h-4 text-emerald-400" />
+                  <p className="text-xs font-mono tracking-wider text-emerald-400 uppercase">Just Created</p>
+                  <span className="text-xs text-emerald-400/70">({justCreated.length})</span>
                 </div>
                 <div className="space-y-1.5">
                   {justCreated.map((b) => (
@@ -225,9 +228,9 @@ export default function BriefsPage() {
 
             {/* BENTO 2: Previous Briefs */}
             {previousBriefs.length > 0 && (
-              <div className="p-4 rounded-lg bg-secondary/30 border border-border">
+              <div className="p-4 rounded-xl bg-white/5 border border-white/10">
                 <div className="flex items-center justify-between mb-3">
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <p className="text-xs font-mono tracking-wider text-zinc-500 uppercase">
                     Previous ({previousBriefs.length})
                   </p>
                 </div>
@@ -246,7 +249,7 @@ export default function BriefsPage() {
                 {previousBriefs.length > 3 && (
                   <button
                     onClick={() => setShowAllPrevious(!showAllPrevious)}
-                    className="w-full mt-3 pt-3 border-t border-border text-xs text-muted-foreground hover:text-foreground flex items-center justify-center gap-1"
+                    className="w-full mt-3 pt-3 border-t border-white/10 text-xs text-zinc-500 hover:text-zinc-300 flex items-center justify-center gap-1"
                   >
                     {showAllPrevious ? (
                       <>Show Less <ChevronUp className="w-3 h-3" /></>
@@ -264,52 +267,52 @@ export default function BriefsPage() {
             <div className="col-span-8 space-y-4">
               <div className="flex items-start justify-between">
                 <div>
-                  <Badge className={`mb-2 ${getFormatDisplay(selectedBrief.format_type).color}`}>
+                  <Badge className={`mb-2 border-0 ${getFormatDisplay(selectedBrief.format_type).color}`}>
                     {getFormatDisplay(selectedBrief.format_type).label === 'Short' ? 'Shorts (≤3m)' : 
                      getFormatDisplay(selectedBrief.format_type).label === 'Mid' ? 'Short-form (3-10m)' : 
                      'Long-form (10m+)'}
                   </Badge>
-                  <h2 className="text-lg font-medium">{selectedBrief.topic}</h2>
-                  <p className="text-sm text-muted-foreground">{selectedBrief.target_audience}</p>
+                  <h2 className="text-lg font-semibold text-white">{selectedBrief.topic}</h2>
+                  <p className="text-sm text-zinc-500">{selectedBrief.target_audience}</p>
                 </div>
-                <Button variant="ghost" size="icon" onClick={copy}><Copy className="w-4 h-4" /></Button>
+                <Button variant="ghost" size="icon" onClick={copy} className="text-zinc-500 hover:text-white hover:bg-white/10"><Copy className="w-4 h-4" /></Button>
               </div>
 
               {/* Hook */}
-              <div className="p-4 rounded-lg bg-accent/10 border border-accent/20">
-                <p className="text-[10px] font-medium text-accent uppercase tracking-wider mb-1">HOOK</p>
-                <p className="text-sm font-medium">&ldquo;{selectedBrief.hook_suggestion}&rdquo;</p>
+              <div className="p-5 rounded-xl bg-gradient-to-br from-purple-500/10 to-transparent border border-purple-500/20">
+                <p className="text-[10px] font-mono tracking-wider text-purple-400 uppercase mb-2">HOOK</p>
+                <p className="text-sm font-medium text-zinc-200">&ldquo;{selectedBrief.hook_suggestion}&rdquo;</p>
               </div>
 
               {/* Grid */}
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="p-3 rounded-lg bg-secondary/50">
-                  <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">INSIGHT</p>
-                  <p className="text-muted-foreground text-xs">{selectedBrief.core_insight}</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">INSIGHT</p>
+                  <p className="text-zinc-400 text-xs">{selectedBrief.core_insight}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary/50">
-                  <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">APPROACH</p>
-                  <p className="text-muted-foreground text-xs">{selectedBrief.narrative_approach}</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">APPROACH</p>
+                  <p className="text-zinc-400 text-xs">{selectedBrief.narrative_approach}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary/50">
-                  <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">TONE</p>
-                  <p className="text-muted-foreground text-xs">{selectedBrief.tone}</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">TONE</p>
+                  <p className="text-zinc-400 text-xs">{selectedBrief.tone}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary/50">
-                  <p className="text-[10px] font-medium text-muted-foreground uppercase mb-1">CTA</p>
-                  <p className="text-muted-foreground text-xs">{selectedBrief.cta}</p>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-[10px] font-mono tracking-wider text-zinc-500 uppercase mb-2">CTA</p>
+                  <p className="text-zinc-400 text-xs">{selectedBrief.cta}</p>
                 </div>
               </div>
 
               {/* Why Now & Gap */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-                  <p className="text-[10px] font-medium text-primary uppercase mb-1">WHY NOW</p>
-                  <p className="text-xs text-muted-foreground">{selectedBrief.why_now}</p>
+                <div className="p-4 rounded-xl bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20">
+                  <p className="text-[10px] font-mono tracking-wider text-blue-400 uppercase mb-2">WHY NOW</p>
+                  <p className="text-xs text-zinc-400">{selectedBrief.why_now}</p>
                 </div>
-                <div className="p-3 rounded-lg bg-secondary border border-border">
-                  <p className="text-[10px] font-medium uppercase mb-1">GAP</p>
-                  <p className="text-xs text-muted-foreground">{selectedBrief.competitor_gap}</p>
+                <div className="p-4 rounded-xl bg-gradient-to-br from-amber-500/10 to-transparent border border-amber-500/20">
+                  <p className="text-[10px] font-mono tracking-wider text-amber-400 uppercase mb-2">GAP</p>
+                  <p className="text-xs text-zinc-400">{selectedBrief.competitor_gap}</p>
                 </div>
               </div>
             </div>
