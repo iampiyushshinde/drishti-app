@@ -179,6 +179,50 @@ export default function SignalMemoryPage() {
             </div>
           </PopoverContent>
         </Popover>
+
+        {/* Topic Filter */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className={`h-9 text-xs gap-1.5 bg-transparent border-white/10 hover:bg-white/5 hover:text-white ${config.topic_filters.length > 0 ? 'text-purple-400 border-purple-500/30' : 'text-zinc-300'}`}>
+              <Tag className="w-3.5 h-3.5" />
+              {config.topic_filters.length === 0 
+                ? "All Topics" 
+                : config.topic_filters.length === 1 
+                  ? topicOptions.find(t => t.id === config.topic_filters[0])?.label || "1 Topic"
+                  : `${config.topic_filters.length} Topics`
+              }
+              <ChevronDown className="w-3 h-3 opacity-50" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-64 p-2 bg-[#0A0A0A] border-white/10" align="start">
+            <div className="space-y-1">
+              <button
+                onClick={() => setConfig({...config, topic_filters: []})}
+                className={`w-full text-left px-2 py-1.5 rounded text-sm transition-colors ${
+                  config.topic_filters.length === 0 ? 'bg-purple-500/20 text-purple-400' : 'text-zinc-300 hover:bg-white/5'
+                }`}
+              >
+                All Topics
+              </button>
+              <div className="h-px bg-white/10 my-1" />
+              {topicOptions.map(topic => (
+                <label key={topic.id} className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-white/5 cursor-pointer text-zinc-300">
+                  <Checkbox
+                    checked={config.topic_filters.includes(topic.id)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setConfig({...config, topic_filters: [...config.topic_filters, topic.id]});
+                      } else {
+                        setConfig({...config, topic_filters: config.topic_filters.filter(id => id !== topic.id)});
+                      }
+                    }}
+                  />
+                  <span className="text-sm">{topic.label}</span>
+                </label>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
         
         <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
           <SelectTrigger className="w-32 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
@@ -201,6 +245,14 @@ export default function SignalMemoryPage() {
             <SelectItem value="180">180 days</SelectItem>
           </SelectContent>
         </Select>
+
+        {/* Keywords Input */}
+        <Input
+          placeholder="Keywords (comma separated)"
+          value={config.keywords}
+          onChange={(e) => setConfig({...config, keywords: e.target.value})}
+          className={`w-44 h-9 text-xs bg-transparent border-white/10 placeholder:text-zinc-600 ${config.keywords ? 'text-amber-400 border-amber-500/30' : 'text-zinc-300'}`}
+        />
 
         <div className="flex items-center gap-4 text-xs text-zinc-500">
           <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
