@@ -104,6 +104,60 @@ class SignalMemory(BaseModel):
     top_videos: List[Dict[str, Any]] = []
     label: str = ""  # Human readable label like "30d • Long-form • 74 videos"
 
+# ============ SIGNAL ARCHITECTURE MODELS ============
+
+class Signal(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    
+    # Scope - What domain/context this signal applies to
+    domain: str = "finance"  # finance, tech, podcasts, etc.
+    channel_type: str = "brand"  # brand, creator
+    topic_cluster: Optional[str] = None  # WEALTH_GROWTH, TAX, etc. (optional)
+    
+    # The Signal itself
+    category: str  # format, topic, hook, timing, audience, competitive, gap
+    statement: str  # The specific, measurable insight
+    evidence_summary: str  # Brief explanation of supporting evidence
+    
+    # Confidence & Evidence
+    confidence: float = 0.5  # 0.0 to 1.0
+    evidence_count: int = 1  # How many times observed
+    supporting_analyses: List[str] = []  # Analysis IDs that support this
+    contradicting_analyses: List[str] = []  # Analysis IDs that contradict this
+    
+    # Temporal
+    first_observed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_confirmed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    last_updated: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    status: str = "emerging"  # emerging, confirmed, durable, declining, archived
+    
+    # Actionable output
+    recommendation: Optional[str] = None  # What to do with this signal
+    priority: str = "medium"  # low, medium, high
+    
+    # Ownership
+    user_email: str = ""
+
+class SignalExtractionResult(BaseModel):
+    signals: List[Dict[str, Any]]
+    analysis_id: str
+    extraction_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+# Signal status thresholds
+SIGNAL_STATUS_THRESHOLDS = {
+    "emerging": {"min_evidence": 1, "max_evidence": 2},
+    "confirmed": {"min_evidence": 3, "max_evidence": 5},
+    "durable": {"min_evidence": 6, "max_evidence": float('inf')},
+}
+
+# Signal confidence calculation weights
+CONFIDENCE_WEIGHTS = {
+    "evidence_count": 0.4,
+    "recency": 0.3,
+    "consistency": 0.2,
+    "contradiction_penalty": 0.1,
+}
+
 class CreativeBrief(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
