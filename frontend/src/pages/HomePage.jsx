@@ -8,6 +8,7 @@ import { Youtube, Brain, FileText, ArrowRight, AlertCircle, Play, Settings, Targ
 export default function HomePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [dataLoaded, setDataLoaded] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -27,12 +28,14 @@ export default function HomePage() {
         channels: channelsRes.data.length,
         memories: memoriesRes.data.length,
         briefs: briefsRes.data.length,
-        hasApiKey: settingsRes.data.has_key,
+        hasApiKey: settingsRes.data.has_key === true,
         latestMemory: memoriesRes.data[0] || null,
         alertCount: alertsRes.data.count || 0
       });
+      setDataLoaded(true);
     } catch (error) {
       console.error("Failed to fetch data:", error);
+      setDataLoaded(true);
     } finally {
       setLoading(false);
     }
@@ -40,8 +43,8 @@ export default function HomePage() {
 
   if (loading) return <LoadingSpinner />;
 
-  // Don't show API warning until data is fully loaded
-  const showApiWarning = data && data.hasApiKey === false;
+  // Only show API warning when data is fully loaded AND hasApiKey is explicitly false
+  const showApiWarning = dataLoaded && data && data.hasApiKey === false;
 
   return (
     <div data-testid="home-page" className="max-w-6xl">
