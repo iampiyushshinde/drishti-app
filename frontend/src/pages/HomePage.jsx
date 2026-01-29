@@ -40,6 +40,9 @@ export default function HomePage() {
 
   if (loading) return <LoadingSpinner />;
 
+  // Don't show API warning until data is fully loaded
+  const showApiWarning = data && data.hasApiKey === false;
+
   return (
     <div data-testid="home-page" className="max-w-6xl">
       {/* Header */}
@@ -49,7 +52,7 @@ export default function HomePage() {
       </div>
 
       {/* API Key Warning */}
-      {!data?.hasApiKey && (
+      {showApiWarning && (
         <div className="flex items-center gap-4 p-5 rounded-xl bg-amber-500/10 border border-amber-500/20 mb-8">
           <AlertCircle className="w-6 h-6 text-amber-400 flex-shrink-0" />
           <div className="flex-1">
