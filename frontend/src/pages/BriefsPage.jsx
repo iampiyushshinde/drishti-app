@@ -563,15 +563,28 @@ export default function BriefsPage() {
               </div>
             )}
             
-            <div className="text-center text-zinc-500 text-xs">— or paste a custom template —</div>
+            <div className="text-center text-zinc-500 text-xs">— or upload / paste a custom template —</div>
             
             <div>
-              <label className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">Custom Template Format</label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-xs text-zinc-500 uppercase tracking-wider">Custom Template Format</label>
+                <label className="cursor-pointer">
+                  <input 
+                    type="file" 
+                    accept=".txt,.doc,.docx,.pdf"
+                    onChange={handleTemplateFileUpload}
+                    className="hidden"
+                  />
+                  <span className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+                    <Upload className="w-3 h-3" /> Upload File
+                  </span>
+                </label>
+              </div>
               <Textarea
                 value={customTemplate}
                 onChange={(e) => { setCustomTemplate(e.target.value); setSelectedTemplateId(""); }}
-                placeholder={`Example:\n\nVIDEO BRIEF\n===========\nTitle:\nObjective:\nTarget Audience:\nKey Message:\nHook:\nMain Points:\n- Point 1\n- Point 2\nCTA:\nTone & Style:`}
-                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[200px] font-mono text-sm"
+                placeholder={`Paste or upload your brief template format...\n\nExample:\n\nVIDEO BRIEF\n===========\nTitle:\nObjective:\nTarget Audience:\nKey Message:\nHook:\nMain Points:\nCTA:\nTone & Style:`}
+                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[180px] font-mono text-sm"
               />
               {customTemplate && (
                 <Button 
@@ -580,7 +593,7 @@ export default function BriefsPage() {
                   onClick={saveAsTemplate}
                   className="mt-2 text-xs text-blue-400 hover:text-blue-300"
                 >
-                  Save as Template
+                  Save as Template for Future
                 </Button>
               )}
             </div>
