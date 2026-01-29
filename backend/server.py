@@ -2584,17 +2584,19 @@ Return ONLY the regenerated section in JSON format with these columns: {columns}
         return new_script
 
 @api_router.get("/scripts")
-async def get_scripts():
+async def get_scripts(x_user_email: str = Header(default="")):
     """Get all scripts, ordered by date"""
-    scripts = await db.scripts.find().sort("created_at", -1).to_list(100)
+    user_filter = get_user_filter(x_user_email)
+    scripts = await db.scripts.find(user_filter).sort("created_at", -1).to_list(100)
     for s in scripts:
         s.pop('_id', None)
     return scripts
 
 @api_router.get("/scripts/{script_id}")
-async def get_script(script_id: str):
+async def get_script(script_id: str, x_user_email: str = Header(default="")):
     """Get a specific script"""
-    script = await db.scripts.find_one({"id": script_id})
+    user_filter = get_user_filter(x_user_email)
+    script = await db.scripts.find_one({"id": script_id, **user_filter})
     if not script:
         raise HTTPException(status_code=404, detail="Script not found")
     script.pop('_id', None)
