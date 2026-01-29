@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Sparkles, Trash2, Loader2, Copy, Brain, Check, ChevronDown, ChevronUp, Download, FileText } from "lucide-react";
+import { Sparkles, Trash2, Loader2, Copy, Brain, Check, ChevronDown, ChevronUp, Download, FileText, Wand2, ScrollText } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 
 // Get format display info
 const getFormatDisplay = (formatType) => {
