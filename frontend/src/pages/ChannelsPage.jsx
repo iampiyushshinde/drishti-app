@@ -7,8 +7,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import { Youtube, Plus, Trash2, RefreshCw, Users, Video, Loader2 } from "lucide-react";
+import { Youtube, Plus, Trash2, RefreshCw, Users, Video, Loader2, Building2, User } from "lucide-react";
+
+const DOMAINS = [
+  { id: "finance", label: "Finance & Fintech" },
+  { id: "tech", label: "Tech & Gadgets" },
+  { id: "podcasts", label: "Podcasts & Talk Shows" },
+  { id: "lifestyle", label: "Lifestyle & Vlogs" },
+  { id: "gaming", label: "Gaming" },
+  { id: "education", label: "Education & Learning" },
+  { id: "entertainment", label: "Entertainment" },
+  { id: "health", label: "Health & Fitness" },
+  { id: "food", label: "Food & Cooking" },
+  { id: "travel", label: "Travel" },
+  { id: "business", label: "Business & Startups" },
+  { id: "news", label: "News & Media" },
+];
+
+const CHANNEL_TYPES = [
+  { id: "brand", label: "Brand/Company", icon: Building2, description: "Company channels (e.g., Groww, Zerodha)" },
+  { id: "creator", label: "Creator/Influencer", icon: User, description: "Individual creators (e.g., Akshat, Raj Shamani)" },
+];
 
 export default function ChannelsPage() {
   const [channels, setChannels] = useState([]);
@@ -18,7 +39,9 @@ export default function ChannelsPage() {
   const [newChannel, setNewChannel] = useState({
     channel_id: "",
     channel_name: "",
-    brand_name: ""
+    brand_name: "",
+    domain: "finance",
+    channel_type: "brand"
   });
   const [adding, setAdding] = useState(false);
 
@@ -61,7 +84,7 @@ export default function ChannelsPage() {
       await axios.post(`${API}/channels`, newChannel);
       await fetchChannels();
       setAddDialogOpen(false);
-      setNewChannel({ channel_id: "", channel_name: "", brand_name: "" });
+      setNewChannel({ channel_id: "", channel_name: "", brand_name: "", domain: "finance", channel_type: "brand" });
       toast.success("Channel added successfully");
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to add channel");
@@ -82,6 +105,10 @@ export default function ChannelsPage() {
 
   const getInitials = (name) => {
     return name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  };
+  
+  const getDomainLabel = (domainId) => {
+    return DOMAINS.find(d => d.id === domainId)?.label || domainId;
   };
 
   if (loading) return <LoadingSpinner text="Loading channels..." />;
@@ -115,7 +142,7 @@ export default function ChannelsPage() {
                 Add Channel
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
                 <DialogTitle>Add Competitor Channel</DialogTitle>
                 <DialogDescription>
@@ -147,15 +174,55 @@ export default function ChannelsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="brand_name">Brand Name</Label>
+                  <Label htmlFor="brand_name">Brand / Creator Name</Label>
                   <Input
                     id="brand_name"
-                    placeholder="Company/Brand name"
+                    placeholder="Company or creator name"
                     value={newChannel.brand_name}
                     onChange={(e) => setNewChannel({...newChannel, brand_name: e.target.value})}
                     data-testid="brand-name-input"
                   />
                 </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Domain</Label>
+                    <Select value={newChannel.domain} onValueChange={(v) => setNewChannel({...newChannel, domain: v})}>
+                      <SelectTrigger data-testid="domain-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DOMAINS.map(d => (
+                          <SelectItem key={d.id} value={d.id}>{d.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Channel Type</Label>
+                    <Select value={newChannel.channel_type} onValueChange={(v) => setNewChannel({...newChannel, channel_type: v})}>
+                      <SelectTrigger data-testid="channel-type-select">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CHANNEL_TYPES.map(t => (
+                          <SelectItem key={t.id} value={t.id}>
+                            <div className="flex items-center gap-2">
+                              <t.icon className="w-3.5 h-3.5" />
+                              {t.label}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {newChannel.channel_type === "brand" 
+                    ? "Brand channels are company-owned (e.g., Groww, Zerodha, Apple)"
+                    : "Creator channels are individual influencers (e.g., Akshat Shrivastava, Raj Shamani)"
+                  }
+                </p>
               </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setAddDialogOpen(false)}>
@@ -236,9 +303,16 @@ export default function ChannelsPage() {
                     </div>
                   ) : null}
                 </div>
-                <div className="mt-3">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <Badge variant="outline" className="text-xs">
-                    ID: {channel.channel_id.substring(0, 12)}...
+                    {getDomainLabel(channel.domain || 'finance')}
+                  </Badge>
+                  <Badge variant={channel.channel_type === 'creator' ? 'secondary' : 'outline'} className="text-xs">
+                    {channel.channel_type === 'creator' ? (
+                      <><User className="w-3 h-3 mr-1" /> Creator</>
+                    ) : (
+                      <><Building2 className="w-3 h-3 mr-1" /> Brand</>
+                    )}
                   </Badge>
                 </div>
               </CardContent>
