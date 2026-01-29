@@ -1366,16 +1366,18 @@ Give me actionable insights. What should I create? What's working? What's overdo
 
 # --- Creative Briefs ---
 @api_router.get("/briefs", response_model=List[CreativeBrief])
-async def get_briefs():
-    briefs = await db.briefs.find({}, {"_id": 0}).sort("created_at", -1).to_list(100)
+async def get_briefs(x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
+    briefs = await db.briefs.find(user_filter, {"_id": 0}).sort("created_at", -1).to_list(100)
     for b in briefs:
         if isinstance(b.get('created_at'), str):
             b['created_at'] = datetime.fromisoformat(b['created_at'])
     return briefs
 
 @api_router.get("/briefs/{brief_id}")
-async def get_brief(brief_id: str):
-    brief = await db.briefs.find_one({"id": brief_id}, {"_id": 0})
+async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
+    brief = await db.briefs.find_one({"id": brief_id, **user_filter}, {"_id": 0})
     if not brief:
         raise HTTPException(status_code=404, detail="Brief not found")
     if isinstance(brief.get('created_at'), str):
@@ -1383,12 +1385,13 @@ async def get_brief(brief_id: str):
     return brief
 
 @api_router.post("/briefs/generate", response_model=List[CreativeBrief])
-async def generate_briefs(request: BriefGenerationRequest):
+async def generate_briefs(request: BriefGenerationRequest, x_user_email: str = Header(default="")):
     """Generate creative briefs based on Signal Memory intelligence"""
     
-    # Get latest signal memory
+    user_filter = get_user_filter(x_user_email)
+    # Get latest signal memory for this user
     latest_memory = await db.signal_memory.find_one(
-        {}, 
+        user_filter, 
         {"_id": 0},
         sort=[("analysis_date", -1)]
     )
