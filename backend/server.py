@@ -322,14 +322,14 @@ DOMAIN_TOPICS = {
         "stocks": {
             "label": "Stocks & Equities",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
-            "keywords": ["stock ", "stocks", "share market", "share price", "equity", " ipo", "ipo ", "demat", "intraday", "swing trade", "dividend", "bonus share", "smallcap", "midcap", "largecap", "multibagger", "penny stock", "blue chip", "fundamental analysis", "technical analysis", "earnings", "quarterly results", "stock split", "buyback", "promoter holding", "shareholding pattern"],
-            "negative_keywords": ["livestock"]
+            "keywords": ["stock pick", "stock to buy", "best stock", "top stock", "share market", "share price", "equity", " ipo", "ipo ", "demat", "dividend", "bonus share", "smallcap stock", "midcap stock", "largecap stock", "multibagger", "penny stock", "blue chip", "fundamental analysis", "quarterly results", "stock split", "buyback", "promoter holding", "shareholding pattern", "undervalued stock", "stock recommendation", "stock analysis", "which stock", "stocks for", "stocks to", "stocks that", "stocks under", "defence stock", "railway stock", "pharma stock", "it stock", "bank stock", "auto stock", "fmcg stock", "metal stock", "infra stock"],
+            "negative_keywords": ["livestock", "trading strategy", "option trading", "intraday trading"]
         },
         "trading": {
             "label": "Trading & F&O",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
-            "keywords": ["trading", "trader", "intraday", "swing trading", "options", "futures", "f&o", "derivatives", "call option", "put option", "strike price", "expiry", "premium", "lot size", "margin", "leverage", "stop loss", "target", "chart pattern", "candlestick", "scalping", "positional"],
-            "negative_keywords": []
+            "keywords": ["option trading", "options trading", "futures trading", "intraday trading", "swing trading", "day trading", "f&o ", " f&o", "derivatives", "call option", "put option", "strike price", "expiry", "option premium", "lot size", "margin trading", "leverage", "stop loss", "target price", "chart pattern", "candlestick", "scalping", "positional trading", "option chain", "option strategy", "iron condor", "straddle", "strangle", "bull spread", "bear spread", "theta decay", "implied volatility", "option greeks", "nifty options", "banknifty", "bank nifty", "option buying", "option selling", "hedging", "paper trading", "backtest", "trading setup", "trading psychology", "risk management trading", "trading journal"],
+            "negative_keywords": ["trading at", "trading below", "trading above", "trading near", "currently trading", "stock trading at"]
         },
         "gold_precious_metals": {
             "label": "Gold & Precious Metals",
