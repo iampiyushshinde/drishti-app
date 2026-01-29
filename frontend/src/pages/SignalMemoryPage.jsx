@@ -66,6 +66,25 @@ export default function SignalMemoryPage() {
       setLoading(false);
     }
   };
+  
+  const fetchTopicsForChannels = async () => {
+    try {
+      const channelIds = config.channel_ids.join(",");
+      const res = await axios.get(`${API}/topics-for-channels?channel_ids=${channelIds}`);
+      setTopicOptions(res.data.topics || []);
+      setTopicWarning(res.data.warning);
+      // Clear selected topics if they're no longer available
+      if (res.data.topics) {
+        const availableIds = new Set(res.data.topics.map(t => t.id));
+        setConfig(prev => ({
+          ...prev,
+          topic_filters: prev.topic_filters.filter(t => availableIds.has(t))
+        }));
+      }
+    } catch (e) {
+      console.error("Failed to fetch topics for channels", e);
+    }
+  };
 
   const runAnalysis = async () => {
     setAnalyzing(true);
