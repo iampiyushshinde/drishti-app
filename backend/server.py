@@ -258,6 +258,172 @@ class UploadDocumentRequest(BaseModel):
     content: str  # Base64 or text content
     file_name: str
 
+# ============ TOPIC CLUSTERING SYSTEM ============
+
+# System-defined canonical clusters (domain-agnostic)
+# Signals attach to these - portable across domains
+SYSTEM_CLUSTERS = {
+    "WEALTH_GROWTH": {
+        "description": "Building/growing assets, investments, returns",
+        "keywords": ["invest", "growth", "returns", "portfolio", "wealth", "compound", "appreciation", "gains"]
+    },
+    "PROTECTION": {
+        "description": "Insurance, security, risk management, safety",
+        "keywords": ["insurance", "protect", "secure", "risk", "cover", "claim", "safety", "backup"]
+    },
+    "TRANSACTIONS": {
+        "description": "Payments, transfers, banking operations",
+        "keywords": ["payment", "transfer", "send", "receive", "transaction", "upi", "bank", "account"]
+    },
+    "COMPLIANCE": {
+        "description": "Tax, legal, regulations, filing",
+        "keywords": ["tax", "itr", "gst", "filing", "compliance", "legal", "regulation", "audit", "penalty"]
+    },
+    "PRODUCTS": {
+        "description": "Tools, apps, services, platforms, comparisons",
+        "keywords": ["app", "platform", "service", "tool", "comparison", "review", "best", "vs", "feature"]
+    },
+    "MARKETS": {
+        "description": "Economy, trends, external landscape, news",
+        "keywords": ["market", "economy", "trend", "news", "crash", "rally", "nifty", "sensex", "global"]
+    },
+    "FUNDAMENTALS": {
+        "description": "Basics, education, explainers, what-is",
+        "keywords": ["basics", "beginner", "what is", "how to", "guide", "learn", "explain", "101", "start"]
+    },
+    "OPTIMIZATION": {
+        "description": "Saving, efficiency, hacks, improving returns",
+        "keywords": ["save", "reduce", "optimize", "hack", "tip", "trick", "efficient", "maximize", "better"]
+    }
+}
+
+# Domain-specific label mappings (fintech)
+# Maps user-friendly labels to system clusters
+DOMAIN_TOPICS = {
+    "fintech": {
+        "mutual_funds": {
+            "label": "Mutual Funds & SIPs",
+            "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
+            "keywords": ["mutual fund", "sip", "mf", "amc", "nav", "elss", "index fund", "etf", "nfo", "systematic"]
+        },
+        "stocks": {
+            "label": "Stocks & Trading",
+            "clusters": ["WEALTH_GROWTH", "MARKETS"],
+            "keywords": ["stock", "share", "trading", "equity", "ipo", "demat", "intraday", "swing", "dividend", "bonus"]
+        },
+        "tax": {
+            "label": "Tax & Compliance",
+            "clusters": ["COMPLIANCE", "OPTIMIZATION"],
+            "keywords": ["tax", "itr", "80c", "80d", "deduction", "exemption", "gst", "tds", "refund", "saving tax"]
+        },
+        "insurance": {
+            "label": "Insurance & Protection",
+            "clusters": ["PROTECTION", "PRODUCTS"],
+            "keywords": ["insurance", "term", "life", "health", "claim", "premium", "cover", "policy", "lic"]
+        },
+        "banking": {
+            "label": "Banking & Payments",
+            "clusters": ["TRANSACTIONS", "PRODUCTS"],
+            "keywords": ["bank", "account", "fd", "rd", "upi", "credit card", "debit", "loan", "emi", "interest rate"]
+        },
+        "crypto": {
+            "label": "Crypto & Digital",
+            "clusters": ["WEALTH_GROWTH", "MARKETS"],
+            "keywords": ["crypto", "bitcoin", "btc", "ethereum", "blockchain", "web3", "nft", "defi", "token"]
+        },
+        "personal_finance": {
+            "label": "Personal Finance",
+            "clusters": ["FUNDAMENTALS", "OPTIMIZATION"],
+            "keywords": ["budget", "saving", "emergency fund", "financial planning", "money management", "expense", "income"]
+        },
+        "real_estate": {
+            "label": "Real Estate",
+            "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
+            "keywords": ["real estate", "property", "home loan", "reit", "flat", "house", "rent", "mortgage", "rera"]
+        }
+    }
+}
+
+# Current active domain
+ACTIVE_DOMAIN = "fintech"
+
+def get_domain_topics() -> List[Dict]:
+    """Get topic options for the active domain"""
+    domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+    return [
+        {"id": topic_id, "label": topic["label"], "clusters": topic["clusters"]}
+        for topic_id, topic in domain.items()
+    ]
+
+def get_cluster_keywords(cluster_id: str) -> List[str]:
+    """Get keywords for a system cluster"""
+    cluster = SYSTEM_CLUSTERS.get(cluster_id, {})
+    return cluster.get("keywords", [])
+
+async def classify_video_clusters(title: str, description: str) -> List[str]:
+    """Classify a video into system clusters using keyword matching + AI fallback"""
+    text = f"{title} {description}".lower()
+    matched_clusters = set()
+    
+    # First pass: keyword matching for speed
+    for cluster_id, cluster_info in SYSTEM_CLUSTERS.items():
+        for keyword in cluster_info["keywords"]:
+            if keyword.lower() in text:
+                matched_clusters.add(cluster_id)
+                break
+    
+    # If no matches, try domain-specific keywords
+    if not matched_clusters:
+        domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+        for topic_id, topic_info in domain.items():
+            for keyword in topic_info["keywords"]:
+                if keyword.lower() in text:
+                    matched_clusters.update(topic_info["clusters"])
+                    break
+    
+    # Default to FUNDAMENTALS if still no match
+    if not matched_clusters:
+        matched_clusters.add("FUNDAMENTALS")
+    
+    return list(matched_clusters)
+
+def filter_videos_by_topics(videos: List[Dict], topic_filters: List[str], keywords: Optional[str] = None) -> List[Dict]:
+    """Filter videos by selected topics and/or keywords (OR logic)"""
+    if not topic_filters and not keywords:
+        return videos
+    
+    domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+    
+    # Build set of clusters and keywords from selected topics
+    target_clusters = set()
+    topic_keywords = []
+    
+    for topic_id in (topic_filters or []):
+        if topic_id in domain:
+            target_clusters.update(domain[topic_id]["clusters"])
+            topic_keywords.extend(domain[topic_id]["keywords"])
+    
+    # Add user keywords
+    user_keywords = []
+    if keywords:
+        user_keywords = [k.strip().lower() for k in keywords.split(",") if k.strip()]
+    
+    all_keywords = topic_keywords + user_keywords
+    
+    filtered = []
+    for video in videos:
+        video_text = f"{video.get('title', '')} {video.get('description', '')}".lower()
+        video_clusters = set(video.get('clusters', []))
+        
+        # OR logic: match if any cluster matches OR any keyword matches
+        cluster_match = bool(target_clusters & video_clusters) if target_clusters else False
+        keyword_match = any(kw.lower() in video_text for kw in all_keywords) if all_keywords else False
+        
+        if cluster_match or keyword_match or (not target_clusters and not all_keywords):
+            filtered.append(video)
+    
+    return filtered
+
 # ============ HELPER FUNCTIONS ============
 
 # Pre-built script formats
