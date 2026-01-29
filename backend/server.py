@@ -2569,8 +2569,8 @@ Give me actionable insights. What should I create? What's working? What's overdo
         doc[date_field] = doc[date_field].isoformat()
     await db.signal_memory.insert_one(doc)
     
-    # === SIGNAL EXTRACTION (Phase 1 of Signal Architecture) ===
-    # Extract strategic signals from the analysis asynchronously
+    # === SIGNAL EXTRACTION & COMPOUNDING (Phase 1 & 2 of Signal Architecture) ===
+    # Extract strategic signals and match against existing ones
     try:
         analysis_data = {
             'key_insights': analysis.get('key_insights', []),
@@ -2590,8 +2590,9 @@ Give me actionable insights. What should I create? What's working? What's overdo
         )
         
         if extracted_signals:
-            saved_count = await save_signals_to_db(extracted_signals)
-            logger.info(f"Saved {saved_count} signals from analysis {signal_memory.id}")
+            # Use Phase 2 matching & compounding logic
+            result = await match_and_compound_signals(extracted_signals, x_user_email)
+            logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened from analysis {signal_memory.id}")
     except Exception as e:
         logger.error(f"Signal extraction failed (non-blocking): {e}")
         # Don't fail the whole analysis if signal extraction fails
