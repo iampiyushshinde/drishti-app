@@ -542,32 +542,6 @@ def filter_videos_by_ai_topics(videos: List[Dict], topic_filters: List[str], key
 def filter_videos_by_topics(videos: List[Dict], topic_filters: List[str], keywords: Optional[str] = None) -> List[Dict]:
     """DEPRECATED: Use filter_videos_by_ai_topics instead"""
     return filter_videos_by_ai_topics(videos, topic_filters, keywords)
-        
-        # Check if video matches topic keywords (with negative keyword filtering)
-        if all_keywords:
-            # Skip if negative keyword found
-            skip = False
-            for neg_kw in topic_negative_keywords:
-                if neg_kw.lower() in video_text:
-                    skip = True
-                    break
-            
-            if skip:
-                continue
-            
-            # Check positive keywords
-            matched = False
-            for kw in all_keywords:
-                if kw.lower() in video_text:
-                    matched = True
-                    break
-            
-            if matched:
-                filtered.append(video)
-        else:
-            filtered.append(video)
-    
-    return filtered
 
 # ============ HELPER FUNCTIONS ============
 
