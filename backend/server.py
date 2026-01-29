@@ -2815,6 +2815,36 @@ async def generate_briefs(request: BriefGenerationRequest, x_user_email: str = H
     if not latest_memory:
         raise HTTPException(status_code=400, detail="No Signal Memory available. Please run Signal Memory analysis first.")
     
+    # === SIGNAL-POWERED BRIEFS (Phase 4) ===
+    # Fetch strongest signals to inform brief generation
+    strong_signals = await db.signals.find(
+        {
+            **user_filter,
+            "status": {"$in": ["confirmed", "durable", "emerging"]},
+            "evidence_count": {"$gte": 1}
+        },
+        {"_id": 0}
+    ).sort([("evidence_count", -1), ("confidence", -1)]).to_list(10)
+    
+    # Format signals for the prompt
+    signal_context = ""
+    if strong_signals:
+        proven_patterns = [s for s in strong_signals if s.get('evidence_count', 1) >= 2]
+        emerging_patterns = [s for s in strong_signals if s.get('evidence_count', 1) == 1][:5]
+        
+        if proven_patterns:
+            signal_context += "\nPROVEN PATTERNS (seen multiple times):\n"
+            for s in proven_patterns[:5]:
+                signal_context += f"- [{s['category']}] {s['statement']}"
+                if s.get('recommendation'):
+                    signal_context += f" → {s['recommendation']}"
+                signal_context += f" (Seen {s['evidence_count']}x)\n"
+        
+        if emerging_patterns:
+            signal_context += "\nEMERGING PATTERNS (new signals):\n"
+            for s in emerging_patterns:
+                signal_context += f"- [{s['category']}] {s['statement']}\n"
+    
     # Prepare context for brief generation (new simplified structure)
     context = {
         "key_insights": latest_memory.get('key_insights', []),
@@ -2827,7 +2857,9 @@ async def generate_briefs(request: BriefGenerationRequest, x_user_email: str = H
     
     chat = await get_llm_chat(
         session_id=f"brief-gen-{str(uuid.uuid4())[:8]}",
-        system_message="""You create YouTube video briefs. Be CONCISE and ACTIONABLE.
+        system_message="""You create YouTube video briefs based on competitive intelligence and proven patterns. Be CONCISE and ACTIONABLE.
+
+PRIORITIZE briefs that leverage PROVEN PATTERNS (signals seen multiple times) - these are validated to work.
 
 Output JSON array:
 [
@@ -2842,7 +2874,8 @@ Output JSON array:
         "cta": "What to do (1 sentence)",
         "success_metric": "How to measure (1 sentence)",
         "why_now": "Timing reason (1 sentence)",
-        "competitor_gap": "What's missing (1 sentence)"
+        "competitor_gap": "What's missing (1 sentence)",
+        "based_on_signal": "Which pattern this leverages (optional)"
     }
 ]"""
     )
@@ -2852,6 +2885,8 @@ Output JSON array:
     
     prompt = f"""Create {request.num_briefs} video briefs based on this intelligence:
 
+{signal_context if signal_context else ""}
+
 KEY INSIGHTS: {context.get('key_insights', [])}
 WHAT'S WORKING: {context.get('whats_working', [])}
 HOOKS TO USE: {context.get('hooks_to_use', [])}
@@ -2859,6 +2894,8 @@ AUDIENCE WANTS: {context.get('audience_wants', [])}
 OPPORTUNITIES: {context.get('opportunities', [])}
 
 {format_instruction} {category_instruction}
+
+IMPORTANT: Prioritize creating briefs that leverage the PROVEN PATTERNS above. Each brief should clearly connect to a signal when possible.
 
 Return ONLY valid JSON array."""
 
