@@ -1224,13 +1224,63 @@ DEFAULT_CHANNELS = [
 async def root():
     return {"message": "YouTube Competitive Research Agent API"}
 
-# --- Topic Filters ---
-@api_router.get("/topic-filters")
-async def get_topic_filters():
-    """Get available topic filters for the current domain"""
-    topics = get_domain_topics()
+# --- Domain & Channel Type Config ---
+@api_router.get("/domains")
+async def get_available_domains():
+    """Get list of available domains for channel categorization"""
     return {
-        "domain": ACTIVE_DOMAIN,
+        "domains": AVAILABLE_DOMAINS,
+        "channel_types": CHANNEL_TYPES
+    }
+
+@api_router.get("/topics-for-domain")
+async def get_topics_for_domain(domain: str = "finance", channel_type: str = "brand"):
+    """Get topics for a specific domain + channel type combination"""
+    topics = get_domain_topics_for_type(domain, channel_type)
+    return {
+        "domain": domain,
+        "channel_type": channel_type,
+        "topics": topics
+    }
+
+@api_router.get("/topics-for-channels")
+async def get_topics_for_selected_channels(channel_ids: str = "", x_user_email: str = Header(default="")):
+    """Get relevant topics based on selected channels' domains"""
+    user_filter = get_user_filter(x_user_email)
+    
+    if channel_ids:
+        ids = [cid.strip() for cid in channel_ids.split(",") if cid.strip()]
+        channels = await db.channels.find({**user_filter, "channel_id": {"$in": ids}}, {"_id": 0}).to_list(100)
+    else:
+        channels = await db.channels.find({**user_filter, "is_active": True}, {"_id": 0}).to_list(100)
+    
+    topics = get_topics_for_channels(channels)
+    
+    # Detect if mixed types
+    domain_types = set()
+    for ch in channels:
+        domain_types.add(f"{ch.get('domain', 'finance')}_{ch.get('channel_type', 'brand')}")
+    
+    is_mixed = len(domain_types) > 1
+    
+    return {
+        "topics": topics,
+        "is_mixed": is_mixed,
+        "domain_types": list(domain_types),
+        "warning": "You're comparing different channel types - analysis may be less focused" if is_mixed else None
+    }
+
+# --- Topic Filters (Legacy) ---
+@api_router.get("/topic-filters")
+async def get_topic_filters(x_user_email: str = Header(default="")):
+    """Get available topic filters based on user's channels"""
+    user_filter = get_user_filter(x_user_email)
+    channels = await db.channels.find({**user_filter, "is_active": True}, {"_id": 0}).to_list(100)
+    
+    topics = get_topics_for_channels(channels) if channels else get_domain_topics()
+    
+    return {
+        "domain": "dynamic",
         "topics": topics,
         "clusters": list(SYSTEM_CLUSTERS.keys())
     }
