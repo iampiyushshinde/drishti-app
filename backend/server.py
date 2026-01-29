@@ -302,51 +302,105 @@ SYSTEM_CLUSTERS = {
 DOMAIN_TOPICS = {
     "fintech": {
         "mutual_funds": {
-            "label": "Mutual Funds & SIPs",
+            "label": "Mutual Funds",
             "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
-            "keywords": ["mutual fund", "sip ", " sip", "sips", "mutual funds", "amc ", "nav ", "elss", "index fund", "index funds", "etf ", "etfs", "nfo ", "systematic investment", "lumpsum", "lump sum", "expense ratio", "direct plan", "regular plan", "flexi cap", "large cap fund", "mid cap fund", "small cap fund", "debt fund", "equity fund", "hybrid fund", "fund manager"],
-            "negative_keywords": ["gossip", "sipping"]
+            "keywords": ["mutual fund", "mutual funds", "amc ", " amc", "nav ", "expense ratio", "direct plan", "regular plan", "flexi cap", "large cap fund", "mid cap fund", "small cap fund", "debt fund", "equity fund", "hybrid fund", "fund manager", "fund house", "nfo ", "new fund offer", "elss", "arbitrage fund", "liquid fund", "overnight fund", "gilt fund", "thematic fund", "sectoral fund", "multi cap", "contra fund", "value fund", "growth fund", "dividend fund", "bluechip fund", "focused fund"],
+            "negative_keywords": []
+        },
+        "index_funds_etf": {
+            "label": "Index Funds & ETFs",
+            "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
+            "keywords": ["index fund", "index funds", "etf ", "etfs", " etf", "nifty 50", "nifty50", "sensex fund", "passive fund", "passive investing", "tracking error", "nifty next 50", "nifty midcap", "nifty smallcap", "nasdaq", "s&p 500", "index investing"],
+            "negative_keywords": []
+        },
+        "sip": {
+            "label": "SIP & Systematic Investing",
+            "clusters": ["WEALTH_GROWTH", "OPTIMIZATION"],
+            "keywords": ["sip ", " sip", "sips", "systematic investment", "step up sip", "step-up sip", "sip calculator", "sip returns", "sip strategy", "monthly sip", "weekly sip", "sip amount", "sip date", "sip frequency", "auto debit", "systematic transfer", "stp ", "swp "],
+            "negative_keywords": ["gossip", "sipping", "mississippi"]
         },
         "stocks": {
-            "label": "Stocks & Trading",
+            "label": "Stocks & Equities",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
-            "keywords": ["stock ", "stocks", "share market", "share price", "trading", "equity", " ipo", "ipo ", "demat", "intraday", "swing trade", "dividend", "bonus share", "nifty", "sensex", "bse", "nse", "smallcap", "midcap", "largecap", "multibagger", "penny stock", "blue chip"],
-            "negative_keywords": ["livestock", "stock market crash" ]
+            "keywords": ["stock ", "stocks", "share market", "share price", "equity", " ipo", "ipo ", "demat", "intraday", "swing trade", "dividend", "bonus share", "smallcap", "midcap", "largecap", "multibagger", "penny stock", "blue chip", "fundamental analysis", "technical analysis", "earnings", "quarterly results", "stock split", "buyback", "promoter holding", "shareholding pattern"],
+            "negative_keywords": ["livestock"]
+        },
+        "trading": {
+            "label": "Trading & F&O",
+            "clusters": ["WEALTH_GROWTH", "MARKETS"],
+            "keywords": ["trading", "trader", "intraday", "swing trading", "options", "futures", "f&o", "derivatives", "call option", "put option", "strike price", "expiry", "premium", "lot size", "margin", "leverage", "stop loss", "target", "chart pattern", "candlestick", "scalping", "positional"],
+            "negative_keywords": []
+        },
+        "gold_precious_metals": {
+            "label": "Gold & Precious Metals",
+            "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
+            "keywords": ["gold ", " gold", "silver ", " silver", "precious metal", "sovereign gold bond", "sgb ", "gold etf", "digital gold", "gold price", "gold rate", "gold investment", "physical gold", "gold coin", "gold bar", "hallmark", "24 carat", "22 carat", "gold vs", "silver investment", "platinum", "bullion", "gold bees", "goldbees"],
+            "negative_keywords": ["golden rule", "gold standard", "golden age", "silver lining", "silver screen"]
         },
         "tax": {
-            "label": "Tax & Compliance",
+            "label": "Tax & ITR",
             "clusters": ["COMPLIANCE", "OPTIMIZATION"],
-            "keywords": ["tax ", "taxes", " itr", "itr ", "80c", "80d", "deduction", "exemption", "gst ", "tds ", "refund", "income tax", "tax saving", "tax planning", "capital gains", "ltcg", "stcg", "tax slab", "old regime", "new regime", "form 16"],
+            "keywords": ["tax ", "taxes", " itr", "itr ", "80c", "80d", "80e", "80g", "deduction", "exemption", "income tax", "tax saving", "tax planning", "capital gains", "ltcg", "stcg", "tax slab", "old regime", "new regime", "form 16", "form 26as", "ais ", "tis ", "advance tax", "self assessment", "tax refund", "tax audit", "section 10"],
             "negative_keywords": ["taxi"]
         },
+        "gst": {
+            "label": "GST & Business Tax",
+            "clusters": ["COMPLIANCE"],
+            "keywords": ["gst ", " gst", "goods and service", "gstr", "input tax credit", "itc ", "e-way bill", "gst return", "gst filing", "gst rate", "hsn code", "gst registration", "composition scheme", "reverse charge"],
+            "negative_keywords": []
+        },
         "insurance": {
-            "label": "Insurance & Protection",
+            "label": "Insurance",
             "clusters": ["PROTECTION", "PRODUCTS"],
-            "keywords": ["insurance", "term plan", "term life", "health insurance", "claim", "premium", "cover ", "policy", "lic ", "life insurance", "mediclaim", "cashless", "sum assured", "rider", "endowment"],
+            "keywords": ["insurance", "term plan", "term life", "term insurance", "health insurance", "claim ", "premium", "sum assured", "life cover", "policy", "lic ", "life insurance", "mediclaim", "cashless", "rider", "endowment", "ulip", "whole life", "critical illness", "accidental cover", "family floater", "super top up", "co-pay", "deductible"],
             "negative_keywords": []
         },
         "banking": {
-            "label": "Banking & Payments",
+            "label": "Banking & Deposits",
             "clusters": ["TRANSACTIONS", "PRODUCTS"],
-            "keywords": ["bank ", "banking", "account", " fd ", "fixed deposit", " rd ", "recurring deposit", "upi ", "credit card", "debit card", "loan ", "emi ", "interest rate", "savings account", "current account", "neft", "rtgs", "imps", "cheque", "netbanking"],
-            "negative_keywords": ["river bank", "bank of river"]
+            "keywords": ["bank ", "banking", "savings account", "current account", " fd ", "fixed deposit", " rd ", "recurring deposit", "interest rate", "neft", "rtgs", "imps", "cheque", "netbanking", "mobile banking", "bank charges", "minimum balance", "sweep account", "flexi fd"],
+            "negative_keywords": ["river bank", "bank robbery"]
+        },
+        "loans_credit": {
+            "label": "Loans & Credit",
+            "clusters": ["TRANSACTIONS", "PRODUCTS"],
+            "keywords": ["loan ", "loans", "home loan", "personal loan", "car loan", "education loan", "emi ", "interest rate", "credit score", "cibil", "credit card", "credit limit", "processing fee", "prepayment", "foreclosure", "balance transfer", "top up loan", "overdraft", "line of credit"],
+            "negative_keywords": []
+        },
+        "upi_payments": {
+            "label": "UPI & Digital Payments",
+            "clusters": ["TRANSACTIONS", "PRODUCTS"],
+            "keywords": ["upi ", " upi", "gpay", "google pay", "phonepe", "paytm", "bhim", "digital payment", "qr code", "upi id", "upi pin", "autopay", "mandate", "upi lite", "wallet"],
+            "negative_keywords": []
         },
         "crypto": {
-            "label": "Crypto & Digital",
+            "label": "Crypto & Web3",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
-            "keywords": ["crypto", "bitcoin", "btc ", "ethereum", "eth ", "blockchain", "web3", "nft ", "defi", "token", "binance", "coinbase", "cryptocurrency", "altcoin", "wallet"],
+            "keywords": ["crypto", "bitcoin", "btc ", " btc", "ethereum", "eth ", " eth", "blockchain", "web3", "nft ", "defi", "token", "binance", "wazirx", "coinswitch", "coindcx", "cryptocurrency", "altcoin", "crypto wallet", "staking", "airdrop", "memecoin"],
+            "negative_keywords": []
+        },
+        "retirement_pension": {
+            "label": "Retirement & Pension",
+            "clusters": ["WEALTH_GROWTH", "PROTECTION"],
+            "keywords": ["retirement", "pension", "nps ", " nps", "national pension", "epf ", " epf", "provident fund", "ppf ", " ppf", "atal pension", "apy ", "superannuation", "annuity", "retirement corpus", "retire early", "fire movement"],
+            "negative_keywords": []
+        },
+        "govt_schemes": {
+            "label": "Government Schemes",
+            "clusters": ["PRODUCTS", "PROTECTION"],
+            "keywords": ["sukanya samriddhi", "ssy ", "kvp ", "nsc ", "post office", "senior citizen", "scss ", "pmjjby", "pmsby", "pm kisan", "ayushman", "jan dhan", "mudra loan", "stand up india", "govt scheme", "government scheme"],
+            "negative_keywords": []
+        },
+        "real_estate": {
+            "label": "Real Estate & Property",
+            "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
+            "keywords": ["real estate", "property", "home loan", "reit ", "reits", "fractional ownership", "plot ", "land ", "builder", "apartment", "commercial property", "residential", "rental income", "rental yield", "stamp duty", "registration", "rera ", "carpet area", "built up area"],
             "negative_keywords": []
         },
         "personal_finance": {
-            "label": "Personal Finance",
+            "label": "Personal Finance Basics",
             "clusters": ["FUNDAMENTALS", "OPTIMIZATION"],
-            "keywords": ["budget", "saving money", "emergency fund", "financial planning", "money management", "expense", "personal finance", "financial freedom", "fire ", "retire early", "net worth", "passive income"],
-            "negative_keywords": ["house fire", "fire accident"]
-        },
-        "real_estate": {
-            "label": "Real Estate",
-            "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
-            "keywords": ["real estate", "property", "home loan", "reit ", "reits", "flat ", "house ", "rent ", "mortgage", "rera ", "plot ", "builder", "apartment", "commercial property", "residential"],
+            "keywords": ["budget", "budgeting", "saving money", "emergency fund", "financial planning", "money management", "personal finance", "financial freedom", "net worth", "passive income", "financial goals", "money tips", "expense tracking", "50-30-20", "financial literacy"],
             "negative_keywords": []
         }
     }
