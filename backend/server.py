@@ -947,17 +947,20 @@ async def get_youtube_api_key():
 
 # --- Channels ---
 @api_router.get("/channels", response_model=List[Channel])
-async def get_channels():
-    channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+async def get_channels(x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
+    query = {"is_active": True, **user_filter}
+    channels = await db.channels.find(query, {"_id": 0}).to_list(100)
     
-    # If no channels, seed with defaults
-    if not channels:
+    # If no channels for this user, seed with defaults (only for admin or if truly empty)
+    if not channels and x_user_email == ADMIN_EMAIL:
         for ch in DEFAULT_CHANNELS:
             channel = Channel(**ch)
             doc = channel.model_dump()
             doc['created_at'] = doc['created_at'].isoformat()
+            doc['user_email'] = ADMIN_EMAIL
             await db.channels.insert_one(doc)
-        channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+        channels = await db.channels.find(query, {"_id": 0}).to_list(100)
     
     # Parse dates
     for ch in channels:
@@ -967,7 +970,7 @@ async def get_channels():
     return channels
 
 @api_router.post("/channels", response_model=Channel)
-async def add_channel(channel_data: ChannelCreate):
+async def add_channel(channel_data: ChannelCreate, x_user_email: str = Header(default="")):
     # Check if channel already exists
     existing = await db.channels.find_one({"channel_id": channel_data.channel_id})
     if existing:
