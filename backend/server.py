@@ -2382,10 +2382,11 @@ async def delete_brand_document(doc_id: str):
 # ============ SCRIPT GENERATION ENDPOINTS ============
 
 @api_router.post("/scripts/generate")
-async def generate_script(request: GenerateScriptRequest):
+async def generate_script(request: GenerateScriptRequest, x_user_email: str = Header(default="")):
     """Generate a script from a brief"""
+    user_filter = get_user_filter(x_user_email)
     # Get the brief
-    brief = await db.creative_briefs.find_one({"id": request.brief_id})
+    brief = await db.briefs.find_one({"id": request.brief_id, **user_filter})
     if not brief:
         raise HTTPException(status_code=404, detail="Brief not found")
     
