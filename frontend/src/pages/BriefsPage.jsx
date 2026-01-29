@@ -579,7 +579,7 @@ export default function BriefsPage() {
 
       {/* Script Generation Modal */}
       <Dialog open={showScriptModal} onOpenChange={setShowScriptModal}>
-        <DialogContent className="bg-[#0A0A0A] border-white/10 text-white max-w-lg">
+        <DialogContent className="bg-[#0A0A0A] border-white/10 text-white max-w-2xl">
           <DialogHeader>
             <DialogTitle>Generate Script</DialogTitle>
           </DialogHeader>
@@ -608,10 +608,92 @@ export default function BriefsPage() {
               </Select>
             </div>
             
-            <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
-              <p className="text-xs text-blue-400">
-                <strong>RAG Enabled:</strong> Script will incorporate your uploaded brand documents, guidelines, and reference materials for better quality.
-              </p>
+            {/* Brand Documents Section */}
+            <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <p className="text-sm font-medium text-white">Brand Documents</p>
+                  <p className="text-xs text-zinc-500">Upload guidelines, SOPs, reference scripts for better output</p>
+                </div>
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  onClick={() => setShowUploadSection(!showUploadSection)}
+                  className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  Add Document
+                </Button>
+              </div>
+              
+              {/* Existing documents */}
+              {brandDocs.length > 0 ? (
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {brandDocs.map(doc => (
+                    <div key={doc.id} className="flex items-center gap-2 px-2 py-1 rounded bg-white/5 border border-white/10 group">
+                      <File className="w-3 h-3 text-blue-400" />
+                      <span className="text-xs text-zinc-300">{doc.name}</span>
+                      <button 
+                        onClick={() => deleteDocument(doc.id)}
+                        className="opacity-0 group-hover:opacity-100 text-zinc-500 hover:text-red-400"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-zinc-600 mb-3">No documents uploaded yet</p>
+              )}
+              
+              {/* Upload form */}
+              {showUploadSection && (
+                <div className="mt-3 pt-3 border-t border-white/10 space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Input
+                      placeholder="Document name"
+                      value={uploadForm.name}
+                      onChange={(e) => setUploadForm({...uploadForm, name: e.target.value})}
+                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 text-sm"
+                    />
+                    <Select value={uploadForm.doc_type} onValueChange={(v) => setUploadForm({...uploadForm, doc_type: v})}>
+                      <SelectTrigger className="bg-white/5 border-white/10 text-white text-sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-[#0A0A0A] border-white/10">
+                        {DOC_TYPES.map(t => (
+                          <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Textarea
+                    placeholder="Paste document content here (brand guidelines, dos/don'ts, reference scripts, etc.)"
+                    value={uploadForm.content}
+                    onChange={(e) => setUploadForm({...uploadForm, content: e.target.value})}
+                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[100px] text-sm"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      onClick={() => setShowUploadSection(false)}
+                      className="text-zinc-500 hover:text-white"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      onClick={uploadDocument}
+                      disabled={uploadingDoc}
+                      className="bg-blue-500 hover:bg-blue-600 text-white"
+                    >
+                      {uploadingDoc ? <Loader2 className="w-3 h-3 animate-spin mr-1" /> : <Upload className="w-3 h-3 mr-1" />}
+                      Upload
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
             
             <div className="flex justify-end gap-3 pt-2">
