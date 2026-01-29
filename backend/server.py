@@ -1050,8 +1050,9 @@ async def refresh_channel_stats():
 
 # --- Signal Memory ---
 @api_router.get("/signal-memory", response_model=List[SignalMemory])
-async def get_signal_memories():
-    memories = await db.signal_memory.find({}, {"_id": 0}).sort("analysis_date", -1).to_list(50)
+async def get_signal_memories(x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
+    memories = await db.signal_memory.find(user_filter, {"_id": 0}).sort("analysis_date", -1).to_list(50)
     for m in memories:
         for date_field in ['period_start', 'period_end', 'analysis_date']:
             if isinstance(m.get(date_field), str):
@@ -1059,8 +1060,9 @@ async def get_signal_memories():
     return memories
 
 @api_router.get("/signal-memory/{memory_id}")
-async def get_signal_memory(memory_id: str):
-    memory = await db.signal_memory.find_one({"id": memory_id}, {"_id": 0})
+async def get_signal_memory(memory_id: str, x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
+    memory = await db.signal_memory.find_one({"id": memory_id, **user_filter}, {"_id": 0})
     if not memory:
         raise HTTPException(status_code=404, detail="Signal Memory not found")
     for date_field in ['period_start', 'period_end', 'analysis_date']:
@@ -1069,10 +1071,11 @@ async def get_signal_memory(memory_id: str):
     return memory
 
 @api_router.get("/signal-memory/compare/{memory_id}")
-async def compare_signal_memories(memory_id: str):
+async def compare_signal_memories(memory_id: str, x_user_email: str = Header(default="")):
     """Compare a signal memory with the previous one"""
+    user_filter = get_user_filter(x_user_email)
     # Get the selected memory
-    current = await db.signal_memory.find_one({"id": memory_id}, {"_id": 0})
+    current = await db.signal_memory.find_one({"id": memory_id, **user_filter}, {"_id": 0})
     if not current:
         raise HTTPException(status_code=404, detail="Signal Memory not found")
     
