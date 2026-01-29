@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown, Filter, Tag } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown, Filter, Tag, AlertTriangle } from "lucide-react";
 import VideoDeepDive from "@/components/VideoDeepDive";
 import ReportInsights from "@/components/ReportInsights";
 
@@ -19,6 +19,7 @@ export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
   const [channels, setChannels] = useState([]);
   const [topicOptions, setTopicOptions] = useState([]);
+  const [topicWarning, setTopicWarning] = useState(null);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState(null);
@@ -42,6 +43,11 @@ export default function SignalMemoryPage() {
   useEffect(() => {
     fetchData();
   }, []);
+  
+  // Update topics when channel selection changes
+  useEffect(() => {
+    fetchTopicsForChannels();
+  }, [config.channel_ids]);
 
   const fetchData = async () => {
     try {
