@@ -516,6 +516,28 @@ export default function BriefsPage() {
                   <p className="text-xs text-zinc-400">{selectedBrief.competitor_gap}</p>
                 </div>
               </div>
+
+              {/* Action Bar - Next Steps */}
+              <div className="mt-6 pt-4 border-t border-white/10">
+                <p className="text-xs text-zinc-500 uppercase tracking-wider mb-3">Next Steps</p>
+                <div className="flex items-center gap-3">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setShowTemplateModal(true)}
+                    className="flex-1 bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white h-11"
+                  >
+                    <Wand2 className="w-4 h-4 mr-2" />
+                    {selectedBrief.template_applied ? "Re-format Brief" : "Convert to My Template"}
+                  </Button>
+                  <Button 
+                    onClick={() => setShowScriptModal(true)}
+                    className="flex-1 bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white h-11"
+                  >
+                    <ScrollText className="w-4 h-4 mr-2" />
+                    Generate Script
+                  </Button>
+                </div>
+              </div>
             </div>
           )}
         </div>
