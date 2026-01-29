@@ -329,7 +329,7 @@ DOMAIN_TOPICS = {
             "label": "Trading & F&O",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
             "keywords": ["option trading", "options trading", "futures trading", "intraday trading", "swing trading", "day trading", "f&o ", " f&o", "derivatives", "call option", "put option", "strike price", "expiry", "option premium", "lot size", "margin trading", "leverage", "stop loss", "target price", "chart pattern", "candlestick", "scalping", "positional trading", "option chain", "option strategy", "iron condor", "straddle", "strangle", "bull spread", "bear spread", "theta decay", "implied volatility", "option greeks", "nifty options", "banknifty", "bank nifty", "option buying", "option selling", "hedging", "paper trading", "backtest", "trading setup", "trading psychology", "risk management trading", "trading journal"],
-            "negative_keywords": ["trading at", "trading below", "trading above", "trading near", "currently trading", "stock trading at"]
+            "negative_keywords": ["trading at", "trading below", "trading above", "trading near", "currently trading", "stock trading at", "fixed income", "debt fund", "bond ", "bonds", "fd ", "fixed deposit", "masterclass on investing", "long term invest"]
         },
         "gold_precious_metals": {
             "label": "Gold & Precious Metals",
