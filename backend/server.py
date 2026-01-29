@@ -750,6 +750,17 @@ DEFAULT_CHANNELS = [
 async def root():
     return {"message": "YouTube Competitive Research Agent API"}
 
+# --- Topic Filters ---
+@api_router.get("/topic-filters")
+async def get_topic_filters():
+    """Get available topic filters for the current domain"""
+    topics = get_domain_topics()
+    return {
+        "domain": ACTIVE_DOMAIN,
+        "topics": topics,
+        "clusters": list(SYSTEM_CLUSTERS.keys())
+    }
+
 # --- Dashboard Stats (single optimized endpoint) ---
 @api_router.get("/dashboard-stats")
 async def get_dashboard_stats(x_user_email: str = Header(default="")):
