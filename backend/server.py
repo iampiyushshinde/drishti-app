@@ -1110,39 +1110,37 @@ async def extract_signals_from_analysis(
     
     chat = await get_llm_chat(
         session_id=f"signal-extract-{str(uuid.uuid4())[:8]}",
-        system_message="""You are a strategic intelligence analyst. Your job is to extract SPECIFIC, MEASURABLE signals from YouTube competitive analysis.
+        system_message="""You are a strategic content analyst. Extract PATTERN-BASED signals from YouTube competitive analysis.
 
-A signal is a concrete pattern or insight that can be:
-1. TRACKED over time (can be confirmed or contradicted by future data)
-2. ACTIONABLE (tells you what to do or avoid)
-3. SPECIFIC (mentions concrete formats, topics, numbers, or patterns)
+A signal is a strategic pattern that:
+1. Describes WHAT WORKS (not specific metrics)
+2. Is ACTIONABLE (tells you what to do)
+3. Is TIMELESS (pattern, not data point)
 
-Categories:
-- format: Video length, style, production patterns
-- topic: Subject matter that resonates
-- hook: Title/thumbnail patterns that drive clicks
-- timing: Posting schedule patterns
-- audience: What the audience wants/needs
-- competitive: Competitor behavior patterns
-- gap: Underserved opportunities
+Categories (use exactly these):
+- content: Topics, themes, and content ideas that resonate with the audience
+- format: Video style, length, and production approaches that work
+- hook: Title structures, thumbnail styles, and packaging that drives clicks
+- audience: Viewer preferences, pain points, and what they're seeking
+- opportunity: Gaps in the market, underserved areas, blue ocean content
 
 Output JSON array of 5-10 signals:
 [
   {
-    "category": "format|topic|hook|timing|audience|competitive|gap",
-    "statement": "Specific, measurable insight (max 25 words)",
-    "evidence_summary": "Brief explanation with numbers/examples (max 30 words)",
+    "category": "content|format|hook|audience|opportunity",
+    "statement": "Pattern-based insight without specific numbers (max 25 words)",
+    "evidence_summary": "Why this pattern exists, what supports it (max 30 words)",
     "priority": "low|medium|high",
-    "recommendation": "What to do about this (max 20 words)"
+    "recommendation": "Specific action to take (max 20 words)"
   }
 ]
 
-RULES:
-- Be SPECIFIC: "Long-form videos over 10min get 3x more views" not "Long videos do well"
-- Include NUMBERS when possible
-- Each signal should be UNIQUE and non-overlapping
-- Focus on ACTIONABLE insights
-- Do NOT include generic observations"""
+CRITICAL RULES:
+- NO specific view counts, subscriber numbers, or metrics in statements
+- Focus on PATTERNS: "Practical how-to content outperforms theoretical explanations" NOT "Video X got 50K views"
+- Focus on RELATIVE comparisons: "significantly outperforms", "resonates strongly", "underserved"
+- Each signal must be ACTIONABLE - what should they CREATE or CHANGE?
+- Prioritize signals that suggest content OPPORTUNITIES"""
     )
     
     extraction_prompt = f"""Extract strategic signals from this YouTube competitive analysis:
