@@ -971,15 +971,16 @@ async def get_channels(x_user_email: str = Header(default="")):
 
 @api_router.post("/channels", response_model=Channel)
 async def add_channel(channel_data: ChannelCreate, x_user_email: str = Header(default="")):
-    # Check if channel already exists
-    existing = await db.channels.find_one({"channel_id": channel_data.channel_id})
+    # Check if channel already exists for this user
+    user_filter = get_user_filter(x_user_email)
+    existing = await db.channels.find_one({"channel_id": channel_data.channel_id, **user_filter})
     if existing:
         if existing.get('is_active'):
             raise HTTPException(status_code=400, detail="Channel already exists")
         else:
             # Reactivate the soft-deleted channel
             await db.channels.update_one(
-                {"channel_id": channel_data.channel_id},
+                {"channel_id": channel_data.channel_id, **user_filter},
                 {"$set": {
                     "is_active": True,
                     "channel_name": channel_data.channel_name,
@@ -997,6 +998,7 @@ async def add_channel(channel_data: ChannelCreate, x_user_email: str = Header(de
     channel = Channel(**channel_data.model_dump())
     doc = channel.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
+    doc['user_email'] = x_user_email or ADMIN_EMAIL
     await db.channels.insert_one(doc)
     return channel
 
