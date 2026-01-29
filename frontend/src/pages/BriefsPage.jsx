@@ -200,6 +200,43 @@ export default function BriefsPage() {
     }
   };
 
+  // Upload brand document
+  const uploadDocument = async () => {
+    if (!uploadForm.name || !uploadForm.content) {
+      toast.error("Please fill in name and content");
+      return;
+    }
+    
+    setUploadingDoc(true);
+    try {
+      const res = await axios.post(`${API}/brand-documents`, {
+        name: uploadForm.name,
+        doc_type: uploadForm.doc_type,
+        content: uploadForm.content,
+        file_name: `${uploadForm.name}.txt`
+      });
+      setBrandDocs([...brandDocs, res.data]);
+      setUploadForm({ name: "", doc_type: "brand_guidelines", content: "" });
+      setShowUploadSection(false);
+      toast.success("Document uploaded!");
+    } catch (e) {
+      toast.error("Failed to upload document");
+    } finally {
+      setUploadingDoc(false);
+    }
+  };
+
+  // Delete brand document
+  const deleteDocument = async (docId) => {
+    try {
+      await axios.delete(`${API}/brand-documents/${docId}`);
+      setBrandDocs(brandDocs.filter(d => d.id !== docId));
+      toast.success("Document deleted");
+    } catch (e) {
+      toast.error("Failed to delete");
+    }
+  };
+
   // Save a new brief template
   const saveAsTemplate = async () => {
     if (!customTemplate) {
