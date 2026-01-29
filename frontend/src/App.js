@@ -32,6 +32,7 @@ const navItems = [
   { path: "/app", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/app/channels", icon: Youtube, label: "Channels" },
   { path: "/app/signal-memory", icon: Brain, label: "Signal Memory" },
+  { path: "/app/signals", icon: Sparkles, label: "Signals" },
   { path: "/app/content-gaps", icon: Target, label: "Content Gaps" },
   { path: "/app/briefs", icon: FileText, label: "Briefs" },
   { path: "/app/scripts", icon: ScrollText, label: "Scripts" },
