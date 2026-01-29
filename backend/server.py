@@ -2778,12 +2778,14 @@ async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(
     if not extracted_signals:
         return {"message": "No signals could be extracted", "count": 0}
     
-    # Save signals
-    saved_count = await save_signals_to_db(extracted_signals)
+    # Use Phase 2 matching & compounding logic
+    result = await match_and_compound_signals(extracted_signals, x_user_email)
     
     return {
-        "message": f"Extracted and saved {saved_count} signals",
-        "count": saved_count,
+        "message": f"Processed {result['total']} signals ({result['new']} new, {result['strengthened']} strengthened)",
+        "new": result['new'],
+        "strengthened": result['strengthened'],
+        "total": result['total'],
         "signals": [{"category": s.category, "statement": s.statement} for s in extracted_signals]
     }
 
