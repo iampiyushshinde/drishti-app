@@ -304,42 +304,50 @@ DOMAIN_TOPICS = {
         "mutual_funds": {
             "label": "Mutual Funds & SIPs",
             "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
-            "keywords": ["mutual fund", "sip", "mf", "amc", "nav", "elss", "index fund", "etf", "nfo", "systematic"]
+            "keywords": ["mutual fund", "sip ", " sip", "sips", "mutual funds", "amc ", "nav ", "elss", "index fund", "index funds", "etf ", "etfs", "nfo ", "systematic investment", "lumpsum", "lump sum", "expense ratio", "direct plan", "regular plan", "flexi cap", "large cap fund", "mid cap fund", "small cap fund", "debt fund", "equity fund", "hybrid fund", "fund manager"],
+            "negative_keywords": ["gossip", "sipping"]
         },
         "stocks": {
             "label": "Stocks & Trading",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
-            "keywords": ["stock", "share", "trading", "equity", "ipo", "demat", "intraday", "swing", "dividend", "bonus"]
+            "keywords": ["stock ", "stocks", "share market", "share price", "trading", "equity", " ipo", "ipo ", "demat", "intraday", "swing trade", "dividend", "bonus share", "nifty", "sensex", "bse", "nse", "smallcap", "midcap", "largecap", "multibagger", "penny stock", "blue chip"],
+            "negative_keywords": ["livestock", "stock market crash" ]
         },
         "tax": {
             "label": "Tax & Compliance",
             "clusters": ["COMPLIANCE", "OPTIMIZATION"],
-            "keywords": ["tax", "itr", "80c", "80d", "deduction", "exemption", "gst", "tds", "refund", "saving tax"]
+            "keywords": ["tax ", "taxes", " itr", "itr ", "80c", "80d", "deduction", "exemption", "gst ", "tds ", "refund", "income tax", "tax saving", "tax planning", "capital gains", "ltcg", "stcg", "tax slab", "old regime", "new regime", "form 16"],
+            "negative_keywords": ["taxi"]
         },
         "insurance": {
             "label": "Insurance & Protection",
             "clusters": ["PROTECTION", "PRODUCTS"],
-            "keywords": ["insurance", "term", "life", "health", "claim", "premium", "cover", "policy", "lic"]
+            "keywords": ["insurance", "term plan", "term life", "health insurance", "claim", "premium", "cover ", "policy", "lic ", "life insurance", "mediclaim", "cashless", "sum assured", "rider", "endowment"],
+            "negative_keywords": []
         },
         "banking": {
             "label": "Banking & Payments",
             "clusters": ["TRANSACTIONS", "PRODUCTS"],
-            "keywords": ["bank", "account", "fd", "rd", "upi", "credit card", "debit", "loan", "emi", "interest rate"]
+            "keywords": ["bank ", "banking", "account", " fd ", "fixed deposit", " rd ", "recurring deposit", "upi ", "credit card", "debit card", "loan ", "emi ", "interest rate", "savings account", "current account", "neft", "rtgs", "imps", "cheque", "netbanking"],
+            "negative_keywords": ["river bank", "bank of river"]
         },
         "crypto": {
             "label": "Crypto & Digital",
             "clusters": ["WEALTH_GROWTH", "MARKETS"],
-            "keywords": ["crypto", "bitcoin", "btc", "ethereum", "blockchain", "web3", "nft", "defi", "token"]
+            "keywords": ["crypto", "bitcoin", "btc ", "ethereum", "eth ", "blockchain", "web3", "nft ", "defi", "token", "binance", "coinbase", "cryptocurrency", "altcoin", "wallet"],
+            "negative_keywords": []
         },
         "personal_finance": {
             "label": "Personal Finance",
             "clusters": ["FUNDAMENTALS", "OPTIMIZATION"],
-            "keywords": ["budget", "saving", "emergency fund", "financial planning", "money management", "expense", "income"]
+            "keywords": ["budget", "saving money", "emergency fund", "financial planning", "money management", "expense", "personal finance", "financial freedom", "fire ", "retire early", "net worth", "passive income"],
+            "negative_keywords": ["house fire", "fire accident"]
         },
         "real_estate": {
             "label": "Real Estate",
             "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
-            "keywords": ["real estate", "property", "home loan", "reit", "flat", "house", "rent", "mortgage", "rera"]
+            "keywords": ["real estate", "property", "home loan", "reit ", "reits", "flat ", "house ", "rent ", "mortgage", "rera ", "plot ", "builder", "apartment", "commercial property", "residential"],
+            "negative_keywords": []
         }
     }
 }
@@ -360,25 +368,40 @@ def get_cluster_keywords(cluster_id: str) -> List[str]:
     cluster = SYSTEM_CLUSTERS.get(cluster_id, {})
     return cluster.get("keywords", [])
 
+def keyword_matches(text: str, keywords: List[str], negative_keywords: List[str] = None) -> bool:
+    """Check if any keyword matches in text, excluding negative keywords"""
+    text_lower = text.lower()
+    
+    # First check negative keywords - if any match, return False
+    if negative_keywords:
+        for neg_kw in negative_keywords:
+            if neg_kw.lower() in text_lower:
+                return False
+    
+    # Check positive keywords
+    for keyword in keywords:
+        if keyword.lower() in text_lower:
+            return True
+    return False
+
 async def classify_video_clusters(title: str, description: str) -> List[str]:
-    """Classify a video into system clusters using keyword matching + AI fallback"""
+    """Classify a video into system clusters using keyword matching"""
     text = f"{title} {description}".lower()
     matched_clusters = set()
     
-    # First pass: keyword matching for speed
-    for cluster_id, cluster_info in SYSTEM_CLUSTERS.items():
-        for keyword in cluster_info["keywords"]:
-            if keyword.lower() in text:
-                matched_clusters.add(cluster_id)
-                break
+    # Use domain-specific keywords for more accurate classification
+    domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+    for topic_id, topic_info in domain.items():
+        negative_kws = topic_info.get("negative_keywords", [])
+        if keyword_matches(text, topic_info["keywords"], negative_kws):
+            matched_clusters.update(topic_info["clusters"])
     
-    # If no matches, try domain-specific keywords
+    # Fallback to system cluster keywords if no domain match
     if not matched_clusters:
-        domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
-        for topic_id, topic_info in domain.items():
-            for keyword in topic_info["keywords"]:
+        for cluster_id, cluster_info in SYSTEM_CLUSTERS.items():
+            for keyword in cluster_info["keywords"]:
                 if keyword.lower() in text:
-                    matched_clusters.update(topic_info["clusters"])
+                    matched_clusters.add(cluster_id)
                     break
     
     # Default to FUNDAMENTALS if still no match
@@ -394,14 +417,14 @@ def filter_videos_by_topics(videos: List[Dict], topic_filters: List[str], keywor
     
     domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
     
-    # Build set of clusters and keywords from selected topics
-    target_clusters = set()
+    # Build keyword list from selected topics
     topic_keywords = []
+    topic_negative_keywords = []
     
     for topic_id in (topic_filters or []):
         if topic_id in domain:
-            target_clusters.update(domain[topic_id]["clusters"])
             topic_keywords.extend(domain[topic_id]["keywords"])
+            topic_negative_keywords.extend(domain[topic_id].get("negative_keywords", []))
     
     # Add user keywords
     user_keywords = []
@@ -413,13 +436,29 @@ def filter_videos_by_topics(videos: List[Dict], topic_filters: List[str], keywor
     filtered = []
     for video in videos:
         video_text = f"{video.get('title', '')} {video.get('description', '')}".lower()
-        video_clusters = set(video.get('clusters', []))
         
-        # OR logic: match if any cluster matches OR any keyword matches
-        cluster_match = bool(target_clusters & video_clusters) if target_clusters else False
-        keyword_match = any(kw.lower() in video_text for kw in all_keywords) if all_keywords else False
-        
-        if cluster_match or keyword_match or (not target_clusters and not all_keywords):
+        # Check if video matches topic keywords (with negative keyword filtering)
+        if all_keywords:
+            # Skip if negative keyword found
+            skip = False
+            for neg_kw in topic_negative_keywords:
+                if neg_kw.lower() in video_text:
+                    skip = True
+                    break
+            
+            if skip:
+                continue
+            
+            # Check positive keywords
+            matched = False
+            for kw in all_keywords:
+                if kw.lower() in video_text:
+                    matched = True
+                    break
+            
+            if matched:
+                filtered.append(video)
+        else:
             filtered.append(video)
     
     return filtered
