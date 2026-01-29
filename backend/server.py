@@ -3934,6 +3934,12 @@ async def startup_db_indexes():
         await db.alerts.create_index([("created_at", -1)])
         await db.document_chunks.create_index("document_id")
         await db.brand_documents.create_index("user_email")
+        # Signal Architecture indexes
+        await db.signals.create_index("user_email")
+        await db.signals.create_index([("status", 1), ("confidence", -1)])
+        await db.signals.create_index([("domain", 1), ("channel_type", 1)])
+        await db.signals.create_index([("category", 1)])
+        await db.signals.create_index([("last_updated", -1)])
         logger.info("Database indexes created successfully")
     except Exception as e:
         logger.warning(f"Index creation warning (may already exist): {e}")
