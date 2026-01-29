@@ -248,6 +248,119 @@ class UploadDocumentRequest(BaseModel):
 
 # ============ HELPER FUNCTIONS ============
 
+# Pre-built script formats
+PREBUILT_SCRIPT_FORMATS = [
+    {
+        "id": "standard",
+        "name": "Standard",
+        "description": "Simple hook-body-CTA structure",
+        "columns": ["Section", "Content", "Notes"],
+        "is_prebuilt": True
+    },
+    {
+        "id": "production",
+        "name": "Production",
+        "description": "Full production format with VO, supers, and visuals",
+        "columns": ["Timecode", "VO (Voiceover)", "Supers (Text)", "Visual"],
+        "is_prebuilt": True
+    },
+    {
+        "id": "simple",
+        "name": "Simple",
+        "description": "Scene-by-scene breakdown",
+        "columns": ["Scene", "Script", "Duration"],
+        "is_prebuilt": True
+    },
+    {
+        "id": "shorts",
+        "name": "Shorts/Reels",
+        "description": "Optimized for vertical short-form content",
+        "columns": ["Beat", "Hook/Script", "Visual/Action"],
+        "is_prebuilt": True
+    }
+]
+
+def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50) -> List[str]:
+    """Split text into overlapping chunks for RAG"""
+    words = text.split()
+    chunks = []
+    start = 0
+    while start < len(words):
+        end = start + chunk_size
+        chunk = ' '.join(words[start:end])
+        chunks.append(chunk)
+        start = end - overlap
+    return chunks
+
+async def get_embedding(text: str) -> List[float]:
+    """Get embedding for text using OpenAI via Emergent"""
+    try:
+        from openai import OpenAI
+        client = OpenAI(
+            api_key=os.environ.get('EMERGENT_LLM_KEY'),
+            base_url="https://llm.emergentagi.com/v1"
+        )
+        response = client.embeddings.create(
+            model="text-embedding-3-small",
+            input=text
+        )
+        return response.data[0].embedding
+    except Exception as e:
+        logger.error(f"Embedding error: {e}")
+        return []
+
+async def search_similar_chunks(query: str, limit: int = 5) -> List[Dict]:
+    """Search for similar document chunks using cosine similarity"""
+    query_embedding = await get_embedding(query)
+    if not query_embedding:
+        return []
+    
+    # Get all chunks with embeddings
+    chunks = await db.document_chunks.find({"embedding": {"$exists": True, "$ne": []}}).to_list(1000)
+    
+    # Calculate cosine similarity
+    import numpy as np
+    def cosine_sim(a, b):
+        return np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+    
+    scored_chunks = []
+    for chunk in chunks:
+        if chunk.get('embedding'):
+            score = cosine_sim(query_embedding, chunk['embedding'])
+            scored_chunks.append({
+                "content": chunk['content'],
+                "document_id": chunk['document_id'],
+                "score": score
+            })
+    
+    # Sort by score and return top results
+    scored_chunks.sort(key=lambda x: x['score'], reverse=True)
+    return scored_chunks[:limit]
+
+async def get_rag_context(brief: Dict, format_name: str) -> str:
+    """Build RAG context from relevant documents"""
+    # Build query from brief content
+    query = f"{brief.get('topic', '')} {brief.get('core_insight', '')} {brief.get('hook_suggestion', '')} {format_name} script"
+    
+    # Search for relevant chunks
+    relevant_chunks = await search_similar_chunks(query, limit=8)
+    
+    if not relevant_chunks:
+        return ""
+    
+    # Get document names for context
+    doc_ids = list(set([c['document_id'] for c in relevant_chunks]))
+    docs = await db.brand_documents.find({"id": {"$in": doc_ids}}).to_list(100)
+    doc_map = {d['id']: d['name'] for d in docs}
+    
+    # Build context string
+    context_parts = []
+    for chunk in relevant_chunks:
+        doc_name = doc_map.get(chunk['document_id'], 'Unknown')
+        context_parts.append(f"[From: {doc_name}]\n{chunk['content']}")
+    
+    return "\n\n---\n\n".join(context_parts)
+
 
 def get_youtube_service(api_key: str):
     return build(
