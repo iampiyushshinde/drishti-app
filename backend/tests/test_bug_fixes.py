@@ -198,15 +198,14 @@ class TestPasswordVerification:
         print(f"✓ Password verification: success")
     
     def test_incorrect_password(self):
-        """Incorrect password should return failure"""
+        """Incorrect password should return 401 unauthorized"""
         response = requests.post(
             f"{BASE_URL}/api/verify-password",
             json={"password": "wrongpassword", "email": ADMIN_EMAIL}
         )
-        assert response.status_code == 200
-        data = response.json()
-        assert data.get("success") == False, "Wrong password should fail"
-        print(f"✓ Wrong password rejected")
+        # Wrong password returns 401 Unauthorized
+        assert response.status_code == 401, f"Expected 401 for wrong password, got {response.status_code}"
+        print(f"✓ Wrong password rejected with 401")
 
 
 class TestAlertsEndpoint:
