@@ -454,6 +454,7 @@ export default function BriefsPage() {
           {/* Right Column - Detail */}
           {selectedBrief && (
             <div className="col-span-8 space-y-4">
+              {/* Header */}
               <div className="flex items-start justify-between">
                 <div>
                   <Badge className={`mb-2 border-0 ${getFormatDisplay(selectedBrief.format_type).color}`}>
@@ -467,26 +468,7 @@ export default function BriefsPage() {
                   <h2 className="text-lg font-semibold text-white">{selectedBrief.topic}</h2>
                   <p className="text-sm text-zinc-500">{selectedBrief.target_audience}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" onClick={copy} className="text-zinc-500 hover:text-white hover:bg-white/10"><Copy className="w-4 h-4" /></Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={() => setShowTemplateModal(true)}
-                    className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white"
-                  >
-                    <Wand2 className="w-4 h-4 mr-1.5" />
-                    {selectedBrief.template_applied ? "Re-format" : "My Template"}
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    onClick={() => setShowScriptModal(true)}
-                    className="bg-blue-500 hover:bg-blue-600 text-white"
-                  >
-                    <ScrollText className="w-4 h-4 mr-1.5" />
-                    Generate Script
-                  </Button>
-                </div>
+                <Button variant="ghost" size="icon" onClick={copy} className="text-zinc-500 hover:text-white hover:bg-white/10"><Copy className="w-4 h-4" /></Button>
               </div>
 
               {/* Converted Content (if template applied) */}
