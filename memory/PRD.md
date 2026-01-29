@@ -462,4 +462,31 @@ The refactor ensures Content Gap Analysis is:
 - ✅ **Detail Modal** - Clean modal with Evidence, Recommendation, stats grid, status update buttons
 - ✅ **Growing Indicator** - Shows signals are compounding
 
+## Iteration 13 Updates (Jan 30, 2026)
+
+### Signal Architecture Phase 2 - Matching & Compounding ✅
+- ✅ **Signal Matching** - LLM-powered semantic matching to find similar patterns
+- ✅ **Signal Compounding** - When same pattern detected again, strengthens existing signal
+- ✅ **Evidence Tracking** - "Seen Nx" indicator on cards for multi-observation signals
+- ✅ **Status Progression** - Emerging (1-2x) → Confirmed (3-4x) → Durable (5+)
+- ✅ **Confidence Updates** - Confidence increases with each observation (caps at 95%)
+
+### Signal-Powered Briefs (Phase 4) ✅
+- ✅ **Brief generation now includes proven signals** as primary context
+- ✅ **Proven patterns prioritized** - Briefs leverage signals seen multiple times
+- ✅ **Signal attribution** - Briefs can reference which pattern they're based on
+
+### UI Improvements
+- ✅ **Simplified Categories** - Reduced from 7 to 5 (Content, Format, Hook, Audience, Opportunity)
+- ✅ **Category Breakdown Chart** - Visual bar chart showing signal distribution
+- ✅ **Priority Stats Panel** - Act Now / Consider / Monitor counts
+- ✅ **Pattern-based Signals** - Removed specific view counts, now shows strategic patterns
+- ✅ **Logout Button** - Added to sidebar for session management
+
+### How Signal Compounding Works
+1. Run Signal Memory analysis → AI extracts ~10 patterns
+2. Each pattern compared to existing signals semantically
+3. If match found → Strengthen (evidence_count++, confidence↑, status upgrade)
+4. If no match → Create new signal
+5. Example: "Calculator Shorts work" seen 3x → status changes to "confirmed"
 
