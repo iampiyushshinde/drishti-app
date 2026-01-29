@@ -158,15 +158,13 @@ CONFIDENCE_WEIGHTS = {
     "contradiction_penalty": 0.1,
 }
 
-# Signal categories
+# Signal categories - simplified and non-redundant
 SIGNAL_CATEGORIES = [
-    "format",      # Video format insights (shorts vs long, duration patterns)
-    "topic",       # Content topic patterns (what subjects perform well)
-    "hook",        # Hook and title patterns that work
-    "timing",      # Posting timing and frequency patterns
-    "audience",    # Audience behavior and preferences
-    "competitive", # Competitive positioning insights
-    "gap"          # Content gaps and opportunities
+    "content",      # Topics, themes, content ideas
+    "format",       # Video style, length, production
+    "hook",         # Titles, thumbnails, packaging
+    "audience",     # Viewer preferences and pain points
+    "opportunity"   # Gaps, underserved areas, blue ocean
 ]
 
 class CreativeBrief(BaseModel):
