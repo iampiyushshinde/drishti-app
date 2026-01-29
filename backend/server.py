@@ -2258,10 +2258,11 @@ async def delete_brief_template(template_id: str):
     return {"success": True}
 
 @api_router.post("/briefs/{brief_id}/convert")
-async def convert_brief_to_template(brief_id: str, request: ConvertBriefRequest):
+async def convert_brief_to_template(brief_id: str, request: ConvertBriefRequest, x_user_email: str = Header(default="")):
     """Convert a brief to a specific template format"""
+    user_filter = get_user_filter(x_user_email)
     # Get the brief
-    brief = await db.creative_briefs.find_one({"id": brief_id})
+    brief = await db.briefs.find_one({"id": brief_id, **user_filter})
     if not brief:
         raise HTTPException(status_code=404, detail="Brief not found")
     
@@ -2276,11 +2277,12 @@ async def convert_brief_to_template(brief_id: str, request: ConvertBriefRequest)
         raise HTTPException(status_code=400, detail="No template provided")
     
     # Use LLM to convert brief to template format
-    chat = await get_llm_chat("convert-brief", f"""You are a content strategist. Convert the given brief into the specified template format.
+    try:
+        chat = await get_llm_chat("convert-brief", f"""You are a content strategist. Convert the given brief into the specified template format.
     
 OUTPUT ONLY THE CONVERTED BRIEF IN THE TEMPLATE FORMAT. Do not add explanations.""")
-    
-    prompt = f"""Convert this brief into the template format below:
+        
+        prompt = f"""Convert this brief into the template format below:
 
 BRIEF:
 Topic: {brief.get('topic', '')}
@@ -2297,13 +2299,16 @@ TEMPLATE FORMAT:
 {template_content}
 
 Convert the brief to match this template format exactly. Fill in all sections appropriately."""
-    
-    response = await chat.send_message(UserMessage(text=prompt))
-    converted_content = response.text
+        
+        response = await chat.send_message(UserMessage(text=prompt))
+        converted_content = response.text
+    except Exception as e:
+        logger.error(f"LLM error in convert_brief: {e}")
+        raise HTTPException(status_code=500, detail=f"Failed to convert brief: {str(e)}")
     
     # Update brief with converted version
-    await db.creative_briefs.update_one(
-        {"id": brief_id},
+    await db.briefs.update_one(
+        {"id": brief_id, **user_filter},
         {"$set": {"converted_content": converted_content, "template_applied": True}}
     )
     
