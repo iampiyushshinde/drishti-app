@@ -480,6 +480,7 @@ Only output the number and topic(s), nothing else."""
             )
             chat.with_model("gemini", "gemini-2.0-flash")
             response = await chat.send_message(UserMessage(text=prompt))
+            logger.info(f"AI response for batch {i//batch_size}: {response[:200]}")
             
             # Parse response
             for line in response.strip().split("\n"):
