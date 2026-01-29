@@ -1411,6 +1411,23 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
     if not all_videos:
         raise HTTPException(status_code=400, detail="No videos found in the specified time window")
     
+    # Classify videos into system clusters
+    logger.info(f"Classifying {len(all_videos)} videos into topic clusters...")
+    for video in all_videos:
+        video['clusters'] = await classify_video_clusters(
+            video.get('title', ''), 
+            video.get('description', '')
+        )
+    
+    # Apply topic filters if specified
+    if config.topic_filters or config.keywords:
+        pre_filter_count = len(all_videos)
+        all_videos = filter_videos_by_topics(all_videos, config.topic_filters, config.keywords)
+        logger.info(f"Topic filter: {pre_filter_count} -> {len(all_videos)} videos")
+        
+        if not all_videos:
+            raise HTTPException(status_code=400, detail="No videos match the selected topic filters")
+    
     # Prepare video data for AI analysis
     video_summaries = []
     transcript_summaries = []
