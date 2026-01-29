@@ -1478,23 +1478,14 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
     if not all_videos:
         raise HTTPException(status_code=400, detail="No videos found in the specified time window")
     
-    # AI-powered topic classification (if topic filters are specified)
+    # Apply topic filters if specified (keyword-based filtering)
     if config.topic_filters or config.keywords:
-        logger.info(f"AI classifying {len(all_videos)} videos into topics...")
-        
-        # Get topic options for classification
-        topic_options = get_domain_topics()
-        
-        # Run AI classification
-        all_videos = await ai_classify_videos(all_videos, topic_options)
-        
-        # Apply topic filters
         pre_filter_count = len(all_videos)
-        all_videos = filter_videos_by_ai_topics(all_videos, config.topic_filters, config.keywords)
+        all_videos = filter_videos_by_topics(all_videos, config.topic_filters, config.keywords)
         logger.info(f"Topic filter: {pre_filter_count} -> {len(all_videos)} videos")
         
         if not all_videos:
-            raise HTTPException(status_code=400, detail="No videos match the selected topic filters")
+            raise HTTPException(status_code=400, detail="No videos match the selected topic filters. Try broader filters or different keywords.")
     
     # Prepare video data for AI analysis
     video_summaries = []
