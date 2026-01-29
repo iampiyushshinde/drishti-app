@@ -18,6 +18,15 @@ import PasswordGate from "@/components/PasswordGate";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
+// Set up axios interceptor to include user email in all requests
+axios.interceptors.request.use((config) => {
+  const userEmail = localStorage.getItem("drishti_user_email") || "";
+  if (userEmail) {
+    config.headers["X-User-Email"] = userEmail;
+  }
+  return config;
+});
+
 const navItems = [
   { path: "/app", icon: LayoutDashboard, label: "Dashboard" },
   { path: "/app/channels", icon: Youtube, label: "Channels" },
