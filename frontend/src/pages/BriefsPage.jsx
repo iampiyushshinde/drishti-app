@@ -735,7 +735,6 @@ export default function BriefsPage() {
                       className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[100px] text-sm"
                     />
                   </div>
-                  />
                   <div className="flex justify-end gap-2">
                     <Button 
                       size="sm" 
