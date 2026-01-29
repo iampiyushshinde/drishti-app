@@ -51,6 +51,8 @@ class Channel(BaseModel):
     subscriber_count: Optional[int] = None
     video_count: Optional[int] = None
     is_active: bool = True
+    domain: str = "finance"  # finance, tech, podcasts, lifestyle, gaming, education, entertainment, health, food, travel, business, news
+    channel_type: str = "brand"  # brand, creator
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class ChannelCreate(BaseModel):
@@ -58,6 +60,8 @@ class ChannelCreate(BaseModel):
     channel_name: str
     brand_name: str
     thumbnail_url: Optional[str] = None
+    domain: str = "finance"
+    channel_type: str = "brand"
 
 class AnalysisConfig(BaseModel):
     content_scope: str = "both"  # shorts, long_form, both
