@@ -9,26 +9,141 @@ import { toast } from "sonner";
 import { 
   Sparkles, Filter, TrendingUp, Target, Lightbulb, Clock,
   Users, Layers, Zap, AlertTriangle, CheckCircle2, Archive,
-  ChevronRight, RefreshCw, BarChart3, X, ArrowUpRight, ArrowDownRight
+  ChevronRight, RefreshCw, BarChart3, X, ArrowUpRight
 } from "lucide-react";
 
-// Signal category icons and colors - matching landing page aesthetic
+// Signal category config with explicit Tailwind classes
 const CATEGORY_CONFIG = {
-  format: { icon: Layers, color: "blue", label: "Format" },
-  topic: { icon: Target, color: "emerald", label: "Topic" },
-  hook: { icon: Zap, color: "amber", label: "Hook" },
-  timing: { icon: Clock, color: "purple", label: "Timing" },
-  audience: { icon: Users, color: "pink", label: "Audience" },
-  competitive: { icon: BarChart3, color: "orange", label: "Competitive" },
-  gap: { icon: Lightbulb, color: "cyan", label: "Gap" },
+  format: { 
+    icon: Layers, 
+    label: "Format",
+    cardBg: "bg-blue-500/5",
+    cardBorder: "border-blue-500/10",
+    cardHover: "hover:border-blue-500/30",
+    iconBg: "bg-blue-500/10",
+    iconBorder: "border-blue-500/20",
+    text: "text-blue-400",
+    dot: "bg-blue-400"
+  },
+  topic: { 
+    icon: Target, 
+    label: "Topic",
+    cardBg: "bg-emerald-500/5",
+    cardBorder: "border-emerald-500/10",
+    cardHover: "hover:border-emerald-500/30",
+    iconBg: "bg-emerald-500/10",
+    iconBorder: "border-emerald-500/20",
+    text: "text-emerald-400",
+    dot: "bg-emerald-400"
+  },
+  hook: { 
+    icon: Zap, 
+    label: "Hook",
+    cardBg: "bg-amber-500/5",
+    cardBorder: "border-amber-500/10",
+    cardHover: "hover:border-amber-500/30",
+    iconBg: "bg-amber-500/10",
+    iconBorder: "border-amber-500/20",
+    text: "text-amber-400",
+    dot: "bg-amber-400"
+  },
+  timing: { 
+    icon: Clock, 
+    label: "Timing",
+    cardBg: "bg-purple-500/5",
+    cardBorder: "border-purple-500/10",
+    cardHover: "hover:border-purple-500/30",
+    iconBg: "bg-purple-500/10",
+    iconBorder: "border-purple-500/20",
+    text: "text-purple-400",
+    dot: "bg-purple-400"
+  },
+  audience: { 
+    icon: Users, 
+    label: "Audience",
+    cardBg: "bg-pink-500/5",
+    cardBorder: "border-pink-500/10",
+    cardHover: "hover:border-pink-500/30",
+    iconBg: "bg-pink-500/10",
+    iconBorder: "border-pink-500/20",
+    text: "text-pink-400",
+    dot: "bg-pink-400"
+  },
+  competitive: { 
+    icon: BarChart3, 
+    label: "Competitive",
+    cardBg: "bg-orange-500/5",
+    cardBorder: "border-orange-500/10",
+    cardHover: "hover:border-orange-500/30",
+    iconBg: "bg-orange-500/10",
+    iconBorder: "border-orange-500/20",
+    text: "text-orange-400",
+    dot: "bg-orange-400"
+  },
+  gap: { 
+    icon: Lightbulb, 
+    label: "Gap",
+    cardBg: "bg-cyan-500/5",
+    cardBorder: "border-cyan-500/10",
+    cardHover: "hover:border-cyan-500/30",
+    iconBg: "bg-cyan-500/10",
+    iconBorder: "border-cyan-500/20",
+    text: "text-cyan-400",
+    dot: "bg-cyan-400"
+  },
 };
 
 const STATUS_CONFIG = {
-  emerging: { icon: Sparkles, color: "emerald", label: "Emerging", desc: "New pattern detected" },
-  confirmed: { icon: CheckCircle2, color: "blue", label: "Confirmed", desc: "Validated multiple times" },
-  durable: { icon: TrendingUp, color: "purple", label: "Durable", desc: "Consistent over time" },
-  declining: { icon: AlertTriangle, color: "amber", label: "Declining", desc: "Losing relevance" },
-  archived: { icon: Archive, color: "zinc", label: "Archived", desc: "No longer tracked" },
+  emerging: { 
+    icon: Sparkles, 
+    label: "Emerging", 
+    desc: "New pattern detected",
+    text: "text-emerald-400",
+    dot: "bg-emerald-400",
+    bg: "bg-emerald-500/10",
+    border: "border-emerald-500/20",
+    pulse: true
+  },
+  confirmed: { 
+    icon: CheckCircle2, 
+    label: "Confirmed", 
+    desc: "Validated multiple times",
+    text: "text-blue-400",
+    dot: "bg-blue-400",
+    bg: "bg-blue-500/10",
+    border: "border-blue-500/20",
+    pulse: false
+  },
+  durable: { 
+    icon: TrendingUp, 
+    label: "Durable", 
+    desc: "Consistent over time",
+    text: "text-purple-400",
+    dot: "bg-purple-400",
+    bg: "bg-purple-500/10",
+    border: "border-purple-500/20",
+    pulse: false
+  },
+  declining: { 
+    icon: AlertTriangle, 
+    label: "Declining", 
+    desc: "Losing relevance",
+    text: "text-amber-400",
+    dot: "bg-amber-400",
+    bg: "bg-amber-500/10",
+    border: "border-amber-500/20",
+    pulse: false
+  },
+  archived: { 
+    icon: Archive, 
+    label: "Archived", 
+    desc: "No longer tracked",
+    text: "text-zinc-400",
+    dot: "bg-zinc-400",
+    bg: "bg-zinc-500/10",
+    border: "border-zinc-500/20",
+    pulse: false
+  },
 };
 
 // Animation variants
@@ -42,7 +157,7 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.05 } }
 };
 
-function SignalCard({ signal, onClick, index }) {
+function SignalCard({ signal, onClick }) {
   const category = CATEGORY_CONFIG[signal.category] || CATEGORY_CONFIG.topic;
   const status = STATUS_CONFIG[signal.status] || STATUS_CONFIG.emerging;
   const CategoryIcon = category.icon;
@@ -50,21 +165,21 @@ function SignalCard({ signal, onClick, index }) {
   return (
     <motion.div 
       variants={fadeUp}
-      className={`p-5 bg-${category.color}-500/5 rounded-xl border border-${category.color}-500/10 hover:border-${category.color}-500/30 transition-all cursor-pointer group`}
+      className={`p-5 ${category.cardBg} rounded-xl border ${category.cardBorder} ${category.cardHover} transition-all cursor-pointer group`}
       onClick={() => onClick(signal)}
       data-testid={`signal-card-${signal.id}`}
     >
       {/* Header with status indicator */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className={`w-2 h-2 rounded-full bg-${status.color}-400 ${status.color === 'emerald' ? 'animate-pulse' : ''}`} />
-          <span className={`text-[10px] font-mono text-${status.color}-400 tracking-wide uppercase`}>
+          <div className={`w-2 h-2 rounded-full ${status.dot} ${status.pulse ? 'animate-pulse' : ''}`} />
+          <span className={`text-[10px] font-mono ${status.text} tracking-wide uppercase`}>
             {status.label}
           </span>
         </div>
         <Badge 
           variant="outline" 
-          className={`text-[9px] font-mono border-${category.color}-500/20 text-${category.color}-400 bg-transparent`}
+          className={`text-[9px] font-mono ${category.cardBorder} ${category.text} bg-transparent`}
         >
           {category.label}
         </Badge>
@@ -99,11 +214,11 @@ function SignalCard({ signal, onClick, index }) {
 }
 
 function SignalTrendChart({ signals }) {
-  // Group signals by first_observed date to show trend
+  // Generate trend data from signals
   const now = new Date();
   const periods = [];
   
-  // Create 8 time periods (last 8 weeks or adjusted)
+  // Create 8 time periods
   for (let i = 7; i >= 0; i--) {
     const periodEnd = new Date(now);
     periodEnd.setDate(periodEnd.getDate() - (i * 7));
@@ -115,35 +230,26 @@ function SignalTrendChart({ signals }) {
       return observed >= periodStart && observed < periodEnd;
     });
     
-    const confirmedCount = signals.filter(s => {
-      const updated = new Date(s.last_updated);
-      return updated >= periodStart && updated < periodEnd && 
-             (s.status === 'confirmed' || s.status === 'durable');
-    }).length;
-    
     periods.push({
       total: signalsInPeriod.length,
-      confirmed: confirmedCount,
-      emerging: signalsInPeriod.filter(s => s.status === 'emerging').length,
-      label: i === 0 ? 'This Week' : i === 1 ? 'Last Week' : `${i}w ago`
+      label: i === 0 ? 'Now' : i === 1 ? '1w' : `${i}w`
     });
   }
   
-  // Calculate cumulative signals and confidence trend
+  // Calculate cumulative and confidence trend
   let cumulative = 0;
   const cumulativeData = periods.map((p, i) => {
     cumulative += p.total;
-    // Simulate confidence growth based on confirmations
     const baseConfidence = 45;
-    const growth = Math.min(50, i * 6 + (p.confirmed * 3));
+    const growth = Math.min(50, i * 6 + cumulative * 2);
     return {
       ...p,
       cumulative,
-      confidence: baseConfidence + growth
+      confidence: signals.length > 0 ? baseConfidence + growth : 0
     };
   });
 
-  const maxConfidence = Math.max(...cumulativeData.map(d => d.confidence));
+  const maxConfidence = Math.max(...cumulativeData.map(d => d.confidence), 1);
 
   return (
     <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden">
@@ -157,7 +263,7 @@ function SignalTrendChart({ signals }) {
       
       {/* Content */}
       <div className="p-6">
-        {/* Trend indicator */}
+        {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <div>
             <p className="text-[11px] font-mono text-zinc-500 tracking-wide uppercase mb-1">
@@ -170,9 +276,7 @@ function SignalTrendChart({ signals }) {
           {signals.length > 0 && (
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
               <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-xs font-mono text-emerald-400">
-                Growing
-              </span>
+              <span className="text-xs font-mono text-emerald-400">Growing</span>
             </div>
           )}
         </div>
@@ -180,20 +284,19 @@ function SignalTrendChart({ signals }) {
         {/* Bar chart */}
         <div className="flex gap-2 items-end h-24 mb-2">
           {cumulativeData.map((d, i) => (
-            <div key={i} className="flex-1 bg-white/5 rounded-sm overflow-hidden h-full flex flex-col justify-end">
+            <div key={i} className="flex-1 bg-white/5 rounded-sm overflow-hidden h-full flex flex-col justify-end relative group">
               <motion.div 
-                className="bg-gradient-to-t from-blue-600/70 to-blue-400/90 rounded-sm relative group"
+                className="bg-gradient-to-t from-blue-600/70 to-blue-400/90 rounded-sm"
                 initial={{ height: 0 }}
-                animate={{ height: `${(d.confidence / maxConfidence) * 100}%` }}
+                animate={{ height: signals.length > 0 ? `${(d.confidence / maxConfidence) * 100}%` : '0%' }}
                 transition={{ duration: 0.6, delay: 0.1 + i * 0.05 }}
-              >
-                {/* Tooltip on hover */}
-                <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                  <div className="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 whitespace-nowrap">
-                    <p className="text-[10px] font-mono text-white">{d.cumulative} total</p>
-                  </div>
+              />
+              {/* Tooltip */}
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                <div className="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 whitespace-nowrap">
+                  <p className="text-[10px] font-mono text-white">{d.cumulative} total</p>
                 </div>
-              </motion.div>
+              </div>
             </div>
           ))}
         </div>
@@ -272,13 +375,13 @@ function SignalDetailModal({ signal, onClose, onUpdate }) {
         <div className="p-6 border-b border-white/5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-3">
-              <div className={`p-2.5 rounded-xl bg-${category.color}-500/10 border border-${category.color}-500/20`}>
-                <CategoryIcon className={`w-5 h-5 text-${category.color}-400`} />
+              <div className={`p-2.5 rounded-xl ${category.iconBg} border ${category.iconBorder}`}>
+                <CategoryIcon className={`w-5 h-5 ${category.text}`} />
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className={`w-2 h-2 rounded-full bg-${status.color}-400`} />
-                  <span className={`text-xs font-mono text-${status.color}-400`}>{status.label}</span>
+                  <div className={`w-2 h-2 rounded-full ${status.dot}`} />
+                  <span className={`text-xs font-mono ${status.text}`}>{status.label}</span>
                 </div>
                 <span className="text-[11px] text-zinc-500">{category.label} Signal · {signal.domain}</span>
               </div>
@@ -307,8 +410,8 @@ function SignalDetailModal({ signal, onClose, onUpdate }) {
           
           {/* Recommendation */}
           {signal.recommendation && (
-            <div className={`p-4 bg-${category.color}-500/5 rounded-xl border border-${category.color}-500/10`}>
-              <p className={`text-[10px] font-mono text-${category.color}-400 tracking-wide uppercase mb-2`}>Recommendation</p>
+            <div className={`p-4 ${category.cardBg} rounded-xl border ${category.cardBorder}`}>
+              <p className={`text-[10px] font-mono ${category.text} tracking-wide uppercase mb-2`}>Recommendation</p>
               <p className="text-sm text-zinc-200 leading-relaxed">
                 {signal.recommendation}
               </p>
@@ -350,7 +453,7 @@ function SignalDetailModal({ signal, onClose, onUpdate }) {
                   disabled={updating || signal.status === key}
                   className={`flex items-center gap-2 px-3 py-2 rounded-lg border transition-all text-xs font-medium
                     ${signal.status === key 
-                      ? `bg-${config.color}-500/20 border-${config.color}-500/40 text-${config.color}-400` 
+                      ? `${config.bg} ${config.border} ${config.text}` 
                       : 'bg-white/5 border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-200'
                     }
                     ${updating ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
@@ -434,7 +537,7 @@ export default function SignalsPage() {
     return true;
   });
 
-  // Group signals by category for display
+  // Group signals by category
   const groupedSignals = filteredSignals.reduce((acc, signal) => {
     const cat = signal.category || "topic";
     if (!acc[cat]) acc[cat] = [];
@@ -599,8 +702,8 @@ export default function SignalsPage() {
           return (
             <div key={category} className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg bg-${config.color}-500/10 border border-${config.color}-500/20`}>
-                  <CategoryIcon className={`w-4 h-4 text-${config.color}-400`} />
+                <div className={`p-2 rounded-lg ${config.iconBg} border ${config.iconBorder}`}>
+                  <CategoryIcon className={`w-4 h-4 ${config.text}`} />
                 </div>
                 <h2 className="text-lg font-semibold text-white">{config.label}</h2>
                 <span className="text-xs font-mono text-zinc-600">
@@ -609,12 +712,11 @@ export default function SignalsPage() {
               </div>
               
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {categorySignals.map((signal, idx) => (
+                {categorySignals.map((signal) => (
                   <SignalCard 
                     key={signal.id} 
                     signal={signal} 
                     onClick={setSelectedSignal}
-                    index={idx}
                   />
                 ))}
               </div>
