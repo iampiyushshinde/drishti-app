@@ -176,6 +176,76 @@ class PasswordVerifyRequest(BaseModel):
 # Dashboard access password (can be changed in .env)
 DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
 
+# ============ TEMPLATES & SCRIPTS MODELS ============
+
+class BriefTemplate(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: Optional[str] = ""
+    template_content: str  # The template structure/format
+    is_default: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ScriptFormat(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    description: Optional[str] = ""
+    columns: List[str]  # e.g., ["Timecode", "VO", "Supers", "Visual"]
+    is_prebuilt: bool = True
+    template_content: Optional[str] = None  # For custom uploaded formats
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BrandDocument(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    doc_type: str  # "legal", "brand_guidelines", "dos_donts", "reference_script", "script_format", "other"
+    file_name: str
+    content: str  # Extracted text content
+    chunk_ids: List[str] = []  # References to document chunks for RAG
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class DocumentChunk(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    document_id: str
+    chunk_index: int
+    content: str
+    embedding: List[float] = []  # Vector embedding
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class Script(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    brief_id: str
+    brief_topic: str
+    format_id: str
+    format_name: str
+    sections: List[Dict[str, Any]]  # Each section with its content
+    raw_content: str  # Full script text
+    version: int = 1
+    is_final: bool = False
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class ConvertBriefRequest(BaseModel):
+    brief_id: str
+    template_id: Optional[str] = None
+    template_content: Optional[str] = None  # For one-time custom template
+
+class GenerateScriptRequest(BaseModel):
+    brief_id: str
+    format_id: str
+    use_rag: bool = True
+
+class RegenerateScriptRequest(BaseModel):
+    script_id: str
+    section_index: Optional[int] = None  # None = regenerate all
+    instructions: Optional[str] = None  # Additional instructions for regeneration
+
+class UploadDocumentRequest(BaseModel):
+    name: str
+    doc_type: str
+    content: str  # Base64 or text content
+    file_name: str
+
 # ============ HELPER FUNCTIONS ============
 
 
