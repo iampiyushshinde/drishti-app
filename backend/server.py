@@ -1484,14 +1484,16 @@ Return ONLY valid JSON array."""
         
         doc = brief.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
+        doc['user_email'] = x_user_email or ADMIN_EMAIL
         await db.briefs.insert_one(doc)
         created_briefs.append(brief)
     
     return created_briefs
 
 @api_router.delete("/briefs/{brief_id}")
-async def delete_brief(brief_id: str):
-    result = await db.briefs.delete_one({"id": brief_id})
+async def delete_brief(brief_id: str, x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
+    result = await db.briefs.delete_one({"id": brief_id, **user_filter})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Brief not found")
     return {"message": "Brief deleted"}
