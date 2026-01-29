@@ -524,10 +524,10 @@ export default function BriefsPage() {
                   <Button 
                     variant="outline" 
                     onClick={() => setShowTemplateModal(true)}
-                    className="flex-1 bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white h-11"
+                    className="flex-1 bg-white/5 border-purple-500/50 text-purple-300 hover:bg-purple-500/10 hover:text-purple-200 hover:border-purple-500 h-11"
                   >
                     <Wand2 className="w-4 h-4 mr-2" />
-                    {selectedBrief.template_applied ? "Re-format Brief" : "Convert to My Template"}
+                    {selectedBrief.template_applied ? "Re-format Brief" : "Convert Brief to My Template"}
                   </Button>
                   <Button 
                     onClick={() => setShowScriptModal(true)}
