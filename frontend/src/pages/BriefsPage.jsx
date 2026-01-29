@@ -713,11 +713,28 @@ export default function BriefsPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <Textarea
-                    placeholder="Paste document content here (brand guidelines, dos/don'ts, reference scripts, etc.)"
-                    value={uploadForm.content}
-                    onChange={(e) => setUploadForm({...uploadForm, content: e.target.value})}
-                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[100px] text-sm"
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs text-zinc-500">Content</span>
+                      <label className="cursor-pointer">
+                        <input 
+                          type="file" 
+                          accept=".txt,.doc,.docx,.pdf"
+                          onChange={handleDocFileUpload}
+                          className="hidden"
+                        />
+                        <span className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1">
+                          <Upload className="w-3 h-3" /> Upload File
+                        </span>
+                      </label>
+                    </div>
+                    <Textarea
+                      placeholder="Paste or upload document content (brand guidelines, dos/don'ts, reference scripts, etc.)"
+                      value={uploadForm.content}
+                      onChange={(e) => setUploadForm({...uploadForm, content: e.target.value})}
+                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[100px] text-sm"
+                    />
+                  </div>
                   />
                   <div className="flex justify-end gap-2">
                     <Button 
