@@ -2378,6 +2378,18 @@ Give me actionable insights. What should I create? What's working? What's overdo
     
     label = f"{config.time_window_days}d • {scope_label}{topic_label} • {len(all_videos)} videos"
     
+    # Determine dominant domain and channel_type from analyzed channels
+    domain_counts = {}
+    type_counts = {}
+    for ch in channels:
+        d = ch.get('domain', 'finance')
+        t = ch.get('channel_type', 'brand')
+        domain_counts[d] = domain_counts.get(d, 0) + 1
+        type_counts[t] = type_counts.get(t, 0) + 1
+    
+    dominant_domain = max(domain_counts, key=domain_counts.get) if domain_counts else 'finance'
+    dominant_channel_type = max(type_counts, key=type_counts.get) if type_counts else 'brand'
+    
     # Create Signal Memory record
     signal_memory = SignalMemory(
         period_start=period_start,
@@ -2397,9 +2409,39 @@ Give me actionable insights. What should I create? What's working? What's overdo
     
     # Save to database
     doc = signal_memory.model_dump()
+    doc['user_email'] = x_user_email  # Add user email for filtering
+    doc['domain'] = dominant_domain  # Store domain context
+    doc['channel_type'] = dominant_channel_type  # Store channel type context
     for date_field in ['period_start', 'period_end', 'analysis_date']:
         doc[date_field] = doc[date_field].isoformat()
     await db.signal_memory.insert_one(doc)
+    
+    # === SIGNAL EXTRACTION (Phase 1 of Signal Architecture) ===
+    # Extract strategic signals from the analysis asynchronously
+    try:
+        analysis_data = {
+            'key_insights': analysis.get('key_insights', []),
+            'performance_patterns': {"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
+            'hook_evolution': {"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
+            'audience_signals': {"wants": analysis.get('audience_wants', [])},
+            'summary': analysis.get('summary', ''),
+            'top_videos': all_videos_data[:10]
+        }
+        
+        extracted_signals = await extract_signals_from_analysis(
+            analysis_id=signal_memory.id,
+            analysis_data=analysis_data,
+            domain=dominant_domain,
+            channel_type=dominant_channel_type,
+            user_email=x_user_email
+        )
+        
+        if extracted_signals:
+            saved_count = await save_signals_to_db(extracted_signals)
+            logger.info(f"Saved {saved_count} signals from analysis {signal_memory.id}")
+    except Exception as e:
+        logger.error(f"Signal extraction failed (non-blocking): {e}")
+        # Don't fail the whole analysis if signal extraction fails
     
     return signal_memory
 
