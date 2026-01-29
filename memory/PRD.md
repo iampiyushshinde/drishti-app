@@ -375,3 +375,26 @@ The refactor ensures Content Gap Analysis is:
 - **PDF Export** - Export reports and scripts as PDF
 - **Thumbnail Visual Analysis** - Use vision model for thumbnail insights
 - **Competitor Alerts** - Scheduled checks, email/Slack notifications
+
+## Iteration 11 Updates (Jan 29, 2026)
+
+### Bug Fixes Completed
+- ✅ **Script Generation Fix (P0)** - Fixed `response.text` attribute error. LLM returns string directly, not object with `.text`. Changed to `str(response)`.
+- ✅ **API Key Warning Flicker Fix (P1)** - Used `useRef` to track initial load state and prevent warning from showing briefly before data loads.
+- ✅ **BriefsPage Syntax Error** - Removed stray `/>` on line 738 that was causing render issues.
+- ✅ **Nested Button Elements** - Changed BriefItem from `<button>` to `<div role="button">` to fix HTML validation warning.
+
+### Testing Results
+- Backend: 100% (18/18 tests passed)
+- Frontend: 100% (all features verified)
+- Test file: `/app/test_reports/iteration_8.json`
+
+### Multi-User System Verified
+- **Admin (piyushshinde6@gmail.com)**: 6 Channels, 16 Analyses, 36 Briefs, 1 Script
+- **Test User (test@example.com)**: 0 Channels, 0 Analyses, 0 Briefs, 0 Scripts (data isolation working)
+
+### Files Modified
+- `/app/backend/server.py` - Fixed script generation LLM response handling
+- `/app/frontend/src/pages/HomePage.jsx` - Fixed API key warning flicker with useRef
+- `/app/frontend/src/pages/BriefsPage.jsx` - Fixed syntax error and nested button issue
+
