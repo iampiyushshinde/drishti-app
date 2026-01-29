@@ -106,25 +106,6 @@ export default function BriefsPage() {
       setLoading(false);
     }
   };
-    try {
-      const [b, m] = await Promise.all([axios.get(`${API}/briefs`), axios.get(`${API}/signal-memory`)]);
-      setBriefs(b.data);
-      if (m.data.length > 0) setLatestMemory(m.data[0]);
-      
-      // Check if there's a new brief ID from Content Gaps navigation
-      const newBriefId = searchParams.get('new');
-      if (newBriefId && b.data.some(brief => brief.id === newBriefId)) {
-        setNewBriefIds([newBriefId]);
-        const newBrief = b.data.find(brief => brief.id === newBriefId);
-        setSelectedBrief(newBrief);
-        // Clear the URL param
-        setSearchParams({});
-      } else if (b.data.length > 0) {
-        setSelectedBrief(b.data[0]);
-      }
-    } catch (e) { toast.error("Failed to load"); }
-    finally { setLoading(false); }
-  };
 
   const generate = async () => {
     setGenerating(true);
@@ -142,6 +123,83 @@ export default function BriefsPage() {
       toast.success(`${res.data.length} briefs created!`);
     } catch (e) { toast.error(e.response?.data?.detail || "Failed"); }
     finally { setGenerating(false); }
+  };
+
+  // Convert brief to template format
+  const convertToTemplate = async () => {
+    if (!selectedBrief) return;
+    
+    const templateContent = selectedTemplateId 
+      ? briefTemplates.find(t => t.id === selectedTemplateId)?.template_content 
+      : customTemplate;
+    
+    if (!templateContent) {
+      toast.error("Please select a template or enter a custom format");
+      return;
+    }
+    
+    setConvertingBrief(true);
+    try {
+      const res = await axios.post(`${API}/briefs/${selectedBrief.id}/convert`, {
+        brief_id: selectedBrief.id,
+        template_id: selectedTemplateId || null,
+        template_content: selectedTemplateId ? null : customTemplate
+      });
+      
+      // Update the brief in state
+      setSelectedBrief({...selectedBrief, converted_content: res.data.converted_content, template_applied: true});
+      setBriefs(briefs.map(b => b.id === selectedBrief.id ? {...b, converted_content: res.data.converted_content, template_applied: true} : b));
+      
+      setShowTemplateModal(false);
+      toast.success("Brief converted to your template!");
+    } catch (e) {
+      toast.error("Failed to convert brief");
+    } finally {
+      setConvertingBrief(false);
+    }
+  };
+
+  // Generate script from brief
+  const generateScript = async () => {
+    if (!selectedBrief || !selectedFormatId) return;
+    
+    setGeneratingScript(true);
+    try {
+      const res = await axios.post(`${API}/scripts/generate`, {
+        brief_id: selectedBrief.id,
+        format_id: selectedFormatId,
+        use_rag: true
+      });
+      
+      setShowScriptModal(false);
+      toast.success("Script generated!");
+      
+      // Navigate to scripts page
+      navigate(`/app/scripts`);
+    } catch (e) {
+      toast.error("Failed to generate script");
+    } finally {
+      setGeneratingScript(false);
+    }
+  };
+
+  // Save a new brief template
+  const saveAsTemplate = async () => {
+    if (!customTemplate) {
+      toast.error("Please enter a template format");
+      return;
+    }
+    
+    const name = prompt("Enter a name for this template:");
+    if (!name) return;
+    
+    try {
+      const res = await axios.post(`${API}/brief-templates?name=${encodeURIComponent(name)}&template_content=${encodeURIComponent(customTemplate)}`);
+      setBriefTemplates([...briefTemplates, res.data]);
+      toast.success("Template saved!");
+    } catch (e) {
+      toast.error("Failed to save template");
+    }
   };
 
   const del = async (id, e) => {
