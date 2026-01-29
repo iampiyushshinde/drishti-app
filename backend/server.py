@@ -2455,6 +2455,185 @@ async def get_briefs(x_user_email: str = Header(default="")):
             b['created_at'] = datetime.fromisoformat(b['created_at'])
     return briefs
 
+# --- Signals API (Phase 1 of Signal Architecture) ---
+
+@api_router.get("/signals")
+async def get_signals(
+    x_user_email: str = Header(default=""),
+    status: Optional[str] = None,
+    category: Optional[str] = None,
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None,
+    min_confidence: Optional[float] = None,
+    limit: int = 50
+):
+    """Get all signals with optional filtering"""
+    user_filter = get_user_filter(x_user_email)
+    
+    query = {**user_filter}
+    
+    if status:
+        query["status"] = status
+    if category:
+        query["category"] = category
+    if domain:
+        query["domain"] = domain
+    if channel_type:
+        query["channel_type"] = channel_type
+    if min_confidence is not None:
+        query["confidence"] = {"$gte": min_confidence}
+    
+    signals = await db.signals.find(query, {"_id": 0}).sort([
+        ("confidence", -1),
+        ("last_updated", -1)
+    ]).to_list(limit)
+    
+    # Convert datetime strings to datetime objects
+    for s in signals:
+        for date_field in ['first_observed', 'last_confirmed', 'last_updated']:
+            if isinstance(s.get(date_field), str):
+                s[date_field] = datetime.fromisoformat(s[date_field])
+    
+    return signals
+
+
+@api_router.get("/signals/stats")
+async def get_signals_stats(x_user_email: str = Header(default="")):
+    """Get signal statistics for dashboard"""
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get counts by status
+    pipeline = [
+        {"$match": user_filter},
+        {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+    ]
+    status_counts = await db.signals.aggregate(pipeline).to_list(10)
+    
+    # Get counts by category
+    pipeline_cat = [
+        {"$match": user_filter},
+        {"$group": {"_id": "$category", "count": {"$sum": 1}}}
+    ]
+    category_counts = await db.signals.aggregate(pipeline_cat).to_list(20)
+    
+    # Get high confidence signals count
+    high_confidence = await db.signals.count_documents({**user_filter, "confidence": {"$gte": 0.7}})
+    
+    # Get total signals
+    total = await db.signals.count_documents(user_filter)
+    
+    return {
+        "total": total,
+        "by_status": {item["_id"]: item["count"] for item in status_counts if item["_id"]},
+        "by_category": {item["_id"]: item["count"] for item in category_counts if item["_id"]},
+        "high_confidence": high_confidence
+    }
+
+
+@api_router.get("/signals/{signal_id}")
+async def get_signal(signal_id: str, x_user_email: str = Header(default="")):
+    """Get a specific signal by ID"""
+    user_filter = get_user_filter(x_user_email)
+    signal = await db.signals.find_one({"id": signal_id, **user_filter}, {"_id": 0})
+    
+    if not signal:
+        raise HTTPException(status_code=404, detail="Signal not found")
+    
+    # Convert datetime strings
+    for date_field in ['first_observed', 'last_confirmed', 'last_updated']:
+        if isinstance(signal.get(date_field), str):
+            signal[date_field] = datetime.fromisoformat(signal[date_field])
+    
+    return signal
+
+
+@api_router.patch("/signals/{signal_id}")
+async def update_signal(signal_id: str, updates: dict, x_user_email: str = Header(default="")):
+    """Update a signal's status, priority, or recommendation"""
+    user_filter = get_user_filter(x_user_email)
+    
+    # Only allow updating certain fields
+    allowed_fields = ["status", "priority", "recommendation"]
+    update_data = {k: v for k, v in updates.items() if k in allowed_fields}
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No valid update fields provided")
+    
+    update_data["last_updated"] = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.signals.update_one(
+        {"id": signal_id, **user_filter},
+        {"$set": update_data}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Signal not found")
+    
+    return {"message": "Signal updated", "updates": update_data}
+
+
+@api_router.delete("/signals/{signal_id}")
+async def delete_signal(signal_id: str, x_user_email: str = Header(default="")):
+    """Delete a signal (or archive it)"""
+    user_filter = get_user_filter(x_user_email)
+    
+    # Soft delete by archiving
+    result = await db.signals.update_one(
+        {"id": signal_id, **user_filter},
+        {"$set": {"status": "archived", "last_updated": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Signal not found")
+    
+    return {"message": "Signal archived"}
+
+
+@api_router.post("/signals/extract-from-analysis/{analysis_id}")
+async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(default="")):
+    """Manually trigger signal extraction from an existing analysis"""
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get the analysis
+    memory = await db.signal_memory.find_one({"id": analysis_id, **user_filter}, {"_id": 0})
+    if not memory:
+        raise HTTPException(status_code=404, detail="Analysis not found")
+    
+    # Build analysis data from the memory
+    analysis_data = {
+        'key_insights': memory.get('key_insights', []),
+        'performance_patterns': memory.get('performance_patterns', {}),
+        'hook_evolution': memory.get('hook_evolution', {}),
+        'audience_signals': memory.get('audience_signals', {}),
+        'summary': memory.get('summary', ''),
+        'top_videos': memory.get('top_videos', [])[:10]
+    }
+    
+    domain = memory.get('domain', 'finance')
+    channel_type = memory.get('channel_type', 'brand')
+    
+    # Extract signals
+    extracted_signals = await extract_signals_from_analysis(
+        analysis_id=analysis_id,
+        analysis_data=analysis_data,
+        domain=domain,
+        channel_type=channel_type,
+        user_email=x_user_email
+    )
+    
+    if not extracted_signals:
+        return {"message": "No signals could be extracted", "count": 0}
+    
+    # Save signals
+    saved_count = await save_signals_to_db(extracted_signals)
+    
+    return {
+        "message": f"Extracted and saved {saved_count} signals",
+        "count": saved_count,
+        "signals": [{"category": s.category, "statement": s.statement} for s in extracted_signals]
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
