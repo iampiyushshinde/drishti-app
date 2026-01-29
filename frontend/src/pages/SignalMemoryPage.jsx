@@ -4,19 +4,21 @@ import { API, LoadingSpinner } from "@/App";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown, Filter, Tag } from "lucide-react";
 import VideoDeepDive from "@/components/VideoDeepDive";
 import ReportInsights from "@/components/ReportInsights";
 
 export default function SignalMemoryPage() {
   const [memories, setMemories] = useState([]);
   const [channels, setChannels] = useState([]);
+  const [topicOptions, setTopicOptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState(null);
@@ -26,7 +28,9 @@ export default function SignalMemoryPage() {
     max_videos_per_channel: 30,
     include_transcripts: false,
     include_comments: false,
-    channel_ids: []  // Empty = all channels
+    channel_ids: [],  // Empty = all channels
+    topic_filters: [], // Empty = all topics
+    keywords: ""  // Comma-separated keywords
   });
   
   // Selected video for deep dive
@@ -41,12 +45,14 @@ export default function SignalMemoryPage() {
 
   const fetchData = async () => {
     try {
-      const [memoriesRes, channelsRes] = await Promise.all([
+      const [memoriesRes, channelsRes, topicsRes] = await Promise.all([
         axios.get(`${API}/signal-memory`),
-        axios.get(`${API}/channels`)
+        axios.get(`${API}/channels`),
+        axios.get(`${API}/topic-filters`)
       ]);
       setMemories(memoriesRes.data);
       setChannels(channelsRes.data.filter(c => c.is_active));
+      setTopicOptions(topicsRes.data.topics || []);
       if (memoriesRes.data.length > 0) setSelectedMemory(memoriesRes.data[0]);
     } catch (e) {
       toast.error("Failed to load");
