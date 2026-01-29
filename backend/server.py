@@ -1079,6 +1079,174 @@ async def get_rag_context(brief: Dict, format_name: str) -> str:
     return "\n\n---\n\n".join(context_parts)
 
 
+# ============ SIGNAL EXTRACTION ============
+
+async def extract_signals_from_analysis(
+    analysis_id: str,
+    analysis_data: dict,
+    domain: str,
+    channel_type: str,
+    user_email: str
+) -> List[Signal]:
+    """
+    Extract actionable signals from a completed Signal Memory analysis.
+    Uses LLM to identify specific, measurable patterns that can be tracked over time.
+    """
+    
+    # Build context from the analysis
+    key_insights = analysis_data.get('key_insights', [])
+    whats_working = analysis_data.get('performance_patterns', {}).get('whats_working', [])
+    opportunities = analysis_data.get('performance_patterns', {}).get('opportunities', [])
+    hooks_to_use = analysis_data.get('hook_evolution', {}).get('use', [])
+    hooks_to_avoid = analysis_data.get('hook_evolution', {}).get('avoid', [])
+    audience_wants = analysis_data.get('audience_signals', {}).get('wants', [])
+    summary = analysis_data.get('summary', '')
+    top_videos = analysis_data.get('top_videos', [])[:10]  # Top 10 for context
+    
+    # Build video performance context
+    video_context = []
+    for v in top_videos:
+        video_context.append(f"- \"{v.get('title', '')}\" ({v.get('view_count', 0):,} views, {v.get('video_format', 'unknown')} format)")
+    
+    chat = await get_llm_chat(
+        session_id=f"signal-extract-{str(uuid.uuid4())[:8]}",
+        system_message="""You are a strategic intelligence analyst. Your job is to extract SPECIFIC, MEASURABLE signals from YouTube competitive analysis.
+
+A signal is a concrete pattern or insight that can be:
+1. TRACKED over time (can be confirmed or contradicted by future data)
+2. ACTIONABLE (tells you what to do or avoid)
+3. SPECIFIC (mentions concrete formats, topics, numbers, or patterns)
+
+Categories:
+- format: Video length, style, production patterns
+- topic: Subject matter that resonates
+- hook: Title/thumbnail patterns that drive clicks
+- timing: Posting schedule patterns
+- audience: What the audience wants/needs
+- competitive: Competitor behavior patterns
+- gap: Underserved opportunities
+
+Output JSON array of 5-10 signals:
+[
+  {
+    "category": "format|topic|hook|timing|audience|competitive|gap",
+    "statement": "Specific, measurable insight (max 25 words)",
+    "evidence_summary": "Brief explanation with numbers/examples (max 30 words)",
+    "priority": "low|medium|high",
+    "recommendation": "What to do about this (max 20 words)"
+  }
+]
+
+RULES:
+- Be SPECIFIC: "Long-form videos over 10min get 3x more views" not "Long videos do well"
+- Include NUMBERS when possible
+- Each signal should be UNIQUE and non-overlapping
+- Focus on ACTIONABLE insights
+- Do NOT include generic observations"""
+    )
+    
+    extraction_prompt = f"""Extract strategic signals from this YouTube competitive analysis:
+
+DOMAIN: {domain}
+CHANNEL TYPE: {channel_type}
+
+KEY INSIGHTS:
+{chr(10).join(f'• {i}' for i in key_insights) if key_insights else 'None'}
+
+WHAT'S WORKING:
+{chr(10).join(f'• {w}' for w in whats_working) if whats_working else 'None'}
+
+CONTENT OPPORTUNITIES:
+{chr(10).join(f'• {o}' for o in opportunities) if opportunities else 'None'}
+
+HOOKS THAT WORK:
+{chr(10).join(f'• {h}' for h in hooks_to_use) if hooks_to_use else 'None'}
+
+HOOKS TO AVOID:
+{chr(10).join(f'• {h}' for h in hooks_to_avoid) if hooks_to_avoid else 'None'}
+
+AUDIENCE WANTS:
+{chr(10).join(f'• {a}' for a in audience_wants) if audience_wants else 'None'}
+
+TOP PERFORMING VIDEOS:
+{chr(10).join(video_context) if video_context else 'None'}
+
+SUMMARY:
+{summary}
+
+Extract 5-10 specific, trackable signals from this data. Each signal should be a concrete pattern that can be validated or invalidated over time."""
+
+    try:
+        response = await chat.send_message(UserMessage(text=extraction_prompt))
+        
+        # Parse JSON response
+        response_text = str(response).strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        
+        raw_signals = json.loads(response_text)
+        
+        # Convert to Signal objects
+        extracted_signals = []
+        for raw in raw_signals:
+            if not isinstance(raw, dict):
+                continue
+            
+            category = raw.get('category', 'topic')
+            if category not in SIGNAL_CATEGORIES:
+                category = 'topic'  # Default fallback
+            
+            signal = Signal(
+                domain=domain,
+                channel_type=channel_type,
+                category=category,
+                statement=raw.get('statement', '')[:200],  # Limit length
+                evidence_summary=raw.get('evidence_summary', '')[:250],
+                confidence=0.5,  # Initial confidence for new signals
+                evidence_count=1,
+                supporting_analyses=[analysis_id],
+                status="emerging",
+                priority=raw.get('priority', 'medium'),
+                recommendation=raw.get('recommendation', '')[:150] if raw.get('recommendation') else None,
+                user_email=user_email
+            )
+            extracted_signals.append(signal)
+        
+        logger.info(f"Extracted {len(extracted_signals)} signals from analysis {analysis_id}")
+        return extracted_signals
+        
+    except json.JSONDecodeError as e:
+        logger.error(f"Failed to parse signal extraction response: {e}")
+        return []
+    except Exception as e:
+        logger.error(f"Signal extraction failed: {e}")
+        return []
+
+
+async def save_signals_to_db(signals: List[Signal]) -> int:
+    """Save extracted signals to the database"""
+    if not signals:
+        return 0
+    
+    saved_count = 0
+    for signal in signals:
+        try:
+            doc = signal.model_dump()
+            # Convert datetime fields to ISO strings for MongoDB
+            for date_field in ['first_observed', 'last_confirmed', 'last_updated']:
+                if isinstance(doc.get(date_field), datetime):
+                    doc[date_field] = doc[date_field].isoformat()
+            
+            await db.signals.insert_one(doc)
+            saved_count += 1
+        except Exception as e:
+            logger.error(f"Failed to save signal: {e}")
+    
+    return saved_count
+
+
 def get_youtube_service(api_key: str):
     return build(
         YOUTUBE_API_SERVICE_NAME,
