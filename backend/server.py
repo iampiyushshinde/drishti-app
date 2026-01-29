@@ -2656,6 +2656,28 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.on_event("startup")
+async def startup_db_indexes():
+    """Create database indexes for faster queries"""
+    try:
+        # Index on user_email for all user-scoped collections
+        await db.channels.create_index("user_email")
+        await db.channels.create_index([("channel_id", 1), ("user_email", 1)])
+        await db.signal_memory.create_index("user_email")
+        await db.signal_memory.create_index([("analysis_date", -1)])
+        await db.briefs.create_index("user_email")
+        await db.briefs.create_index([("created_at", -1)])
+        await db.scripts.create_index("user_email")
+        await db.scripts.create_index([("created_at", -1)])
+        await db.content_gaps.create_index("user_email")
+        await db.alerts.create_index([("is_read", 1), ("is_dismissed", 1)])
+        await db.alerts.create_index([("created_at", -1)])
+        await db.document_chunks.create_index("document_id")
+        await db.brand_documents.create_index("user_email")
+        logger.info("Database indexes created successfully")
+    except Exception as e:
+        logger.warning(f"Index creation warning (may already exist): {e}")
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
