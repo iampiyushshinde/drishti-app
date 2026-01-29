@@ -7,99 +7,126 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { 
-  Sparkles, Filter, TrendingUp, Target, Lightbulb, Clock,
-  Users, Layers, Zap, AlertTriangle, CheckCircle2, Bookmark,
-  ChevronRight, RefreshCw, BarChart3, X, Copy, ExternalLink,
-  ThumbsUp, ThumbsDown, ArrowRight
+  Sparkles, TrendingUp, Target, Lightbulb, 
+  Users, Layers, Zap, AlertTriangle, Bookmark,
+  ChevronRight, RefreshCw, X, Copy, ArrowRight, Clock
 } from "lucide-react";
 
-// Signal category config with explicit Tailwind classes
+// Simplified categories - 5 non-redundant categories
 const CATEGORY_CONFIG = {
-  format: { 
-    icon: Layers, 
-    label: "Format",
-    description: "Video length, style, production patterns",
-    cardBg: "bg-blue-500/5",
-    cardBorder: "border-blue-500/10",
-    cardHover: "hover:border-blue-500/30",
-    iconBg: "bg-blue-500/10",
-    iconBorder: "border-blue-500/20",
-    text: "text-blue-400",
-    dot: "bg-blue-400"
-  },
-  topic: { 
+  content: { 
     icon: Target, 
-    label: "Topic",
-    description: "Content subjects that resonate",
+    label: "Content",
+    description: "Topics and themes that resonate",
     cardBg: "bg-emerald-500/5",
     cardBorder: "border-emerald-500/10",
     cardHover: "hover:border-emerald-500/30",
     iconBg: "bg-emerald-500/10",
     iconBorder: "border-emerald-500/20",
     text: "text-emerald-400",
-    dot: "bg-emerald-400"
+    barColor: "bg-emerald-400"
+  },
+  format: { 
+    icon: Layers, 
+    label: "Format",
+    description: "Video style and production",
+    cardBg: "bg-blue-500/5",
+    cardBorder: "border-blue-500/10",
+    cardHover: "hover:border-blue-500/30",
+    iconBg: "bg-blue-500/10",
+    iconBorder: "border-blue-500/20",
+    text: "text-blue-400",
+    barColor: "bg-blue-400"
   },
   hook: { 
     icon: Zap, 
     label: "Hook",
-    description: "Title and thumbnail patterns",
+    description: "Titles and thumbnails",
     cardBg: "bg-amber-500/5",
     cardBorder: "border-amber-500/10",
     cardHover: "hover:border-amber-500/30",
     iconBg: "bg-amber-500/10",
     iconBorder: "border-amber-500/20",
     text: "text-amber-400",
-    dot: "bg-amber-400"
-  },
-  timing: { 
-    icon: Clock, 
-    label: "Timing",
-    description: "Posting schedule patterns",
-    cardBg: "bg-purple-500/5",
-    cardBorder: "border-purple-500/10",
-    cardHover: "hover:border-purple-500/30",
-    iconBg: "bg-purple-500/10",
-    iconBorder: "border-purple-500/20",
-    text: "text-purple-400",
-    dot: "bg-purple-400"
+    barColor: "bg-amber-400"
   },
   audience: { 
     icon: Users, 
     label: "Audience",
-    description: "What viewers want and need",
+    description: "Viewer preferences",
     cardBg: "bg-pink-500/5",
     cardBorder: "border-pink-500/10",
     cardHover: "hover:border-pink-500/30",
     iconBg: "bg-pink-500/10",
     iconBorder: "border-pink-500/20",
     text: "text-pink-400",
-    dot: "bg-pink-400"
+    barColor: "bg-pink-400"
   },
-  competitive: { 
-    icon: BarChart3, 
-    label: "Competitive",
-    description: "Competitor behavior insights",
-    cardBg: "bg-orange-500/5",
-    cardBorder: "border-orange-500/10",
-    cardHover: "hover:border-orange-500/30",
-    iconBg: "bg-orange-500/10",
-    iconBorder: "border-orange-500/20",
-    text: "text-orange-400",
-    dot: "bg-orange-400"
-  },
-  gap: { 
+  opportunity: { 
     icon: Lightbulb, 
     label: "Opportunity",
-    description: "Underserved content gaps",
+    description: "Gaps and blue ocean",
     cardBg: "bg-cyan-500/5",
     cardBorder: "border-cyan-500/10",
     cardHover: "hover:border-cyan-500/30",
     iconBg: "bg-cyan-500/10",
     iconBorder: "border-cyan-500/20",
     text: "text-cyan-400",
-    dot: "bg-cyan-400"
+    barColor: "bg-cyan-400"
+  },
+  // Legacy category mappings for existing data
+  topic: { 
+    icon: Target, 
+    label: "Content",
+    description: "Topics and themes that resonate",
+    cardBg: "bg-emerald-500/5",
+    cardBorder: "border-emerald-500/10",
+    cardHover: "hover:border-emerald-500/30",
+    iconBg: "bg-emerald-500/10",
+    iconBorder: "border-emerald-500/20",
+    text: "text-emerald-400",
+    barColor: "bg-emerald-400"
+  },
+  gap: { 
+    icon: Lightbulb, 
+    label: "Opportunity",
+    description: "Gaps and blue ocean",
+    cardBg: "bg-cyan-500/5",
+    cardBorder: "border-cyan-500/10",
+    cardHover: "hover:border-cyan-500/30",
+    iconBg: "bg-cyan-500/10",
+    iconBorder: "border-cyan-500/20",
+    text: "text-cyan-400",
+    barColor: "bg-cyan-400"
+  },
+  competitive: { 
+    icon: TrendingUp, 
+    label: "Content",
+    description: "Competitor patterns",
+    cardBg: "bg-emerald-500/5",
+    cardBorder: "border-emerald-500/10",
+    cardHover: "hover:border-emerald-500/30",
+    iconBg: "bg-emerald-500/10",
+    iconBorder: "border-emerald-500/20",
+    text: "text-emerald-400",
+    barColor: "bg-emerald-400"
+  },
+  timing: { 
+    icon: Clock, 
+    label: "Format",
+    description: "Posting patterns",
+    cardBg: "bg-blue-500/5",
+    cardBorder: "border-blue-500/10",
+    cardHover: "hover:border-blue-500/30",
+    iconBg: "bg-blue-500/10",
+    iconBorder: "border-blue-500/20",
+    text: "text-blue-400",
+    barColor: "bg-blue-400"
   },
 };
+
+// Main 5 categories for display
+const MAIN_CATEGORIES = ['content', 'format', 'hook', 'audience', 'opportunity'];
 
 const PRIORITY_CONFIG = {
   high: { label: "Act Now", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20" },
@@ -118,8 +145,65 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.05 } }
 };
 
+// Normalize category for legacy data
+function normalizeCategory(cat) {
+  if (cat === 'topic' || cat === 'competitive') return 'content';
+  if (cat === 'gap') return 'opportunity';
+  if (cat === 'timing') return 'format';
+  return cat;
+}
+
+function CategoryBreakdown({ signals }) {
+  // Count signals by normalized category
+  const categoryCounts = {};
+  MAIN_CATEGORIES.forEach(cat => categoryCounts[cat] = 0);
+  
+  signals.forEach(s => {
+    const normalizedCat = normalizeCategory(s.category);
+    if (categoryCounts[normalizedCat] !== undefined) {
+      categoryCounts[normalizedCat]++;
+    }
+  });
+  
+  const maxCount = Math.max(...Object.values(categoryCounts), 1);
+  
+  return (
+    <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-5">
+      <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase mb-4">
+        Signals by Category
+      </h3>
+      <div className="space-y-3">
+        {MAIN_CATEGORIES.map(cat => {
+          const config = CATEGORY_CONFIG[cat];
+          const count = categoryCounts[cat];
+          const percentage = maxCount > 0 ? (count / maxCount) * 100 : 0;
+          const Icon = config.icon;
+          
+          return (
+            <div key={cat} className="flex items-center gap-3">
+              <div className={`p-1.5 rounded-lg ${config.iconBg}`}>
+                <Icon className={`w-3.5 h-3.5 ${config.text}`} />
+              </div>
+              <span className="text-xs text-zinc-400 w-20">{config.label}</span>
+              <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
+                <motion.div 
+                  className={`h-full ${config.barColor} rounded-full`}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${percentage}%` }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                />
+              </div>
+              <span className="text-xs font-mono text-zinc-500 w-6 text-right">{count}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function SignalCard({ signal, onClick, onSave }) {
-  const category = CATEGORY_CONFIG[signal.category] || CATEGORY_CONFIG.topic;
+  const category = CATEGORY_CONFIG[signal.category] || CATEGORY_CONFIG.content;
   const priority = PRIORITY_CONFIG[signal.priority] || PRIORITY_CONFIG.medium;
   const CategoryIcon = category.icon;
   const isSaved = signal.status === 'confirmed' || signal.status === 'durable';
@@ -181,7 +265,7 @@ function SignalCard({ signal, onClick, onSave }) {
 
 function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
   const [copying, setCopying] = useState(false);
-  const category = CATEGORY_CONFIG[signal?.category] || CATEGORY_CONFIG.topic;
+  const category = CATEGORY_CONFIG[signal?.category] || CATEGORY_CONFIG.content;
   const priority = PRIORITY_CONFIG[signal?.priority] || PRIORITY_CONFIG.medium;
   const CategoryIcon = category.icon;
   const isSaved = signal?.status === 'confirmed' || signal?.status === 'durable';
@@ -269,10 +353,6 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
           
           {/* Quick stats */}
           <div className="flex items-center gap-4 text-xs text-zinc-500">
-            <span>Confidence: {Math.round(signal.confidence * 100)}%</span>
-            <span>•</span>
-            <span>Seen {signal.evidence_count}x in analyses</span>
-            <span>•</span>
             <span>Found {new Date(signal.first_observed).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
           </div>
         </div>
@@ -289,7 +369,7 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
               }
             >
               <Bookmark className={`w-4 h-4 mr-2 ${isSaved ? 'fill-current' : ''}`} />
-              {isSaved ? 'Saved to Use Later' : 'Save This Insight'}
+              {isSaved ? 'Saved' : 'Save This Insight'}
             </Button>
             
             <Button 
@@ -297,7 +377,6 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
               onClick={() => onDismiss(signal)}
               className="border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
             >
-              <ThumbsDown className="w-4 h-4 mr-2" />
               Not Useful
             </Button>
             
@@ -313,22 +392,21 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
 
 function QuickStartGuide({ onDismiss }) {
   return (
-    <div className="p-6 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl border border-blue-500/20 mb-8">
+    <div className="p-5 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-2xl border border-blue-500/20">
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-4">
-          <div className="p-3 bg-blue-500/20 rounded-xl">
-            <Lightbulb className="w-6 h-6 text-blue-400" />
+          <div className="p-2.5 bg-blue-500/20 rounded-xl">
+            <Lightbulb className="w-5 h-5 text-blue-400" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-white mb-2">How Signals Work</h3>
-            <p className="text-sm text-zinc-400 mb-4 max-w-2xl">
-              Signals are patterns extracted from your competitive analyses. Each time you run Signal Memory, 
-              the AI identifies what's working in your competitors' content and surfaces actionable insights.
+            <h3 className="text-base font-semibold text-white mb-1">How Signals Work</h3>
+            <p className="text-sm text-zinc-400 mb-3 max-w-xl">
+              Signals are patterns extracted from your competitive analyses. Save useful insights to act on later.
             </p>
-            <div className="flex items-center gap-6 text-sm">
+            <div className="flex items-center gap-5 text-xs">
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-red-400" />
-                <span className="text-zinc-300"><strong>Act Now</strong> = High impact, do this</span>
+                <span className="text-zinc-300"><strong>Act Now</strong> = High impact</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-2 h-2 rounded-full bg-amber-400" />
@@ -341,8 +419,8 @@ function QuickStartGuide({ onDismiss }) {
             </div>
           </div>
         </div>
-        <button onClick={onDismiss} className="text-zinc-500 hover:text-white">
-          <X className="w-5 h-5" />
+        <button onClick={onDismiss} className="text-zinc-500 hover:text-white p-1">
+          <X className="w-4 h-4" />
         </button>
       </div>
     </div>
@@ -364,9 +442,7 @@ export default function SignalsPage() {
   const fetchSignals = async () => {
     try {
       let url = `${API}/signals?limit=100`;
-      if (filterCategory !== "all") url += `&category=${filterCategory}`;
-      // Don't filter by status on server - we'll filter saved locally
-      
+      // Fetch all and filter locally for better UX
       const res = await axios.get(url);
       setSignals(res.data);
     } catch (e) {
@@ -389,8 +465,7 @@ export default function SignalsPage() {
   useEffect(() => {
     fetchSignals();
     fetchStats();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterCategory]);
+  }, []);
 
   const handleSave = async (signal) => {
     const isSaved = signal.status === 'confirmed' || signal.status === 'durable';
@@ -414,7 +489,7 @@ export default function SignalsPage() {
       await axios.delete(`${API}/signals/${signal.id}`);
       setSignals(prev => prev.filter(s => s.id !== signal.id));
       setSelectedSignal(null);
-      toast.success("Dismissed - won't show again");
+      toast.success("Dismissed");
       fetchStats();
     } catch (e) {
       toast.error("Failed to dismiss");
@@ -423,6 +498,13 @@ export default function SignalsPage() {
 
   // Apply filters
   let filteredSignals = signals.filter(s => s.status !== 'archived');
+  
+  if (filterCategory !== "all") {
+    filteredSignals = filteredSignals.filter(s => {
+      const normalized = normalizeCategory(s.category);
+      return normalized === filterCategory;
+    });
+  }
   
   if (filterPriority !== "all") {
     filteredSignals = filteredSignals.filter(s => s.priority === filterPriority);
@@ -438,6 +520,7 @@ export default function SignalsPage() {
   const lowPriority = filteredSignals.filter(s => s.priority === 'low');
   
   const savedCount = signals.filter(s => s.status === 'confirmed' || s.status === 'durable').length;
+  const activeSignals = signals.filter(s => s.status !== 'archived');
 
   if (loading) return <LoadingSpinner text="Loading signals..." />;
 
@@ -450,7 +533,7 @@ export default function SignalsPage() {
             Signals
           </h1>
           <p className="text-zinc-500 text-sm">
-            Actionable insights from your competitive analyses
+            Actionable patterns from your competitive analyses
           </p>
         </div>
         <Button 
@@ -465,69 +548,102 @@ export default function SignalsPage() {
       </div>
       
       {/* Quick Start Guide */}
-      {showGuide && signals.length > 0 && (
+      {showGuide && activeSignals.length > 0 && (
         <QuickStartGuide onDismiss={() => setShowGuide(false)} />
       )}
       
-      {/* Stats Bar */}
-      <div className="flex items-center gap-4 p-4 bg-[#0A0A0A] border border-white/10 rounded-xl">
-        <div className="flex items-center gap-6">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-white">{filteredSignals.length}</p>
-            <p className="text-[10px] text-zinc-500 uppercase tracking-wide">Total</p>
+      {/* Category Breakdown + Stats */}
+      {activeSignals.length > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          {/* Category Visualization */}
+          <div className="lg:col-span-2">
+            <CategoryBreakdown signals={activeSignals} />
           </div>
-          <div className="h-8 w-px bg-white/10" />
-          <div className="text-center">
-            <p className="text-2xl font-bold text-red-400">{highPriority.length}</p>
-            <p className="text-[10px] text-zinc-500 uppercase tracking-wide">Act Now</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-amber-400">{mediumPriority.length}</p>
-            <p className="text-[10px] text-zinc-500 uppercase tracking-wide">Consider</p>
-          </div>
-          <div className="text-center">
-            <p className="text-2xl font-bold text-zinc-400">{lowPriority.length}</p>
-            <p className="text-[10px] text-zinc-500 uppercase tracking-wide">Monitor</p>
+          
+          {/* Priority Stats */}
+          <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-5">
+            <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase mb-4">
+              By Priority
+            </h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-red-400" />
+                  <span className="text-sm text-zinc-300">Act Now</span>
+                </div>
+                <span className="text-xl font-bold text-red-400">{highPriority.length}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span className="text-sm text-zinc-300">Consider</span>
+                </div>
+                <span className="text-xl font-bold text-amber-400">{mediumPriority.length}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-zinc-400" />
+                  <span className="text-sm text-zinc-300">Monitor</span>
+                </div>
+                <span className="text-xl font-bold text-zinc-400">{lowPriority.length}</span>
+              </div>
+              <div className="pt-3 mt-3 border-t border-white/5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Bookmark className="w-4 h-4 text-emerald-400" />
+                    <span className="text-sm text-zinc-300">Saved</span>
+                  </div>
+                  <span className="text-xl font-bold text-emerald-400">{savedCount}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
+      )}
+      
+      {/* Filters */}
+      <div className="flex items-center gap-3 p-4 bg-[#0A0A0A] border border-white/10 rounded-xl">
+        <button
+          onClick={() => setShowSavedOnly(!showSavedOnly)}
+          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors
+            ${showSavedOnly 
+              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
+              : 'bg-white/5 text-zinc-400 border border-white/10 hover:border-white/20'
+            }`}
+        >
+          <Bookmark className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-current' : ''}`} />
+          Saved ({savedCount})
+        </button>
         
-        <div className="ml-auto flex items-center gap-3">
-          <button
-            onClick={() => setShowSavedOnly(!showSavedOnly)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors
-              ${showSavedOnly 
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-                : 'bg-white/5 text-zinc-400 border border-white/10 hover:border-white/20'
-              }`}
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-current' : ''}`} />
-            Saved ({savedCount})
-          </button>
-          
-          <Select value={filterCategory} onValueChange={setFilterCategory}>
-            <SelectTrigger className="w-36 h-9 bg-white/5 border-white/10 text-xs">
-              <SelectValue placeholder="Category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              {Object.entries(CATEGORY_CONFIG).map(([key, config]) => (
-                <SelectItem key={key} value={key}>{config.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          
-          <Select value={filterPriority} onValueChange={setFilterPriority}>
-            <SelectTrigger className="w-32 h-9 bg-white/5 border-white/10 text-xs">
-              <SelectValue placeholder="Priority" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Priorities</SelectItem>
-              <SelectItem value="high">Act Now</SelectItem>
-              <SelectItem value="medium">Consider</SelectItem>
-              <SelectItem value="low">Monitor</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <div className="h-6 w-px bg-white/10" />
+        
+        <Select value={filterCategory} onValueChange={setFilterCategory}>
+          <SelectTrigger className="w-36 h-9 bg-white/5 border-white/10 text-xs">
+            <SelectValue placeholder="Category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {MAIN_CATEGORIES.map(key => (
+              <SelectItem key={key} value={key}>{CATEGORY_CONFIG[key].label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        
+        <Select value={filterPriority} onValueChange={setFilterPriority}>
+          <SelectTrigger className="w-32 h-9 bg-white/5 border-white/10 text-xs">
+            <SelectValue placeholder="Priority" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Priorities</SelectItem>
+            <SelectItem value="high">Act Now</SelectItem>
+            <SelectItem value="medium">Consider</SelectItem>
+            <SelectItem value="low">Monitor</SelectItem>
+          </SelectContent>
+        </Select>
+        
+        <span className="ml-auto text-xs font-mono text-zinc-600">
+          {filteredSignals.length} signal{filteredSignals.length !== 1 ? 's' : ''}
+        </span>
       </div>
       
       {/* Empty State */}
@@ -537,12 +653,12 @@ export default function SignalsPage() {
             <Sparkles className="w-7 h-7 text-blue-400" />
           </div>
           <h3 className="text-lg font-semibold text-white mb-2">
-            {showSavedOnly ? "No saved signals yet" : "No signals yet"}
+            {showSavedOnly ? "No saved signals" : "No signals yet"}
           </h3>
           <p className="text-zinc-500 text-sm max-w-md mx-auto mb-6">
             {showSavedOnly 
-              ? "Save signals you want to act on later by clicking the Save button on any insight."
-              : "Run a Signal Memory analysis to extract actionable insights from your competitors' content."
+              ? "Save signals you want to act on later."
+              : "Run a Signal Memory analysis to extract actionable patterns."
             }
           </p>
           {!showSavedOnly && (
@@ -571,9 +687,7 @@ export default function SignalsPage() {
                 <AlertTriangle className="w-4 h-4 text-red-400" />
               </div>
               <h2 className="text-lg font-semibold text-white">Act Now</h2>
-              <span className="text-xs text-zinc-500">
-                High-impact patterns to implement
-              </span>
+              <span className="text-xs text-zinc-500">High-impact patterns</span>
             </div>
             
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -597,9 +711,7 @@ export default function SignalsPage() {
                 <Lightbulb className="w-4 h-4 text-amber-400" />
               </div>
               <h2 className="text-lg font-semibold text-white">Consider</h2>
-              <span className="text-xs text-zinc-500">
-                Worth testing in your content
-              </span>
+              <span className="text-xs text-zinc-500">Worth testing</span>
             </div>
             
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -623,9 +735,7 @@ export default function SignalsPage() {
                 <Clock className="w-4 h-4 text-zinc-400" />
               </div>
               <h2 className="text-lg font-semibold text-white">Monitor</h2>
-              <span className="text-xs text-zinc-500">
-                Keep an eye on these trends
-              </span>
+              <span className="text-xs text-zinc-500">Keep watching</span>
             </div>
             
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
