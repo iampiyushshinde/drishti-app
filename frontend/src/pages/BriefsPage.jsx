@@ -27,9 +27,12 @@ const getFormatDisplay = (formatType) => {
 const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
   const format = getFormatDisplay(brief.format_type);
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(brief)}
-      className={`w-full text-left p-2.5 rounded-lg text-sm transition-all group ${
+      onKeyDown={(e) => e.key === 'Enter' && onSelect(brief)}
+      className={`w-full text-left p-2.5 rounded-lg text-sm transition-all group cursor-pointer ${
         selectedBriefId === brief.id ? 'bg-blue-500/10 border border-blue-500/50' : 'hover:bg-white/5 border border-transparent'
       }`}
     >
@@ -43,11 +46,11 @@ const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
           </div>
           <p className="font-medium text-xs line-clamp-2 text-zinc-300">{brief.topic}</p>
         </div>
-        <button onClick={(e) => onDelete(brief.id, e)} className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-red-400 text-zinc-500">
+        <button onClick={(e) => { e.stopPropagation(); onDelete(brief.id, e); }} className="opacity-0 group-hover:opacity-100 p-0.5 hover:text-red-400 text-zinc-500">
           <Trash2 className="w-3 h-3" />
         </button>
       </div>
-    </button>
+    </div>
   );
 };
 
