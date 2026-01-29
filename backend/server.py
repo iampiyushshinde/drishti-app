@@ -472,7 +472,8 @@ OUTPUT FORMAT (one per line):
 Only output the number and topic(s), nothing else."""
 
         try:
-            chat = LlmChat(api_key=EMERGENT_API_KEY, model="gemini-2.0-flash")
+            api_key = os.environ.get('EMERGENT_LLM_KEY')
+            chat = LlmChat(api_key=api_key, model="gemini-2.0-flash")
             response = await chat.send_message(UserMessage(text=prompt))
             
             # Parse response
