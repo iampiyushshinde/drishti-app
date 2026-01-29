@@ -422,72 +422,132 @@ def get_cluster_keywords(cluster_id: str) -> List[str]:
     cluster = SYSTEM_CLUSTERS.get(cluster_id, {})
     return cluster.get("keywords", [])
 
-def keyword_matches(text: str, keywords: List[str], negative_keywords: List[str] = None) -> bool:
-    """Check if any keyword matches in text, excluding negative keywords"""
-    text_lower = text.lower()
+async def ai_classify_videos_batch(videos: List[Dict], topic_options: List[Dict]) -> List[Dict]:
+    """
+    Use AI to classify videos into topics.
+    Processes videos in batches for efficiency.
+    Returns videos with 'ai_topics' field added.
+    """
+    if not videos:
+        return videos
     
-    # First check negative keywords - if any match, return False
-    if negative_keywords:
-        for neg_kw in negative_keywords:
-            if neg_kw.lower() in text_lower:
-                return False
+    # Build topic list for prompt
+    topic_list = "\n".join([f"- {t['id']}: {t['label']}" for t in topic_options])
     
-    # Check positive keywords
-    for keyword in keywords:
-        if keyword.lower() in text_lower:
-            return True
-    return False
+    # Process in batches of 20 videos
+    batch_size = 20
+    
+    for i in range(0, len(videos), batch_size):
+        batch = videos[i:i + batch_size]
+        
+        # Build video list
+        video_list = "\n".join([
+            f"{idx+1}. {v.get('title', '')[:80]}" 
+            for idx, v in enumerate(batch)
+        ])
+        
+        prompt = f"""Classify each video into the MOST relevant topic(s). Be STRICT - only assign if clearly about that topic.
 
-def filter_videos_by_topics(videos: List[Dict], topic_filters: List[str], keywords: Optional[str] = None) -> List[Dict]:
-    """Filter videos by selected topics and/or keywords (OR logic)"""
+AVAILABLE TOPICS:
+{topic_list}
+- other: Doesn't fit any category
+
+VIDEOS:
+{video_list}
+
+RULES:
+- "Premium Credit Cards" = other (NOT insurance)
+- Stock recommendations like "3 stocks to buy" = stocks (NOT trading)
+- "FD returns" or "Fixed Deposit" = banking (NOT tax, NOT mutual_funds)
+- "SIP" content = sip (NOT mutual_funds unless specifically about MF products)
+- Market news/commentary = other (unless specifically about a topic)
+- "Auto Stocks" or sector stocks = stocks
+- General AI/tech news = other
+
+OUTPUT FORMAT (one per line):
+1: topic_id
+2: topic_id1, topic_id2
+3: other
+
+Only output the number and topic(s), nothing else."""
+
+        try:
+            chat = LlmChat(api_key=EMERGENT_API_KEY, model="gemini-2.0-flash")
+            response = await chat.send_message(UserMessage(text=prompt))
+            
+            # Parse response
+            for line in response.strip().split("\n"):
+                line = line.strip()
+                if ":" in line:
+                    try:
+                        num_str, topics_str = line.split(":", 1)
+                        num = int(num_str.strip().replace(".", "")) - 1
+                        if 0 <= num < len(batch):
+                            topics = [t.strip().lower().replace(" ", "_") for t in topics_str.split(",")]
+                            batch[num]['ai_topics'] = [t for t in topics if t]
+                    except:
+                        continue
+            
+            # Default any unclassified to 'other'
+            for v in batch:
+                if 'ai_topics' not in v or not v['ai_topics']:
+                    v['ai_topics'] = ['other']
+                    
+        except Exception as e:
+            logger.error(f"AI classification error: {e}")
+            for v in batch:
+                v['ai_topics'] = ['other']
+    
+    return videos
+
+def filter_videos_by_ai_topics(videos: List[Dict], topic_filters: List[str], keywords: Optional[str] = None) -> List[Dict]:
+    """Filter videos by AI-assigned topics and/or keywords"""
+    if not topic_filters and not keywords:
+        return videos
+    
+    selected = set(t.lower() for t in (topic_filters or []))
+    user_kws = [k.strip().lower() for k in (keywords or "").split(",") if k.strip()]
+    
+    filtered = []
+    for v in videos:
+        v_topics = set(v.get('ai_topics', []))
+        v_text = f"{v.get('title', '')} {v.get('description', '')}".lower()
+        
+        topic_match = bool(selected & v_topics)
+        kw_match = any(kw in v_text for kw in user_kws)
+        
+        if topic_match or kw_match:
+            filtered.append(v)
+    
+    return filtered
+
+# Keyword-based fallback
+def filter_videos_by_keywords(videos: List[Dict], topic_filters: List[str], keywords: Optional[str] = None) -> List[Dict]:
+    """Keyword-based filtering as fallback"""
     if not topic_filters and not keywords:
         return videos
     
     domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
-    
-    # Build keyword list from selected topics
     topic_keywords = []
-    topic_negative_keywords = []
+    negative_keywords = []
     
-    for topic_id in (topic_filters or []):
-        if topic_id in domain:
-            topic_keywords.extend(domain[topic_id]["keywords"])
-            topic_negative_keywords.extend(domain[topic_id].get("negative_keywords", []))
+    for tid in (topic_filters or []):
+        if tid in domain:
+            topic_keywords.extend(domain[tid]["keywords"])
+            negative_keywords.extend(domain[tid].get("negative_keywords", []))
     
-    # Add user keywords
-    user_keywords = []
-    if keywords:
-        user_keywords = [k.strip().lower() for k in keywords.split(",") if k.strip()]
-    
-    all_keywords = topic_keywords + user_keywords
+    user_kws = [k.strip().lower() for k in (keywords or "").split(",") if k.strip()]
+    all_kws = topic_keywords + user_kws
     
     filtered = []
-    for video in videos:
-        video_text = f"{video.get('title', '')} {video.get('description', '')}".lower()
+    for v in videos:
+        text = f"{v.get('title', '')} {v.get('description', '')}".lower()
         
-        # Check if video matches topic keywords (with negative keyword filtering)
-        if all_keywords:
-            # Skip if negative keyword found
-            skip = False
-            for neg_kw in topic_negative_keywords:
-                if neg_kw.lower() in video_text:
-                    skip = True
-                    break
-            
-            if skip:
-                continue
-            
-            # Check positive keywords
-            matched = False
-            for kw in all_keywords:
-                if kw.lower() in video_text:
-                    matched = True
-                    break
-            
-            if matched:
-                filtered.append(video)
-        else:
-            filtered.append(video)
+        if any(neg.lower() in text for neg in negative_keywords):
+            continue
+        
+        if any(kw.lower() in text for kw in all_kws):
+            filtered.append(v)
     
     return filtered
 
