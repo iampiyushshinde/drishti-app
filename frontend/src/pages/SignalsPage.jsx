@@ -258,6 +258,14 @@ function SignalCard({ signal, onClick, onSave }) {
           <Bookmark className={`w-3 h-3 ${isSaved ? 'fill-current' : ''}`} />
           {isSaved ? 'Saved' : 'Save'}
         </button>
+        
+        {/* Show "Seen Nx" when pattern confirmed multiple times */}
+        {signal.evidence_count > 1 && (
+          <span className="ml-auto flex items-center gap-1 text-[10px] font-mono text-purple-400">
+            <TrendingUp className="w-3 h-3" />
+            Seen {signal.evidence_count}x
+          </span>
+        )}
       </div>
     </motion.div>
   );
