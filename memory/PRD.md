@@ -393,6 +393,12 @@ The refactor ensures Content Gap Analysis is:
 - **Admin (piyushshinde6@gmail.com)**: 6 Channels, 16 Analyses, 36 Briefs, 1 Script
 - **Test User (test@example.com)**: 0 Channels, 0 Analyses, 0 Briefs, 0 Scripts (data isolation working)
 
+### Performance Optimization (Jan 29, 2026)
+- ✅ **Database Indexes Added** - Created indexes on `user_email` for all user-scoped collections
+- ✅ **Dashboard Stats Endpoint** - New `/api/dashboard-stats` combines 5 API calls into 1
+- ✅ **Reduced Network Requests** - HomePage now makes 1 request instead of 5 parallel requests
+- ✅ **Startup Index Creation** - Indexes created automatically on app startup
+
 ### Files Modified
 - `/app/backend/server.py` - Fixed script generation LLM response handling
 - `/app/frontend/src/pages/HomePage.jsx` - Fixed API key warning flicker with useRef
