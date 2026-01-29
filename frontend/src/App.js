@@ -1,7 +1,7 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Eye, Bell, Loader2, ScrollText } from "lucide-react";
+import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Eye, Bell, Loader2, ScrollText, Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import LandingPage from "@/pages/LandingPage";
@@ -13,6 +13,7 @@ import ScriptsPage from "@/pages/ScriptsPage";
 import SettingsPage from "@/pages/SettingsPage";
 import ContentGapsPage from "@/pages/ContentGapsPage";
 import AlertsPage from "@/pages/AlertsPage";
+import SignalsPage from "@/pages/SignalsPage";
 import PasswordGate from "@/components/PasswordGate";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
