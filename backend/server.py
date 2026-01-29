@@ -1976,16 +1976,12 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
         pre_filter_count = len(all_videos)
         logger.info(f"AI classifying {len(all_videos)} videos for topics: {config.topic_filters}")
         
-        # Get topic options and run AI classification
-        topic_options = get_domain_topics()
+        # Use dynamic topic_options based on channels (already computed above)
         all_videos = await ai_classify_videos_batch(all_videos, topic_options)
         
         # Filter by AI-assigned topics
         all_videos = filter_videos_by_ai_topics(all_videos, config.topic_filters, config.keywords)
         logger.info(f"AI filter: {pre_filter_count} -> {len(all_videos)} videos")
-        
-        if not all_videos:
-            raise HTTPException(status_code=400, detail="No videos match the selected topic filters. Try broader filters or different keywords.")
         
         if not all_videos:
             raise HTTPException(status_code=400, detail="No videos match the selected topic filters. Try broader filters or different keywords.")
