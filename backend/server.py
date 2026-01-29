@@ -340,8 +340,8 @@ DOMAIN_TOPICS = {
         "tax": {
             "label": "Tax & ITR",
             "clusters": ["COMPLIANCE", "OPTIMIZATION"],
-            "keywords": ["tax ", "taxes", " itr", "itr ", "80c", "80d", "80e", "80g", "deduction", "exemption", "income tax", "tax saving", "tax planning", "capital gains", "ltcg", "stcg", "tax slab", "old regime", "new regime", "form 16", "form 26as", "ais ", "tis ", "advance tax", "self assessment", "tax refund", "tax audit", "section 10"],
-            "negative_keywords": ["taxi"]
+            "keywords": ["income tax", "tax saving", "tax planning", "tax return", "itr filing", "itr ", " itr", "80c", "80d", "80e", "80g", "tax deduction", "tax exemption", "capital gains tax", "ltcg tax", "stcg tax", "tax slab", "old regime", "new regime", "form 16", "form 26as", "ais ", "tis ", "advance tax", "self assessment tax", "tax refund", "tax audit", "section 10", "section 80", "tds ", " tds", "tax on salary", "tax on dividend", "dividend tax", "tax penalty", "tax notice", "tax saving tips", "save tax", "zero tax", "pay tax", "file tax", "tax free", "taxable income", "tax liability", "tax bracket", "tax benefit"],
+            "negative_keywords": ["taxi", "stocks to watch", "stocks to buy", "top stocks", "best stocks", "stock picks", "loan with", "get loan", "home loan", "personal loan", "credit score", "fd created", "fd returns", "fixed deposit", "budget stocks", "sectors to watch", "sectors explained"]
         },
         "gst": {
             "label": "GST & Business Tax",
