@@ -2150,15 +2150,17 @@ Be SPECIFIC. Quote actual comments as evidence. Focus on actionable opportunitie
     }
 
 @api_router.get("/content-gaps")
-async def get_content_gaps():
+async def get_content_gaps(x_user_email: str = Header(default="")):
     """Get all content gap analyses"""
-    analyses = await db.content_gaps.find({}, {"_id": 0}).sort("analysis_date", -1).to_list(20)
+    user_filter = get_user_filter(x_user_email)
+    analyses = await db.content_gaps.find(user_filter, {"_id": 0}).sort("analysis_date", -1).to_list(20)
     return analyses
 
 @api_router.get("/content-gaps/{analysis_id}")
-async def get_content_gap(analysis_id: str):
+async def get_content_gap(analysis_id: str, x_user_email: str = Header(default="")):
     """Get a specific content gap analysis"""
-    analysis = await db.content_gaps.find_one({"id": analysis_id}, {"_id": 0})
+    user_filter = get_user_filter(x_user_email)
+    analysis = await db.content_gaps.find_one({"id": analysis_id, **user_filter}, {"_id": 0})
     if not analysis:
         raise HTTPException(status_code=404, detail="Analysis not found")
     return analysis
