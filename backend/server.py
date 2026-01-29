@@ -1510,7 +1510,17 @@ Output JSON:
 }"""
     )
     
-    analysis_prompt = f"""Analyze {len(all_videos)} videos from {len(channels)} fintech channels (last {config.time_window_days} days).
+    # Build topic context for the prompt if filters applied
+    topic_context = ""
+    if config.topic_filters:
+        domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+        topic_labels = [domain[t]["label"] for t in config.topic_filters if t in domain]
+        if topic_labels:
+            topic_context = f" focused on {', '.join(topic_labels)}"
+    if config.keywords:
+        topic_context += f" (keywords: {config.keywords})"
+    
+    analysis_prompt = f"""Analyze {len(all_videos)} videos from {len(channels)} fintech channels (last {config.time_window_days} days){topic_context}.
 
 TOP VIDEOS BY VIEWS:
 {json.dumps(video_summaries[:20], indent=2)}
@@ -1543,7 +1553,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
         logger.error(f"AI analysis error: {e}")
         raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
     
-    # Store ALL analyzed videos (not just top 12) for accurate insights
+    # Store ALL analyzed videos with clusters for accurate insights
     all_videos_data = [{
         'video_id': v['video_id'],
         'title': v['title'],
@@ -1555,10 +1565,11 @@ Give me actionable insights. What should I create? What's working? What's overdo
         'published_at': v['published_at'],
         'is_short': v['is_short'],
         'video_format': v.get('video_format', 'short' if v['is_short'] else 'long_form'),
-        'duration_seconds': v['duration_seconds']
+        'duration_seconds': v['duration_seconds'],
+        'clusters': v.get('clusters', [])
     } for v in sorted_videos]
     
-    # Create label with new category names
+    # Create label with topic filters if applied
     scope_labels = {
         "both": "All", 
         "shorts": "Shorts (≤3m)", 
@@ -1566,7 +1577,16 @@ Give me actionable insights. What should I create? What's working? What's overdo
         "long_form": "Long (10m+)"
     }
     scope_label = scope_labels.get(config.content_scope, "All")
-    label = f"{config.time_window_days}d • {scope_label} • {len(all_videos)} videos"
+    
+    # Add topic label if filtered
+    topic_label = ""
+    if config.topic_filters:
+        domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+        topic_names = [domain[t]["label"].split(" ")[0] for t in config.topic_filters if t in domain]
+        if topic_names:
+            topic_label = f" • {'+'.join(topic_names[:2])}" + ("..." if len(topic_names) > 2 else "")
+    
+    label = f"{config.time_window_days}d • {scope_label}{topic_label} • {len(all_videos)} videos"
     
     # Create Signal Memory record
     signal_memory = SignalMemory(
