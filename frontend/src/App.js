@@ -88,7 +88,7 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
         ))}
       </nav>
       
-      <div className="p-3 border-t border-white/5">
+      <div className="p-3 border-t border-white/5 space-y-1">
         <button
           onClick={toggleTheme}
           className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-zinc-500 hover:bg-white/5 hover:text-zinc-300 transition-all"
@@ -96,6 +96,14 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
         >
           <span className="font-medium">{theme === 'dark' ? 'Dark' : 'Light'}</span>
           {theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+        </button>
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-zinc-500 hover:bg-red-500/10 hover:text-red-400 transition-all"
+          data-testid="logout-btn"
+        >
+          <span className="font-medium">Logout</span>
+          <LogOut className="w-4 h-4" />
         </button>
       </div>
     </aside>
