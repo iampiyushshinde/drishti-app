@@ -454,3 +454,12 @@ The refactor ensures Content Gap Analysis is:
 - `/app/frontend/src/pages/SignalsPage.jsx` - New Signals dashboard page
 - `/app/frontend/src/App.js` - Added Signals route and nav item
 
+### Design Update (Jan 29, 2026)
+- ✅ **Redesigned Signals Page** - Matched landing page hero aesthetic
+- ✅ **Signal Strength Trend Chart** - Window chrome styling with animated bar chart showing "Pattern Confidence Over Time"
+- ✅ **Status Cards** - Colored cards with pulsing dots (Emerging, Confirmed, Durable, High Conf)
+- ✅ **Signal Cards** - Category-colored backgrounds/borders, evidence summary, confidence stats
+- ✅ **Detail Modal** - Clean modal with Evidence, Recommendation, stats grid, status update buttons
+- ✅ **Growing Indicator** - Shows signals are compounding
+
+
