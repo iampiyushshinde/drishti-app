@@ -17,34 +17,27 @@ export default function HomePage() {
 
   const fetchData = async () => {
     try {
-      const [channelsRes, memoriesRes, briefsRes, settingsRes, alertsRes] = await Promise.all([
-        axios.get(`${API}/channels`),
-        axios.get(`${API}/signal-memory`),
-        axios.get(`${API}/briefs`),
-        axios.get(`${API}/settings`),
-        axios.get(`${API}/alerts/unread-count`).catch(() => ({ data: { count: 0 } }))
-      ]);
-
-      const hasKey = settingsRes.data.has_key === true;
+      // Single optimized API call instead of 5 parallel calls
+      const res = await axios.get(`${API}/dashboard-stats`);
+      const stats = res.data;
       
       setData({
-        channels: channelsRes.data.length,
-        memories: memoriesRes.data.length,
-        briefs: briefsRes.data.length,
-        hasApiKey: hasKey,
-        latestMemory: memoriesRes.data[0] || null,
-        alertCount: alertsRes.data.count || 0
+        channels: stats.channels,
+        memories: stats.memories,
+        briefs: stats.briefs,
+        hasApiKey: stats.hasApiKey,
+        latestMemory: stats.latestMemory,
+        alertCount: stats.alertCount
       });
       
       // Only show API warning after initial load is complete and key is missing
-      // Use setTimeout to prevent flash during initial render
       if (!initialLoadComplete.current) {
         initialLoadComplete.current = true;
-        if (!hasKey) {
+        if (!stats.hasApiKey) {
           setTimeout(() => setShowApiWarning(true), 100);
         }
       } else {
-        setShowApiWarning(!hasKey);
+        setShowApiWarning(!stats.hasApiKey);
       }
     } catch (error) {
       console.error("Failed to fetch data:", error);
