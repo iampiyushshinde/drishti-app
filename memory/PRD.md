@@ -370,7 +370,9 @@ The refactor ensures Content Gap Analysis is:
 - ✅ Simplified waitlist success message
 
 ## Backlog / Future Tasks
-- **Signal Architecture** - Compounding insights across reports
+- **Signal Architecture Phase 2** - Signal Matching & Compounding logic
+- **Signal Architecture Phase 3** - Signal Dashboard enhancements
+- **Signal Architecture Phase 4** - Signal-Powered Brief generation
 - **180-day option** - Add to Signal Memory time window
 - **PDF Export** - Export reports and scripts as PDF
 - **Thumbnail Visual Analysis** - Use vision model for thumbnail insights
@@ -403,4 +405,52 @@ The refactor ensures Content Gap Analysis is:
 - `/app/backend/server.py` - Fixed script generation LLM response handling
 - `/app/frontend/src/pages/HomePage.jsx` - Fixed API key warning flicker with useRef
 - `/app/frontend/src/pages/BriefsPage.jsx` - Fixed syntax error and nested button issue
+
+
+## Iteration 12 Updates (Jan 29, 2026)
+
+### Signal Architecture - Phase 1 Complete (P0)
+- ✅ **Signal Model** - Created comprehensive Signal data model with categories, confidence scoring, lifecycle states
+- ✅ **Signal Extraction** - LLM-powered function extracts 5-10 strategic signals from Signal Memory analysis
+- ✅ **Automatic Extraction** - Signals automatically extracted after every Signal Memory analysis
+- ✅ **Manual Extraction** - API endpoint to extract signals from existing analyses
+- ✅ **Signal API Endpoints**:
+  - `GET /api/signals` - List signals with filters (status, category, domain, channel_type, confidence)
+  - `GET /api/signals/stats` - Statistics by status, category, and confidence
+  - `GET /api/signals/{id}` - Get specific signal
+  - `PATCH /api/signals/{id}` - Update signal status/priority/recommendation
+  - `DELETE /api/signals/{id}` - Archive signal (soft delete)
+  - `POST /api/signals/extract-from-analysis/{id}` - Manual extraction
+- ✅ **Signals Page** - New `/app/signals` page with:
+  - Stats cards (Total, Emerging, Confirmed, Durable, High Confidence)
+  - Filter dropdowns (Status, Category, Priority)
+  - Signals grouped by category
+  - Signal detail modal with evidence, recommendation, status management
+- ✅ **Data Isolation** - Signals scoped to user_email
+
+### Signal Categories
+- `format` - Video format insights (shorts vs long, duration patterns)
+- `topic` - Content topic patterns (what subjects perform well)
+- `hook` - Hook and title patterns that work
+- `timing` - Posting timing and frequency patterns
+- `audience` - Audience behavior and preferences
+- `competitive` - Competitive positioning insights
+- `gap` - Content gaps and opportunities
+
+### Signal Lifecycle
+- `emerging` - Newly extracted, needs more evidence (1-2 observations)
+- `confirmed` - Multiple observations support this (3-5 observations)
+- `durable` - Well-established pattern (6+ observations)
+- `declining` - Once valid but contradicted by newer data
+- `archived` - Manually dismissed or outdated
+
+### Testing Results
+- Backend: 100% (16/16 tests passed)
+- Frontend: 100% (all features verified)
+- Test file: `/app/test_reports/iteration_9.json`
+
+### Files Added/Modified
+- `/app/backend/server.py` - Signal model, extraction function, API endpoints, DB indexes
+- `/app/frontend/src/pages/SignalsPage.jsx` - New Signals dashboard page
+- `/app/frontend/src/App.js` - Added Signals route and nav item
 
