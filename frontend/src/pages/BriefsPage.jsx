@@ -78,6 +78,35 @@ export default function BriefsPage() {
 
   const fetchData = async () => {
     try {
+      const [briefsRes, memoriesRes, templatesRes, formatsRes] = await Promise.all([
+        axios.get(`${API}/briefs`),
+        axios.get(`${API}/signal-memory`),
+        axios.get(`${API}/brief-templates`),
+        axios.get(`${API}/script-formats`)
+      ]);
+      setBriefs(briefsRes.data);
+      setBriefTemplates(templatesRes.data);
+      setScriptFormats(formatsRes.data);
+      if (memoriesRes.data.length > 0) {
+        const latest = memoriesRes.data[0];
+        setLatestMemory({ id: latest.id, label: latest.label || `${latest.config?.time_window_days}d analysis` });
+      }
+      
+      // Auto-select from query params or first brief
+      const briefId = searchParams.get('brief');
+      if (briefId) {
+        const found = briefsRes.data.find(b => b.id === briefId);
+        if (found) setSelectedBrief(found);
+      } else if (briefsRes.data.length > 0) {
+        setSelectedBrief(briefsRes.data[0]);
+      }
+    } catch (e) {
+      console.error("Failed to fetch data:", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+    try {
       const [b, m] = await Promise.all([axios.get(`${API}/briefs`), axios.get(`${API}/signal-memory`)]);
       setBriefs(b.data);
       if (m.data.length > 0) setLatestMemory(m.data[0]);
