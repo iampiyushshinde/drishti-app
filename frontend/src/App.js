@@ -169,6 +169,7 @@ function AppContent() {
           <Route path="/app/signal-memory" element={<SignalMemoryPage />} />
           <Route path="/app/content-gaps" element={<ContentGapsPage />} />
           <Route path="/app/briefs" element={<BriefsPage />} />
+          <Route path="/app/scripts" element={<ScriptsPage />} />
           <Route path="/app/alerts" element={<AlertsPage />} />
           <Route path="/app/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
