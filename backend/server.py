@@ -1481,6 +1481,8 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
     # Apply topic filters if specified (keyword-based filtering)
     if config.topic_filters or config.keywords:
         pre_filter_count = len(all_videos)
+        logger.info(f"Topic filters received: {config.topic_filters}, Keywords: {config.keywords}")
+        logger.info(f"Sample video titles: {[v.get('title', '')[:50] for v in all_videos[:3]]}")
         all_videos = filter_videos_by_topics(all_videos, config.topic_filters, config.keywords)
         logger.info(f"Topic filter: {pre_filter_count} -> {len(all_videos)} videos")
         
