@@ -176,6 +176,16 @@ class PasswordVerifyRequest(BaseModel):
 # Dashboard access password (can be changed in .env)
 DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
 
+# Admin email - has access to all data
+ADMIN_EMAIL = "piyushshinde6@gmail.com"
+
+# Helper to get user filter for queries
+def get_user_filter(user_email: str) -> dict:
+    """Returns empty filter for admin, user_email filter for others"""
+    if user_email == ADMIN_EMAIL:
+        return {}  # Admin sees everything
+    return {"user_email": user_email}
+
 # ============ TEMPLATES & SCRIPTS MODELS ============
 
 class BriefTemplate(BaseModel):
