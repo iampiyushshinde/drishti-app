@@ -73,6 +73,21 @@ export default function BriefsPage() {
   const [selectedFormatId, setSelectedFormatId] = useState("production");
   const [convertingBrief, setConvertingBrief] = useState(false);
   const [generatingScript, setGeneratingScript] = useState(false);
+  
+  // Brand documents state
+  const [brandDocs, setBrandDocs] = useState([]);
+  const [showUploadSection, setShowUploadSection] = useState(false);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+  const [uploadForm, setUploadForm] = useState({ name: "", doc_type: "brand_guidelines", content: "" });
+
+  const DOC_TYPES = [
+    { value: "brand_guidelines", label: "Brand Guidelines" },
+    { value: "legal", label: "Legal/Compliance" },
+    { value: "dos_donts", label: "Dos & Don'ts" },
+    { value: "reference_script", label: "Reference Script" },
+    { value: "script_format", label: "Script Format" },
+    { value: "other", label: "Other" },
+  ];
 
   useEffect(() => { fetchData(); }, []);
 
