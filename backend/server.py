@@ -352,8 +352,8 @@ DOMAIN_TOPICS = {
         "insurance": {
             "label": "Insurance",
             "clusters": ["PROTECTION", "PRODUCTS"],
-            "keywords": ["insurance", "term plan", "term life", "term insurance", "health insurance", "claim ", "premium", "sum assured", "life cover", "policy", "lic ", "life insurance", "mediclaim", "cashless", "rider", "endowment", "ulip", "whole life", "critical illness", "accidental cover", "family floater", "super top up", "co-pay", "deductible"],
-            "negative_keywords": []
+            "keywords": ["insurance", "term plan", "term life", "term insurance", "health insurance", "life insurance", "insurance claim", "insurance premium", "sum assured", "life cover", "insurance policy", "lic ", " lic", "mediclaim", "cashless claim", "insurance rider", "endowment plan", "ulip", "whole life", "critical illness", "accidental cover", "family floater", "super top up", "co-pay", "deductible", "death benefit", "maturity benefit", "surrender value", "policy term", "insured", "insurer", "underwriting"],
+            "negative_keywords": ["premium credit", "premium card", "premium account", "premium member", "amazon premium", "youtube premium", "spotify premium", "premium feature", "premium tier", "premium service"]
         },
         "banking": {
             "label": "Banking & Deposits",
