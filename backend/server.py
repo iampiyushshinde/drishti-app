@@ -1243,6 +1243,163 @@ async def save_signals_to_db(signals: List[Signal]) -> int:
     return saved_count
 
 
+async def match_and_compound_signals(
+    new_signals: List[Signal],
+    user_email: str
+) -> dict:
+    """
+    Phase 2: Match new signals against existing ones and compound them.
+    
+    Returns dict with counts: {new: N, strengthened: N, total: N}
+    """
+    if not new_signals:
+        return {"new": 0, "strengthened": 0, "total": 0}
+    
+    # Get existing active signals for this user
+    existing_signals = await db.signals.find({
+        "user_email": user_email,
+        "status": {"$nin": ["archived", "declining"]}
+    }, {"_id": 0}).to_list(500)
+    
+    new_count = 0
+    strengthened_count = 0
+    
+    for new_signal in new_signals:
+        # Try to find a matching existing signal
+        match = await find_matching_signal(new_signal, existing_signals)
+        
+        if match:
+            # Strengthen existing signal
+            await strengthen_signal(match, new_signal)
+            strengthened_count += 1
+            logger.info(f"Strengthened signal: {match['id'][:8]}... (now {match.get('evidence_count', 1) + 1}x)")
+        else:
+            # Save as new signal
+            doc = new_signal.model_dump()
+            for date_field in ['first_observed', 'last_confirmed', 'last_updated']:
+                if isinstance(doc.get(date_field), datetime):
+                    doc[date_field] = doc[date_field].isoformat()
+            await db.signals.insert_one(doc)
+            new_count += 1
+            # Add to existing_signals list for subsequent matching in same batch
+            existing_signals.append(doc)
+    
+    return {
+        "new": new_count,
+        "strengthened": strengthened_count,
+        "total": new_count + strengthened_count
+    }
+
+
+async def find_matching_signal(new_signal: Signal, existing_signals: list) -> dict | None:
+    """
+    Find if a similar signal already exists using LLM for semantic matching.
+    Returns the matching signal dict or None.
+    """
+    if not existing_signals:
+        return None
+    
+    # Filter to same category first (signals only match within category)
+    same_category = [s for s in existing_signals if s.get('category') == new_signal.category]
+    
+    if not same_category:
+        return None
+    
+    # Build comparison prompt
+    existing_statements = "\n".join([
+        f"{i+1}. [{s['id'][:8]}] {s['statement']}" 
+        for i, s in enumerate(same_category[:20])  # Limit to 20 for context
+    ])
+    
+    try:
+        chat = await get_llm_chat(
+            session_id=f"signal-match-{str(uuid.uuid4())[:8]}",
+            system_message="""You are a pattern matching expert. Determine if a new insight matches any existing ones.
+
+Two signals MATCH if they describe the SAME underlying pattern, even if worded differently.
+- "Short-form calculators perform well" MATCHES "Calculator Shorts get high engagement"
+- "Lead with numbers in titles" MATCHES "Numeric hooks increase clicks"
+
+Two signals DO NOT match if they're about different things:
+- "Calculators work" does NOT match "Listicles work" (different formats)
+- "EMI content performs" does NOT match "Credit score content performs" (different topics)
+
+Respond with ONLY the number of the matching signal, or "NONE" if no match."""
+        )
+        
+        prompt = f"""New signal: "{new_signal.statement}"
+
+Existing signals in [{new_signal.category}] category:
+{existing_statements}
+
+Which existing signal (if any) describes the SAME pattern as the new signal?
+Reply with just the number (1, 2, 3...) or "NONE"."""
+
+        response = await chat.send_message(UserMessage(text=prompt))
+        response_text = str(response).strip().upper()
+        
+        if response_text == "NONE" or not response_text:
+            return None
+        
+        # Extract number from response
+        import re
+        match = re.search(r'\d+', response_text)
+        if match:
+            idx = int(match.group()) - 1  # Convert to 0-indexed
+            if 0 <= idx < len(same_category):
+                return same_category[idx]
+        
+        return None
+        
+    except Exception as e:
+        logger.error(f"Signal matching failed: {e}")
+        return None
+
+
+async def strengthen_signal(existing: dict, new_signal: Signal):
+    """
+    Strengthen an existing signal with new evidence.
+    Updates: evidence_count, confidence, status, last_confirmed, supporting_analyses
+    """
+    signal_id = existing['id']
+    current_evidence = existing.get('evidence_count', 1)
+    new_evidence = current_evidence + 1
+    
+    # Calculate new confidence (increases with evidence, caps at 0.95)
+    base_confidence = 0.5
+    confidence_boost = min(0.45, new_evidence * 0.1)  # +10% per observation, max 95%
+    new_confidence = base_confidence + confidence_boost
+    
+    # Determine new status based on evidence count
+    if new_evidence >= 5:
+        new_status = "durable"
+    elif new_evidence >= 3:
+        new_status = "confirmed"
+    else:
+        new_status = "emerging"
+    
+    # Get existing supporting analyses
+    supporting = existing.get('supporting_analyses', [])
+    if new_signal.supporting_analyses:
+        supporting.extend(new_signal.supporting_analyses)
+        supporting = list(set(supporting))  # Dedupe
+    
+    # Update in database
+    await db.signals.update_one(
+        {"id": signal_id},
+        {"$set": {
+            "evidence_count": new_evidence,
+            "confidence": new_confidence,
+            "status": new_status,
+            "last_confirmed": datetime.now(timezone.utc).isoformat(),
+            "last_updated": datetime.now(timezone.utc).isoformat(),
+            "supporting_analyses": supporting
+        }}
+    )
+    
+    logger.info(f"Signal {signal_id[:8]} strengthened: {current_evidence}x → {new_evidence}x, status: {new_status}")
+
+
 def get_youtube_service(api_key: str):
     return build(
         YOUTUBE_API_SERVICE_NAME,
