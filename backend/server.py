@@ -2436,10 +2436,11 @@ Use the above guidelines to inform the script's tone, style, and compliance requ
 Follow the exact format specified. Be specific, actionable, and creative.
 {rag_section}"""
     
-    chat = await get_llm_chat("script-gen", system_prompt)
-    
-    # Get brief content (use converted if available)
-    brief_content = brief.get('converted_content') or f"""
+    try:
+        chat = await get_llm_chat("script-gen", system_prompt)
+        
+        # Get brief content (use converted if available)
+        brief_content = brief.get('converted_content') or f"""
 Topic: {brief.get('topic', '')}
 Target Audience: {brief.get('target_audience', '')}
 Hook: {brief.get('hook_suggestion', '')}
@@ -2450,8 +2451,8 @@ Competitor Gap: {brief.get('competitor_gap', '')}
 Tone: {brief.get('tone', '')}
 CTA: {brief.get('cta', '')}
 """
-    
-    prompt = f"""Generate a complete video script based on this brief:
+        
+        prompt = f"""Generate a complete video script based on this brief:
 
 {brief_content}
 
@@ -2468,8 +2469,11 @@ Return the script in this JSON format:
         ...
     ]
 }}"""
-    
-    response = await chat.send_message(UserMessage(text=prompt))
+        
+        response = await chat.send_message(UserMessage(text=prompt))
+    except Exception as e:
+        logger.error(f"LLM error in generate_script: {e}")
+        raise HTTPException(status_code=500, detail=f"Script generation failed: {str(e)}")
     
     # Parse the response
     try:
@@ -2482,7 +2486,8 @@ Return the script in this JSON format:
         
         script_data = json.loads(response_text)
         sections = script_data.get('sections', [])
-    except:
+    except Exception as parse_error:
+        logger.warning(f"JSON parse error, using fallback: {parse_error}")
         # Fallback: create single section with raw content
         sections = [{"Content": response.text}]
     
