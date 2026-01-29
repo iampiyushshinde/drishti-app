@@ -1918,22 +1918,28 @@ What changed? What's new? What's fading?"""
     }
 
 @api_router.post("/signal-memory/analyze")
-async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: BackgroundTasks):
+async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: BackgroundTasks, x_user_email: str = Header(default="")):
     """Run Signal Memory analysis for the specified time window"""
     api_key = await get_youtube_api_key()
     youtube = get_youtube_service(api_key)
     
-    # Get channels - either selected ones or all active
+    # Get user filter
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get channels - either selected ones or all active for this user
     if config.channel_ids and len(config.channel_ids) > 0:
         channels = await db.channels.find(
-            {"channel_id": {"$in": config.channel_ids}, "is_active": True}, 
+            {"channel_id": {"$in": config.channel_ids}, "is_active": True, **user_filter}, 
             {"_id": 0}
         ).to_list(100)
     else:
-        channels = await db.channels.find({"is_active": True}, {"_id": 0}).to_list(100)
+        channels = await db.channels.find({**user_filter, "is_active": True}, {"_id": 0}).to_list(100)
     
     if not channels:
         raise HTTPException(status_code=400, detail="No channels configured")
+    
+    # Get dynamic topics based on selected channels
+    topic_options = get_topics_for_channels(channels)
     
     # Calculate time window
     period_end = datetime.now(timezone.utc)
