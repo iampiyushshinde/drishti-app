@@ -1673,7 +1673,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
         logger.error(f"AI analysis error: {e}")
         raise HTTPException(status_code=500, detail=f"AI analysis failed: {str(e)}")
     
-    # Store ALL analyzed videos with clusters for accurate insights
+    # Store ALL analyzed videos with AI topics for accurate insights
     all_videos_data = [{
         'video_id': v['video_id'],
         'title': v['title'],
@@ -1686,7 +1686,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
         'is_short': v['is_short'],
         'video_format': v.get('video_format', 'short' if v['is_short'] else 'long_form'),
         'duration_seconds': v['duration_seconds'],
-        'clusters': v.get('clusters', [])
+        'ai_topics': v.get('ai_topics', [])
     } for v in sorted_videos]
     
     # Create label with topic filters if applied
