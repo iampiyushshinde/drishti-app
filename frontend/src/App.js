@@ -1,7 +1,7 @@
 import "@/App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
-import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Eye, Bell, Loader2, ScrollText, Sparkles } from "lucide-react";
+import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Bell, ScrollText, Sparkles, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import LandingPage from "@/pages/LandingPage";
@@ -27,6 +27,13 @@ axios.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// Logout function
+export const handleLogout = () => {
+  localStorage.removeItem("drishti_access");
+  localStorage.removeItem("drishti_user_email");
+  window.location.href = "/app";
+};
 
 const navItems = [
   { path: "/app", icon: LayoutDashboard, label: "Dashboard" },
