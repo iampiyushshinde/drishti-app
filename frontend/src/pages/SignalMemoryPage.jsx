@@ -295,6 +295,14 @@ export default function SignalMemoryPage() {
           <span className="ml-1.5">{analyzing ? "Analyzing..." : "Run"}</span>
         </Button>
       </div>
+      
+      {/* Warning for mixed channel types */}
+      {topicWarning && (
+        <div className="flex items-center gap-2 p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-amber-400 text-sm mb-4">
+          <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+          <span>{topicWarning}</span>
+        </div>
+      )}
 
       {memories.length === 0 ? (
         <div className="text-center py-20 text-zinc-500">
