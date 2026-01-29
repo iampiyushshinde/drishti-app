@@ -313,3 +313,65 @@ The refactor ensures Content Gap Analysis is:
 ## Known Limitations
 - Content Gap Analysis requires comments to be available on videos
 - Analysis takes 30-60 seconds due to LLM processing
+
+## Iteration 10 Updates (Jan 29, 2026)
+
+### New Feature: Script Generation System (COMPLETE)
+- ✅ **Script Formats** - Pre-built formats (Standard, Production, Simple, Shorts) + custom upload
+- ✅ **Brief Template Conversion** - Convert any brief to custom template format
+- ✅ **Generate Script Modal** - Select format and generate production-ready scripts
+- ✅ **Scripts Page** - View all scripts organized by date
+- ✅ **Script Detail View** - Table view with columns based on format
+- ✅ **Section Regeneration** - Regenerate individual sections or entire script
+- ✅ **Download Scripts** - Export as CSV
+
+### New Feature: RAG System for Brand Guidelines (COMPLETE)
+- ✅ **Brand Documents Upload** - Upload guidelines, SOPs, reference materials
+- ✅ **Document Types** - Brand Guidelines, Legal/Compliance, Dos & Don'ts, Reference Scripts, Script Formats
+- ✅ **Text Chunking** - Documents split into 500-token chunks with overlap
+- ✅ **Vector Embeddings** - OpenAI text-embedding-3-small via Emergent key
+- ✅ **Similarity Search** - Cosine similarity to find relevant context
+- ✅ **RAG-Powered Generation** - Scripts incorporate uploaded brand context
+
+### New Sidebar Item
+- Scripts (between Briefs and Alerts)
+
+### New API Endpoints
+- `GET /api/script-formats` - List all formats (prebuilt + custom)
+- `POST /api/script-formats` - Create custom format
+- `GET /api/brief-templates` - List brief templates
+- `POST /api/brief-templates` - Create brief template
+- `POST /api/briefs/{id}/convert` - Convert brief to template format
+- `GET /api/brand-documents` - List uploaded documents
+- `POST /api/brand-documents` - Upload document (chunks + embeddings)
+- `DELETE /api/brand-documents/{id}` - Delete document
+- `POST /api/scripts/generate` - Generate script from brief
+- `POST /api/scripts/{id}/regenerate` - Regenerate script or section
+- `GET /api/scripts` - List all scripts
+- `GET /api/scripts/{id}` - Get script detail
+- `DELETE /api/scripts/{id}` - Delete script
+- `POST /api/scripts/{id}/finalize` - Mark script as final
+
+### Flow: Report → Brief → Script
+1. Run Signal Memory Analysis
+2. Generate Brief (or from Content Gaps)
+3. (Optional) Convert Brief to custom template
+4. Generate Script with format selection
+5. RAG pulls relevant brand guidelines
+6. Review/regenerate sections as needed
+7. Finalize and download
+
+### Homepage Updates
+- ✅ Eyebrow text: "Know What Content Works. And Why."
+- ✅ Login link in header navigation
+- ✅ Email + Password login form
+- ✅ Section spacing optimized (hero full viewport, BTL py-16/py-24)
+- ✅ Removed "Invite-only" from CTA section
+- ✅ Simplified waitlist success message
+
+## Backlog / Future Tasks
+- **Signal Architecture** - Compounding insights across reports
+- **180-day option** - Add to Signal Memory time window
+- **PDF Export** - Export reports and scripts as PDF
+- **Thumbnail Visual Analysis** - Use vision model for thumbnail insights
+- **Competitor Alerts** - Scheduled checks, email/Slack notifications
