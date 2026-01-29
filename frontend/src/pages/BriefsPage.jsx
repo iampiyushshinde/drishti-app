@@ -89,6 +89,35 @@ export default function BriefsPage() {
     { value: "other", label: "Other" },
   ];
 
+  // Handle file upload for templates
+  const handleTemplateFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setCustomTemplate(event.target.result);
+      setSelectedTemplateId("");
+    };
+    reader.readAsText(file);
+  };
+
+  // Handle file upload for brand documents
+  const handleDocFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setUploadForm({
+        ...uploadForm,
+        content: event.target.result,
+        name: uploadForm.name || file.name.replace(/\.[^/.]+$/, "")
+      });
+    };
+    reader.readAsText(file);
+  };
+
   useEffect(() => { fetchData(); }, []);
 
   const fetchData = async () => {
