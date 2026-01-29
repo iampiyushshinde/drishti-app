@@ -1721,12 +1721,16 @@ async def add_channel(channel_data: ChannelCreate, x_user_email: str = Header(de
                     "is_active": True,
                     "channel_name": channel_data.channel_name,
                     "brand_name": channel_data.brand_name,
-                    "thumbnail_url": channel_data.thumbnail_url
+                    "thumbnail_url": channel_data.thumbnail_url,
+                    "domain": channel_data.domain,
+                    "channel_type": channel_data.channel_type
                 }}
             )
             existing['is_active'] = True
             existing['channel_name'] = channel_data.channel_name
             existing['brand_name'] = channel_data.brand_name
+            existing['domain'] = channel_data.domain
+            existing['channel_type'] = channel_data.channel_type
             if isinstance(existing.get('created_at'), str):
                 existing['created_at'] = datetime.fromisoformat(existing['created_at'])
             return Channel(**{k: v for k, v in existing.items() if k != '_id'})
@@ -1737,6 +1741,32 @@ async def add_channel(channel_data: ChannelCreate, x_user_email: str = Header(de
     doc['user_email'] = x_user_email or ADMIN_EMAIL
     await db.channels.insert_one(doc)
     return channel
+
+@api_router.patch("/channels/{channel_id}")
+async def update_channel(channel_id: str, updates: dict, x_user_email: str = Header(default="")):
+    """Update channel domain and type"""
+    user_filter = get_user_filter(x_user_email)
+    
+    allowed_updates = {}
+    if 'domain' in updates:
+        allowed_updates['domain'] = updates['domain']
+    if 'channel_type' in updates:
+        allowed_updates['channel_type'] = updates['channel_type']
+    if 'brand_name' in updates:
+        allowed_updates['brand_name'] = updates['brand_name']
+    
+    if not allowed_updates:
+        raise HTTPException(status_code=400, detail="No valid updates provided")
+    
+    result = await db.channels.update_one(
+        {"channel_id": channel_id, **user_filter},
+        {"$set": allowed_updates}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Channel not found")
+    
+    return {"message": "Channel updated", "updates": allowed_updates}
 
 @api_router.delete("/channels/{channel_id}")
 async def remove_channel(channel_id: str):
