@@ -2180,6 +2180,429 @@ async def get_access_status():
     """Check if password protection is enabled"""
     return {"password_required": True}
 
+# ============ TEMPLATES & SCRIPTS ENDPOINTS ============
+
+@api_router.get("/script-formats")
+async def get_script_formats():
+    """Get all available script formats (prebuilt + custom)"""
+    # Get custom formats from DB
+    custom_formats = await db.script_formats.find().to_list(50)
+    for fmt in custom_formats:
+        fmt.pop('_id', None)
+    
+    # Combine with prebuilt
+    all_formats = PREBUILT_SCRIPT_FORMATS + custom_formats
+    return all_formats
+
+@api_router.post("/script-formats")
+async def create_script_format(name: str, description: str, columns: List[str], template_content: Optional[str] = None):
+    """Create a custom script format"""
+    fmt = ScriptFormat(
+        name=name,
+        description=description,
+        columns=columns,
+        is_prebuilt=False,
+        template_content=template_content
+    )
+    await db.script_formats.insert_one(fmt.dict())
+    return fmt.dict()
+
+@api_router.get("/brief-templates")
+async def get_brief_templates():
+    """Get all brief templates"""
+    templates = await db.brief_templates.find().to_list(50)
+    for t in templates:
+        t.pop('_id', None)
+    return templates
+
+@api_router.post("/brief-templates")
+async def create_brief_template(name: str, template_content: str, description: str = ""):
+    """Create a brief template"""
+    template = BriefTemplate(
+        name=name,
+        description=description,
+        template_content=template_content
+    )
+    await db.brief_templates.insert_one(template.dict())
+    return template.dict()
+
+@api_router.delete("/brief-templates/{template_id}")
+async def delete_brief_template(template_id: str):
+    """Delete a brief template"""
+    await db.brief_templates.delete_one({"id": template_id})
+    return {"success": True}
+
+@api_router.post("/briefs/{brief_id}/convert")
+async def convert_brief_to_template(brief_id: str, request: ConvertBriefRequest):
+    """Convert a brief to a specific template format"""
+    # Get the brief
+    brief = await db.creative_briefs.find_one({"id": brief_id})
+    if not brief:
+        raise HTTPException(status_code=404, detail="Brief not found")
+    
+    # Get template
+    template_content = request.template_content
+    if request.template_id:
+        template = await db.brief_templates.find_one({"id": request.template_id})
+        if template:
+            template_content = template['template_content']
+    
+    if not template_content:
+        raise HTTPException(status_code=400, detail="No template provided")
+    
+    # Use LLM to convert brief to template format
+    chat = await get_llm_chat("convert-brief", f"""You are a content strategist. Convert the given brief into the specified template format.
+    
+OUTPUT ONLY THE CONVERTED BRIEF IN THE TEMPLATE FORMAT. Do not add explanations.""")
+    
+    prompt = f"""Convert this brief into the template format below:
+
+BRIEF:
+Topic: {brief.get('topic', '')}
+Target Audience: {brief.get('target_audience', '')}
+Hook: {brief.get('hook_suggestion', '')}
+Core Insight: {brief.get('core_insight', '')}
+Narrative Approach: {brief.get('narrative_approach', '')}
+Why Now: {brief.get('why_now', '')}
+Competitor Gap: {brief.get('competitor_gap', '')}
+Tone: {brief.get('tone', '')}
+CTA: {brief.get('cta', '')}
+
+TEMPLATE FORMAT:
+{template_content}
+
+Convert the brief to match this template format exactly. Fill in all sections appropriately."""
+    
+    response = await chat.send_message(UserMessage(text=prompt))
+    converted_content = response.text
+    
+    # Update brief with converted version
+    await db.creative_briefs.update_one(
+        {"id": brief_id},
+        {"$set": {"converted_content": converted_content, "template_applied": True}}
+    )
+    
+    return {"brief_id": brief_id, "converted_content": converted_content}
+
+# ============ BRAND DOCUMENTS (RAG) ENDPOINTS ============
+
+@api_router.get("/brand-documents")
+async def get_brand_documents():
+    """Get all uploaded brand documents"""
+    docs = await db.brand_documents.find().to_list(100)
+    for d in docs:
+        d.pop('_id', None)
+        d.pop('content', None)  # Don't send full content in list
+    return docs
+
+@api_router.post("/brand-documents")
+async def upload_brand_document(request: UploadDocumentRequest, background_tasks: BackgroundTasks):
+    """Upload a brand document for RAG"""
+    import base64
+    
+    # Decode content if base64
+    try:
+        content = base64.b64decode(request.content).decode('utf-8')
+    except:
+        content = request.content
+    
+    # Create document
+    doc = BrandDocument(
+        name=request.name,
+        doc_type=request.doc_type,
+        file_name=request.file_name,
+        content=content
+    )
+    
+    # Chunk the document
+    chunks = chunk_text(content)
+    chunk_ids = []
+    
+    for i, chunk_content in enumerate(chunks):
+        chunk = DocumentChunk(
+            document_id=doc.id,
+            chunk_index=i,
+            content=chunk_content
+        )
+        chunk_ids.append(chunk.id)
+        await db.document_chunks.insert_one(chunk.dict())
+    
+    doc.chunk_ids = chunk_ids
+    await db.brand_documents.insert_one(doc.dict())
+    
+    # Generate embeddings in background
+    background_tasks.add_task(generate_embeddings_for_document, doc.id)
+    
+    return {"id": doc.id, "name": doc.name, "chunks_created": len(chunks)}
+
+async def generate_embeddings_for_document(document_id: str):
+    """Background task to generate embeddings for document chunks"""
+    chunks = await db.document_chunks.find({"document_id": document_id}).to_list(1000)
+    
+    for chunk in chunks:
+        embedding = await get_embedding(chunk['content'])
+        if embedding:
+            await db.document_chunks.update_one(
+                {"id": chunk['id']},
+                {"$set": {"embedding": embedding}}
+            )
+    
+    logger.info(f"Generated embeddings for {len(chunks)} chunks of document {document_id}")
+
+@api_router.delete("/brand-documents/{doc_id}")
+async def delete_brand_document(doc_id: str):
+    """Delete a brand document and its chunks"""
+    await db.document_chunks.delete_many({"document_id": doc_id})
+    await db.brand_documents.delete_one({"id": doc_id})
+    return {"success": True}
+
+# ============ SCRIPT GENERATION ENDPOINTS ============
+
+@api_router.post("/scripts/generate")
+async def generate_script(request: GenerateScriptRequest):
+    """Generate a script from a brief"""
+    # Get the brief
+    brief = await db.creative_briefs.find_one({"id": request.brief_id})
+    if not brief:
+        raise HTTPException(status_code=404, detail="Brief not found")
+    
+    # Get the format
+    format_info = None
+    for fmt in PREBUILT_SCRIPT_FORMATS:
+        if fmt['id'] == request.format_id:
+            format_info = fmt
+            break
+    
+    if not format_info:
+        custom_fmt = await db.script_formats.find_one({"id": request.format_id})
+        if custom_fmt:
+            custom_fmt.pop('_id', None)
+            format_info = custom_fmt
+    
+    if not format_info:
+        raise HTTPException(status_code=404, detail="Script format not found")
+    
+    # Get RAG context if enabled
+    rag_context = ""
+    if request.use_rag:
+        rag_context = await get_rag_context(brief, format_info['name'])
+    
+    # Build the prompt
+    columns = format_info['columns']
+    columns_str = " | ".join(columns)
+    
+    rag_section = ""
+    if rag_context:
+        rag_section = f"""
+BRAND GUIDELINES AND REFERENCE MATERIAL:
+{rag_context}
+
+Use the above guidelines to inform the script's tone, style, and compliance requirements.
+"""
+    
+    system_prompt = f"""You are an expert video script writer. Generate a complete, production-ready script.
+    
+Follow the exact format specified. Be specific, actionable, and creative.
+{rag_section}"""
+    
+    chat = await get_llm_chat("script-gen", system_prompt)
+    
+    # Get brief content (use converted if available)
+    brief_content = brief.get('converted_content') or f"""
+Topic: {brief.get('topic', '')}
+Target Audience: {brief.get('target_audience', '')}
+Hook: {brief.get('hook_suggestion', '')}
+Core Insight: {brief.get('core_insight', '')}
+Narrative Approach: {brief.get('narrative_approach', '')}
+Why Now: {brief.get('why_now', '')}
+Competitor Gap: {brief.get('competitor_gap', '')}
+Tone: {brief.get('tone', '')}
+CTA: {brief.get('cta', '')}
+"""
+    
+    prompt = f"""Generate a complete video script based on this brief:
+
+{brief_content}
+
+FORMAT: {format_info['name']}
+COLUMNS: {columns_str}
+
+Output the script as a structured table with these exact columns. Include 8-12 rows/sections for a complete script.
+Make the script specific, engaging, and production-ready. Include actual dialogue/VO text, not placeholders.
+
+Return the script in this JSON format:
+{{
+    "sections": [
+        {{{", ".join([f'"{col}": "content"' for col in columns])}}},
+        ...
+    ]
+}}"""
+    
+    response = await chat.send_message(UserMessage(text=prompt))
+    
+    # Parse the response
+    try:
+        # Extract JSON from response
+        response_text = response.text
+        if "```json" in response_text:
+            response_text = response_text.split("```json")[1].split("```")[0]
+        elif "```" in response_text:
+            response_text = response_text.split("```")[1].split("```")[0]
+        
+        script_data = json.loads(response_text)
+        sections = script_data.get('sections', [])
+    except:
+        # Fallback: create single section with raw content
+        sections = [{"Content": response.text}]
+    
+    # Create script record
+    script = Script(
+        brief_id=request.brief_id,
+        brief_topic=brief.get('topic', 'Untitled'),
+        format_id=request.format_id,
+        format_name=format_info['name'],
+        sections=sections,
+        raw_content=response.text
+    )
+    
+    await db.scripts.insert_one(script.dict())
+    
+    result = script.dict()
+    result['format_columns'] = columns
+    return result
+
+@api_router.post("/scripts/{script_id}/regenerate")
+async def regenerate_script(script_id: str, request: RegenerateScriptRequest):
+    """Regenerate entire script or specific section"""
+    script = await db.scripts.find_one({"id": script_id})
+    if not script:
+        raise HTTPException(status_code=404, detail="Script not found")
+    
+    brief = await db.creative_briefs.find_one({"id": script['brief_id']})
+    if not brief:
+        raise HTTPException(status_code=404, detail="Brief not found")
+    
+    # Get RAG context
+    rag_context = await get_rag_context(brief, script['format_name'])
+    
+    rag_section = ""
+    if rag_context:
+        rag_section = f"""
+BRAND GUIDELINES:
+{rag_context}
+"""
+    
+    if request.section_index is not None:
+        # Regenerate specific section
+        section = script['sections'][request.section_index]
+        
+        system_prompt = f"""You are an expert video script writer. Regenerate ONLY the specified section.
+{rag_section}"""
+        
+        chat = await get_llm_chat("script-regen", system_prompt)
+        
+        # Get format columns
+        format_info = None
+        for fmt in PREBUILT_SCRIPT_FORMATS:
+            if fmt['id'] == script['format_id']:
+                format_info = fmt
+                break
+        if not format_info:
+            format_info = await db.script_formats.find_one({"id": script['format_id']})
+        
+        columns = format_info['columns'] if format_info else list(section.keys())
+        
+        prompt = f"""Regenerate this section of the script with improvements:
+
+CURRENT SECTION:
+{json.dumps(section, indent=2)}
+
+BRIEF CONTEXT:
+Topic: {brief.get('topic', '')}
+Hook: {brief.get('hook_suggestion', '')}
+
+{f"ADDITIONAL INSTRUCTIONS: {request.instructions}" if request.instructions else ""}
+
+Return ONLY the regenerated section in JSON format with these columns: {columns}"""
+        
+        response = await chat.send_message(UserMessage(text=prompt))
+        
+        try:
+            response_text = response.text
+            if "```json" in response_text:
+                response_text = response_text.split("```json")[1].split("```")[0]
+            elif "```" in response_text:
+                response_text = response_text.split("```")[1].split("```")[0]
+            new_section = json.loads(response_text)
+        except:
+            new_section = section  # Keep original if parsing fails
+        
+        # Update the specific section
+        script['sections'][request.section_index] = new_section
+        await db.scripts.update_one(
+            {"id": script_id},
+            {"$set": {"sections": script['sections'], "updated_at": datetime.now(timezone.utc), "version": script.get('version', 1) + 1}}
+        )
+        
+        return {"section_index": request.section_index, "new_section": new_section}
+    
+    else:
+        # Regenerate entire script
+        new_request = GenerateScriptRequest(
+            brief_id=script['brief_id'],
+            format_id=script['format_id'],
+            use_rag=True
+        )
+        new_script = await generate_script(new_request)
+        
+        # Delete old script
+        await db.scripts.delete_one({"id": script_id})
+        
+        return new_script
+
+@api_router.get("/scripts")
+async def get_scripts():
+    """Get all scripts, ordered by date"""
+    scripts = await db.scripts.find().sort("created_at", -1).to_list(100)
+    for s in scripts:
+        s.pop('_id', None)
+    return scripts
+
+@api_router.get("/scripts/{script_id}")
+async def get_script(script_id: str):
+    """Get a specific script"""
+    script = await db.scripts.find_one({"id": script_id})
+    if not script:
+        raise HTTPException(status_code=404, detail="Script not found")
+    script.pop('_id', None)
+    
+    # Get format info
+    format_info = None
+    for fmt in PREBUILT_SCRIPT_FORMATS:
+        if fmt['id'] == script['format_id']:
+            format_info = fmt
+            break
+    if not format_info:
+        format_info = await db.script_formats.find_one({"id": script['format_id']})
+    
+    script['format_columns'] = format_info['columns'] if format_info else []
+    return script
+
+@api_router.delete("/scripts/{script_id}")
+async def delete_script(script_id: str):
+    """Delete a script"""
+    await db.scripts.delete_one({"id": script_id})
+    return {"success": True}
+
+@api_router.post("/scripts/{script_id}/finalize")
+async def finalize_script(script_id: str):
+    """Mark script as final"""
+    await db.scripts.update_one(
+        {"id": script_id},
+        {"$set": {"is_final": True, "updated_at": datetime.now(timezone.utc)}}
+    )
+    return {"success": True}
+
 # Include the router in the main app
 app.include_router(api_router)
 
