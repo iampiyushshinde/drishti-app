@@ -243,11 +243,6 @@ export default function SignalsPage() {
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterPriority, setFilterPriority] = useState("all");
 
-  useEffect(() => {
-    fetchSignals();
-    fetchStats();
-  }, [filterStatus, filterCategory]);
-
   const fetchSignals = async () => {
     try {
       let url = `${API}/signals?limit=100`;
@@ -272,6 +267,12 @@ export default function SignalsPage() {
       console.error("Failed to fetch stats");
     }
   };
+
+  useEffect(() => {
+    fetchSignals();
+    fetchStats();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filterStatus, filterCategory]);
 
   const handleSignalUpdate = (updatedSignal) => {
     setSignals(prev => prev.map(s => s.id === updatedSignal.id ? updatedSignal : s));
