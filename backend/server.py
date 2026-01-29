@@ -582,6 +582,39 @@ DEFAULT_CHANNELS = [
 async def root():
     return {"message": "YouTube Competitive Research Agent API"}
 
+# --- Dashboard Stats (single optimized endpoint) ---
+@api_router.get("/dashboard-stats")
+async def get_dashboard_stats(x_user_email: str = Header(default="")):
+    """Get all dashboard stats in a single call for faster loading"""
+    user_filter = get_user_filter(x_user_email)
+    
+    # Run all count queries in parallel
+    channels_count, memories_count, briefs_count, alerts_count, settings_doc, latest_memory = await asyncio.gather(
+        db.channels.count_documents({**user_filter, "is_active": True}),
+        db.signal_memory.count_documents(user_filter),
+        db.briefs.count_documents(user_filter),
+        db.alerts.count_documents({"is_read": False, "is_dismissed": {"$ne": True}}),
+        db.settings.find_one({"type": "app_settings"}, {"_id": 0}),
+        db.signal_memory.find_one(user_filter, {"_id": 0}, sort=[("analysis_date", -1)])
+    )
+    
+    has_key = bool(settings_doc and settings_doc.get("youtube_api_key"))
+    
+    # Process latest memory dates
+    if latest_memory:
+        for date_field in ['period_start', 'period_end', 'analysis_date']:
+            if isinstance(latest_memory.get(date_field), str):
+                latest_memory[date_field] = datetime.fromisoformat(latest_memory[date_field])
+    
+    return {
+        "channels": channels_count,
+        "memories": memories_count,
+        "briefs": briefs_count,
+        "alertCount": alerts_count,
+        "hasApiKey": has_key,
+        "latestMemory": latest_memory
+    }
+
 # --- Settings ---
 @api_router.get("/admin-mode")
 async def check_admin_mode():
