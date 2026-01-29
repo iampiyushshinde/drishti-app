@@ -567,7 +567,7 @@ export default function BriefsPage() {
               </div>
             )}
             
-            <div className="text-center text-zinc-500 text-xs">— or upload / paste a custom template —</div>
+            <div className="text-center text-zinc-600 text-xs py-2">Upload or paste your template below</div>
             
             <div>
               <div className="flex items-center justify-between mb-2">
