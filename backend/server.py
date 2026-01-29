@@ -158,6 +158,17 @@ CONFIDENCE_WEIGHTS = {
     "contradiction_penalty": 0.1,
 }
 
+# Signal categories
+SIGNAL_CATEGORIES = [
+    "format",      # Video format insights (shorts vs long, duration patterns)
+    "topic",       # Content topic patterns (what subjects perform well)
+    "hook",        # Hook and title patterns that work
+    "timing",      # Posting timing and frequency patterns
+    "audience",    # Audience behavior and preferences
+    "competitive", # Competitive positioning insights
+    "gap"          # Content gaps and opportunities
+]
+
 class CreativeBrief(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
