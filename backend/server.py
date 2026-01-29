@@ -410,11 +410,347 @@ DOMAIN_TOPICS = {
     }
 }
 
-# Current active domain
+# ============ COMPREHENSIVE DOMAIN + TYPE TOPIC SYSTEM ============
+
+# All available domains
+AVAILABLE_DOMAINS = [
+    {"id": "finance", "label": "Finance & Fintech"},
+    {"id": "tech", "label": "Tech & Gadgets"},
+    {"id": "podcasts", "label": "Podcasts & Talk Shows"},
+    {"id": "lifestyle", "label": "Lifestyle & Vlogs"},
+    {"id": "gaming", "label": "Gaming"},
+    {"id": "education", "label": "Education & Learning"},
+    {"id": "entertainment", "label": "Entertainment"},
+    {"id": "health", "label": "Health & Fitness"},
+    {"id": "food", "label": "Food & Cooking"},
+    {"id": "travel", "label": "Travel"},
+    {"id": "business", "label": "Business & Startups"},
+    {"id": "news", "label": "News & Media"},
+]
+
+CHANNEL_TYPES = [
+    {"id": "brand", "label": "Brand/Company"},
+    {"id": "creator", "label": "Creator/Influencer"},
+]
+
+# Topics organized by Domain + Channel Type
+DOMAIN_TYPE_TOPICS = {
+    # ===== FINANCE =====
+    "finance_brand": {
+        "mutual_funds": {"label": "Mutual Funds", "description": "Fund products, AMCs, NAV, expense ratios"},
+        "stocks": {"label": "Stocks & Equities", "description": "Stock recommendations, IPOs, company analysis"},
+        "trading": {"label": "Trading & F&O", "description": "Options, futures, derivatives, trading strategies"},
+        "tax": {"label": "Tax & Compliance", "description": "Income tax, ITR, deductions, GST"},
+        "insurance": {"label": "Insurance", "description": "Term, health, life insurance products"},
+        "banking": {"label": "Banking & Deposits", "description": "FD, RD, savings accounts, interest rates"},
+        "loans": {"label": "Loans & Credit", "description": "Home loan, personal loan, credit cards"},
+        "payments": {"label": "Payments & UPI", "description": "Digital payments, UPI, wallets"},
+        "crypto": {"label": "Crypto & Web3", "description": "Cryptocurrency, blockchain, DeFi"},
+        "market_updates": {"label": "Market Updates", "description": "Daily market news, indices, economic data"},
+        "product_features": {"label": "Product Features", "description": "App features, new launches, tutorials"},
+        "educational": {"label": "Educational Content", "description": "Explainers, basics, how-to guides"},
+        "gold": {"label": "Gold & Commodities", "description": "Gold, silver, SGBs, commodity investing"},
+        "retirement": {"label": "Retirement & Pension", "description": "NPS, EPF, PPF, retirement planning"},
+    },
+    "finance_creator": {
+        "investment_tips": {"label": "Investment Tips", "description": "Personal recommendations, portfolio ideas"},
+        "market_opinions": {"label": "Market Opinions", "description": "Views on market trends, predictions"},
+        "hot_takes": {"label": "Hot Takes", "description": "Controversial opinions, bold predictions"},
+        "personal_stories": {"label": "Personal Stories", "description": "Investment journey, mistakes, learnings"},
+        "lifestyle": {"label": "Money & Lifestyle", "description": "Rich lifestyle, spending, luxury"},
+        "collabs": {"label": "Collaborations", "description": "Guest appearances, interviews, crossovers"},
+        "trending": {"label": "Trending Topics", "description": "Current events, viral financial news"},
+        "basics": {"label": "Basics & Education", "description": "Beginner guides, fundamentals"},
+        "reviews": {"label": "Product Reviews", "description": "App reviews, broker comparisons"},
+        "myths": {"label": "Myths & Misconceptions", "description": "Debunking, fact-checking"},
+        "scams": {"label": "Scams & Warnings", "description": "Fraud alerts, red flags, awareness"},
+        "motivation": {"label": "Money Motivation", "description": "Wealth building inspiration, success stories"},
+    },
+    
+    # ===== TECH =====
+    "tech_brand": {
+        "product_launches": {"label": "Product Launches", "description": "New device announcements, releases"},
+        "features": {"label": "Features & Specs", "description": "Technical specifications, capabilities"},
+        "tutorials": {"label": "Tutorials", "description": "How to use, setup guides"},
+        "updates": {"label": "Software Updates", "description": "OS updates, app updates, patches"},
+        "comparisons": {"label": "Comparisons", "description": "Product vs product, benchmarks"},
+        "ecosystem": {"label": "Ecosystem", "description": "Integration, compatibility, accessories"},
+        "support": {"label": "Support & Troubleshooting", "description": "Help, fixes, customer service"},
+        "events": {"label": "Events & Keynotes", "description": "Launch events, conferences"},
+    },
+    "tech_creator": {
+        "reviews": {"label": "Reviews", "description": "In-depth product reviews, verdicts"},
+        "unboxings": {"label": "Unboxings", "description": "First look, unboxing experience"},
+        "comparisons": {"label": "Comparisons", "description": "Head-to-head, which one to buy"},
+        "tips_tricks": {"label": "Tips & Tricks", "description": "Hidden features, hacks, shortcuts"},
+        "buying_guides": {"label": "Buying Guides", "description": "Best phones under X, recommendations"},
+        "news": {"label": "Tech News", "description": "Industry news, rumors, leaks"},
+        "opinions": {"label": "Opinions & Rants", "description": "Hot takes, controversial views"},
+        "apps": {"label": "Apps & Software", "description": "App reviews, recommendations"},
+        "gaming_tech": {"label": "Gaming Tech", "description": "Gaming phones, accessories, setup"},
+        "deals": {"label": "Deals & Offers", "description": "Sales, discounts, where to buy"},
+    },
+    
+    # ===== PODCASTS =====
+    "podcasts_brand": {
+        "interviews": {"label": "Interviews", "description": "Guest conversations, expert talks"},
+        "panel_discussions": {"label": "Panel Discussions", "description": "Multiple guests, debates"},
+        "news_analysis": {"label": "News Analysis", "description": "Current events breakdown"},
+        "educational": {"label": "Educational", "description": "Learning-focused episodes"},
+        "branded_content": {"label": "Branded Content", "description": "Sponsored episodes, partnerships"},
+    },
+    "podcasts_creator": {
+        "guest_interviews": {"label": "Guest Interviews", "description": "Celebrity, expert, interesting people"},
+        "personal_growth": {"label": "Personal Growth", "description": "Self-improvement, mindset, habits"},
+        "business": {"label": "Business & Startups", "description": "Entrepreneurship, founder stories"},
+        "relationships": {"label": "Relationships", "description": "Dating, marriage, family, friendships"},
+        "career": {"label": "Career & Success", "description": "Job advice, career growth, hustle"},
+        "health_wellness": {"label": "Health & Wellness", "description": "Mental health, fitness, wellness"},
+        "stories": {"label": "Stories & Experiences", "description": "Life stories, adventures, journeys"},
+        "motivation": {"label": "Motivation", "description": "Inspirational content, pep talks"},
+        "controversy": {"label": "Controversy & Drama", "description": "Hot topics, debates, call-outs"},
+        "comedy": {"label": "Comedy & Entertainment", "description": "Funny episodes, roasts, games"},
+        "current_events": {"label": "Current Events", "description": "News reactions, trending topics"},
+        "solo_episodes": {"label": "Solo Episodes", "description": "Just the host, personal thoughts"},
+    },
+    
+    # ===== LIFESTYLE =====
+    "lifestyle_brand": {
+        "product_showcase": {"label": "Product Showcase", "description": "Brand products, collections"},
+        "tutorials": {"label": "Tutorials", "description": "How-to, styling guides"},
+        "campaigns": {"label": "Campaigns", "description": "Marketing campaigns, brand stories"},
+        "events": {"label": "Events", "description": "Fashion shows, brand events"},
+        "collaborations": {"label": "Collaborations", "description": "Influencer partnerships, collabs"},
+    },
+    "lifestyle_creator": {
+        "vlogs": {"label": "Vlogs", "description": "Day in life, routine, behind scenes"},
+        "grwm": {"label": "GRWM & Routines", "description": "Get ready with me, morning/night routine"},
+        "hauls": {"label": "Hauls & Shopping", "description": "Shopping hauls, try-ons"},
+        "fashion": {"label": "Fashion & Style", "description": "Outfits, styling, lookbooks"},
+        "beauty": {"label": "Beauty & Skincare", "description": "Makeup, skincare, reviews"},
+        "home": {"label": "Home & Decor", "description": "Room tours, organization, decor"},
+        "relationships": {"label": "Relationships", "description": "Dating, couple content, family"},
+        "travel_vlogs": {"label": "Travel Vlogs", "description": "Trip vlogs, travel diaries"},
+        "challenges": {"label": "Challenges & Trends", "description": "Viral challenges, trending content"},
+        "q_and_a": {"label": "Q&A & Storytime", "description": "Answering questions, story times"},
+        "luxury": {"label": "Luxury & Aspirational", "description": "Expensive purchases, rich lifestyle"},
+        "fitness_lifestyle": {"label": "Fitness & Wellness", "description": "Workouts, healthy living"},
+    },
+    
+    # ===== GAMING =====
+    "gaming_brand": {
+        "trailers": {"label": "Trailers & Teasers", "description": "Game announcements, trailers"},
+        "updates": {"label": "Game Updates", "description": "Patches, new content, seasons"},
+        "esports": {"label": "Esports", "description": "Tournaments, competitive gaming"},
+        "dev_diaries": {"label": "Dev Diaries", "description": "Behind the scenes, development"},
+        "events": {"label": "Gaming Events", "description": "Game showcases, conferences"},
+        "tutorials": {"label": "Official Tutorials", "description": "How to play, guides"},
+    },
+    "gaming_creator": {
+        "gameplay": {"label": "Gameplay", "description": "Let's plays, playthroughs, streams"},
+        "reviews": {"label": "Game Reviews", "description": "In-depth reviews, verdicts"},
+        "guides": {"label": "Guides & Tips", "description": "Strategies, walkthroughs, tips"},
+        "news": {"label": "Gaming News", "description": "Industry news, rumors, leaks"},
+        "reactions": {"label": "Reactions", "description": "Trailer reactions, first impressions"},
+        "compilations": {"label": "Compilations", "description": "Highlights, funny moments, clips"},
+        "esports": {"label": "Esports Content", "description": "Tournament coverage, pro player content"},
+        "rankings": {"label": "Rankings & Lists", "description": "Top 10, tier lists, best games"},
+        "commentary": {"label": "Commentary", "description": "Opinions, rants, discussions"},
+        "challenges": {"label": "Challenges", "description": "Gaming challenges, speedruns"},
+        "mobile_gaming": {"label": "Mobile Gaming", "description": "Mobile game content"},
+        "pc_console": {"label": "PC & Console", "description": "Platform-specific content"},
+    },
+    
+    # ===== EDUCATION =====
+    "education_brand": {
+        "courses": {"label": "Courses & Classes", "description": "Structured learning content"},
+        "tutorials": {"label": "Tutorials", "description": "How-to, step-by-step guides"},
+        "exam_prep": {"label": "Exam Prep", "description": "Test preparation, study material"},
+        "certifications": {"label": "Certifications", "description": "Certificate courses, credentials"},
+        "webinars": {"label": "Webinars", "description": "Live sessions, workshops"},
+        "student_stories": {"label": "Student Stories", "description": "Success stories, testimonials"},
+    },
+    "education_creator": {
+        "explainers": {"label": "Explainers", "description": "Concept explanations, breakdowns"},
+        "study_tips": {"label": "Study Tips", "description": "Learning strategies, productivity"},
+        "career_guidance": {"label": "Career Guidance", "description": "Career advice, job prep"},
+        "skill_tutorials": {"label": "Skill Tutorials", "description": "Learning new skills, how-to"},
+        "book_summaries": {"label": "Book Summaries", "description": "Book reviews, key takeaways"},
+        "language": {"label": "Language Learning", "description": "Language tips, practice"},
+        "science": {"label": "Science & Tech", "description": "Scientific concepts, discoveries"},
+        "history": {"label": "History & Culture", "description": "Historical content, cultural education"},
+        "current_affairs": {"label": "Current Affairs", "description": "News analysis, GK"},
+        "motivational": {"label": "Motivational", "description": "Study motivation, success stories"},
+    },
+    
+    # ===== ENTERTAINMENT =====
+    "entertainment_brand": {
+        "trailers": {"label": "Trailers & Promos", "description": "Movie/show trailers, teasers"},
+        "behind_scenes": {"label": "Behind the Scenes", "description": "Making of, BTS content"},
+        "interviews": {"label": "Cast Interviews", "description": "Actor interviews, press tours"},
+        "clips": {"label": "Clips & Scenes", "description": "Movie/show clips, iconic scenes"},
+        "music_videos": {"label": "Music Videos", "description": "Official music videos"},
+        "events": {"label": "Events & Premieres", "description": "Red carpets, premieres"},
+    },
+    "entertainment_creator": {
+        "reactions": {"label": "Reactions", "description": "Movie/show reactions, reviews"},
+        "reviews": {"label": "Reviews & Analysis", "description": "In-depth reviews, breakdowns"},
+        "roasts": {"label": "Roasts & Comedy", "description": "Roasting content, parodies"},
+        "theories": {"label": "Theories & Analysis", "description": "Fan theories, deep dives"},
+        "rankings": {"label": "Rankings & Lists", "description": "Top 10, best/worst lists"},
+        "news": {"label": "Entertainment News", "description": "Celebrity news, gossip, updates"},
+        "skits": {"label": "Skits & Comedy", "description": "Original comedy, sketches"},
+        "music_covers": {"label": "Music & Covers", "description": "Song covers, music content"},
+        "edits": {"label": "Edits & Compilations", "description": "Fan edits, scene compilations"},
+        "commentary": {"label": "Commentary", "description": "Opinions, hot takes, discussions"},
+    },
+    
+    # ===== HEALTH & FITNESS =====
+    "health_brand": {
+        "products": {"label": "Products", "description": "Supplements, equipment, gear"},
+        "programs": {"label": "Programs", "description": "Workout programs, diet plans"},
+        "expert_advice": {"label": "Expert Advice", "description": "Doctor/trainer recommendations"},
+        "success_stories": {"label": "Success Stories", "description": "Transformation stories"},
+        "events": {"label": "Events", "description": "Fitness events, competitions"},
+    },
+    "health_creator": {
+        "workouts": {"label": "Workouts", "description": "Exercise routines, workout videos"},
+        "nutrition": {"label": "Nutrition & Diet", "description": "Meal plans, diet tips, recipes"},
+        "transformations": {"label": "Transformations", "description": "Before/after, progress updates"},
+        "tips": {"label": "Tips & Advice", "description": "Fitness tips, health advice"},
+        "mental_health": {"label": "Mental Health", "description": "Wellness, mindfulness, self-care"},
+        "supplements": {"label": "Supplements", "description": "Reviews, recommendations"},
+        "challenges": {"label": "Fitness Challenges", "description": "30-day challenges, competitions"},
+        "vlogs": {"label": "Fitness Vlogs", "description": "Day in life, gym vlogs"},
+        "yoga_meditation": {"label": "Yoga & Meditation", "description": "Yoga flows, meditation guides"},
+        "myths": {"label": "Myths & Facts", "description": "Debunking fitness myths"},
+    },
+    
+    # ===== FOOD =====
+    "food_brand": {
+        "recipes": {"label": "Official Recipes", "description": "Brand recipes, cooking guides"},
+        "products": {"label": "Product Features", "description": "Ingredients, new products"},
+        "campaigns": {"label": "Campaigns", "description": "Marketing, seasonal content"},
+        "chef_content": {"label": "Chef Content", "description": "Professional chef features"},
+        "restaurant": {"label": "Restaurant Content", "description": "Menu items, behind scenes"},
+    },
+    "food_creator": {
+        "recipes": {"label": "Recipes", "description": "Cooking tutorials, recipe videos"},
+        "reviews": {"label": "Food Reviews", "description": "Restaurant reviews, taste tests"},
+        "mukbang": {"label": "Mukbang & Eating", "description": "Eating shows, food challenges"},
+        "street_food": {"label": "Street Food", "description": "Street food tours, local eats"},
+        "challenges": {"label": "Food Challenges", "description": "Eating challenges, spicy food"},
+        "vlogs": {"label": "Food Vlogs", "description": "Food tours, restaurant visits"},
+        "healthy": {"label": "Healthy Eating", "description": "Healthy recipes, diet food"},
+        "baking": {"label": "Baking & Desserts", "description": "Baking tutorials, desserts"},
+        "cultural": {"label": "Cultural Cuisine", "description": "Regional, international foods"},
+        "quick_easy": {"label": "Quick & Easy", "description": "Fast recipes, meal prep"},
+    },
+    
+    # ===== TRAVEL =====
+    "travel_brand": {
+        "destinations": {"label": "Destinations", "description": "Location showcases, highlights"},
+        "experiences": {"label": "Experiences", "description": "Tours, activities, packages"},
+        "hotels": {"label": "Hotels & Stays", "description": "Accommodation features"},
+        "tips": {"label": "Travel Tips", "description": "Official travel advice"},
+        "events": {"label": "Events", "description": "Travel events, festivals"},
+    },
+    "travel_creator": {
+        "vlogs": {"label": "Travel Vlogs", "description": "Trip documentation, adventures"},
+        "guides": {"label": "Travel Guides", "description": "Destination guides, itineraries"},
+        "budget": {"label": "Budget Travel", "description": "Cheap travel, backpacking"},
+        "luxury": {"label": "Luxury Travel", "description": "High-end travel, resorts"},
+        "tips": {"label": "Tips & Hacks", "description": "Travel tips, packing, planning"},
+        "food_travel": {"label": "Food & Travel", "description": "Culinary travel, food tours"},
+        "adventure": {"label": "Adventure", "description": "Adventure sports, extreme travel"},
+        "cultural": {"label": "Cultural Travel", "description": "Local experiences, traditions"},
+        "solo": {"label": "Solo Travel", "description": "Solo trip content, safety tips"},
+        "reviews": {"label": "Reviews", "description": "Hotel reviews, airline reviews"},
+    },
+    
+    # ===== BUSINESS =====
+    "business_brand": {
+        "company_news": {"label": "Company News", "description": "Updates, announcements"},
+        "thought_leadership": {"label": "Thought Leadership", "description": "Industry insights, trends"},
+        "case_studies": {"label": "Case Studies", "description": "Success stories, examples"},
+        "product_updates": {"label": "Product Updates", "description": "Feature launches, updates"},
+        "culture": {"label": "Company Culture", "description": "Behind scenes, team content"},
+        "events": {"label": "Events", "description": "Conferences, webinars"},
+    },
+    "business_creator": {
+        "startup_stories": {"label": "Startup Stories", "description": "Founder journeys, building stories"},
+        "advice": {"label": "Business Advice", "description": "Tips, strategies, frameworks"},
+        "interviews": {"label": "Interviews", "description": "Founder interviews, expert talks"},
+        "failures": {"label": "Failures & Lessons", "description": "What went wrong, learnings"},
+        "trends": {"label": "Trends & Analysis", "description": "Market trends, industry analysis"},
+        "side_hustles": {"label": "Side Hustles", "description": "Extra income ideas, gigs"},
+        "productivity": {"label": "Productivity", "description": "Work tips, tools, efficiency"},
+        "investing": {"label": "Startup Investing", "description": "Angel investing, VC, funding"},
+        "marketing": {"label": "Marketing", "description": "Growth strategies, marketing tips"},
+        "personal_brand": {"label": "Personal Branding", "description": "Building presence, influence"},
+    },
+    
+    # ===== NEWS & MEDIA =====
+    "news_brand": {
+        "breaking": {"label": "Breaking News", "description": "Live updates, urgent news"},
+        "analysis": {"label": "Analysis", "description": "In-depth coverage, explainers"},
+        "interviews": {"label": "Interviews", "description": "Expert interviews, statements"},
+        "opinions": {"label": "Opinions & Editorials", "description": "Op-eds, perspectives"},
+        "investigations": {"label": "Investigations", "description": "Investigative reports"},
+        "special_reports": {"label": "Special Reports", "description": "Documentary-style content"},
+    },
+    "news_creator": {
+        "commentary": {"label": "News Commentary", "description": "Opinions on current events"},
+        "analysis": {"label": "Analysis", "description": "Deep dives, breakdowns"},
+        "reactions": {"label": "Reactions", "description": "Reacting to news, events"},
+        "summaries": {"label": "News Summaries", "description": "Daily/weekly roundups"},
+        "fact_checks": {"label": "Fact Checks", "description": "Verifying claims, debunking"},
+        "politics": {"label": "Politics", "description": "Political commentary, analysis"},
+        "international": {"label": "International", "description": "Global news, world events"},
+        "local": {"label": "Local News", "description": "Regional, local coverage"},
+    },
+}
+
+def get_topics_for_channels(channels: List[Dict]) -> List[Dict]:
+    """Get relevant topics based on channels' domain and type"""
+    if not channels:
+        return get_domain_topics()  # Fallback to finance
+    
+    # Collect unique domain_type combinations
+    domain_types = set()
+    for ch in channels:
+        domain = ch.get('domain', 'finance')
+        ch_type = ch.get('channel_type', 'brand')
+        domain_types.add(f"{domain}_{ch_type}")
+    
+    # Merge topics from all relevant domain_type combinations
+    merged_topics = {}
+    for dt in domain_types:
+        topics = DOMAIN_TYPE_TOPICS.get(dt, {})
+        for topic_id, topic_info in topics.items():
+            if topic_id not in merged_topics:
+                merged_topics[topic_id] = {
+                    "id": topic_id,
+                    "label": topic_info["label"],
+                    "description": topic_info.get("description", "")
+                }
+    
+    return list(merged_topics.values())
+
+def get_domain_topics_for_type(domain: str = "finance", channel_type: str = "brand") -> List[Dict]:
+    """Get topics for a specific domain + type combination"""
+    key = f"{domain}_{channel_type}"
+    topics = DOMAIN_TYPE_TOPICS.get(key, {})
+    return [
+        {"id": tid, "label": t["label"], "description": t.get("description", "")}
+        for tid, t in topics.items()
+    ]
+
+# Current active domain (legacy - will be deprecated)
 ACTIVE_DOMAIN = "fintech"
 
 def get_domain_topics() -> List[Dict]:
-    """Get topic options for the active domain"""
+    """Get topic options for the active domain (legacy support)"""
     domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
     return [
         {"id": topic_id, "label": topic["label"], "clusters": topic["clusters"]}
