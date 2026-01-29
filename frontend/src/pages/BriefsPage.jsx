@@ -53,6 +53,7 @@ const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
 
 export default function BriefsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [briefs, setBriefs] = useState([]);
   const [newBriefIds, setNewBriefIds] = useState([]);
   const [latestMemory, setLatestMemory] = useState(null);
@@ -61,6 +62,17 @@ export default function BriefsPage() {
   const [selectedBrief, setSelectedBrief] = useState(null);
   const [showAllPrevious, setShowAllPrevious] = useState(false);
   const [config, setConfig] = useState({ category_focus: "", num_briefs: 3, format_preference: "both" });
+  
+  // Template & Script state
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [showScriptModal, setShowScriptModal] = useState(false);
+  const [briefTemplates, setBriefTemplates] = useState([]);
+  const [scriptFormats, setScriptFormats] = useState([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState("");
+  const [customTemplate, setCustomTemplate] = useState("");
+  const [selectedFormatId, setSelectedFormatId] = useState("production");
+  const [convertingBrief, setConvertingBrief] = useState(false);
+  const [generatingScript, setGeneratingScript] = useState(false);
 
   useEffect(() => { fetchData(); }, []);
 
