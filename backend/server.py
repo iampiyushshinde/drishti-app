@@ -2471,14 +2471,15 @@ Return the script in this JSON format:
 }}"""
         
         response = await chat.send_message(UserMessage(text=prompt))
+        logger.info(f"Script generation LLM response received, length: {len(str(response))}")
     except Exception as e:
         logger.error(f"LLM error in generate_script: {e}")
         raise HTTPException(status_code=500, detail=f"Script generation failed: {str(e)}")
     
-    # Parse the response
+    # Parse the response - response is a string, not an object
     try:
         # Extract JSON from response
-        response_text = response.text
+        response_text = str(response).strip()
         if "```json" in response_text:
             response_text = response_text.split("```json")[1].split("```")[0]
         elif "```" in response_text:
@@ -2489,7 +2490,7 @@ Return the script in this JSON format:
     except Exception as parse_error:
         logger.warning(f"JSON parse error, using fallback: {parse_error}")
         # Fallback: create single section with raw content
-        sections = [{"Content": response.text}]
+        sections = [{"Content": str(response)}]
     
     # Create script record
     script = Script(
@@ -2498,7 +2499,7 @@ Return the script in this JSON format:
         format_id=request.format_id,
         format_name=format_info['name'],
         sections=sections,
-        raw_content=response.text
+        raw_content=str(response)
     )
     
     script_doc = script.dict()

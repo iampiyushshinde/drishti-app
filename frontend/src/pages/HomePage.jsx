@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
@@ -8,7 +8,8 @@ import { Youtube, Brain, FileText, ArrowRight, AlertCircle, Play, Settings, Targ
 export default function HomePage() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [dataLoaded, setDataLoaded] = useState(false);
+  const [showApiWarning, setShowApiWarning] = useState(false);
+  const initialLoadComplete = useRef(false);
 
   useEffect(() => {
     fetchData();
@@ -24,27 +25,35 @@ export default function HomePage() {
         axios.get(`${API}/alerts/unread-count`).catch(() => ({ data: { count: 0 } }))
       ]);
 
+      const hasKey = settingsRes.data.has_key === true;
+      
       setData({
         channels: channelsRes.data.length,
         memories: memoriesRes.data.length,
         briefs: briefsRes.data.length,
-        hasApiKey: settingsRes.data.has_key === true,
+        hasApiKey: hasKey,
         latestMemory: memoriesRes.data[0] || null,
         alertCount: alertsRes.data.count || 0
       });
-      setDataLoaded(true);
+      
+      // Only show API warning after initial load is complete and key is missing
+      // Use setTimeout to prevent flash during initial render
+      if (!initialLoadComplete.current) {
+        initialLoadComplete.current = true;
+        if (!hasKey) {
+          setTimeout(() => setShowApiWarning(true), 100);
+        }
+      } else {
+        setShowApiWarning(!hasKey);
+      }
     } catch (error) {
       console.error("Failed to fetch data:", error);
-      setDataLoaded(true);
     } finally {
       setLoading(false);
     }
   };
 
   if (loading) return <LoadingSpinner />;
-
-  // Only show API warning when data is fully loaded AND hasApiKey is explicitly false
-  const showApiWarning = dataLoaded && data && data.hasApiKey === false;
 
   return (
     <div data-testid="home-page" className="max-w-6xl">
