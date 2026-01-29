@@ -1,193 +1,242 @@
 <analysis>**original_problem_statement:**
-The user wants to build a YouTube Competitive Research and Creative Brief Agent named Drishti.
-Its primary responsibilities are to:
-1.  Continuously analyze competitor YouTube content (titles, thumbnails, metrics, transcripts, comments).
-2.  Maintain an evolving understanding of what is effective, what is failing, and what is changing in the content landscape.
-3.  Convert this understanding into clear, actionable creative briefs for new videos.
+The user wants to build a YouTube Competitive Research and Creative Brief Agent named Drishti. Its primary responsibilities are to continuously analyze competitor content, maintain an evolving understanding of the content landscape, and convert this understanding into actionable creative briefs.
 
-The user's vision has evolved to position Drishti as a strategic intelligence system, deferring typical SaaS mechanics like individual user logins and payment tiers. The immediate focus is on creating a world-class, minimal, and modern public-facing presence and ensuring the application's insights compound into durable strategic signals. The app is intended for serious creators, strategists, and brand teams, and should feel like an intelligence product, not a generic analytics tool.
+The vision has evolved to position Drishti as a strategic intelligence system with a world-class, minimal, and modern public-facing presence. The focus is on compounding insights into durable strategic signals rather than on typical SaaS features like individual logins (though a multi-user system has just been implemented for team collaboration). The user has now requested a significant new feature: an end-to-end brief-to-script generation pipeline, complete with customizable templates and a RAG system for brand consistency.
 
 **PRODUCT REQUIREMENTS:**
--   Use the official YouTube Data API for data collection.
--   Use OpenAI GPT models via the Emergent LLM key for analysis.
--   Persist Signal Memory updates in a database (MongoDB).
--   Build a world-class, fully responsive public homepage to establish credibility.
--   Gate the application dashboard behind a simple, shared password for invite-only access.
--   Redesign the entire application dashboard to match the new, modern homepage aesthetic.
+-   Use the official YouTube Data API and OpenAI GPT models (via Emergent LLM key).
+-   Persist all data, including Signal Memory, briefs, and scripts, in MongoDB.
+-   Maintain a world-class, fully responsive public homepage.
+-   Gate the application dashboard behind a shared password, now enhanced with email tracking.
+-   Redesign the entire application dashboard to a modern, dark aesthetic (largely complete).
+-   **New:** Implement a Brief-to-Script generation workflow:
+    -   Allow users to upload/define custom templates for creative briefs.
+    -   Generate video scripts from briefs.
+    -   Allow users to select pre-built script formats or upload their own.
+    -   Implement a RAG system allowing users to upload brand guidelines, SOPs, and other reference documents to ensure script accuracy and brand alignment.
+    -   Scripts should be saved and accessible from a new Scripts section in the app.
+-   Implement a multi-user system where an admin can see all data, but other users only see their own created content.
 -   Analyze thumbnails for visual patterns.
 -   Allow for deep-dive analysis of individual videos.
--   Incorporate trend analysis and graphs for key metrics.
--   Implement a Content Gap Analysis feature to find underserved topics.
+-   Incorporate trend analysis and a Content Gap Analysis feature.
 -   Focus on a signal architecture where insights compound over time.
 
 **User's preferred language**: English
 
 **what currently exists?**
-The Drishti application now has a sophisticated, public-facing landing page at the root URL, designed with a minimal, modern aesthetic inspired by Stripe and Linear. The core application dashboard has been moved to the  route and is now gated by a simple, shared password (). A major redesign of the application dashboard is underway to align its UI/UX with the new landing page, with the global CSS, sidebar, and dashboard homepage already updated.
+The application features a polished public landing page () and a password-protected dashboard (). The dashboard UI has been almost completely redesigned to a modern, dark theme. A new, complex Brief-to-Script feature has been partially built, with backend endpoints and frontend modals for template conversion, script generation, and RAG document uploads. Crucially, a multi-user data isolation system is now in place: an admin user () can view all data, while other users have their own sandboxed data. The login gate now requires both an email and password to support this.
 
 **Last working item**:
-    - Last item agent was working: Systematically redesigning all pages and components of the application dashboard (Signal Memory, Briefs, Alerts, etc.) to match the new, modern design system established by the . The agent had just applied styling updates to  and .
+    - Last item agent was working: The agent was performing a series of critical bug fixes reported by the user's colleague. The primary focus was on implementing the multi-user data isolation model. After completing that, the agent started tackling a script generation failure by adding better error handling () to the LLM call in  and correcting inconsistent database collection names.
     - Status: IN PROGRESS
     - Agent Testing Done: N
     - Which testing method agent to use? both
     - User Testing Done: N
 
 **All Pending/In progress Issue list**:
-  - Issue 1:  Fix the formatting of the Video Deep Dive modal. (Priority: P0)
-  - Issue 2:  Implement Thumbnail Visual Analysis. (Priority: P1)
+  - Issue 1:  Script Generation Failures (Priority: P0)
+  - Issue 2:  API Key Warning Flashing on Homepage (Priority: P1)
+  - Issue 3:  Slow Application Loading (Priority: P2)
+  - Issue 4:  Fix the formatting of the Video Deep Dive modal (Priority: P2)
 
   Issues Detail:
   - Issue 1: 
-     - Attempted fixes: The agent identified that the backend was producing long, unstructured paragraphs and the frontend was incorrectly splitting them. The agent updated the backend prompt in  to return a clean array of short bullet points. The frontend component  was updated with a  function to handle both the new array format and the old string format for backward compatibility. A duplicate function declaration was also found and removed.
+     - Attempted fixes: The agent started wrapping the LLM call in 's  function within a  block to catch errors. It also began correcting inconsistent MongoDB collection names (e.g.,  vs. ).
      - Next debug checklist: 
-       1. Navigate to the Signal Memory page.
-       2. Run a new analysis or view a previous one.
-       3. Click on a video to open the Video Deep Dive modal.
-       4. Verify that the Why it Worked, Hook Analysis, and Sentiment Analysis sections display as clean, concise bullet points without broken sentences or formatting artifacts.
-       5. Check an older analysis to ensure it still renders correctly (as single bullet points).
-     - Why fix this issue and what will be achieved with the fix? It fixes a user-reported UI bug, improving the clarity and professionalism of a core analysis feature.
+       1. Finalize the  block in  in  and add detailed logging to capture the exact error message from the LLM or other APIs.
+       2. Perform a global search in  to find all database collection references and standardize them (e.g., decide on  or  and use it everywhere).
+       3. Log in as a new user (not the admin).
+       4. Attempt the full workflow: Run Signal Memory Analysis -> Generate Brief -> Generate Script.
+       5. Check the backend logs for any errors captured by the new  block.
+     - Why fix this issue and what will be achieved with the fix? This is a critical bug blocking a major new feature from working for new users, making the app seem broken.
      - Status:  IN PROGRESS
      - Is recurring issue? Y
      - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
   - Issue 2: 
-     - Attempted fixes: None. This is a missed requirement from the original PRD. The agent has confirmed its feasibility, explaining it would use a vision model API.
+     - Attempted fixes: The agent updated the display condition in  to  to prevent the warning from showing during the initial data fetch. However, the user reports it's still happening.
      - Next debug checklist: 
-       1. Use  to get the playbook for a suitable image-to-text model (e.g., Gemini Vision).
-       2. Update the  function in  to loop through video thumbnails, pass their URLs to the vision model, and collect the insights.
-       3. Incorporate these visual insights into the Signal Memory report data.
-       4. Display these new insights in the UI, likely within the  modal or  panel.
-     - Why fix this issue and what will be achieved with the fix? Fulfills a key PRD requirement and provides deeper strategic insights, as thumbnails are critical to a video's click-through rate.
+       1. In , add  statements to track the state of , , and  throughout the component's lifecycle.
+       2. Log in as a new user and open the browser's developer console.
+       3. Refresh the page 5-10 times to see if the flicker can be reliably reproduced and observe the logged state values.
+       4. As an alternative fix, consider moving the API key check from the general  to the specific page where it's first needed (e.g., ), preventing the check on every login.
+     - Why fix this issue and what will be achieved with the fix? It's a disruptive UI flicker that undermines the application's professional feel and causes user confusion.
+     - Status:  IN PROGRESS
+     - Is recurring issue? Y
+     - Should Test frontend/backend/both after fix? frontend
+     - Blocked on other issue: None
+  - Issue 3: 
+     - Attempted fixes: None.
+     - Next debug checklist: 
+       1. Open the browser's Network tab in developer tools.
+       2. Log in as a new user and navigate through all pages (, , etc.).
+       3. Identify API calls that take more than 1-2 seconds.
+       4. Examine the corresponding endpoints in .
+       5. Check if MongoDB queries in those slow endpoints can be optimized by adding database indexes, especially on the new  field.
+     - Why fix this issue and what will be achieved with the fix? Improves the overall user experience and makes the application feel more responsive and professional.
      - Status:  NOT STARTED
      - Is recurring issue? N
      - Should Test frontend/backend/both after fix? both
      - Blocked on other issue: None
+  - Issue 4: 
+     - Attempted fixes: The agent previously updated the backend prompt in  to return bullet points and added a  function in . The fix was never fully verified.
+     - Next debug checklist: 
+       1. Navigate to the Signal Memory page.
+       2. Run a new analysis or view a previous one.
+       3. Click on a video to open the Video Deep Dive modal.
+       4. Verify that the Why it Worked, Hook Analysis, etc., sections display as clean bullet points.
+     - Why fix this issue and what will be achieved with the fix? Fixes a long-standing UI bug and improves the presentation of core analysis data.
+     - Status:  IN PROGRESS
+     - Is recurring issue? Y
+     - Should Test frontend/backend/both after fix? both
+     - Blocked on other issue: None
 
 **In progress Task List**:
-  - Task 1:  Complete the full redesign of the application dashboard. (Priority: P0)
-     - Where to resume: Continue updating the styling of the remaining dashboard pages: , , and . Also, redesign shared components like  and  to match the new aesthetic (fonts, colors, spacing, borders).
-     - What will be achieved with this? A cohesive, modern, and professional user experience across the entire application, fulfilling a key user request.
+  - Task 1:  Complete the Brief to Script feature with RAG (Priority: P0)
+     - Where to resume: The backend and frontend foundations are built, but the flow is broken. Resume by fixing Issue 1: Script Generation Failures. After the fix, conduct a full end-to-end test: log in as a new user, generate a brief, convert it using a template, upload a brand document, and generate a script.
+     - What will be achieved with this? This will deliver a powerful, end-to-end content production workflow, which is the user's current top priority.
      - Status:  IN PROGRESS
      - Should Test frontend/backend/both after fix? both
-     - Blocked on something: None
+     - Blocked on something: Issue 1: Script Generation Failures
 
 **Upcoming and Future Tasks**
     Upcoming Tasks:
-    - **(P0) Signal Architecture:** Implement the user's vision for a system where insights compound over time. This involves building a pattern database from cross-report analysis to generate durable strategic recommendations.
-    - **(P1) Add 180-day option to Signal Memory time window:** This was requested by the user and acknowledged, but the UI has not yet been updated.
-    - **(P2) Export Reports to PDF:** The required libraries are installed, but the functionality remains unimplemented.
+    - **(P0) Signal Architecture:** After the script feature is stable, implement the user's vision for a system where insights compound over time to generate durable strategic recommendations.
+    - **(P1) Implement Thumbnail Visual Analysis:** Use a vision model API to analyze thumbnails and incorporate visual insights into the Signal Memory reports.
+    - **(P2) Add 180-day option to Signal Memory time window:** Update the UI on the Signal Memory page to include this user-requested time frame.
+    - **(P2) Export Reports to PDF:** Implement the PDF export functionality using the already-installed  and  libraries.
 
     Future Tasks:
-    - **(P2) Competitor Alerts Enhancements:** Implement scheduled background checks (cron job) and add email/Slack notifications.
+    - **(P2) Competitor Alerts Enhancements:** Implement scheduled background checks and add email/Slack notifications.
     - **(P2) Content Calendar View:** A visual interface to track competitor posting schedules.
     - **(P3) Brief Templates:** Allow users to save and reuse successful brief structures.
     - **(P3) Backend Refactoring:** Modularize the monolithic  file to improve maintainability.
     - **(P3) SaaS Mechanics:** Implement individual user accounts, billing (Stripe), and tiered pricing once the core product value is firmly established.
 
 **Completed work in this session**
-- **Homepage Creation & Refinement:** Built a new, fully responsive, public-facing landing page from scratch based on user's vision (Stripe/Linear aesthetic). Iterated extensively on copy, visual hierarchy, and layout to achieve a polished, world-class result.
-- **Authentication & Gating:** Implemented a simple password protection system for the application dashboard. The dashboard is now at  and is accessible only after entering a shared password.
-- **Waitlist Implementation:** Created a backend endpoint and updated the landing page form to collect emails for a waitlist, storing them in MongoDB.
-- **Dashboard Redesign (Started):** Began the major UI/UX overhaul of the application dashboard. Updated global CSS (), redesigned the , and redesigned the dashboard  to match the new aesthetic.
-- **Channel Filter Completion:** Successfully implemented and tested the multi-select channel filter on the Signal Memory page, allowing users to run more targeted analyses.
-- **Cache-Busting:** Added meta tags to  to prevent browser caching issues on production deployments, ensuring users always get the latest version of the app.
+- **Landing Page Polish:** Iteratively refined the homepage by adding a new eyebrow headline, adjusting section spacing for better visual rhythm, simplifying the waitlist confirmation message, and adding a Login button to the header.
+- **Dashboard Redesign (Majority):** Applied the new modern dark theme across all main dashboard pages (, , ) and components (, ).
+- **Multi-User Architecture & Auth:**
+    - Implemented a data isolation model: Admin () sees all data; other users see only their own.
+    - Migrated all existing data to be owned by the admin account.
+    - Updated the login gate to require both **Email and Password** and added a  collection.
+    - Moved the dashboard password into  for easier configuration.
+    - Configured a global  interceptor on the frontend to send the user's email with every API request.
+- **Brief to Script Feature (Foundation):**
+    - **Backend:** Created Pydantic models and FastAPI endpoints for managing , , and . Added helper functions for RAG and installed .
+    - **Frontend:** Created a new  and heavily modified  with modals and UI for file uploads, template conversion, and script generation.
+    - **UI/UX:** Improved button placement and text on the  to create a clearer user flow from brief generation to script generation.
 
 **Earlier issues found/mentioned but not fixed**
    - Issue 1: PDF Export
-     - Debug checklist: The libraries  and  are in , but the export button and associated logic have not been implemented for the PDF format. Need to add a PDF option to the export function in the UI and wire it up.
+     - Debug checklist: The libraries  and  are in , but the export button and associated logic have not been implemented. An Export as PDF option needs to be added to the UI and wired to the export function.
      - Why to solve this issue and what will be achieved with this? Provides users with a professional, shareable format for their reports.
      - Should Test frontend/backend/both after fix: frontend
      - Is recurring issue? N
 
 **Known issue recurrence from previous fork**
-  - N/A
+  - **API Key Warning Flashing:** This UI glitch was reported again by the user's colleague in this session, indicating previous fixes were not sufficient.
+  - **Status:** IN PROGRESS
 
 **Code Architecture**
 
 
 **Key Technical Concepts**
 - **Frontend:** React, Tailwind CSS, , , .
-- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver), BackgroundTasks for async operations.
-- **Database:** MongoDB
-- **Integrations:** YouTube Data API,  library for LLM access.
+- **Backend:** FastAPI, Pydantic, Motor (async MongoDB driver), BackgroundTasks.
+- **Database:** MongoDB.
+- **RAG System:** Using OpenAI embeddings and cosine similarity (with ) for context retrieval from user-uploaded documents.
+- **Multi-User:** Data is partitioned by a  field in database collections. An admin email () has a special view to see all data.
+- **Integrations:** YouTube Data API,  for LLM access.
 
 **key DB schema**
-  - **app_settings:** 
+- **user_email** field added to: , , , , .
   - **channels:** 
   - **signal_memories:** 
-  - **creative_briefs:** 
-  - **content_gap_analyses:** 
-  - **channel_snapshots:** 
-  - **alerts:** 
-  - **waitlist_entries:**  (New)
+  - **briefs:** 
+  - **scripts:**  (New)
+  - **brief_templates:**  (New)
+  - **rag_documents:**  (New)
+  - **login_logs:**  (New)
+  - **waitlist_entries:** 
 
 **changes in tech stack**
-  - **Added:**  for animations on the landing page.
+  - **Added:**  to  for RAG vector calculations.
 
 **All files of reference**
-- : New file for the public homepage.
-- : New file for dashboard authentication.
-- : Heavily modified to handle new routing ( vs ) and integrate the password gate.
-- : Updated with new fonts () and a new dark theme color palette.
-- : Modified to add waitlist submission, waitlist retrieval, and password verification endpoints. Also updated the Video Deep Dive prompt.
-- : Overwritten with a new, redesigned component.
-- : Partially updated with new styling.
-- : Updated to fix formatting issues.
-- : Updated with cache-busting meta tags and new fonts.
+- : Heavily modified with multi-user logic, RAG implementation, and new endpoints for the script generation feature.
+- : Significantly overwritten to implement the new Brief-to-Script workflow, including new modals, state management, and API calls.
+- : New file created to display saved scripts.
+- : Modified to add the  route and a global  interceptor to inject the  header.
+- : Updated to accept and validate both email and password.
+- : Modified to add a Login button and refine spacing and copy.
+- : Updated to include the .
 
 **Areas that need refactoring**:
--  remains critically monolithic and is accumulating more logic (auth, waitlist). This is the highest priority for future refactoring to improve maintainability.
-- The  field in  should be renamed to  for clarity.
+-  is critically monolithic. The addition of RAG, scripting, and multi-user logic makes it a high priority for future refactoring into separate modules (e.g., , , ).
+- The database collection name inconsistency ( vs. ) must be resolved immediately to prevent further bugs.
 
 **key api endpoints**
-- 
-- : Adds an email to the waitlist.
-- : Retrieves the list of waitlisted emails (admin).
-- : Verifies the shared dashboard password.
+- : Now accepts .
+- **New Scripting & RAG Endpoints:**
+  - , 
+  - , 
+  - 
+  - 
+  - , 
+- **Updated Endpoints (now filter by  header):**
+  - , 
+  - 
+  - , 
+  - 
 
 **Critical Info for New Agent**
-- The user has a very strong design sense and provides clear, specific, and iterative feedback. Pay close attention to visual details, copy, and overall product feel. The benchmark is Stripe/Linear level polish.
-- The product strategy has shifted: **build differentiated value first, monetize later**. Avoid implementing complex SaaS features like billing or tiered plans for now. The focus is on the core intelligence and a high-quality, invite-only experience.
-- The application is now split into two parts: a public  at  and the password-protected dashboard at .
-- The dashboard redesign is a major, ongoing task. Proceed systematically, ensuring each page and component is updated to match the new design language (fonts, colors, spacing, component styles).
+- **Multi-User Is Live:** The application now operates in a multi-user mode. **All database queries must filter by **. The admin email  is a special case and should have access to all data. Test all features with both an admin and a non-admin user to ensure data isolation is working correctly.
+- **Fix Before Build:** The immediate priority is to fix the critical bugs reported by the user's colleague (Script Generation Failure, API Key Flicker). Do not proceed with new features until these are resolved and verified.
+- **Inconsistent Naming:** Be aware of the  vs.  collection name inconsistency in the backend. This needs to be standardized as a first step in debugging the script generation failure.
 
 **documents and test reports created in this job**
-  -  (Updated)
-  - 
-  - 
+  -  (Updated with dashboard redesign completion)
 
 **Last 10 User Messages and any pending HUMAN messages** 
- - User asked to remove the eyebrow text from the hero and reduce vertical spacing between sections. (Completed)
- - User pointed out that intelligence was redundant in the hero section copy. (Completed)
- - User requested visual enhancements for the approach and sample output cards to make them less bland. (Completed)
- - User noted that a word was wrapping awkwardly in the hero headline. (Completed)
- - User was happy with the polished homepage but requested final tweaks to copy precision and visual density. (Completed)
-- User provided very detailed feedback on the first draft of the landing page, asking for sharper copy and better visual anchors. (Completed)
-- User clarified the product direction: focus on a world-class public homepage and compounding strategic signals, while deferring SaaS mechanics like login and payments. (Agent acknowledged and planned accordingly)
-- User asked a series of strategic questions about homepage design, login, responsiveness, payment gateways, and API limits. (Agent answered)
-- User reported needing to refresh to see the new channel filter and asked if it was a cache issue. (Agent implemented a cache-busting fix)
-- User confirmed to continue with the dashboard redesign. (In Progress)
+ - User asked for a brief-to-script feature with templates and RAG. (In Progress)
+ - User confirmed the entire brief-to-script workflow should be built together. (In Progress)
+ - User clarified the flow from any brief creation point (Signal Memory, Content Gaps) to the Briefs page for scripting. (Acknowledged)
+ - User requested the new feature's aesthetics match the homepage. (Acknowledged)
+ - User reported that document uploads should be via file, not just paste, and that script generation buttons were confusing. (Fixed)
+ - User provided feedback on button text and modal text. (Fixed)
+ - User reported a recurring API key warning flicker. (In Progress)
+ - User's colleague (mansi) reported several critical issues: data was not isolated between users, slow loading, the API key warning was still present, and script generation failed. (In Progress)
+ - User asked for a recommendation on the data isolation model. (Agent recommended Option B, User chose Option C)
+ - User asked for an update on the remaining bugs (API key, script failure, slow loading) after data isolation was implemented. (Last action)
 
 **Project Health Check:**
-- Broken: None
+- Broken:
+    - Script generation for non-admin users.
+    - API key warning flickers on the homepage.
 - Mocked: None
 
 **3rd Party Integrations**
 - **YouTube Data API v3:** Requires User API Key.
-- **OpenAI GPT-5.2:** Uses Emergent LLM Key.
+- **OpenAI GPT-4/5:** Uses Emergent LLM Key for text generation and embeddings.
 - **recharts:** For frontend charting.
 - **framer-motion:** For UI animations.
 
 **Testing status**
-  - Testing agent used after significant changes: YES (for channel filter feature)
+  - Testing agent used after significant changes: NO
   - Troubleshoot agent used after agent stuck in loop: NO
-  - Test files created: None.
-  - Known regressions: None.
+  - Test files created: None
+  - Known regressions: 
+    - API key warning on the homepage is a recurring issue.
+    - Script generation is now broken for new users, a regression introduced with the new feature.
 
 **Credentials to test flow:**
-To access the application dashboard at , use the password: 
+- **Dashboard Access:** Navigate to 
+- **Password:** 
+- **Testing Multi-User:**
+    - **Admin:** Login with email  to see all historical data.
+    - **New User:** Login with any other email (e.g., ) to see a fresh, empty state.
 
 **What agent forgot to execute**
-- **Thumbnail Visual Analysis:** This was part of the original problem statement but has still not been implemented.
-- **PDF Export:** The  library was installed, but the functionality to export reports as PDF was not completed.
-- **Add 180-day option to Signal Memory:** User requested this, but the UI was never updated to include the option in the time window dropdown.</analysis>
+- The agent acknowledged the slow loading issue but did not perform any investigation or implement any fixes.
+- The agent started fixing the Script Generation Failure by adding a  but did not complete the implementation or fully standardize the inconsistent database collection names ( vs ), which is a likely root cause.</analysis>
