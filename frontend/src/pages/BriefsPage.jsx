@@ -455,6 +455,131 @@ export default function BriefsPage() {
           )}
         </div>
       )}
+
+      {/* Template Conversion Modal */}
+      <Dialog open={showTemplateModal} onOpenChange={setShowTemplateModal}>
+        <DialogContent className="bg-[#0A0A0A] border-white/10 text-white max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Convert Brief to Your Template</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            {briefTemplates.length > 0 && (
+              <div>
+                <label className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">Saved Templates</label>
+                <Select value={selectedTemplateId} onValueChange={(v) => { setSelectedTemplateId(v); setCustomTemplate(""); }}>
+                  <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                    <SelectValue placeholder="Select a saved template" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[#0A0A0A] border-white/10">
+                    {briefTemplates.map(t => (
+                      <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            
+            <div className="text-center text-zinc-500 text-xs">— or paste a custom template —</div>
+            
+            <div>
+              <label className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">Custom Template Format</label>
+              <Textarea
+                value={customTemplate}
+                onChange={(e) => { setCustomTemplate(e.target.value); setSelectedTemplateId(""); }}
+                placeholder={`Example:\n\nVIDEO BRIEF\n===========\nTitle:\nObjective:\nTarget Audience:\nKey Message:\nHook:\nMain Points:\n- Point 1\n- Point 2\nCTA:\nTone & Style:`}
+                className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 min-h-[200px] font-mono text-sm"
+              />
+              {customTemplate && (
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  onClick={saveAsTemplate}
+                  className="mt-2 text-xs text-blue-400 hover:text-blue-300"
+                >
+                  Save as Template
+                </Button>
+              )}
+            </div>
+            
+            <div className="flex justify-end gap-3 pt-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowTemplateModal(false)}
+                className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={convertToTemplate}
+                disabled={convertingBrief || (!selectedTemplateId && !customTemplate)}
+                className="bg-blue-500 hover:bg-blue-600 text-white"
+              >
+                {convertingBrief ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Wand2 className="w-4 h-4 mr-2" />}
+                Convert
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Script Generation Modal */}
+      <Dialog open={showScriptModal} onOpenChange={setShowScriptModal}>
+        <DialogContent className="bg-[#0A0A0A] border-white/10 text-white max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Generate Script</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            <p className="text-sm text-zinc-400">
+              Generate a production-ready script from <span className="text-white font-medium">"{selectedBrief?.topic}"</span>
+            </p>
+            
+            <div>
+              <label className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">Script Format</label>
+              <Select value={selectedFormatId} onValueChange={setSelectedFormatId}>
+                <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                  <SelectValue placeholder="Select format" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0A0A0A] border-white/10">
+                  {scriptFormats.map(f => (
+                    <SelectItem key={f.id} value={f.id}>
+                      <div>
+                        <span>{f.name}</span>
+                        <span className="text-zinc-500 text-xs ml-2">({f.columns.join(", ")})</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <p className="text-xs text-blue-400">
+                <strong>RAG Enabled:</strong> Script will incorporate your uploaded brand documents, guidelines, and reference materials for better quality.
+              </p>
+            </div>
+            
+            <div className="flex justify-end gap-3 pt-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowScriptModal(false)}
+                className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={generateScript}
+                disabled={generatingScript}
+                className="bg-blue-500 hover:bg-blue-600 text-white"
+              >
+                {generatingScript ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ScrollText className="w-4 h-4 mr-2" />}
+                {generatingScript ? "Generating..." : "Generate Script"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
