@@ -473,7 +473,12 @@ Only output the number and topic(s), nothing else."""
 
         try:
             api_key = os.environ.get('EMERGENT_LLM_KEY')
-            chat = LlmChat(api_key=api_key, model="gemini-2.0-flash")
+            chat = LlmChat(
+                api_key=api_key,
+                session_id=f"classify-{i}",
+                system_message="You are a video content classifier. Be strict and accurate."
+            )
+            chat.with_model("gemini", "gemini-2.0-flash")
             response = await chat.send_message(UserMessage(text=prompt))
             
             # Parse response
