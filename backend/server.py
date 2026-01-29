@@ -2489,20 +2489,23 @@ Return the script in this JSON format:
         raw_content=response.text
     )
     
-    await db.scripts.insert_one(script.dict())
+    script_doc = script.dict()
+    script_doc['user_email'] = x_user_email or ADMIN_EMAIL
+    await db.scripts.insert_one(script_doc)
     
     result = script.dict()
     result['format_columns'] = columns
     return result
 
 @api_router.post("/scripts/{script_id}/regenerate")
-async def regenerate_script(script_id: str, request: RegenerateScriptRequest):
+async def regenerate_script(script_id: str, request: RegenerateScriptRequest, x_user_email: str = Header(default="")):
     """Regenerate entire script or specific section"""
-    script = await db.scripts.find_one({"id": script_id})
+    user_filter = get_user_filter(x_user_email)
+    script = await db.scripts.find_one({"id": script_id, **user_filter})
     if not script:
         raise HTTPException(status_code=404, detail="Script not found")
     
-    brief = await db.creative_briefs.find_one({"id": script['brief_id']})
+    brief = await db.briefs.find_one({"id": script['brief_id'], **user_filter})
     if not brief:
         raise HTTPException(status_code=404, detail="Brief not found")
     
