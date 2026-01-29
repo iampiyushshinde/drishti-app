@@ -334,8 +334,8 @@ DOMAIN_TOPICS = {
         "gold_precious_metals": {
             "label": "Gold & Precious Metals",
             "clusters": ["WEALTH_GROWTH", "PRODUCTS"],
-            "keywords": ["gold ", " gold", "silver ", " silver", "precious metal", "sovereign gold bond", "sgb ", "gold etf", "digital gold", "gold price", "gold rate", "gold investment", "physical gold", "gold coin", "gold bar", "hallmark", "24 carat", "22 carat", "gold vs", "silver investment", "platinum", "bullion", "gold bees", "goldbees"],
-            "negative_keywords": ["golden rule", "gold standard", "golden age", "silver lining", "silver screen"]
+            "keywords": ["gold investment", "gold price", "gold rate", "sovereign gold bond", "sgb ", " sgb", "gold etf", "physical gold", "gold bar", "hallmark gold", "24 carat", "24 karat", "22 carat", "22 karat", "gold vs ", "silver investment", "silver price", "silver rate", "platinum", "bullion", "gold bees", "goldbees", "gold mutual fund", "gold savings", "buy gold", "sell gold", "gold loan", "gold purity", "916 gold", "999 gold", "gold jewellery investment", "gold reserve", "gold demand", "gold supply", "gold rally", "gold market", "precious metal investment", "gold scheme", "gold monetization"],
+            "negative_keywords": ["golden rule", "gold standard", "golden age", "silver lining", "silver screen", "gold coins on payment", "earn gold coin", "gold coins reward", "paytm gold coin", "paytm karo", "#paytmkaro", "gold coins on upi", "gold coins on every", "earn digital gold with paytm", "payment golden", "payments golden"]
         },
         "tax": {
             "label": "Tax & ITR",
