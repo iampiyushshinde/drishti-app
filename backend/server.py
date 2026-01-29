@@ -474,9 +474,8 @@ Stock recommendations = stocks (not trading)
 Respond ONLY with the classifications, no explanations."""
 
         try:
-            from emergentintegrations.llm.chat import ChatSession, UserMessage
-            chat = ChatSession(
-                emergent_api_key=EMERGENT_API_KEY,
+            chat = LlmChat(
+                api_key=EMERGENT_API_KEY,
                 model="gemini-2.0-flash"
             )
             response = await chat.send_message(UserMessage(text=prompt))
