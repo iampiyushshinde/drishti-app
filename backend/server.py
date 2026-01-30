@@ -3164,16 +3164,11 @@ Make each episode focused on a SINGLE idea. Keep titles punchy and hooks compell
 Return ONLY valid JSON."""
 
     try:
-        from emergentintegrations.llm.chat import chat, Message
-        
-        response = await chat(
-            api_key=EMERGENT_API_KEY,
-            messages=[Message(role="user", content=prompt)],
-            model="gemini-2.0-flash"
-        )
+        llm = LlmChat(api_key=EMERGENT_API_KEY, model="gemini-2.0-flash")
+        response = await llm.chat(user_message=prompt)
         
         # Parse JSON response
-        response_text = response.message.content.strip()
+        response_text = response.strip()
         if response_text.startswith("```"):
             response_text = response_text.split("```")[1]
             if response_text.startswith("json"):
