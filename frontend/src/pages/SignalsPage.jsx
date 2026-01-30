@@ -383,10 +383,14 @@ function SignalCard({ signal, onClick, onSave }) {
 
 function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
   const [copying, setCopying] = useState(false);
+  const [generatingSeries, setGeneratingSeries] = useState(false);
+  const [seriesIdeas, setSeriesIdeas] = useState(null);
   const category = CATEGORY_CONFIG[signal?.category] || CATEGORY_CONFIG.content;
-  const priority = PRIORITY_CONFIG[signal?.priority] || PRIORITY_CONFIG.medium;
+  const status = STATUS_CONFIG[signal?.status] || STATUS_CONFIG.emerging;
   const CategoryIcon = category.icon;
-  const isSaved = signal?.status === 'confirmed' || signal?.status === 'durable';
+  const isSaved = signal?.saved;
+  const isDurable = signal?.status === 'durable';
+  const isConfirmed = signal?.status === 'confirmed';
   
   if (!signal) return null;
 
@@ -397,111 +401,166 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
     setTimeout(() => setCopying(false), 1000);
   };
 
+  const generateSeriesIdeas = async () => {
+    setGeneratingSeries(true);
+    try {
+      const res = await axios.post(`${API}/signals/${signal.id}/generate-series`);
+      setSeriesIdeas(res.data);
+      toast.success("Series ideas generated!");
+    } catch (e) {
+      toast.error("Failed to generate series ideas");
+    } finally {
+      setGeneratingSeries(false);
+    }
+  };
+
+  const createBriefFromTopic = async (topic) => {
+    try {
+      const res = await axios.post(`${API}/briefs/generate`, {
+        channel_id: "series",
+        topic: topic.title,
+        additional_context: `Based on signal: ${signal.statement}\n\nTopic hook: ${topic.hook}\nAngle: ${topic.angle}`
+      });
+      toast.success("Brief created! Check Briefs page.");
+    } catch (e) {
+      toast.error("Failed to create brief");
+    }
+  };
+
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
       <motion.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="bg-[#0a0a0a] border border-white/10 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
+        className="bg-[#0a0a0a] border border-white/10 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
         <div className="p-6 border-b border-white/5">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className={`p-2.5 rounded-xl ${category.iconBg} border ${category.iconBorder}`}>
-                <CategoryIcon className={`w-5 h-5 ${category.text}`} />
-              </div>
-              <div>
-                <span className={`text-sm font-medium ${category.text}`}>{category.label}</span>
-                <p className="text-xs text-zinc-500">{category.description}</p>
-              </div>
+            <div className="flex items-center gap-2">
+              <CategoryIcon className={`w-4 h-4 ${category.text}`} />
+              <span className={`text-xs ${category.text}`}>{category.label}</span>
+              {(isDurable || isConfirmed) && (
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium
+                  ${isDurable ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'}
+                `}>
+                  {status.label}
+                </span>
+              )}
             </div>
-            <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-lg transition-colors">
-              <X className="w-5 h-5 text-zinc-400" />
+            <button onClick={onClose} className="p-1.5 hover:bg-white/5 rounded-lg transition-colors">
+              <X className="w-4 h-4 text-zinc-500" />
             </button>
           </div>
           
-          {/* Priority badge */}
-          <Badge className={`mb-4 ${priority.bg} ${priority.border} ${priority.color} border`}>
-            {priority.label}
-          </Badge>
-          
-          <h2 className="text-xl font-semibold text-white leading-relaxed">
+          <h2 className="text-lg text-white leading-relaxed">
             {signal.statement}
           </h2>
+          
+          <div className="flex items-center gap-4 mt-3 text-xs text-zinc-500">
+            <span>{signal.unique_video_count || signal.evidence_count || 1} videos</span>
+            <span>•</span>
+            <span>{Math.round((signal.confidence || 0.5) * 100)}% confidence</span>
+          </div>
         </div>
         
         {/* Content */}
-        <div className="p-6 space-y-6">
-          {/* WHY THIS MATTERS */}
-          {signal.evidence_summary && (
-            <div>
-              <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase mb-3">
-                Why This Matters
-              </h3>
-              <div className="p-4 bg-white/5 rounded-xl border border-white/5">
-                <p className="text-sm text-zinc-300 leading-relaxed">
-                  {signal.evidence_summary}
-                </p>
-              </div>
-            </div>
-          )}
-          
-          {/* WHAT TO DO */}
+        <div className="p-6 space-y-5">
+          {/* Recommendation */}
           {signal.recommendation && (
             <div>
-              <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase mb-3">
-                What To Do
+              <h3 className="text-[11px] font-medium text-zinc-500 uppercase tracking-wide mb-2">
+                Recommendation
               </h3>
-              <div className={`p-4 ${category.cardBg} rounded-xl border ${category.cardBorder}`}>
-                <p className="text-sm text-white leading-relaxed mb-3">
-                  {signal.recommendation}
-                </p>
-                <button 
-                  onClick={() => copyToClipboard(signal.recommendation)}
-                  className="flex items-center gap-2 text-xs text-zinc-400 hover:text-white transition-colors"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  {copying ? 'Copied!' : 'Copy recommendation'}
-                </button>
-              </div>
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                {signal.recommendation}
+              </p>
             </div>
           )}
           
-          {/* Quick stats */}
-          <div className="flex items-center gap-4 text-xs text-zinc-500">
-            <span>Found {new Date(signal.first_observed).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+          {/* Series Ideas Section */}
+          <div className="pt-4 border-t border-white/5">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-[11px] font-medium text-zinc-500 uppercase tracking-wide">
+                Create Content from This Signal
+              </h3>
+            </div>
+            
+            {!seriesIdeas ? (
+              <div className="flex gap-3">
+                <Button
+                  onClick={generateSeriesIdeas}
+                  disabled={generatingSeries}
+                  className="bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                >
+                  {generatingSeries ? (
+                    <>
+                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <Layers className="w-4 h-4 mr-2" />
+                      Generate Series Ideas
+                    </>
+                  )}
+                </Button>
+                
+                <Button
+                  onClick={() => createBriefFromTopic({ title: signal.statement, hook: signal.recommendation, angle: signal.evidence_summary })}
+                  variant="outline"
+                  className="border-white/10 text-zinc-400 hover:text-white"
+                >
+                  <Zap className="w-4 h-4 mr-2" />
+                  Single Video Brief
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-zinc-500 mb-3">
+                  {seriesIdeas.series_name} • {seriesIdeas.topics?.length || 0} episode ideas
+                </p>
+                {seriesIdeas.topics?.map((topic, i) => (
+                  <div key={i} className="flex items-start justify-between p-3 bg-white/5 rounded-lg group">
+                    <div className="flex-1 mr-3">
+                      <p className="text-sm text-white mb-1">{topic.title}</p>
+                      <p className="text-xs text-zinc-500">{topic.hook}</p>
+                    </div>
+                    <Button
+                      size="sm"
+                      onClick={() => createBriefFromTopic(topic)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-black text-xs h-7"
+                    >
+                      Create Brief
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
         
-        {/* Footer - Actions */}
-        <div className="p-6 border-t border-white/5">
-          <p className="text-xs text-zinc-500 mb-4">Is this insight useful?</p>
-          <div className="flex items-center gap-3">
-            <Button 
-              onClick={() => onSave(signal)}
-              className={isSaved 
-                ? "bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 border border-emerald-500/30" 
-                : "bg-white text-black hover:bg-zinc-200"
-              }
-            >
-              <Bookmark className={`w-4 h-4 mr-2 ${isSaved ? 'fill-current' : ''}`} />
-              {isSaved ? 'Saved' : 'Save This Insight'}
-            </Button>
-            
-            <Button 
-              variant="outline" 
-              onClick={() => onDismiss(signal)}
-              className="border-white/10 text-zinc-400 hover:text-white hover:border-white/20"
-            >
-              Not Useful
-            </Button>
-            
-            <Button variant="ghost" onClick={onClose} className="ml-auto">
-              Close
-            </Button>
-          </div>
+        {/* Footer */}
+        <div className="p-4 border-t border-white/5 flex items-center justify-between">
+          <button 
+            onClick={() => onSave(signal)}
+            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm transition-colors
+              ${isSaved 
+                ? 'text-emerald-400 bg-emerald-500/10' 
+                : 'text-zinc-400 hover:text-white hover:bg-white/5'
+              }`}
+          >
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+            {isSaved ? 'Saved' : 'Save'}
+          </button>
+          
+          <button 
+            onClick={() => onDismiss(signal)}
+            className="text-xs text-zinc-500 hover:text-zinc-300"
+          >
+            Dismiss signal
+          </button>
         </div>
       </motion.div>
     </div>
