@@ -276,6 +276,9 @@ def get_user_filter(user_email: str) -> dict:
     """Returns empty filter for admin, user_email filter for others"""
     if user_email == ADMIN_EMAIL:
         return {}  # Admin sees everything
+    if not user_email or "@" not in user_email:
+        # Log warning for debugging - this shouldn't happen in normal operation
+        logger.warning(f"API called with empty/invalid user_email: '{user_email}'")
     return {"user_email": user_email}
 
 # ============ TEMPLATES & SCRIPTS MODELS ============
