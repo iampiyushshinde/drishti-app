@@ -460,16 +460,27 @@ export default function BriefsPage() {
               {/* Header */}
               <div className="flex items-start justify-between">
                 <div>
-                  <Badge className={`mb-2 border-0 ${getFormatDisplay(selectedBrief.format_type).color}`}>
-                    {getFormatDisplay(selectedBrief.format_type).label === 'Short' ? 'Shorts (≤3m)' : 
-                     getFormatDisplay(selectedBrief.format_type).label === 'Mid' ? 'Short-form (3-10m)' : 
-                     'Long-form (10m+)'}
-                  </Badge>
-                  {selectedBrief.template_applied && (
-                    <Badge className="ml-2 mb-2 border-0 bg-emerald-500/20 text-emerald-400">Template Applied</Badge>
-                  )}
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge className={`border-0 ${getFormatDisplay(selectedBrief.format_type).color}`}>
+                      {getFormatDisplay(selectedBrief.format_type).label === 'Short' ? 'Shorts (≤3m)' : 
+                       getFormatDisplay(selectedBrief.format_type).label === 'Mid' ? 'Short-form (3-10m)' : 
+                       'Long-form (10m+)'}
+                    </Badge>
+                    {selectedBrief.template_applied && (
+                      <Badge className="border-0 bg-emerald-500/20 text-emerald-400">Template Applied</Badge>
+                    )}
+                    {selectedBrief.signal_powered && (
+                      <Badge className="border-0 bg-purple-500/20 text-purple-400">
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        Signal-Powered
+                      </Badge>
+                    )}
+                  </div>
                   <h2 className="text-lg font-semibold text-white">{selectedBrief.topic}</h2>
                   <p className="text-sm text-zinc-500">{selectedBrief.target_audience}</p>
+                  {selectedBrief.based_on_signal && (
+                    <p className="text-xs text-purple-400 mt-1">Based on: {selectedBrief.based_on_signal}</p>
+                  )}
                 </div>
                 <Button variant="ghost" size="icon" onClick={copy} className="text-zinc-500 hover:text-white hover:bg-white/10"><Copy className="w-4 h-4" /></Button>
               </div>
