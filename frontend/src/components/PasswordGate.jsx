@@ -15,10 +15,17 @@ export default function PasswordGate({ children }) {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    // Check if already authenticated
+    // Check if already authenticated AND has email stored
     const auth = localStorage.getItem("drishti_access");
-    if (auth === "granted") {
+    const storedEmail = localStorage.getItem("drishti_user_email");
+    
+    // Must have both access granted AND a valid email
+    if (auth === "granted" && storedEmail && storedEmail.includes("@")) {
       setIsAuthenticated(true);
+    } else {
+      // Clear any partial auth state
+      localStorage.removeItem("drishti_access");
+      localStorage.removeItem("drishti_user_email");
     }
     setLoading(false);
   }, []);
