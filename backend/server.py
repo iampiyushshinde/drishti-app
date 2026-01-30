@@ -2622,7 +2622,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
     return signal_memory
 
 # --- Creative Briefs ---
-@api_router.get("/briefs", response_model=List[CreativeBrief])
+@api_router.get("/briefs")
 async def get_briefs(x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
     briefs = await db.briefs.find(user_filter, {"_id": 0}).sort("created_at", -1).to_list(100)
