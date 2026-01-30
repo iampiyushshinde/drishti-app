@@ -647,7 +647,7 @@ export default function SignalsPage() {
   if (loading) return <LoadingSpinner text="Loading signals..." />;
 
   return (
-    <div className="max-w-6xl space-y-6" data-testid="signals-page">
+    <div className="max-w-6xl space-y-8" data-testid="signals-page">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -676,7 +676,7 @@ export default function SignalsPage() {
       
       {/* Category Breakdown + Signal Evolution + Stats */}
       {activeSignals.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Category Visualization */}
           <div>
             <CategoryBreakdown signals={activeSignals} />
