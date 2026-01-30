@@ -3610,6 +3610,119 @@ async def resync_signal_videos(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.post("/signals/backfill-observation-dates")
+async def backfill_observation_dates(x_user_email: str = Header(default="")):
+    """
+    MIGRATION ENDPOINT: Backfill observation_dates for existing signals.
+    
+    This populates the observation_dates field based on:
+    1. first_observed date
+    2. analysis_date from each supporting analysis
+    
+    This is required for the new trustworthy signal status logic that 
+    validates signals based on time-spread (first to last observation).
+    
+    Safe to run multiple times (idempotent).
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get all signals
+    signals = await db.signals.find(user_filter, {"_id": 0}).to_list(500)
+    
+    updated_count = 0
+    errors = []
+    
+    for signal in signals:
+        try:
+            supporting_analysis_ids = signal.get('supporting_analyses', [])
+            observation_dates = []
+            
+            # 1. Add first_observed if available
+            first_observed = signal.get('first_observed')
+            if first_observed:
+                if isinstance(first_observed, datetime):
+                    first_date = first_observed.date().isoformat()
+                elif isinstance(first_observed, str):
+                    try:
+                        dt = datetime.fromisoformat(first_observed.replace('Z', '+00:00'))
+                        first_date = dt.date().isoformat()
+                    except:
+                        first_date = first_observed[:10]  # Get YYYY-MM-DD
+                else:
+                    first_date = None
+                
+                if first_date and first_date not in observation_dates:
+                    observation_dates.append(first_date)
+            
+            # 2. Add dates from each supporting analysis
+            for analysis_id in supporting_analysis_ids:
+                analysis = await db.signal_memory.find_one(
+                    {"id": analysis_id},
+                    {"_id": 0, "analysis_date": 1}
+                )
+                
+                if analysis:
+                    analysis_date = analysis.get('analysis_date')
+                    if analysis_date:
+                        if isinstance(analysis_date, datetime):
+                            date_str = analysis_date.date().isoformat()
+                        elif isinstance(analysis_date, str):
+                            try:
+                                dt = datetime.fromisoformat(analysis_date.replace('Z', '+00:00'))
+                                date_str = dt.date().isoformat()
+                            except:
+                                date_str = analysis_date[:10]
+                        else:
+                            date_str = None
+                        
+                        if date_str and date_str not in observation_dates:
+                            observation_dates.append(date_str)
+            
+            # Sort observation dates
+            observation_dates.sort()
+            
+            # Calculate new status based on the observation dates
+            unique_video_count = signal.get('unique_video_count', signal.get('evidence_count', 1))
+            evidence_count = signal.get('evidence_count', len(supporting_analysis_ids) or 1)
+            
+            last_confirmed = signal.get('last_confirmed')
+            if isinstance(last_confirmed, str):
+                last_confirmed = datetime.fromisoformat(last_confirmed.replace('Z', '+00:00'))
+            elif not isinstance(last_confirmed, datetime):
+                last_confirmed = datetime.now(timezone.utc)
+            
+            days_since_confirmed = (datetime.now(timezone.utc) - last_confirmed).days
+            
+            new_status = determine_signal_status(
+                unique_video_count=unique_video_count,
+                days_since_confirmed=days_since_confirmed,
+                evidence_count=evidence_count,
+                observation_dates=observation_dates
+            )
+            
+            # Update the signal
+            await db.signals.update_one(
+                {"id": signal['id']},
+                {"$set": {
+                    "observation_dates": observation_dates,
+                    "status": new_status,
+                    "last_updated": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+            updated_count += 1
+            logger.info(f"Backfilled signal {signal['id'][:8]}: {len(observation_dates)} obs dates, status={new_status}")
+            
+        except Exception as e:
+            errors.append({"signal_id": signal.get('id', 'unknown'), "error": str(e)})
+            logger.error(f"Failed to backfill observation dates for signal {signal.get('id', 'unknown')}: {e}")
+    
+    return {
+        "message": f"Backfilled {updated_count} signals with observation_dates",
+        "updated": updated_count,
+        "errors": errors[:10] if errors else []
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
