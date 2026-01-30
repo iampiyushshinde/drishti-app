@@ -248,49 +248,51 @@ export default function SignalMemoryPage() {
         </Popover>
         
         <Select value={config.content_scope} onValueChange={(v) => setConfig({...config, content_scope: v})}>
-          <SelectTrigger className="w-32 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-24 h-8 text-xs bg-transparent border-white/10 text-zinc-300 shrink-0"><SelectValue /></SelectTrigger>
           <SelectContent className="bg-[#0A0A0A] border-white/10">
-            <SelectItem value="both">All Formats</SelectItem>
-            <SelectItem value="shorts">Shorts (≤3m)</SelectItem>
-            <SelectItem value="short_form">Short (3-10m)</SelectItem>
-            <SelectItem value="long_form">Long (10m+)</SelectItem>
+            <SelectItem value="both">All</SelectItem>
+            <SelectItem value="shorts">Shorts</SelectItem>
+            <SelectItem value="short_form">Short</SelectItem>
+            <SelectItem value="long_form">Long</SelectItem>
           </SelectContent>
         </Select>
         
         <Select value={String(config.time_window_days)} onValueChange={(v) => setConfig({...config, time_window_days: parseInt(v)})}>
-          <SelectTrigger className="w-28 h-9 text-xs bg-transparent border-white/10 text-zinc-300"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-20 h-8 text-xs bg-transparent border-white/10 text-zinc-300 shrink-0"><SelectValue /></SelectTrigger>
           <SelectContent className="bg-[#0A0A0A] border-white/10">
-            <SelectItem value="7">7 days</SelectItem>
-            <SelectItem value="14">14 days</SelectItem>
-            <SelectItem value="30">30 days</SelectItem>
-            <SelectItem value="60">60 days</SelectItem>
-            <SelectItem value="90">90 days</SelectItem>
-            <SelectItem value="180">180 days</SelectItem>
+            <SelectItem value="7">7d</SelectItem>
+            <SelectItem value="14">14d</SelectItem>
+            <SelectItem value="30">30d</SelectItem>
+            <SelectItem value="60">60d</SelectItem>
+            <SelectItem value="90">90d</SelectItem>
+            <SelectItem value="180">180d</SelectItem>
           </SelectContent>
         </Select>
 
         {/* Keywords Input */}
         <Input
-          placeholder="Keywords (comma separated)"
+          placeholder="Keywords..."
           value={config.keywords}
           onChange={(e) => setConfig({...config, keywords: e.target.value})}
-          className={`w-44 h-9 text-xs bg-transparent border-white/10 placeholder:text-zinc-600 ${config.keywords ? 'text-amber-400 border-amber-500/30' : 'text-zinc-300'}`}
+          className={`w-28 h-8 text-xs bg-transparent border-white/10 placeholder:text-zinc-600 shrink-0 ${config.keywords ? 'text-amber-400 border-amber-500/30' : 'text-zinc-300'}`}
         />
 
-        <div className="flex items-center gap-4 text-xs text-zinc-500">
-          <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
-            <Switch checked={config.include_transcripts} onCheckedChange={(v) => setConfig({...config, include_transcripts: v})} className="scale-75" />
-            <span>Transcripts</span>
+        <div className="h-4 w-px bg-white/10 shrink-0" />
+
+        <div className="flex items-center gap-3 text-xs text-zinc-500 shrink-0">
+          <label className="flex items-center gap-1 cursor-pointer hover:text-zinc-300">
+            <Switch checked={config.include_transcripts} onCheckedChange={(v) => setConfig({...config, include_transcripts: v})} className="scale-[0.6]" />
+            <span>Trans</span>
           </label>
-          <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
-            <Switch checked={config.include_comments} onCheckedChange={(v) => setConfig({...config, include_comments: v})} className="scale-75" />
-            <span>Comments</span>
+          <label className="flex items-center gap-1 cursor-pointer hover:text-zinc-300">
+            <Switch checked={config.include_comments} onCheckedChange={(v) => setConfig({...config, include_comments: v})} className="scale-[0.6]" />
+            <span>Cmts</span>
           </label>
         </div>
         
-        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto bg-blue-500 hover:bg-blue-600 text-white shrink-0">
-          {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-          <span className="ml-1.5">{analyzing ? "Analyzing..." : "Run"}</span>
+        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto h-8 px-3 bg-blue-500 hover:bg-blue-600 text-white shrink-0">
+          {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+          <span className="ml-1">{analyzing ? "..." : "Run"}</span>
         </Button>
       </div>
       
