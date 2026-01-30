@@ -3016,6 +3016,14 @@ async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(
     if not memory:
         raise HTTPException(status_code=404, detail="Analysis not found")
     
+    # Extract video IDs from the analysis
+    top_videos = memory.get('top_videos', [])
+    video_ids = [v.get('video_id', '') for v in top_videos if v.get('video_id')]
+    
+    # Get period info
+    period_start = memory.get('period_start', '')
+    period_end = memory.get('period_end', '')
+    
     # Build analysis data from the memory
     analysis_data = {
         'key_insights': memory.get('key_insights', []),
@@ -3023,31 +3031,42 @@ async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(
         'hook_evolution': memory.get('hook_evolution', {}),
         'audience_signals': memory.get('audience_signals', {}),
         'summary': memory.get('summary', ''),
-        'top_videos': memory.get('top_videos', [])[:10]
+        'top_videos': top_videos[:10]
     }
     
     domain = memory.get('domain', 'finance')
     channel_type = memory.get('channel_type', 'brand')
     
-    # Extract signals
+    # Extract signals with video tracking
     extracted_signals = await extract_signals_from_analysis(
         analysis_id=analysis_id,
         analysis_data=analysis_data,
         domain=domain,
         channel_type=channel_type,
-        user_email=x_user_email
+        user_email=x_user_email,
+        video_ids=video_ids,
+        period_start=period_start,
+        period_end=period_end
     )
     
     if not extracted_signals:
         return {"message": "No signals could be extracted", "count": 0}
     
-    # Use Phase 2 matching & compounding logic
-    result = await match_and_compound_signals(extracted_signals, x_user_email)
+    # Use Phase 2 matching & compounding logic with full deduplication
+    result = await match_and_compound_signals(
+        extracted_signals, 
+        x_user_email,
+        new_video_ids=video_ids,
+        new_period_start=period_start,
+        new_period_end=period_end
+    )
     
     return {
-        "message": f"Processed {result['total']} signals ({result['new']} new, {result['strengthened']} strengthened)",
+        "message": f"Processed {result['total']} signals ({result['new']} new, {result['strengthened']} strengthened, {result['skipped']} skipped)",
         "new": result['new'],
         "strengthened": result['strengthened'],
+        "skipped": result['skipped'],
+        "skipped_reasons": result['skipped_reasons'],
         "total": result['total'],
         "signals": [{"category": s.category, "statement": s.statement} for s in extracted_signals]
     }
