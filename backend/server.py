@@ -125,6 +125,13 @@ class Signal(BaseModel):
     supporting_analyses: List[str] = []  # Analysis IDs that support this
     contradicting_analyses: List[str] = []  # Analysis IDs that contradict this
     
+    # === NEW: Video-level deduplication ===
+    contributing_video_ids: List[str] = []  # Video IDs that contributed to this signal
+    unique_video_count: int = 0  # Count of unique videos (true sample size)
+    
+    # === NEW: Time period tracking for overlap detection ===
+    analysis_periods: List[Dict[str, str]] = []  # [{start: "2026-01-01", end: "2026-01-15"}, ...]
+    
     # Temporal
     first_observed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_confirmed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
@@ -143,19 +150,35 @@ class SignalExtractionResult(BaseModel):
     analysis_id: str
     extraction_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-# Signal status thresholds
+# Signal status thresholds - NOW BASED ON UNIQUE VIDEOS, NOT JUST OBSERVATIONS
 SIGNAL_STATUS_THRESHOLDS = {
-    "emerging": {"min_evidence": 1, "max_evidence": 2},
-    "confirmed": {"min_evidence": 3, "max_evidence": 5},
-    "durable": {"min_evidence": 6, "max_evidence": float('inf')},
+    "emerging": {"min_videos": 1, "max_videos": 10},      # 1-10 unique videos
+    "confirmed": {"min_videos": 11, "max_videos": 30},    # 11-30 unique videos
+    "durable": {"min_videos": 31, "max_videos": float('inf')},  # 31+ unique videos
 }
 
-# Signal confidence calculation weights
-CONFIDENCE_WEIGHTS = {
-    "evidence_count": 0.4,
-    "recency": 0.3,
-    "consistency": 0.2,
-    "contradiction_penalty": 0.1,
+# Confidence calculation - more nuanced
+CONFIDENCE_CONFIG = {
+    "base_confidence": 0.3,           # Start low
+    "per_unique_video": 0.01,         # +1% per unique video (max contribution: 50%)
+    "max_video_contribution": 0.5,    
+    "recency_weight": 0.2,            # Recent confirmation bonus
+    "recency_decay_days": 30,         # Lose recency bonus after 30 days
+    "min_videos_for_high_conf": 20,   # Need 20+ videos for >70% confidence
+}
+
+# Time decay configuration
+TIME_DECAY_CONFIG = {
+    "decay_start_days": 14,           # Start decaying after 14 days without confirmation
+    "decay_rate_per_day": 0.005,      # Lose 0.5% confidence per day
+    "min_confidence_floor": 0.2,      # Never go below 20%
+    "stale_threshold_days": 60,       # Mark as "declining" after 60 days
+}
+
+# Overlap detection
+OVERLAP_CONFIG = {
+    "max_overlap_percentage": 0.5,    # If >50% videos overlap, skip strengthening
+    "max_period_overlap_days": 7,     # If periods overlap by >7 days, be cautious
 }
 
 # Signal categories - simplified and non-redundant
