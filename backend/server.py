@@ -2942,6 +2942,9 @@ Return ONLY valid JSON array."""
     # Create and save briefs
     created_briefs = []
     for brief_data in briefs_data:
+        # Extract the signal reference if provided by LLM
+        based_on_signal = brief_data.get('based_on_signal', None)
+        
         brief = CreativeBrief(
             topic=brief_data.get('topic', 'Untitled'),
             target_audience=brief_data.get('target_audience', ''),
@@ -2960,6 +2963,10 @@ Return ONLY valid JSON array."""
         doc = brief.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
         doc['user_email'] = x_user_email or ADMIN_EMAIL
+        # Add signal-powered indicator
+        if based_on_signal:
+            doc['based_on_signal'] = based_on_signal
+        doc['signal_powered'] = bool(strong_signals)  # Flag if signals were used
         await db.briefs.insert_one(doc)
         created_briefs.append(brief)
     
