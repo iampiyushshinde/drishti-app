@@ -21,6 +21,9 @@ const SignalsPage = lazy(() => import("@/pages/SignalsPage"));
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
+// Set default axios timeout to prevent hanging requests
+axios.defaults.timeout = 30000; // 30 seconds
+
 // Set up axios interceptor to include user email in all requests
 axios.interceptors.request.use((config) => {
   const userEmail = localStorage.getItem("drishti_user_email") || "";
@@ -32,6 +35,19 @@ axios.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// Handle axios errors globally
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.code === 'ECONNABORTED') {
+      console.error('Request timeout');
+    } else if (!error.response) {
+      console.error('Network error - server may be unreachable');
+    }
+    return Promise.reject(error);
+  }
+);
 
 // Logout function
 export const handleLogout = () => {
