@@ -3182,16 +3182,20 @@ async def apply_signal_decay(x_user_email: str = Header(default="")):
                 first_observed = first_observed_str or last_confirmed
             
             days_since_confirmed = (now - last_confirmed).days
-            signal_age_days = (now - first_observed).days if first_observed else 0
             unique_video_count = signal.get('unique_video_count', signal.get('evidence_count', 1))
             evidence_count = signal.get('evidence_count', 1)
+            observation_dates = signal.get('observation_dates', [])
+            
+            # If no observation_dates, construct from first_observed
+            if not observation_dates and first_observed:
+                observation_dates = [first_observed.isoformat() if hasattr(first_observed, 'isoformat') else first_observed]
             
             new_confidence = calculate_confidence(unique_video_count, last_confirmed)
             new_status = determine_signal_status(
                 unique_video_count=unique_video_count, 
                 days_since_confirmed=days_since_confirmed, 
                 evidence_count=evidence_count,
-                signal_age_days=signal_age_days
+                observation_dates=observation_dates
             )
             
             if abs(new_confidence - signal.get('confidence', 0.5)) > 0.01 or new_status != signal.get('status'):
