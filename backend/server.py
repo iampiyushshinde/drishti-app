@@ -1653,10 +1653,21 @@ async def strengthen_signal(
         last_confirmed=last_confirmed
     )
     
-    # Determine status based on BOTH video count AND observation count
-    days_since_created = 0  # Just confirmed, so 0 days
-    new_evidence_count = existing.get('evidence_count', 1) + 1
-    new_status = determine_signal_status(unique_video_count, days_since_created, new_evidence_count)
+    # Determine status based on video count, observation count, AND signal age
+    days_since_confirmed = 0  # Just confirmed, so 0 days since last confirmation
+    
+    # Calculate signal age (days since first observed)
+    first_observed = existing.get('first_observed')
+    if isinstance(first_observed, str):
+        first_observed = datetime.fromisoformat(first_observed.replace('Z', '+00:00'))
+    signal_age_days = (datetime.now(timezone.utc) - first_observed).days if first_observed else 0
+    
+    new_status = determine_signal_status(
+        unique_video_count=unique_video_count, 
+        days_since_confirmed=days_since_confirmed, 
+        evidence_count=new_evidence_count,
+        signal_age_days=signal_age_days
+    )
     
     # Update supporting analyses (dedupe)
     supporting = existing.get('supporting_analyses', [])
