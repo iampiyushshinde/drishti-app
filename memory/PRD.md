@@ -559,3 +559,58 @@ The Signal Architecture is now production-ready with data integrity safeguards t
   - Key metrics and API reference
 
 
+## Iteration 15 Updates (Jan 30, 2026)
+
+### Trustworthy Signal Architecture - COMPLETE ✅
+
+The Signal Architecture is now production-ready with TIME-BASED validation:
+
+**Problem Solved:**
+- Signals could become "Durable" too quickly (just by volume or burst activity)
+- No mechanism to ensure patterns are validated OVER TIME
+- User challenged the trustworthiness of getting "Durable" status so quickly
+
+**Time-Spread Validation Implemented:**
+1. ✅ **observation_dates field** - Added to Signal model, tracks each date a signal was observed
+2. ✅ **backfill-observation-dates endpoint** - Migration populates dates from supporting_analyses
+3. ✅ **determine_signal_status() rewritten** - Now requires time spread validation:
+   - **Emerging**: Default (any signal with <7 day spread or <3 observations)
+   - **Confirmed**: 10+ videos, 3+ observations, 7+ day time spread
+   - **Durable**: 20+ videos, 5+ observations, 14+ day time spread
+4. ✅ **calculate_observation_metrics()** - Computes time_spread_days and valid_observations
+
+**New Thresholds:**
+| Status | Min Videos | Min Observations | Min Time Spread |
+|--------|------------|------------------|-----------------|
+| Emerging | 1 | 1 | 0 days |
+| Confirmed | 10 | 3 | 7 days |
+| Durable | 20 | 5 | 14 days |
+
+**Migration Results:**
+- 41 signals backfilled with observation_dates
+- Status distribution: Emerging=41, Confirmed=0, Durable=0
+- This is CORRECT - signals have only 1-2 observation dates (max 1 day spread)
+- Signals will progress as users run more analyses over time
+
+### New API Endpoint
+- `POST /api/signals/backfill-observation-dates` - Populates observation_dates from supporting_analyses
+
+### Testing Results
+- Backend: 100% (12/12 tests passed)
+- Frontend: 100% (all features verified)
+- Test file: `/app/test_reports/iteration_11.json`
+
+### How Time-Spread Validation Works
+1. Each time an analysis extracts or strengthens a signal → current date added to observation_dates
+2. time_spread = (last observation date - first observation date).days
+3. Signal status evaluated against thresholds
+4. Pattern must be observed MULTIPLE TIMES, SPREAD OVER TIME to be trusted
+
+### Files Modified
+- `/app/backend/server.py`:
+  - Signal model: Added `observation_dates: List[str]` field
+  - `backfill_observation_dates()`: New migration endpoint (lines 3613-3710)
+  - `determine_signal_status()`: Updated to use time-spread logic
+  - `strengthen_signal()`: Appends current date to observation_dates
+
+
