@@ -750,8 +750,12 @@ export default function SignalsPage() {
     filteredSignals = filteredSignals.filter(s => s.priority === filterPriority);
   }
   
+  if (filterStatus !== "all") {
+    filteredSignals = filteredSignals.filter(s => s.status === filterStatus);
+  }
+  
   if (showSavedOnly) {
-    filteredSignals = filteredSignals.filter(s => s.status === 'confirmed' || s.status === 'durable');
+    filteredSignals = filteredSignals.filter(s => s.saved === true);
   }
 
   // Group by priority for display
@@ -759,7 +763,11 @@ export default function SignalsPage() {
   const mediumPriority = filteredSignals.filter(s => s.priority === 'medium');
   const lowPriority = filteredSignals.filter(s => s.priority === 'low');
   
-  const savedCount = signals.filter(s => s.status === 'confirmed' || s.status === 'durable').length;
+  // Status counts
+  const emergingCount = signals.filter(s => s.status === 'emerging').length;
+  const confirmedCount = signals.filter(s => s.status === 'confirmed').length;
+  const durableCount = signals.filter(s => s.status === 'durable').length;
+  const savedCount = signals.filter(s => s.saved === true).length;
   const activeSignals = signals.filter(s => s.status !== 'archived');
 
   if (loading) return <LoadingSpinner text="Loading signals..." />;
