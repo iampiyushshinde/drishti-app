@@ -490,3 +490,56 @@ The refactor ensures Content Gap Analysis is:
 4. If no match → Create new signal
 5. Example: "Calculator Shorts work" seen 3x → status changes to "confirmed"
 
+
+
+## Iteration 14 Updates (Jan 30, 2026)
+
+### Signal Architecture - Production-Ready Safeguards ✅
+The Signal Architecture is now production-ready with data integrity safeguards that prevent "colored data":
+
+**Problem Solved:**
+- Running same analysis twice would inflate signal strength (false confidence)
+- High video overlap between analyses would create duplicate evidence
+- No tracking of which videos contributed to which signals
+
+**Safeguards Implemented:**
+1. ✅ **Analysis Duplicate Detection** - Same analysis cannot strengthen a signal twice
+   - `supporting_analyses` tracked per signal
+   - If analysis ID already in list → skip (logged as `analysis_duplicate`)
+
+2. ✅ **Video-Level Deduplication** - Prevents same videos from inflating confidence
+   - `contributing_video_ids` tracked per signal
+   - If >50% video overlap → skip strengthening
+   - Confidence calculated from `unique_video_count`, not observation count
+
+3. ✅ **Period Overlap Detection** - Warns on overlapping analysis time periods
+   - `analysis_periods` tracked per signal
+   - >7 days overlap triggers warning log
+
+4. ✅ **Time Decay** - Old signals lose confidence over time
+   - Decay starts after 14 days without confirmation
+   - 0.5% confidence loss per day
+   - Signals marked "declining" after 60 days stale
+
+5. ✅ **Backfill Migration** - `/api/signals/backfill-tracking` endpoint
+   - Populates video/period tracking for pre-existing signals
+   - Safe to run multiple times (idempotent)
+   - All 25 original signals now have 100% tracking
+
+### New API Endpoints
+- `POST /api/signals/backfill-tracking` - One-time migration for existing signals
+- `POST /api/signals/apply-decay` - Apply time decay to stale signals (run daily)
+- `GET /api/signals/health` - Data quality metrics (video_tracking_pct, period_tracking_pct)
+
+### Testing Results
+- Backend: 100% (14/14 tests passed)
+- Frontend: 100% (all features verified)
+- Deduplication verified: Same analysis → 6 signals skipped due to `analysis_duplicate`
+- Test file: `/app/test_reports/iteration_10.json`
+
+### Data Quality Metrics (Post-Migration)
+- Total Signals: 33
+- Video Tracking: 100%
+- Period Tracking: 100%
+- High Confidence (>70%): 0 (as expected for new signals)
+
