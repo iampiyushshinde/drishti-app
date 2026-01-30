@@ -1224,7 +1224,7 @@ Extract 5-10 specific, trackable signals from this data. Each signal should be a
         
         raw_signals = json.loads(response_text)
         
-        # Convert to Signal objects
+        # Convert to Signal objects with full tracking
         extracted_signals = []
         for raw in raw_signals:
             if not isinstance(raw, dict):
@@ -1232,7 +1232,14 @@ Extract 5-10 specific, trackable signals from this data. Each signal should be a
             
             category = raw.get('category', 'topic')
             if category not in SIGNAL_CATEGORIES:
-                category = 'topic'  # Default fallback
+                category = 'content'  # Default fallback (changed from 'topic')
+            
+            # Calculate initial confidence based on sample size
+            num_videos = len(video_ids) if video_ids else 0
+            initial_confidence = calculate_confidence(
+                unique_video_count=num_videos,
+                last_confirmed=datetime.now(timezone.utc)
+            )
             
             signal = Signal(
                 domain=domain,
@@ -1240,9 +1247,14 @@ Extract 5-10 specific, trackable signals from this data. Each signal should be a
                 category=category,
                 statement=raw.get('statement', '')[:200],  # Limit length
                 evidence_summary=raw.get('evidence_summary', '')[:250],
-                confidence=0.5,  # Initial confidence for new signals
+                confidence=initial_confidence,
                 evidence_count=1,
                 supporting_analyses=[analysis_id],
+                # NEW: Video-level tracking
+                contributing_video_ids=video_ids or [],
+                unique_video_count=num_videos,
+                # NEW: Period tracking
+                analysis_periods=[{"start": period_start, "end": period_end}] if period_start and period_end else [],
                 status="emerging",
                 priority=raw.get('priority', 'medium'),
                 recommendation=raw.get('recommendation', '')[:150] if raw.get('recommendation') else None,
@@ -1250,7 +1262,7 @@ Extract 5-10 specific, trackable signals from this data. Each signal should be a
             )
             extracted_signals.append(signal)
         
-        logger.info(f"Extracted {len(extracted_signals)} signals from analysis {analysis_id}")
+        logger.info(f"Extracted {len(extracted_signals)} signals from analysis {analysis_id} ({len(video_ids or [])} videos)")
         return extracted_signals
         
     except json.JSONDecodeError as e:
