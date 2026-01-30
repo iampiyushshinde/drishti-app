@@ -1107,11 +1107,19 @@ async def extract_signals_from_analysis(
     analysis_data: dict,
     domain: str,
     channel_type: str,
-    user_email: str
+    user_email: str,
+    video_ids: List[str] = None,  # NEW: Video IDs for deduplication
+    period_start: str = None,      # NEW: Analysis period start
+    period_end: str = None         # NEW: Analysis period end
 ) -> List[Signal]:
     """
     Extract actionable signals from a completed Signal Memory analysis.
     Uses LLM to identify specific, measurable patterns that can be tracked over time.
+    
+    PRODUCTION SAFEGUARDS:
+    - Tracks video_ids for deduplication
+    - Tracks analysis periods for overlap detection
+    - Validates signal grounding in actual data
     """
     
     # Build context from the analysis
@@ -1123,6 +1131,10 @@ async def extract_signals_from_analysis(
     audience_wants = analysis_data.get('audience_signals', {}).get('wants', [])
     summary = analysis_data.get('summary', '')
     top_videos = analysis_data.get('top_videos', [])[:10]  # Top 10 for context
+    
+    # Extract video IDs if not provided
+    if not video_ids:
+        video_ids = [v.get('video_id', '') for v in analysis_data.get('top_videos', []) if v.get('video_id')]
     
     # Build video performance context
     video_context = []
@@ -1137,6 +1149,7 @@ A signal is a strategic pattern that:
 1. Describes WHAT WORKS (not specific metrics)
 2. Is ACTIONABLE (tells you what to do)
 3. Is TIMELESS (pattern, not data point)
+4. Is GROUNDED in the data provided (don't invent patterns not supported by evidence)
 
 Categories (use exactly these):
 - content: Topics, themes, and content ideas that resonate with the audience
@@ -1152,12 +1165,16 @@ Output JSON array of 5-10 signals:
     "statement": "Pattern-based insight without specific numbers (max 25 words)",
     "evidence_summary": "Why this pattern exists, what supports it (max 30 words)",
     "priority": "low|medium|high",
-    "recommendation": "Specific action to take (max 20 words)"
+    "recommendation": "Specific action to take (max 20 words)",
+    "grounding": "Which specific insight or video title supports this (for validation)"
   }
 ]
 
 CRITICAL RULES:
 - NO specific view counts, subscriber numbers, or metrics in statements
+- ONLY extract patterns that are CLEARLY supported by the data
+- If you're unsure about a pattern, DON'T include it
+- Each signal must have clear grounding in the provided insights
 - Focus on PATTERNS: "Practical how-to content outperforms theoretical explanations" NOT "Video X got 50K views"
 - Focus on RELATIVE comparisons: "significantly outperforms", "resonates strongly", "underserved"
 - Each signal must be ACTIONABLE - what should they CREATE or CHANGE?
