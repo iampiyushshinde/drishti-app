@@ -804,20 +804,21 @@ export default function SignalsPage() {
         initial="initial"
         animate="animate"
         variants={stagger}
-        className="space-y-8"
+        className="space-y-12"
       >
         {/* HIGH PRIORITY - Act Now */}
         {highPriority.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
+          <div className="space-y-5">
+            <div className="flex items-center gap-3 pb-2 border-b border-white/5">
               <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/20">
                 <AlertTriangle className="w-4 h-4 text-red-400" />
               </div>
               <h2 className="text-lg font-semibold text-white">Act Now</h2>
               <span className="text-xs text-zinc-500">High-impact patterns</span>
+              <span className="ml-auto text-sm font-mono text-red-400">{highPriority.length}</span>
             </div>
             
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {highPriority.map((signal) => (
                 <SignalCard 
                   key={signal.id} 
@@ -832,16 +833,17 @@ export default function SignalsPage() {
         
         {/* MEDIUM PRIORITY - Consider */}
         {mediumPriority.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
+          <div className="space-y-5">
+            <div className="flex items-center gap-3 pb-2 border-b border-white/5">
               <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
                 <Lightbulb className="w-4 h-4 text-amber-400" />
               </div>
               <h2 className="text-lg font-semibold text-white">Consider</h2>
               <span className="text-xs text-zinc-500">Worth testing</span>
+              <span className="ml-auto text-sm font-mono text-amber-400">{mediumPriority.length}</span>
             </div>
             
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {mediumPriority.map((signal) => (
                 <SignalCard 
                   key={signal.id} 
@@ -856,16 +858,17 @@ export default function SignalsPage() {
         
         {/* LOW PRIORITY - Monitor */}
         {lowPriority.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
+          <div className="space-y-5">
+            <div className="flex items-center gap-3 pb-2 border-b border-white/5">
               <div className="p-2 rounded-lg bg-zinc-500/10 border border-zinc-500/20">
                 <Clock className="w-4 h-4 text-zinc-400" />
               </div>
               <h2 className="text-lg font-semibold text-white">Monitor</h2>
               <span className="text-xs text-zinc-500">Keep watching</span>
+              <span className="ml-auto text-sm font-mono text-zinc-400">{lowPriority.length}</span>
             </div>
             
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {lowPriority.map((signal) => (
                 <SignalCard 
                   key={signal.id} 
