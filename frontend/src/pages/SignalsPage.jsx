@@ -917,6 +917,19 @@ export default function SignalsPage() {
               ))}
             </SelectContent>
           </Select>
+          
+          {/* Status dropdown */}
+          <Select value={filterStatus} onValueChange={(val) => { setFilterStatus(val); setShowSavedOnly(false); }}>
+            <SelectTrigger className="w-28 h-8 bg-white/5 border-white/10 text-xs rounded-full">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="emerging">Emerging ({emergingCount})</SelectItem>
+              <SelectItem value="confirmed">Confirmed ({confirmedCount})</SelectItem>
+              <SelectItem value="durable">Durable ({durableCount})</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         
         <span className="text-xs text-zinc-500">
