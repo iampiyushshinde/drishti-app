@@ -3129,6 +3129,72 @@ async def delete_signal(signal_id: str, x_user_email: str = Header(default="")):
     return {"message": "Signal archived"}
 
 
+@api_router.post("/signals/{signal_id}/generate-series")
+async def generate_series_from_signal(signal_id: str, x_user_email: str = Header(default="")):
+    """Generate content series ideas from a signal pattern"""
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get the signal
+    signal = await db.signals.find_one({"id": signal_id, **user_filter}, {"_id": 0})
+    if not signal:
+        raise HTTPException(status_code=404, detail="Signal not found")
+    
+    # Generate series ideas using LLM
+    prompt = f"""Based on this validated content pattern, generate a 5-episode video series.
+
+PATTERN: {signal['statement']}
+EVIDENCE: {signal.get('evidence_summary', 'N/A')}
+RECOMMENDATION: {signal.get('recommendation', 'N/A')}
+CATEGORY: {signal.get('category', 'content')}
+
+Generate a cohesive series that exploits this pattern. Return JSON:
+{{
+    "series_name": "Catchy series title",
+    "series_hook": "One-line description of the series",
+    "topics": [
+        {{
+            "title": "Episode title",
+            "hook": "Opening hook in 10 words",
+            "angle": "Unique angle for this episode"
+        }}
+    ]
+}}
+
+Make each episode focused on a SINGLE idea. Keep titles punchy and hooks compelling.
+Return ONLY valid JSON."""
+
+    try:
+        from emergentintegrations.llm.chat import chat, Message
+        
+        response = await chat(
+            api_key=EMERGENT_API_KEY,
+            messages=[Message(role="user", content=prompt)],
+            model="gemini-2.0-flash"
+        )
+        
+        # Parse JSON response
+        response_text = response.message.content.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        
+        series_data = json.loads(response_text)
+        
+        # Store the series ideas with the signal
+        await db.signals.update_one(
+            {"id": signal_id},
+            {"$set": {"series_ideas": series_data, "last_updated": datetime.now(timezone.utc).isoformat()}}
+        )
+        
+        return series_data
+        
+    except Exception as e:
+        logger.error(f"Failed to generate series ideas: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate series ideas")
+
+
+
 @api_router.post("/signals/extract-from-analysis/{analysis_id}")
 async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(default="")):
     """Manually trigger signal extraction from an existing analysis"""
