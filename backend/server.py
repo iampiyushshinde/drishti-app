@@ -1388,28 +1388,38 @@ def calculate_period_overlap(
     return max_overlap
 
 
-def determine_signal_status(unique_video_count: int, days_since_confirmed: int, evidence_count: int = 1) -> str:
+def determine_signal_status(unique_video_count: int, days_since_confirmed: int, evidence_count: int = 1, signal_age_days: int = 0) -> str:
     """
     Determine signal status based on:
     1. unique_video_count - Sample size (how many videos support this pattern)
     2. evidence_count - Observation frequency (how many times seen across analyses)
-    3. days_since_confirmed - Recency
+    3. days_since_confirmed - Recency (for detecting stale/declining signals)
+    4. signal_age_days - How old the signal is (time since first observed)
     
-    A truly durable signal needs BOTH large sample AND repeated observations.
+    A truly durable signal needs:
+    - Large sample size (videos)
+    - Repeated observations (seen multiple times)
+    - Time validation (pattern persists over days/weeks, not just hours)
     """
     # Check for staleness first
     if days_since_confirmed > TIME_DECAY_CONFIG["stale_threshold_days"]:
         return "declining"
     
-    # Check thresholds - require BOTH video count AND observation count
     thresholds = SIGNAL_STATUS_THRESHOLDS
     
+    # Check DURABLE: needs videos + observations + time
     if (unique_video_count >= thresholds["durable"]["min_videos"] and 
-        evidence_count >= thresholds["durable"]["min_observations"]):
+        evidence_count >= thresholds["durable"]["min_observations"] and
+        signal_age_days >= thresholds["durable"]["min_age_days"]):
         return "durable"
+    
+    # Check CONFIRMED: needs videos + observations + time
     elif (unique_video_count >= thresholds["confirmed"]["min_videos"] and 
-          evidence_count >= thresholds["confirmed"]["min_observations"]):
+          evidence_count >= thresholds["confirmed"]["min_observations"] and
+          signal_age_days >= thresholds["confirmed"]["min_age_days"]):
         return "confirmed"
+    
+    # Everything else is EMERGING
     else:
         return "emerging"
 
