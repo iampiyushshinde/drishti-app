@@ -561,10 +561,12 @@ export default function SignalsPage() {
 
   const fetchSignals = async () => {
     try {
+      setLoading(true);
       let url = `${API}/signals?limit=100`;
       // Fetch all and filter locally for better UX
       const res = await axios.get(url);
       setSignals(res.data);
+      toast.success("Signals refreshed");
     } catch (e) {
       console.error("Failed to fetch signals");
       toast.error("Failed to load signals");
