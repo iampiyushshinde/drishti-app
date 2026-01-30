@@ -2,19 +2,21 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, NavLink, Navigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { Youtube, Brain, FileText, Settings, LayoutDashboard, Sun, Moon, Target, Bell, ScrollText, Sparkles, LogOut, Loader2 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import axios from "axios";
 import LandingPage from "@/pages/LandingPage";
-import HomePage from "@/pages/HomePage";
-import ChannelsPage from "@/pages/ChannelsPage";
-import SignalMemoryPage from "@/pages/SignalMemoryPage";
-import BriefsPage from "@/pages/BriefsPage";
-import ScriptsPage from "@/pages/ScriptsPage";
-import SettingsPage from "@/pages/SettingsPage";
-import ContentGapsPage from "@/pages/ContentGapsPage";
-import AlertsPage from "@/pages/AlertsPage";
-import SignalsPage from "@/pages/SignalsPage";
 import PasswordGate from "@/components/PasswordGate";
+
+// Lazy load dashboard pages for faster initial load
+const HomePage = lazy(() => import("@/pages/HomePage"));
+const ChannelsPage = lazy(() => import("@/pages/ChannelsPage"));
+const SignalMemoryPage = lazy(() => import("@/pages/SignalMemoryPage"));
+const BriefsPage = lazy(() => import("@/pages/BriefsPage"));
+const ScriptsPage = lazy(() => import("@/pages/ScriptsPage"));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
+const ContentGapsPage = lazy(() => import("@/pages/ContentGapsPage"));
+const AlertsPage = lazy(() => import("@/pages/AlertsPage"));
+const SignalsPage = lazy(() => import("@/pages/SignalsPage"));
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
