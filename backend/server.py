@@ -3175,7 +3175,7 @@ Return ONLY valid JSON."""
             session_id=session_id,
             system_message="You are a content strategist. Generate video series ideas in valid JSON format only."
         )
-        response = await llm.chat(user_message=prompt)
+        response = await llm.send_message(UserMessage(text=prompt))
         
         # Parse JSON response
         response_text = response.strip()
