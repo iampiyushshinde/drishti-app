@@ -2968,7 +2968,8 @@ Return ONLY valid JSON array."""
             doc['based_on_signal'] = based_on_signal
         doc['signal_powered'] = bool(strong_signals)  # Flag if signals were used
         await db.briefs.insert_one(doc)
-        created_briefs.append(brief)
+        # Return the doc with extra fields, not the Pydantic model
+        created_briefs.append({k: v for k, v in doc.items() if k != 'user_email' and k != '_id'})
     
     return created_briefs
 
