@@ -3090,12 +3090,25 @@ async def apply_signal_decay(x_user_email: str = Header(default="")):
             else:
                 last_confirmed = last_confirmed_str
             
+            # Calculate signal age (days since first observed)
+            first_observed_str = signal.get('first_observed', '')
+            if isinstance(first_observed_str, str):
+                first_observed = datetime.fromisoformat(first_observed_str.replace('Z', '+00:00'))
+            else:
+                first_observed = first_observed_str or last_confirmed
+            
             days_since_confirmed = (now - last_confirmed).days
+            signal_age_days = (now - first_observed).days if first_observed else 0
             unique_video_count = signal.get('unique_video_count', signal.get('evidence_count', 1))
             evidence_count = signal.get('evidence_count', 1)
             
             new_confidence = calculate_confidence(unique_video_count, last_confirmed)
-            new_status = determine_signal_status(unique_video_count, days_since_confirmed, evidence_count)
+            new_status = determine_signal_status(
+                unique_video_count=unique_video_count, 
+                days_since_confirmed=days_since_confirmed, 
+                evidence_count=evidence_count,
+                signal_age_days=signal_age_days
+            )
             
             if abs(new_confidence - signal.get('confidence', 0.5)) > 0.01 or new_status != signal.get('status'):
                 await db.signals.update_one(
