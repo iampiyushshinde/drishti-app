@@ -1331,17 +1331,22 @@ async def find_matching_signal(new_signal: Signal, existing_signals: list) -> di
     try:
         chat = await get_llm_chat(
             session_id=f"signal-match-{str(uuid.uuid4())[:8]}",
-            system_message="""You are a pattern matching expert. Determine if a new insight matches any existing ones.
+            system_message="""You are a STRICT pattern matching expert. Only match signals that describe the EXACT SAME underlying pattern.
 
-Two signals MATCH if they describe the SAME underlying pattern, even if worded differently.
-- "Short-form calculators perform well" MATCHES "Calculator Shorts get high engagement"
-- "Lead with numbers in titles" MATCHES "Numeric hooks increase clicks"
+MATCH only if:
+- Same specific tactic (e.g., "calculator Shorts" = "EMI calculator Shorts")
+- Same audience behavior (e.g., "viewers want actionable tips" = "audience prefers practical content")
+- Same hook technique (e.g., "numeric headlines" = "lead with numbers")
 
-Two signals DO NOT match if they're about different things:
-- "Calculators work" does NOT match "Listicles work" (different formats)
-- "EMI content performs" does NOT match "Credit score content performs" (different topics)
+DO NOT MATCH if:
+- Different topics (EMI ≠ credit score ≠ loan approval)
+- Different formats (Shorts ≠ long-form)
+- General vs specific (generic "content works" ≠ specific "calculator Shorts work")
+- Vaguely similar but different tactics
 
-Respond with ONLY the number of the matching signal, or "NONE" if no match."""
+When in doubt, respond "NONE". False positives are worse than false negatives.
+
+Respond with ONLY the number of the matching signal, or "NONE" if no exact match."""
         )
         
         prompt = f"""New signal: "{new_signal.statement}"
