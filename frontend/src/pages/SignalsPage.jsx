@@ -479,63 +479,127 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
             </div>
           )}
           
-          {/* Series Ideas Section */}
+          {/* Actions Section - Different based on category */}
           <div className="pt-4 border-t border-white/5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-[11px] font-medium text-zinc-500 uppercase tracking-wide">
-                Create Content from This Signal
+                {['content', 'format', 'opportunity'].includes(signal.category?.toLowerCase()) 
+                  ? 'Create Content from This Signal'
+                  : signal.category?.toLowerCase() === 'hook'
+                    ? 'Apply This Hook Pattern'
+                    : 'Use This Insight'
+                }
               </h3>
             </div>
             
-            {!seriesIdeas ? (
-              <div className="flex gap-3">
-                <Button
-                  onClick={generateSeriesIdeas}
-                  disabled={generatingSeries}
-                  className="bg-white/5 hover:bg-white/10 text-white border border-white/10"
-                >
-                  {generatingSeries ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Layers className="w-4 h-4 mr-2" />
-                      Generate Series Ideas
-                    </>
-                  )}
-                </Button>
-                
-                <Button
-                  onClick={() => createBriefFromTopic({ title: signal.statement, hook: signal.recommendation, angle: signal.evidence_summary })}
-                  variant="outline"
-                  className="border-white/10 text-zinc-400 hover:text-white"
-                >
-                  <Zap className="w-4 h-4 mr-2" />
-                  Single Video Brief
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <p className="text-xs text-zinc-500 mb-3">
-                  {seriesIdeas.series_name} • {seriesIdeas.topics?.length || 0} episode ideas
-                </p>
-                {seriesIdeas.topics?.map((topic, i) => (
-                  <div key={i} className="flex items-start justify-between p-3 bg-white/5 rounded-lg group">
-                    <div className="flex-1 mr-3">
-                      <p className="text-sm text-white mb-1">{topic.title}</p>
-                      <p className="text-xs text-zinc-500">{topic.hook}</p>
-                    </div>
+            {/* Content, Format, Opportunity - Can generate series */}
+            {['content', 'format', 'opportunity'].includes(signal.category?.toLowerCase()) && (
+              <>
+                {!seriesIdeas ? (
+                  <div className="flex gap-3">
                     <Button
-                      size="sm"
-                      onClick={() => createBriefFromTopic(topic)}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-black text-xs h-7"
+                      onClick={generateSeriesIdeas}
+                      disabled={generatingSeries}
+                      className="bg-white/5 hover:bg-white/10 text-white border border-white/10"
                     >
-                      Create Brief
+                      {generatingSeries ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          Generating...
+                        </>
+                      ) : (
+                        <>
+                          <Layers className="w-4 h-4 mr-2" />
+                          Generate Series Ideas
+                        </>
+                      )}
+                    </Button>
+                    
+                    <Button
+                      onClick={() => createBriefFromTopic({ title: signal.statement, hook: signal.recommendation, angle: signal.evidence_summary })}
+                      variant="outline"
+                      className="border-white/10 text-zinc-400 hover:text-white"
+                    >
+                      <Zap className="w-4 h-4 mr-2" />
+                      Single Video Brief
                     </Button>
                   </div>
-                ))}
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-xs text-zinc-500 mb-3">
+                      {seriesIdeas.series_name} • {seriesIdeas.topics?.length || 0} episode ideas
+                    </p>
+                    {seriesIdeas.topics?.map((topic, i) => (
+                      <div key={i} className="flex items-start justify-between p-3 bg-white/5 rounded-lg group">
+                        <div className="flex-1 mr-3">
+                          <p className="text-sm text-white mb-1">{topic.title}</p>
+                          <p className="text-xs text-zinc-500">{topic.hook}</p>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={() => createBriefFromTopic(topic)}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-black text-xs h-7"
+                        >
+                          Create Brief
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            
+            {/* Hook signals - Apply to titles/thumbnails */}
+            {signal.category?.toLowerCase() === 'hook' && (
+              <div className="space-y-3">
+                <p className="text-xs text-zinc-400 mb-3">
+                  Hook patterns help improve your titles and thumbnails. Copy and apply to your next video.
+                </p>
+                <div className="p-3 bg-amber-500/5 border border-amber-500/10 rounded-lg">
+                  <p className="text-sm text-amber-200 mb-2">💡 How to apply:</p>
+                  <ul className="text-xs text-zinc-400 space-y-1">
+                    <li>• Use this pattern in your next video title</li>
+                    <li>• Apply to thumbnail text/design</li>
+                    <li>• Test against your current style</li>
+                  </ul>
+                </div>
+                <Button
+                  onClick={() => {
+                    navigator.clipboard.writeText(signal.statement + "\n\n" + (signal.recommendation || ''));
+                    toast.success("Hook pattern copied!");
+                  }}
+                  className="bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                >
+                  <Copy className="w-4 h-4 mr-2" />
+                  Copy Hook Pattern
+                </Button>
+              </div>
+            )}
+            
+            {/* Audience signals - Strategic insights */}
+            {signal.category?.toLowerCase() === 'audience' && (
+              <div className="space-y-3">
+                <p className="text-xs text-zinc-400 mb-3">
+                  Audience insights help you understand viewer preferences. Use to guide content strategy.
+                </p>
+                <div className="p-3 bg-cyan-500/5 border border-cyan-500/10 rounded-lg">
+                  <p className="text-sm text-cyan-200 mb-2">🎯 How to use:</p>
+                  <ul className="text-xs text-zinc-400 space-y-1">
+                    <li>• Tailor content to this preference</li>
+                    <li>• Adjust posting schedule if relevant</li>
+                    <li>• Consider in your content planning</li>
+                  </ul>
+                </div>
+                <Button
+                  onClick={() => {
+                    navigator.clipboard.writeText("AUDIENCE INSIGHT:\n" + signal.statement + "\n\nACTION:\n" + (signal.recommendation || ''));
+                    toast.success("Insight copied!");
+                  }}
+                  className="bg-white/5 hover:bg-white/10 text-white border border-white/10"
+                >
+                  <Copy className="w-4 h-4 mr-2" />
+                  Copy Insight
+                </Button>
               </div>
             )}
           </div>
