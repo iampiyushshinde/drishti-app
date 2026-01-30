@@ -1396,35 +1396,106 @@ def calculate_period_overlap(
     return max_overlap
 
 
-def determine_signal_status(unique_video_count: int, days_since_confirmed: int, evidence_count: int = 1, signal_age_days: int = 0) -> str:
+def calculate_observation_metrics(observation_dates: list) -> dict:
     """
-    Determine signal status based on:
-    1. unique_video_count - Sample size (how many videos support this pattern)
-    2. evidence_count - Observation frequency (how many times seen across analyses)
-    3. days_since_confirmed - Recency (for detecting stale/declining signals)
-    4. signal_age_days - How old the signal is (time since first observed)
+    Calculate time-based metrics from observation dates.
     
-    A truly durable signal needs:
-    - Large sample size (videos)
-    - Repeated observations (seen multiple times)
-    - Time validation (pattern persists over days/weeks, not just hours)
+    Returns:
+        - time_spread_days: Days between first and last observation
+        - min_gap_days: Minimum gap between consecutive observations
+        - valid_observations: Count of observations with proper spacing
+    """
+    if not observation_dates or len(observation_dates) < 2:
+        return {
+            "time_spread_days": 0,
+            "min_gap_days": 0,
+            "valid_observations": len(observation_dates) if observation_dates else 0
+        }
+    
+    # Parse and sort dates
+    parsed_dates = []
+    for d in observation_dates:
+        try:
+            if isinstance(d, str):
+                parsed_dates.append(datetime.fromisoformat(d.replace('Z', '+00:00')))
+            elif isinstance(d, datetime):
+                parsed_dates.append(d)
+        except:
+            continue
+    
+    if len(parsed_dates) < 2:
+        return {
+            "time_spread_days": 0,
+            "min_gap_days": 0,
+            "valid_observations": len(parsed_dates)
+        }
+    
+    parsed_dates.sort()
+    
+    # Calculate time spread (first to last)
+    time_spread = (parsed_dates[-1] - parsed_dates[0]).days
+    
+    # Calculate gaps between consecutive observations
+    gaps = []
+    for i in range(1, len(parsed_dates)):
+        gap = (parsed_dates[i] - parsed_dates[i-1]).days
+        gaps.append(gap)
+    
+    min_gap = min(gaps) if gaps else 0
+    
+    # Count valid observations (ones that are at least 2 days apart from previous)
+    valid_count = 1  # First observation always counts
+    for gap in gaps:
+        if gap >= 2:  # At least 2 days apart
+            valid_count += 1
+    
+    return {
+        "time_spread_days": time_spread,
+        "min_gap_days": min_gap,
+        "valid_observations": valid_count
+    }
+
+
+def determine_signal_status(
+    unique_video_count: int, 
+    days_since_confirmed: int, 
+    evidence_count: int = 1,
+    observation_dates: list = None
+) -> str:
+    """
+    Determine signal status based on TIGHT validation criteria:
+    
+    1. unique_video_count - Sample size (how many unique videos support this)
+    2. evidence_count - Raw observation count
+    3. days_since_confirmed - Recency (for detecting stale signals)
+    4. observation_dates - List of dates when signal was observed
+    
+    Key validation:
+    - time_spread: Days between FIRST and LAST observation
+    - Prevents gaming by requiring observations SPREAD over time
+    - Not just "signal is X days old" but "signal was VALIDATED over X days"
     """
     # Check for staleness first
     if days_since_confirmed > TIME_DECAY_CONFIG["stale_threshold_days"]:
         return "declining"
     
+    # Calculate observation metrics
+    obs_metrics = calculate_observation_metrics(observation_dates or [])
+    time_spread = obs_metrics["time_spread_days"]
+    valid_observations = obs_metrics["valid_observations"]
+    
     thresholds = SIGNAL_STATUS_THRESHOLDS
     
-    # Check DURABLE: needs videos + observations + time
+    # Check DURABLE: strictest requirements
     if (unique_video_count >= thresholds["durable"]["min_videos"] and 
-        evidence_count >= thresholds["durable"]["min_observations"] and
-        signal_age_days >= thresholds["durable"]["min_age_days"]):
+        valid_observations >= thresholds["durable"]["min_observations"] and
+        time_spread >= thresholds["durable"]["min_time_spread_days"]):
         return "durable"
     
-    # Check CONFIRMED: needs videos + observations + time
+    # Check CONFIRMED: moderate requirements
     elif (unique_video_count >= thresholds["confirmed"]["min_videos"] and 
-          evidence_count >= thresholds["confirmed"]["min_observations"] and
-          signal_age_days >= thresholds["confirmed"]["min_age_days"]):
+          valid_observations >= thresholds["confirmed"]["min_observations"] and
+          time_spread >= thresholds["confirmed"]["min_time_spread_days"]):
         return "confirmed"
     
     # Everything else is EMERGING
