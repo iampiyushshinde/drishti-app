@@ -673,6 +673,7 @@ export default function SignalsPage() {
   // Filters
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterPriority, setFilterPriority] = useState("all");
+  const [filterStatus, setFilterStatus] = useState("all");
   const [showSavedOnly, setShowSavedOnly] = useState(false);
 
   const fetchSignals = async () => {
