@@ -1273,6 +1273,121 @@ Extract 5-10 specific, trackable signals from this data. Each signal should be a
         return []
 
 
+def calculate_confidence(
+    unique_video_count: int,
+    last_confirmed: datetime,
+    base_confidence: float = None
+) -> float:
+    """
+    Calculate signal confidence based on:
+    1. Number of unique videos (sample size)
+    2. Recency of last confirmation
+    3. Time decay for stale signals
+    
+    Returns confidence between 0.2 and 0.95
+    """
+    config = CONFIDENCE_CONFIG
+    
+    # Start with base confidence
+    confidence = base_confidence or config["base_confidence"]
+    
+    # Add confidence based on unique video count
+    video_contribution = min(
+        unique_video_count * config["per_unique_video"],
+        config["max_video_contribution"]
+    )
+    confidence += video_contribution
+    
+    # Apply recency bonus (if confirmed recently)
+    days_since_confirmed = (datetime.now(timezone.utc) - last_confirmed).days if last_confirmed else 0
+    if days_since_confirmed <= config["recency_decay_days"]:
+        recency_factor = 1 - (days_since_confirmed / config["recency_decay_days"])
+        confidence += config["recency_weight"] * recency_factor
+    
+    # Apply time decay for stale signals
+    decay_config = TIME_DECAY_CONFIG
+    if days_since_confirmed > decay_config["decay_start_days"]:
+        decay_days = days_since_confirmed - decay_config["decay_start_days"]
+        decay_amount = decay_days * decay_config["decay_rate_per_day"]
+        confidence -= decay_amount
+    
+    # Clamp to valid range
+    confidence = max(decay_config["min_confidence_floor"], min(0.95, confidence))
+    
+    return round(confidence, 3)
+
+
+def calculate_video_overlap(existing_video_ids: List[str], new_video_ids: List[str]) -> float:
+    """
+    Calculate what percentage of new videos are already in the existing set.
+    Returns overlap ratio (0.0 to 1.0)
+    """
+    if not new_video_ids:
+        return 0.0
+    
+    existing_set = set(existing_video_ids)
+    new_set = set(new_video_ids)
+    
+    overlap_count = len(existing_set.intersection(new_set))
+    overlap_ratio = overlap_count / len(new_set)
+    
+    return overlap_ratio
+
+
+def calculate_period_overlap(
+    existing_periods: List[Dict[str, str]], 
+    new_start: str, 
+    new_end: str
+) -> int:
+    """
+    Calculate maximum overlap in days between new period and any existing period.
+    """
+    if not existing_periods or not new_start or not new_end:
+        return 0
+    
+    try:
+        new_start_dt = datetime.fromisoformat(new_start.replace('Z', '+00:00'))
+        new_end_dt = datetime.fromisoformat(new_end.replace('Z', '+00:00'))
+    except:
+        return 0
+    
+    max_overlap = 0
+    for period in existing_periods:
+        try:
+            existing_start = datetime.fromisoformat(period['start'].replace('Z', '+00:00'))
+            existing_end = datetime.fromisoformat(period['end'].replace('Z', '+00:00'))
+            
+            # Calculate overlap
+            overlap_start = max(new_start_dt, existing_start)
+            overlap_end = min(new_end_dt, existing_end)
+            
+            if overlap_end > overlap_start:
+                overlap_days = (overlap_end - overlap_start).days
+                max_overlap = max(max_overlap, overlap_days)
+        except:
+            continue
+    
+    return max_overlap
+
+
+def determine_signal_status(unique_video_count: int, days_since_confirmed: int) -> str:
+    """
+    Determine signal status based on unique video count and recency.
+    """
+    # Check for staleness first
+    if days_since_confirmed > TIME_DECAY_CONFIG["stale_threshold_days"]:
+        return "declining"
+    
+    # Check thresholds
+    thresholds = SIGNAL_STATUS_THRESHOLDS
+    if unique_video_count >= thresholds["durable"]["min_videos"]:
+        return "durable"
+    elif unique_video_count >= thresholds["confirmed"]["min_videos"]:
+        return "confirmed"
+    else:
+        return "emerging"
+
+
 async def save_signals_to_db(signals: List[Signal]) -> int:
     """Save extracted signals to the database"""
     if not signals:
