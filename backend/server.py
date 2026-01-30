@@ -3058,9 +3058,10 @@ async def apply_signal_decay(x_user_email: str = Header(default="")):
             
             days_since_confirmed = (now - last_confirmed).days
             unique_video_count = signal.get('unique_video_count', signal.get('evidence_count', 1))
+            evidence_count = signal.get('evidence_count', 1)
             
             new_confidence = calculate_confidence(unique_video_count, last_confirmed)
-            new_status = determine_signal_status(unique_video_count, days_since_confirmed)
+            new_status = determine_signal_status(unique_video_count, days_since_confirmed, evidence_count)
             
             if abs(new_confidence - signal.get('confidence', 0.5)) > 0.01 or new_status != signal.get('status'):
                 await db.signals.update_one(
