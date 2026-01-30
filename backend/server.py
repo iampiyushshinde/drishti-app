@@ -152,23 +152,23 @@ class SignalExtractionResult(BaseModel):
 
 # Signal status thresholds - NOW BASED ON UNIQUE VIDEOS, NOT JUST OBSERVATIONS
 SIGNAL_STATUS_THRESHOLDS = {
-    # Status requires: sample size + observation count + TIME
-    # This ensures patterns are validated across different time periods
-    # Time requirement prevents gaming by running many analyses in one day
+    # Balanced approach: Catch real patterns, filter noise
+    # Time requirement prevents false positives from burst analyses
+    # Observation count is the primary guard against false confidence
     "emerging": {
         "min_videos": 1, 
         "min_observations": 1,
-        "min_age_days": 0  # No minimum age for emerging
+        "min_age_days": 0
     },
     "confirmed": {
         "min_videos": 10, 
         "min_observations": 3,
-        "min_age_days": 7  # Must be at least 7 days old
+        "min_age_days": 7  # 1 week - filters viral noise
     },
     "durable": {
         "min_videos": 20, 
         "min_observations": 5,
-        "min_age_days": 14  # Must be at least 14 days old
+        "min_age_days": 14  # 2 weeks - pattern truly persists
     },
 }
 
