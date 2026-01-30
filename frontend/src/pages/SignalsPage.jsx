@@ -326,7 +326,6 @@ function SignalCard({ signal, onClick, onSave }) {
   const CategoryIcon = category.icon;
   const isSaved = signal.saved;
   const isDurable = signal.status === 'durable';
-  const isConfirmed = signal.status === 'confirmed';
 
   return (
     <motion.div 
@@ -334,17 +333,13 @@ function SignalCard({ signal, onClick, onSave }) {
       onClick={() => onClick(signal)}
       className={`group relative p-4 bg-zinc-900/50 hover:bg-zinc-900 rounded-xl border border-white/5 hover:border-white/10 transition-all cursor-pointer
         ${isDurable ? 'ring-1 ring-blue-500/30' : ''}
-        ${isConfirmed ? 'ring-1 ring-emerald-500/20' : ''}
       `}
       data-testid={`signal-card-${signal.id}`}
     >
-      {/* Status indicator for Durable/Confirmed */}
-      {(isDurable || isConfirmed) && (
-        <div className={`absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-medium
-          ${isDurable ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : ''}
-          ${isConfirmed ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ''}
-        `}>
-          {status.label}
+      {/* Badge only for Durable signals */}
+      {isDurable && (
+        <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
+          Durable
         </div>
       )}
       
