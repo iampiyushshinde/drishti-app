@@ -1250,10 +1250,17 @@ async def match_and_compound_signals(
     """
     Phase 2: Match new signals against existing ones and compound them.
     
-    Returns dict with counts: {new: N, strengthened: N, total: N}
+    SAFEGUARDS for data integrity:
+    1. Same analysis can't strengthen a signal twice
+    2. Matching is strict (same category + semantic match)
+    
+    Returns dict with counts: {new: N, strengthened: N, skipped: N, total: N}
     """
     if not new_signals:
-        return {"new": 0, "strengthened": 0, "total": 0}
+        return {"new": 0, "strengthened": 0, "skipped": 0, "total": 0}
+    
+    # Get the analysis ID from the first signal (all signals in batch share same analysis)
+    current_analysis_id = new_signals[0].supporting_analyses[0] if new_signals[0].supporting_analyses else None
     
     # Get existing active signals for this user
     existing_signals = await db.signals.find({
@@ -1263,12 +1270,21 @@ async def match_and_compound_signals(
     
     new_count = 0
     strengthened_count = 0
+    skipped_count = 0
     
     for new_signal in new_signals:
         # Try to find a matching existing signal
         match = await find_matching_signal(new_signal, existing_signals)
         
         if match:
+            # SAFEGUARD: Check if this analysis already contributed to this signal
+            existing_analyses = match.get('supporting_analyses', [])
+            if current_analysis_id and current_analysis_id in existing_analyses:
+                # Same analysis already counted - skip to prevent double-counting
+                skipped_count += 1
+                logger.info(f"Skipped signal {match['id'][:8]}... (analysis {current_analysis_id[:8]} already counted)")
+                continue
+            
             # Strengthen existing signal
             await strengthen_signal(match, new_signal)
             strengthened_count += 1
@@ -1287,6 +1303,7 @@ async def match_and_compound_signals(
     return {
         "new": new_count,
         "strengthened": strengthened_count,
+        "skipped": skipped_count,
         "total": new_count + strengthened_count
     }
 
