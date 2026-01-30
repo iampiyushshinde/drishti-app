@@ -1630,9 +1630,10 @@ async def strengthen_signal(
         last_confirmed=last_confirmed
     )
     
-    # Determine status based on unique video count
+    # Determine status based on BOTH video count AND observation count
     days_since_created = 0  # Just confirmed, so 0 days
-    new_status = determine_signal_status(unique_video_count, days_since_created)
+    new_evidence_count = existing.get('evidence_count', 1) + 1
+    new_status = determine_signal_status(unique_video_count, days_since_created, new_evidence_count)
     
     # Update supporting analyses (dedupe)
     supporting = existing.get('supporting_analyses', [])
