@@ -22,8 +22,11 @@ export const API = `${BACKEND_URL}/api`;
 // Set up axios interceptor to include user email in all requests
 axios.interceptors.request.use((config) => {
   const userEmail = localStorage.getItem("drishti_user_email") || "";
-  if (userEmail) {
+  if (userEmail && userEmail.includes("@")) {
     config.headers["X-User-Email"] = userEmail;
+  } else {
+    // No valid email - user needs to re-login
+    console.warn("No valid user email in localStorage - API calls may fail");
   }
   return config;
 });
