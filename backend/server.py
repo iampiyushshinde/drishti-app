@@ -152,23 +152,31 @@ class SignalExtractionResult(BaseModel):
 
 # Signal status thresholds - NOW BASED ON UNIQUE VIDEOS, NOT JUST OBSERVATIONS
 SIGNAL_STATUS_THRESHOLDS = {
-    # Balanced approach: Catch real patterns, filter noise
-    # Time requirement prevents false positives from burst analyses
-    # Observation count is the primary guard against false confidence
+    # TIGHT thresholds that require REAL validation over time
+    # 
+    # Key concepts:
+    # - time_spread: Days between FIRST and LAST observation (not just age)
+    # - min_gap: Minimum days between consecutive observations (prevents burst gaming)
+    # - observations: Number of times pattern was extracted
+    # - videos: Sample size
+    #
     "emerging": {
         "min_videos": 1, 
         "min_observations": 1,
-        "min_age_days": 0
+        "min_time_spread_days": 0,  # No spread required
+        "min_gap_between_obs_days": 0,  # No gap required
     },
     "confirmed": {
         "min_videos": 10, 
         "min_observations": 3,
-        "min_age_days": 7  # 1 week - filters viral noise
+        "min_time_spread_days": 7,  # First to last observation must span 7+ days
+        "min_gap_between_obs_days": 2,  # At least 2 days between observations
     },
     "durable": {
         "min_videos": 20, 
         "min_observations": 5,
-        "min_age_days": 14  # 2 weeks - pattern truly persists
+        "min_time_spread_days": 14,  # First to last observation must span 14+ days
+        "min_gap_between_obs_days": 2,  # At least 2 days between observations
     },
 }
 
