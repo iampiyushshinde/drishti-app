@@ -683,11 +683,13 @@ export default function SignalsPage() {
   const fetchSignals = async () => {
     try {
       setLoading(true);
-      let url = `${API}/signals?limit=100`;
-      // Fetch all and filter locally for better UX
-      const res = await axios.get(url);
-      setSignals(res.data);
-      toast.success("Signals refreshed");
+      // Fetch signals and stats in parallel
+      const [signalsRes, statsRes] = await Promise.all([
+        axios.get(`${API}/signals?limit=100`),
+        axios.get(`${API}/signals/stats`).catch(() => ({ data: null }))
+      ]);
+      setSignals(signalsRes.data);
+      if (statsRes.data) setStats(statsRes.data);
     } catch (e) {
       console.error("Failed to fetch signals");
       toast.error("Failed to load signals");
@@ -707,7 +709,6 @@ export default function SignalsPage() {
 
   useEffect(() => {
     fetchSignals();
-    fetchStats();
   }, []);
 
   const handleSave = async (signal) => {
