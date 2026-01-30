@@ -3164,7 +3164,11 @@ Make each episode focused on a SINGLE idea. Keep titles punchy and hooks compell
 Return ONLY valid JSON."""
 
     try:
-        llm = LlmChat(api_key=EMERGENT_API_KEY, model="gemini-2.0-flash")
+        api_key = os.environ.get('EMERGENT_LLM_KEY')
+        if not api_key:
+            raise HTTPException(status_code=500, detail="LLM API key not configured")
+            
+        llm = LlmChat(api_key=api_key, model="gemini-2.0-flash")
         response = await llm.chat(user_message=prompt)
         
         # Parse JSON response
