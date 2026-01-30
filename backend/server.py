@@ -3292,6 +3292,100 @@ async def backfill_signal_tracking(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.post("/signals/resync-videos")
+async def resync_signal_videos(x_user_email: str = Header(default="")):
+    """
+    RE-SYNC all signals to correctly aggregate videos from ALL supporting analyses.
+    
+    This fixes signals that may have incorrect video counts by pulling
+    videos from every analysis in supporting_analyses list.
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get ALL signals (not just empty ones)
+    signals = await db.signals.find(user_filter, {"_id": 0}).to_list(500)
+    
+    updated_count = 0
+    errors = []
+    
+    for signal in signals:
+        try:
+            supporting_analysis_ids = signal.get('supporting_analyses', [])
+            if not supporting_analysis_ids:
+                continue
+            
+            # Collect all videos and periods from ALL supporting analyses
+            all_video_ids = set()
+            all_periods = []
+            
+            for analysis_id in supporting_analysis_ids:
+                # Fetch each analysis
+                analysis = await db.signal_memory.find_one(
+                    {"id": analysis_id},
+                    {"_id": 0, "top_videos": 1, "period_start": 1, "period_end": 1}
+                )
+                
+                if analysis:
+                    # Get video IDs from this analysis
+                    top_videos = analysis.get('top_videos', [])
+                    for v in top_videos:
+                        vid_id = v.get('video_id')
+                        if vid_id:
+                            all_video_ids.add(vid_id)
+                    
+                    # Get period from this analysis
+                    period_start = analysis.get('period_start')
+                    period_end = analysis.get('period_end')
+                    if period_start and period_end:
+                        if isinstance(period_start, datetime):
+                            period_start = period_start.isoformat()
+                        if isinstance(period_end, datetime):
+                            period_end = period_end.isoformat()
+                        # Avoid duplicate periods
+                        period_entry = {"start": period_start, "end": period_end}
+                        if period_entry not in all_periods:
+                            all_periods.append(period_entry)
+            
+            video_list = list(all_video_ids)
+            current_video_count = signal.get('unique_video_count', 0)
+            
+            # Only update if the count changed
+            if len(video_list) != current_video_count or len(all_periods) != len(signal.get('analysis_periods', [])):
+                # Recalculate confidence based on actual unique videos
+                last_confirmed = signal.get('last_confirmed', signal.get('first_observed'))
+                if isinstance(last_confirmed, str):
+                    last_confirmed = datetime.fromisoformat(last_confirmed.replace('Z', '+00:00'))
+                
+                new_confidence = calculate_confidence(
+                    unique_video_count=len(video_list) if video_list else signal.get('evidence_count', 1),
+                    last_confirmed=last_confirmed or datetime.now(timezone.utc)
+                )
+                
+                # Update signal
+                await db.signals.update_one(
+                    {"id": signal['id']},
+                    {"$set": {
+                        "contributing_video_ids": video_list,
+                        "unique_video_count": len(video_list),
+                        "analysis_periods": all_periods,
+                        "confidence": new_confidence,
+                        "last_updated": datetime.now(timezone.utc).isoformat()
+                    }}
+                )
+                updated_count += 1
+                logger.info(f"Resynced signal {signal['id'][:8]}: {current_video_count} -> {len(video_list)} videos")
+                
+        except Exception as e:
+            errors.append({"signal_id": signal.get('id', 'unknown'), "error": str(e)})
+            logger.error(f"Failed to resync signal {signal.get('id', 'unknown')}: {e}")
+    
+    return {
+        "message": f"Resynced {updated_count} signals with corrected video counts",
+        "updated": updated_count,
+        "errors": errors[:10] if errors else []
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
