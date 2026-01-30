@@ -1375,19 +1375,27 @@ def calculate_period_overlap(
     return max_overlap
 
 
-def determine_signal_status(unique_video_count: int, days_since_confirmed: int) -> str:
+def determine_signal_status(unique_video_count: int, days_since_confirmed: int, evidence_count: int = 1) -> str:
     """
-    Determine signal status based on unique video count and recency.
+    Determine signal status based on:
+    1. unique_video_count - Sample size (how many videos support this pattern)
+    2. evidence_count - Observation frequency (how many times seen across analyses)
+    3. days_since_confirmed - Recency
+    
+    A truly durable signal needs BOTH large sample AND repeated observations.
     """
     # Check for staleness first
     if days_since_confirmed > TIME_DECAY_CONFIG["stale_threshold_days"]:
         return "declining"
     
-    # Check thresholds
+    # Check thresholds - require BOTH video count AND observation count
     thresholds = SIGNAL_STATUS_THRESHOLDS
-    if unique_video_count >= thresholds["durable"]["min_videos"]:
+    
+    if (unique_video_count >= thresholds["durable"]["min_videos"] and 
+        evidence_count >= thresholds["durable"]["min_observations"]):
         return "durable"
-    elif unique_video_count >= thresholds["confirmed"]["min_videos"]:
+    elif (unique_video_count >= thresholds["confirmed"]["min_videos"] and 
+          evidence_count >= thresholds["confirmed"]["min_observations"]):
         return "confirmed"
     else:
         return "emerging"
