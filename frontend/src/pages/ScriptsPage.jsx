@@ -396,50 +396,55 @@ export default function ScriptsPage() {
               {/* Script Table */}
               <div className="rounded-xl border border-white/10 overflow-hidden">
                 {/* Table Header */}
-                <div className="grid bg-white/5 border-b border-white/10" style={{
-                  gridTemplateColumns: `repeat(${selectedScript.format_columns?.length || 1}, 1fr) 50px`
-                }}>
-                  {(selectedScript.format_columns || Object.keys(selectedScript.sections[0] || {})).map((col, i) => (
-                    <div key={i} className="px-4 py-3 text-xs font-mono tracking-wider uppercase text-zinc-500">
-                      {col}
-                    </div>
-                  ))}
-                  <div className="px-2 py-3"></div>
-                </div>
-
-                {/* Table Body */}
-                {selectedScript.sections?.map((section, idx) => {
-                  const columns = selectedScript.format_columns || Object.keys(section);
+                {(() => {
+                  const columns = selectedScript.format_columns || 
+                    (selectedScript.sections?.[0] ? Object.keys(selectedScript.sections[0]) : []);
                   return (
-                    <div 
-                      key={idx} 
-                      className="grid border-b border-white/5 hover:bg-white/5 group"
-                      style={{
-                        gridTemplateColumns: `repeat(${columns.length}, 1fr) 50px`
-                      }}
-                    >
-                      {columns.map((col, colIdx) => (
-                        <div key={colIdx} className="px-4 py-3 text-sm text-zinc-300">
-                          {section[col] || "-"}
+                    <>
+                      <div className="grid bg-white/5 border-b border-white/10" style={{
+                        gridTemplateColumns: `${columns.map(() => '1fr').join(' ')} 50px`
+                      }}>
+                        {columns.map((col, i) => (
+                          <div key={i} className="px-4 py-3 text-xs font-mono tracking-wider uppercase text-zinc-500 truncate">
+                            {col.replace(/[()]/g, '').split(' ')[0]}
+                          </div>
+                        ))}
+                        <div className="px-2 py-3"></div>
+                      </div>
+
+                      {/* Table Body */}
+                      {selectedScript.sections?.map((section, idx) => (
+                        <div 
+                          key={idx} 
+                          className="grid border-b border-white/5 hover:bg-white/5 group"
+                          style={{
+                            gridTemplateColumns: `${columns.map(() => '1fr').join(' ')} 50px`
+                          }}
+                        >
+                          {columns.map((col, colIdx) => (
+                            <div key={colIdx} className="px-4 py-3 text-sm text-zinc-300 break-words">
+                              {section[col] || "-"}
+                            </div>
+                          ))}
+                          <div className="px-2 py-3 flex items-center justify-center">
+                            <button
+                              onClick={() => regenerateSection(idx)}
+                              disabled={regenerating === idx}
+                              className="opacity-0 group-hover:opacity-100 p-1.5 rounded hover:bg-white/10 text-zinc-500 hover:text-blue-400 transition-all"
+                              title="Regenerate section"
+                            >
+                              {regenerating === idx ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <RefreshCw className="w-3 h-3" />
+                              )}
+                            </button>
+                          </div>
                         </div>
                       ))}
-                      <div className="px-2 py-3 flex items-center justify-center">
-                        <button
-                          onClick={() => regenerateSection(idx)}
-                          disabled={regenerating === idx}
-                          className="opacity-0 group-hover:opacity-100 p-1.5 rounded hover:bg-white/10 text-zinc-500 hover:text-blue-400 transition-all"
-                          title="Regenerate section"
-                        >
-                          {regenerating === idx ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <RefreshCw className="w-3 h-3" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
+                    </>
                   );
-                })}
+                })()}
               </div>
             </div>
           )}
