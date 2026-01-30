@@ -543,3 +543,19 @@ The Signal Architecture is now production-ready with data integrity safeguards t
 - Period Tracking: 100%
 - High Confidence (>70%): 0 (as expected for new signals)
 
+
+### Signal Evolution Chart Added (Jan 30, 2026)
+- ✅ **Lifecycle Funnel Visualization** - Shows Emerging → Confirmed → Durable progression
+- ✅ **Key Metrics Display** - Avg Confidence, Avg Videos/Signal, Evidence Depth
+- ✅ **Animated Bars** - Visual indication of signal distribution by status
+- ✅ **Legend** - Explains observation thresholds for each status
+
+### Documentation Created
+- `/app/SIGNAL_ARCHITECTURE_ONEPAGER.md` - One-pager explaining:
+  - What Signals are and how they work
+  - The lifecycle flow (Emerging → Confirmed → Durable)
+  - Production guardrails and why they matter
+  - Example walkthrough with week-by-week scenario
+  - Key metrics and API reference
+
+
