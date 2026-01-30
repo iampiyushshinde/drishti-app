@@ -3195,142 +3195,100 @@ async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(
     }
 
 
-@api_router.post("/signals/apply-time-decay")
-async def apply_time_decay(x_user_email: str = Header(default="")):
+@api_router.post("/signals/backfill-tracking")
+async def backfill_signal_tracking(x_user_email: str = Header(default="")):
     """
-    Apply time decay to stale signals.
-    - Reduces confidence for signals not confirmed recently
-    - Marks signals as 'declining' if stale for too long
-    - Should be called periodically (e.g., daily cron job)
+    MIGRATION ENDPOINT: Backfill video and period tracking for existing signals.
+    
+    This populates contributing_video_ids and analysis_periods for signals
+    that were created before these tracking features were added.
+    
+    Should be run once after upgrade, safe to run multiple times.
     """
     user_filter = get_user_filter(x_user_email)
     
-    # Get all active signals
+    # Get all signals without video tracking
     signals = await db.signals.find({
         **user_filter,
-        "status": {"$nin": ["archived"]}
-    }, {"_id": 0}).to_list(1000)
+        "$or": [
+            {"contributing_video_ids": {"$exists": False}},
+            {"contributing_video_ids": []},
+            {"contributing_video_ids": None}
+        ]
+    }, {"_id": 0}).to_list(500)
     
     updated_count = 0
-    declined_count = 0
-    now = datetime.now(timezone.utc)
+    errors = []
     
     for signal in signals:
         try:
-            last_confirmed_str = signal.get('last_confirmed', signal.get('first_observed', ''))
-            if isinstance(last_confirmed_str, str):
-                last_confirmed = datetime.fromisoformat(last_confirmed_str.replace('Z', '+00:00'))
-            else:
-                last_confirmed = last_confirmed_str
+            supporting_analysis_ids = signal.get('supporting_analyses', [])
+            if not supporting_analysis_ids:
+                continue
             
-            days_since_confirmed = (now - last_confirmed).days
-            unique_video_count = signal.get('unique_video_count', signal.get('evidence_count', 1))
+            # Collect all videos and periods from supporting analyses
+            all_video_ids = set()
+            all_periods = []
             
-            # Calculate decayed confidence
-            new_confidence = calculate_confidence(
-                unique_video_count=unique_video_count,
-                last_confirmed=last_confirmed
-            )
+            for analysis_id in supporting_analysis_ids:
+                # Fetch the analysis
+                analysis = await db.signal_memory.find_one(
+                    {"id": analysis_id},
+                    {"_id": 0, "top_videos": 1, "period_start": 1, "period_end": 1}
+                )
+                
+                if analysis:
+                    # Get video IDs
+                    top_videos = analysis.get('top_videos', [])
+                    for v in top_videos:
+                        vid_id = v.get('video_id')
+                        if vid_id:
+                            all_video_ids.add(vid_id)
+                    
+                    # Get period
+                    period_start = analysis.get('period_start')
+                    period_end = analysis.get('period_end')
+                    if period_start and period_end:
+                        if isinstance(period_start, datetime):
+                            period_start = period_start.isoformat()
+                        if isinstance(period_end, datetime):
+                            period_end = period_end.isoformat()
+                        all_periods.append({"start": period_start, "end": period_end})
             
-            # Determine if status should change to declining
-            new_status = determine_signal_status(unique_video_count, days_since_confirmed)
-            
-            # Only update if something changed
-            if abs(new_confidence - signal.get('confidence', 0.5)) > 0.01 or new_status != signal.get('status'):
+            if all_video_ids or all_periods:
+                video_list = list(all_video_ids)
+                
+                # Recalculate confidence based on actual unique videos
+                last_confirmed = signal.get('last_confirmed', signal.get('first_observed'))
+                if isinstance(last_confirmed, str):
+                    last_confirmed = datetime.fromisoformat(last_confirmed.replace('Z', '+00:00'))
+                
+                new_confidence = calculate_confidence(
+                    unique_video_count=len(video_list) if video_list else signal.get('evidence_count', 1),
+                    last_confirmed=last_confirmed or datetime.now(timezone.utc)
+                )
+                
+                # Update signal
                 await db.signals.update_one(
                     {"id": signal['id']},
                     {"$set": {
+                        "contributing_video_ids": video_list,
+                        "unique_video_count": len(video_list),
+                        "analysis_periods": all_periods,
                         "confidence": new_confidence,
-                        "status": new_status,
-                        "last_updated": now.isoformat()
+                        "last_updated": datetime.now(timezone.utc).isoformat()
                     }}
                 )
                 updated_count += 1
-                if new_status == "declining":
-                    declined_count += 1
+                
         except Exception as e:
-            logger.error(f"Failed to apply decay to signal {signal.get('id', 'unknown')}: {e}")
+            errors.append({"signal_id": signal.get('id', 'unknown'), "error": str(e)})
+            logger.error(f"Failed to backfill signal {signal.get('id', 'unknown')}: {e}")
     
     return {
-        "message": f"Applied time decay to {updated_count} signals, {declined_count} marked as declining",
+        "message": f"Backfilled {updated_count} signals with video/period tracking",
         "updated": updated_count,
-        "declined": declined_count
-    }
-
-
-@api_router.get("/signals/health")
-async def signals_health(x_user_email: str = Header(default="")):
-    """
-    Get health metrics for signal data integrity.
-    Useful for monitoring and debugging.
-    """
-    user_filter = get_user_filter(x_user_email)
-    
-    # Get all signals
-    signals = await db.signals.find(user_filter, {"_id": 0}).to_list(1000)
-    
-    if not signals:
-        return {"status": "empty", "message": "No signals found"}
-    
-    # Calculate metrics
-    total = len(signals)
-    by_status = {}
-    by_category = {}
-    with_video_tracking = 0
-    with_period_tracking = 0
-    stale_signals = 0
-    high_confidence = 0
-    
-    now = datetime.now(timezone.utc)
-    
-    for s in signals:
-        # Count by status
-        status = s.get('status', 'unknown')
-        by_status[status] = by_status.get(status, 0) + 1
-        
-        # Count by category
-        cat = s.get('category', 'unknown')
-        by_category[cat] = by_category.get(cat, 0) + 1
-        
-        # Track video tracking adoption
-        if s.get('contributing_video_ids'):
-            with_video_tracking += 1
-        
-        # Track period tracking adoption
-        if s.get('analysis_periods'):
-            with_period_tracking += 1
-        
-        # Count stale signals
-        try:
-            last_confirmed = s.get('last_confirmed', s.get('first_observed', ''))
-            if isinstance(last_confirmed, str):
-                last_confirmed = datetime.fromisoformat(last_confirmed.replace('Z', '+00:00'))
-            days_old = (now - last_confirmed).days
-            if days_old > TIME_DECAY_CONFIG["stale_threshold_days"]:
-                stale_signals += 1
-        except:
-            pass
-        
-        # Count high confidence
-        if s.get('confidence', 0) >= 0.7:
-            high_confidence += 1
-    
-    return {
-        "status": "healthy",
-        "total_signals": total,
-        "by_status": by_status,
-        "by_category": by_category,
-        "data_quality": {
-            "with_video_tracking": with_video_tracking,
-            "with_period_tracking": with_period_tracking,
-            "video_tracking_percentage": round(with_video_tracking / total * 100, 1) if total > 0 else 0,
-            "period_tracking_percentage": round(with_period_tracking / total * 100, 1) if total > 0 else 0
-        },
-        "signal_health": {
-            "stale_signals": stale_signals,
-            "high_confidence": high_confidence,
-            "staleness_percentage": round(stale_signals / total * 100, 1) if total > 0 else 0
-        }
+        "errors": errors[:10] if errors else []
     }
 
 
