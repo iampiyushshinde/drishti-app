@@ -1580,48 +1580,75 @@ Reply with just the number (1, 2, 3...) or "NONE"."""
         return None
 
 
-async def strengthen_signal(existing: dict, new_signal: Signal):
+async def strengthen_signal(
+    existing: dict, 
+    new_signal: Signal,
+    new_video_ids: List[str] = None,
+    new_period_start: str = None,
+    new_period_end: str = None
+):
     """
     Strengthen an existing signal with new evidence.
-    Updates: evidence_count, confidence, status, last_confirmed, supporting_analyses
+    
+    PRODUCTION UPDATES:
+    - Tracks unique video IDs (not just observation count)
+    - Confidence based on unique videos, not observation count
+    - Status based on unique video thresholds
+    - Tracks analysis periods for overlap detection
     """
     signal_id = existing['id']
-    current_evidence = existing.get('evidence_count', 1)
-    new_evidence = current_evidence + 1
     
-    # Calculate new confidence (increases with evidence, caps at 0.95)
-    base_confidence = 0.5
-    confidence_boost = min(0.45, new_evidence * 0.1)  # +10% per observation, max 95%
-    new_confidence = base_confidence + confidence_boost
+    # Get existing video IDs and add new ones (deduplicated)
+    existing_video_ids = set(existing.get('contributing_video_ids', []))
+    new_videos_to_add = set(new_video_ids or new_signal.contributing_video_ids or [])
     
-    # Determine new status based on evidence count
-    if new_evidence >= 5:
-        new_status = "durable"
-    elif new_evidence >= 3:
-        new_status = "confirmed"
-    else:
-        new_status = "emerging"
+    # Only count NEW unique videos
+    truly_new_videos = new_videos_to_add - existing_video_ids
+    all_video_ids = list(existing_video_ids | new_videos_to_add)
+    unique_video_count = len(all_video_ids)
     
-    # Get existing supporting analyses
+    # Increment evidence count (number of analyses, not videos)
+    new_evidence_count = existing.get('evidence_count', 1) + 1
+    
+    # Calculate confidence based on UNIQUE VIDEOS (true sample size)
+    last_confirmed = datetime.now(timezone.utc)
+    new_confidence = calculate_confidence(
+        unique_video_count=unique_video_count,
+        last_confirmed=last_confirmed
+    )
+    
+    # Determine status based on unique video count
+    days_since_created = 0  # Just confirmed, so 0 days
+    new_status = determine_signal_status(unique_video_count, days_since_created)
+    
+    # Update supporting analyses (dedupe)
     supporting = existing.get('supporting_analyses', [])
     if new_signal.supporting_analyses:
         supporting.extend(new_signal.supporting_analyses)
-        supporting = list(set(supporting))  # Dedupe
+        supporting = list(set(supporting))
+    
+    # Update analysis periods
+    existing_periods = existing.get('analysis_periods', [])
+    if new_period_start and new_period_end:
+        existing_periods.append({"start": new_period_start, "end": new_period_end})
     
     # Update in database
     await db.signals.update_one(
         {"id": signal_id},
         {"$set": {
-            "evidence_count": new_evidence,
+            "evidence_count": new_evidence_count,
             "confidence": new_confidence,
             "status": new_status,
-            "last_confirmed": datetime.now(timezone.utc).isoformat(),
-            "last_updated": datetime.now(timezone.utc).isoformat(),
-            "supporting_analyses": supporting
+            "last_confirmed": last_confirmed.isoformat(),
+            "last_updated": last_confirmed.isoformat(),
+            "supporting_analyses": supporting,
+            "contributing_video_ids": all_video_ids,
+            "unique_video_count": unique_video_count,
+            "analysis_periods": existing_periods
         }}
     )
     
-    logger.info(f"Signal {signal_id[:8]} strengthened: {current_evidence}x → {new_evidence}x, status: {new_status}")
+    logger.info(f"Signal {signal_id[:8]} strengthened: {len(truly_new_videos)} new videos, {unique_video_count} total unique, conf={new_confidence:.0%}, status={new_status}")
 
 
 def get_youtube_service(api_key: str):
