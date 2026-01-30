@@ -2822,7 +2822,7 @@ async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
         brief['created_at'] = datetime.fromisoformat(brief['created_at'])
     return brief
 
-@api_router.post("/briefs/generate", response_model=List[CreativeBrief])
+@api_router.post("/briefs/generate")
 async def generate_briefs(request: BriefGenerationRequest, x_user_email: str = Header(default="")):
     """Generate creative briefs based on Signal Memory intelligence"""
     
