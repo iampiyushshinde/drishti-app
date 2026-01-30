@@ -1,0 +1,140 @@
+{
+  "summary": "Completed testing of Signal Architecture Phase 2 - Deduplication & Data Integrity Safeguards. All 14 backend tests passed. Frontend Signals page fully functional with 33 signals displayed, filters working, and signal detail modal operational.",
+  
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  
+  "passed_tests": [
+    "Backend: GET /api/signals/health - Returns data quality metrics with 100% video/period tracking",
+    "Backend: GET /api/signals/health - Returns signal health metrics (stale_signals, high_confidence)",
+    "Backend: POST /api/signals/backfill-tracking - Endpoint exists and returns success",
+    "Backend: POST /api/signals/backfill-tracking - Is idempotent (safe to run multiple times)",
+    "Backend: POST /api/signals/apply-decay - Endpoint exists and returns success",
+    "Backend: POST /api/signals/apply-decay - Is safe to run multiple times",
+    "Backend: POST /api/signals/extract-from-analysis/{id} - Returns skipped_reasons with analysis_duplicate count",
+    "Backend: POST /api/signals/extract-from-analysis/{id} - Returns 404 for nonexistent analysis",
+    "Backend: GET /api/signals - All signals have contributing_video_ids populated",
+    "Backend: GET /api/signals - All signals have analysis_periods populated",
+    "Backend: GET /api/signals - All signals have unique_video_count matching video_ids length",
+    "Backend: Deduplication - Same analysis cannot strengthen signal twice (6 skipped due to analysis_duplicate)",
+    "Backend: Confidence values within valid range [0.2, 0.95]",
+    "Backend: Confidence correlates with unique video count",
+    "Frontend: Signals page loads with 33 signals",
+    "Frontend: Signals by Category chart shows Content(11), Format(4), Hook(9), Audience(3), Opportunity(6)",
+    "Frontend: By Priority shows Act Now(23), Consider(10), Monitor(0), Saved(3)",
+    "Frontend: Signal cards display video counts (e.g., '15 videos')",
+    "Frontend: See Details modal opens with signal info",
+    "Frontend: Modal shows WHY THIS MATTERS (evidence) and WHAT TO DO (recommendation)",
+    "Frontend: Category filter dropdown works (All Categories, Content, Format, Hook, Audience, Opportunity)",
+    "Frontend: Refresh button works",
+    "Frontend: Saved/Not Useful feedback buttons present"
+  ],
+  
+  "test_report_links": [
+    "/app/backend/tests/test_signal_deduplication.py",
+    "/app/test_reports/pytest/pytest_signal_dedup.xml"
+  ],
+  
+  "action_items": [],
+  
+  "critical_code_review_comments": [],
+  
+  "updated_files": [
+    "/app/backend/tests/test_signal_deduplication.py"
+  ],
+  
+  "success_rate": {
+    "backend": "100% (14/14 tests passed)",
+    "frontend": "100% (all features verified)"
+  },
+  
+  "seed_data_creation": "None - 33 signals already existed in database with video/period tracking backfilled",
+  
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  
+  "context_for_next_testing_agent": "Signal Architecture Phase 2 (Deduplication & Data Integrity) fully implemented and tested. Key safeguards verified: 1) Same analysis cannot strengthen signal twice (analysis_duplicate detection working - 6 signals skipped), 2) Video overlap detection implemented (>50% overlap = skip), 3) Period overlap detection implemented, 4) Time decay logic working, 5) Backfill migration completed (100% video/period tracking). Total 33 signals with proper tracking. Admin user has full access, test user has 0 signals (data isolation working).",
+  
+  "features_verified": {
+    "signals_health_api": {
+      "status": "WORKING",
+      "details": "GET /api/signals/health returns data_quality metrics (video_tracking_pct=100%, period_tracking_pct=100%) and signal_health metrics"
+    },
+    "backfill_tracking_api": {
+      "status": "WORKING",
+      "details": "POST /api/signals/backfill-tracking populates contributing_video_ids and analysis_periods for existing signals. Idempotent."
+    },
+    "apply_decay_api": {
+      "status": "WORKING",
+      "details": "POST /api/signals/apply-decay applies time decay to stale signals, updates confidence and status"
+    },
+    "extract_from_analysis_deduplication": {
+      "status": "WORKING",
+      "details": "POST /api/signals/extract-from-analysis/{id} skips signals if analysis already contributed. Tested with analysis 47ebf241-e2a2-4684-a2ff-0feb852e36ef - 6 signals skipped due to analysis_duplicate"
+    },
+    "video_tracking_fields": {
+      "status": "WORKING",
+      "details": "All signals have contributing_video_ids, unique_video_count, and analysis_periods populated"
+    },
+    "signals_page_ui": {
+      "status": "WORKING",
+      "details": "Signals page displays 33 signals with category breakdown, priority breakdown, and signal cards with video counts"
+    },
+    "signal_detail_modal": {
+      "status": "WORKING",
+      "details": "Modal shows category, priority, statement, evidence (WHY THIS MATTERS), recommendation (WHAT TO DO), and feedback buttons"
+    },
+    "category_filter": {
+      "status": "WORKING",
+      "details": "Filter dropdown with All Categories, Content, Format, Hook, Audience, Opportunity options"
+    }
+  },
+  
+  "test_credentials_used": {
+    "admin_email": "piyushshinde6@gmail.com",
+    "test_user_email": "test@example.com",
+    "dashboard_password": "drishti2026"
+  },
+  
+  "signal_data_summary": {
+    "total_signals": 33,
+    "by_status": {
+      "emerging": 27,
+      "confirmed": 3
+    },
+    "by_category": {
+      "content": 11,
+      "format": 4,
+      "hook": 9,
+      "audience": 3,
+      "opportunity": 6
+    },
+    "data_quality": {
+      "video_tracking_pct": 100.0,
+      "period_tracking_pct": 100.0
+    }
+  },
+  
+  "deduplication_test_results": {
+    "analysis_tested": "47ebf241-e2a2-4684-a2ff-0feb852e36ef",
+    "result": {
+      "new": 3,
+      "strengthened": 0,
+      "skipped": 6,
+      "skipped_reasons": {
+        "analysis_duplicate": 6,
+        "video_overlap": 0,
+        "period_overlap": 0
+      }
+    },
+    "conclusion": "Deduplication working correctly - same analysis cannot inflate signal strength twice"
+  }
+}
