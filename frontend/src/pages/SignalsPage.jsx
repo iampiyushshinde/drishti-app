@@ -966,7 +966,7 @@ export default function SignalsPage() {
       {/* Signals Grid - Clean flat layout */}
       {filteredSignals.length > 0 && (
         <motion.div 
-          key={`${filterCategory}-${filterPriority}-${showSavedOnly}`}
+          key={`${filterCategory}-${filterPriority}-${filterStatus}-${showSavedOnly}`}
           initial="initial"
           animate="animate"
           variants={stagger}
