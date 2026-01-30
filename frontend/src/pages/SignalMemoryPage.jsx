@@ -208,13 +208,11 @@ export default function SignalMemoryPage() {
         {/* Topic Filter */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className={`h-9 text-xs gap-1.5 bg-transparent border-white/10 hover:bg-white/5 hover:text-white ${config.topic_filters.length > 0 ? 'text-purple-400 border-purple-500/30' : 'text-zinc-300'}`}>
-              <Tag className="w-3.5 h-3.5" />
+            <Button variant="outline" size="sm" className={`h-8 text-xs gap-1 px-2 bg-transparent border-white/10 hover:bg-white/5 hover:text-white shrink-0 ${config.topic_filters.length > 0 ? 'text-purple-400 border-purple-500/30' : 'text-zinc-300'}`}>
+              <Tag className="w-3 h-3" />
               {config.topic_filters.length === 0 
-                ? "All Topics" 
-                : config.topic_filters.length === 1 
-                  ? topicOptions.find(t => t.id === config.topic_filters[0])?.label || "1 Topic"
-                  : `${config.topic_filters.length} Topics`
+                ? "Topics" 
+                : `${config.topic_filters.length}`
               }
               <ChevronDown className="w-3 h-3 opacity-50" />
             </Button>
