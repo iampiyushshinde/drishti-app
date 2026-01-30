@@ -132,6 +132,9 @@ class Signal(BaseModel):
     # === NEW: Time period tracking for overlap detection ===
     analysis_periods: List[Dict[str, str]] = []  # [{start: "2026-01-01", end: "2026-01-15"}, ...]
     
+    # === NEW: Observation dates for time-spread validation ===
+    observation_dates: List[str] = []  # ISO date strings when signal was observed
+    
     # Temporal
     first_observed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_confirmed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
