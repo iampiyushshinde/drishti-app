@@ -9,9 +9,8 @@ import { toast } from "sonner";
 import { 
   Sparkles, TrendingUp, Target, Lightbulb, 
   Users, Layers, Zap, AlertTriangle, Bookmark,
-  ChevronRight, RefreshCw, X, Copy, ArrowRight, Clock, Activity
+  ChevronRight, RefreshCw, X, Copy, ArrowRight, Clock
 } from "lucide-react";
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 
 // Simplified categories - 5 non-redundant categories
 const CATEGORY_CONFIG = {
