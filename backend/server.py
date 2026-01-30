@@ -2947,6 +2947,129 @@ async def get_signals_stats(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.get("/signals/health")
+async def signals_health_check(x_user_email: str = Header(default="")):
+    """
+    Get health metrics for signal data integrity.
+    Useful for monitoring and debugging.
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get all signals
+    signals = await db.signals.find(user_filter, {"_id": 0}).to_list(1000)
+    
+    if not signals:
+        return {"status": "empty", "message": "No signals found"}
+    
+    # Calculate metrics
+    total = len(signals)
+    by_status = {}
+    by_category = {}
+    with_video_tracking = 0
+    with_period_tracking = 0
+    stale_signals = 0
+    high_confidence_count = 0
+    
+    now = datetime.now(timezone.utc)
+    
+    for s in signals:
+        status = s.get('status', 'unknown')
+        by_status[status] = by_status.get(status, 0) + 1
+        
+        cat = s.get('category', 'unknown')
+        by_category[cat] = by_category.get(cat, 0) + 1
+        
+        if s.get('contributing_video_ids'):
+            with_video_tracking += 1
+        
+        if s.get('analysis_periods'):
+            with_period_tracking += 1
+        
+        try:
+            last_confirmed = s.get('last_confirmed', s.get('first_observed', ''))
+            if isinstance(last_confirmed, str):
+                last_confirmed = datetime.fromisoformat(last_confirmed.replace('Z', '+00:00'))
+            days_old = (now - last_confirmed).days
+            if days_old > TIME_DECAY_CONFIG["stale_threshold_days"]:
+                stale_signals += 1
+        except:
+            pass
+        
+        if s.get('confidence', 0) >= 0.7:
+            high_confidence_count += 1
+    
+    return {
+        "status": "healthy",
+        "total_signals": total,
+        "by_status": by_status,
+        "by_category": by_category,
+        "data_quality": {
+            "with_video_tracking": with_video_tracking,
+            "with_period_tracking": with_period_tracking,
+            "video_tracking_pct": round(with_video_tracking / total * 100, 1) if total > 0 else 0,
+            "period_tracking_pct": round(with_period_tracking / total * 100, 1) if total > 0 else 0
+        },
+        "signal_health": {
+            "stale_signals": stale_signals,
+            "high_confidence": high_confidence_count,
+            "staleness_pct": round(stale_signals / total * 100, 1) if total > 0 else 0
+        }
+    }
+
+
+@api_router.post("/signals/apply-decay")
+async def apply_signal_decay(x_user_email: str = Header(default="")):
+    """
+    Apply time decay to stale signals.
+    Should be called periodically (e.g., daily).
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    signals = await db.signals.find({
+        **user_filter,
+        "status": {"$nin": ["archived"]}
+    }, {"_id": 0}).to_list(1000)
+    
+    updated_count = 0
+    declined_count = 0
+    now = datetime.now(timezone.utc)
+    
+    for signal in signals:
+        try:
+            last_confirmed_str = signal.get('last_confirmed', signal.get('first_observed', ''))
+            if isinstance(last_confirmed_str, str):
+                last_confirmed = datetime.fromisoformat(last_confirmed_str.replace('Z', '+00:00'))
+            else:
+                last_confirmed = last_confirmed_str
+            
+            days_since_confirmed = (now - last_confirmed).days
+            unique_video_count = signal.get('unique_video_count', signal.get('evidence_count', 1))
+            
+            new_confidence = calculate_confidence(unique_video_count, last_confirmed)
+            new_status = determine_signal_status(unique_video_count, days_since_confirmed)
+            
+            if abs(new_confidence - signal.get('confidence', 0.5)) > 0.01 or new_status != signal.get('status'):
+                await db.signals.update_one(
+                    {"id": signal['id']},
+                    {"$set": {
+                        "confidence": new_confidence,
+                        "status": new_status,
+                        "last_updated": now.isoformat()
+                    }}
+                )
+                updated_count += 1
+                if new_status == "declining":
+                    declined_count += 1
+        except Exception as e:
+            logger.error(f"Failed to apply decay to signal {signal.get('id', 'unknown')}: {e}")
+    
+    return {
+        "message": f"Applied time decay to {updated_count} signals, {declined_count} marked as declining",
+        "updated": updated_count,
+        "declined": declined_count
+    }
+
+
 @api_router.get("/signals/{signal_id}")
 async def get_signal(signal_id: str, x_user_email: str = Header(default="")):
     """Get a specific signal by ID"""
