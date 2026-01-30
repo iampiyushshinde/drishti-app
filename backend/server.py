@@ -2823,6 +2823,9 @@ Give me actionable insights. What should I create? What's working? What's overdo
     # === SIGNAL EXTRACTION & COMPOUNDING (Phase 1 & 2 of Signal Architecture) ===
     # Extract strategic signals and match against existing ones
     try:
+        # Extract video IDs for deduplication
+        video_ids = [v.get('video_id', '') for v in all_videos_data if v.get('video_id')]
+        
         analysis_data = {
             'key_insights': analysis.get('key_insights', []),
             'performance_patterns': {"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
@@ -2837,13 +2840,22 @@ Give me actionable insights. What should I create? What's working? What's overdo
             analysis_data=analysis_data,
             domain=dominant_domain,
             channel_type=dominant_channel_type,
-            user_email=x_user_email
+            user_email=x_user_email,
+            video_ids=video_ids,
+            period_start=period_start.isoformat(),
+            period_end=period_end.isoformat()
         )
         
         if extracted_signals:
-            # Use Phase 2 matching & compounding logic
-            result = await match_and_compound_signals(extracted_signals, x_user_email)
-            logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened from analysis {signal_memory.id}")
+            # Use Phase 2 matching & compounding logic with full deduplication
+            result = await match_and_compound_signals(
+                extracted_signals, 
+                x_user_email,
+                new_video_ids=video_ids,
+                new_period_start=period_start.isoformat(),
+                new_period_end=period_end.isoformat()
+            )
+            logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened, {result['skipped']} skipped (reasons: {result['skipped_reasons']})")
     except Exception as e:
         logger.error(f"Signal extraction failed (non-blocking): {e}")
         # Don't fail the whole analysis if signal extraction fails
