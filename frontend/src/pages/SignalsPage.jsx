@@ -833,6 +833,21 @@ export default function SignalsPage() {
             <Bookmark className={`w-3 h-3 ${showSavedOnly ? 'fill-current' : ''}`} />
             Saved ({savedCount})
           </button>
+          
+          {/* Category dropdown */}
+          <div className="h-5 w-px bg-white/10 mx-1" />
+          
+          <Select value={filterCategory} onValueChange={(val) => { setFilterCategory(val); setShowSavedOnly(false); }}>
+            <SelectTrigger className="w-32 h-8 bg-white/5 border-white/10 text-xs rounded-full">
+              <SelectValue placeholder="Category" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              {MAIN_CATEGORIES.map(key => (
+                <SelectItem key={key} value={key}>{CATEGORY_CONFIG[key].label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         
         <span className="text-xs text-zinc-500">
