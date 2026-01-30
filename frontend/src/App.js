@@ -194,18 +194,20 @@ function AppContent() {
   return (
     <PasswordGate>
       <DashboardLayout theme={theme} toggleTheme={toggleTheme} alertCount={alertCount}>
-        <Routes>
-          <Route path="/app" element={<HomePage />} />
-          <Route path="/app/channels" element={<ChannelsPage />} />
-          <Route path="/app/signal-memory" element={<SignalMemoryPage />} />
-          <Route path="/app/signals" element={<SignalsPage />} />
-          <Route path="/app/content-gaps" element={<ContentGapsPage />} />
-          <Route path="/app/briefs" element={<BriefsPage />} />
-          <Route path="/app/scripts" element={<ScriptsPage />} />
-          <Route path="/app/alerts" element={<AlertsPage />} />
-          <Route path="/app/settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/app" replace />} />
-        </Routes>
+        <Suspense fallback={<LoadingSpinner text="Loading..." />}>
+          <Routes>
+            <Route path="/app" element={<HomePage />} />
+            <Route path="/app/channels" element={<ChannelsPage />} />
+            <Route path="/app/signal-memory" element={<SignalMemoryPage />} />
+            <Route path="/app/signals" element={<SignalsPage />} />
+            <Route path="/app/content-gaps" element={<ContentGapsPage />} />
+            <Route path="/app/briefs" element={<BriefsPage />} />
+            <Route path="/app/scripts" element={<ScriptsPage />} />
+            <Route path="/app/alerts" element={<AlertsPage />} />
+            <Route path="/app/settings" element={<SettingsPage />} />
+            <Route path="*" element={<Navigate to="/app" replace />} />
+          </Routes>
+        </Suspense>
       </DashboardLayout>
     </PasswordGate>
   );
