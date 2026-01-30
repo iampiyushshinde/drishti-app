@@ -3167,8 +3167,14 @@ Return ONLY valid JSON."""
         api_key = os.environ.get('EMERGENT_LLM_KEY')
         if not api_key:
             raise HTTPException(status_code=500, detail="LLM API key not configured")
-            
-        llm = LlmChat(api_key=api_key, model="gemini-2.0-flash")
+        
+        # Use a unique session for this generation
+        session_id = f"series-gen-{signal_id[:8]}-{uuid.uuid4().hex[:8]}"
+        llm = LlmChat(
+            api_key=api_key,
+            session_id=session_id,
+            system_message="You are a content strategist. Generate video series ideas in valid JSON format only."
+        )
         response = await llm.chat(user_message=prompt)
         
         # Parse JSON response
