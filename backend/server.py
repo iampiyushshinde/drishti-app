@@ -1705,13 +1705,14 @@ async def strengthen_signal(
     """
     Strengthen an existing signal with new evidence.
     
-    PRODUCTION UPDATES:
+    PRODUCTION SAFEGUARDS:
     - Tracks unique video IDs (not just observation count)
-    - Confidence based on unique videos, not observation count
-    - Status based on unique video thresholds
-    - Tracks analysis periods for overlap detection
+    - Tracks observation_dates for time spread validation
+    - Status based on time spread + valid observations + sample size
+    - Confidence based on unique videos
     """
     signal_id = existing['id']
+    now = datetime.now(timezone.utc)
     
     # Get existing video IDs and add new ones (deduplicated)
     existing_video_ids = set(existing.get('contributing_video_ids', []))
@@ -1722,30 +1723,31 @@ async def strengthen_signal(
     all_video_ids = list(existing_video_ids | new_videos_to_add)
     unique_video_count = len(all_video_ids)
     
-    # Increment evidence count (number of analyses, not videos)
+    # Increment evidence count
     new_evidence_count = existing.get('evidence_count', 1) + 1
     
-    # Calculate confidence based on UNIQUE VIDEOS (true sample size)
-    last_confirmed = datetime.now(timezone.utc)
+    # Track observation dates (for time spread calculation)
+    observation_dates = existing.get('observation_dates', [])
+    # Add first_observed if not in list
+    first_observed = existing.get('first_observed')
+    if first_observed and first_observed not in observation_dates:
+        observation_dates.insert(0, first_observed if isinstance(first_observed, str) else first_observed.isoformat())
+    # Add current observation
+    observation_dates.append(now.isoformat())
+    
+    # Calculate confidence based on UNIQUE VIDEOS
     new_confidence = calculate_confidence(
         unique_video_count=unique_video_count,
-        last_confirmed=last_confirmed
+        last_confirmed=now
     )
     
-    # Determine status based on video count, observation count, AND signal age
-    days_since_confirmed = 0  # Just confirmed, so 0 days since last confirmation
-    
-    # Calculate signal age (days since first observed)
-    first_observed = existing.get('first_observed')
-    if isinstance(first_observed, str):
-        first_observed = datetime.fromisoformat(first_observed.replace('Z', '+00:00'))
-    signal_age_days = (datetime.now(timezone.utc) - first_observed).days if first_observed else 0
-    
+    # Determine status using the new tight thresholds
+    days_since_confirmed = 0  # Just confirmed
     new_status = determine_signal_status(
         unique_video_count=unique_video_count, 
         days_since_confirmed=days_since_confirmed, 
         evidence_count=new_evidence_count,
-        signal_age_days=signal_age_days
+        observation_dates=observation_dates
     )
     
     # Update supporting analyses (dedupe)
@@ -1766,16 +1768,19 @@ async def strengthen_signal(
             "evidence_count": new_evidence_count,
             "confidence": new_confidence,
             "status": new_status,
-            "last_confirmed": last_confirmed.isoformat(),
-            "last_updated": last_confirmed.isoformat(),
+            "last_confirmed": now.isoformat(),
+            "last_updated": now.isoformat(),
             "supporting_analyses": supporting,
             "contributing_video_ids": all_video_ids,
             "unique_video_count": unique_video_count,
-            "analysis_periods": existing_periods
+            "analysis_periods": existing_periods,
+            "observation_dates": observation_dates
         }}
     )
     
-    logger.info(f"Signal {signal_id[:8]} strengthened: {len(truly_new_videos)} new videos, {unique_video_count} total unique, conf={new_confidence:.0%}, status={new_status}")
+    # Log with time spread info
+    obs_metrics = calculate_observation_metrics(observation_dates)
+    logger.info(f"Signal {signal_id[:8]} strengthened: {new_evidence_count} obs over {obs_metrics['time_spread_days']} days, {unique_video_count} videos, status={new_status}")
 
 
 def get_youtube_service(api_key: str):
