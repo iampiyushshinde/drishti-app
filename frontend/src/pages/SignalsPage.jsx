@@ -213,22 +213,6 @@ function SignalEvolutionChart({ signals }) {
     declining: signals.filter(s => s.status === 'declining').length,
   };
   
-  // Calculate confidence distribution
-  const confidenceRanges = [
-    { range: '20-40%', count: signals.filter(s => s.confidence >= 0.2 && s.confidence < 0.4).length, color: '#ef4444' },
-    { range: '40-60%', count: signals.filter(s => s.confidence >= 0.4 && s.confidence < 0.6).length, color: '#f59e0b' },
-    { range: '60-80%', count: signals.filter(s => s.confidence >= 0.6 && s.confidence < 0.8).length, color: '#22c55e' },
-    { range: '80-95%', count: signals.filter(s => s.confidence >= 0.8).length, color: '#3b82f6' },
-  ];
-  
-  // Create evolution data based on evidence count
-  const evolutionData = [
-    { stage: 'New', signals: signals.filter(s => (s.evidence_count || 1) === 1).length, fill: '#6366f1' },
-    { stage: 'Seen 2x', signals: signals.filter(s => (s.evidence_count || 1) === 2).length, fill: '#8b5cf6' },
-    { stage: 'Seen 3x', signals: signals.filter(s => (s.evidence_count || 1) === 3).length, fill: '#a855f7' },
-    { stage: 'Seen 4x+', signals: signals.filter(s => (s.evidence_count || 1) >= 4).length, fill: '#d946ef' },
-  ];
-  
   const totalSignals = signals.length;
   const avgConfidence = totalSignals > 0 
     ? Math.round(signals.reduce((sum, s) => sum + (s.confidence || 0.5), 0) / totalSignals * 100) 
@@ -237,94 +221,88 @@ function SignalEvolutionChart({ signals }) {
     ? Math.round(signals.reduce((sum, s) => sum + (s.unique_video_count || s.evidence_count || 1), 0) / totalSignals)
     : 0;
 
+  // For the funnel - calculate heights proportionally
+  const maxCount = Math.max(statusCounts.emerging, statusCounts.confirmed, statusCounts.durable, 1);
+  const getHeight = (count) => count > 0 ? Math.max(16, (count / maxCount) * 48) : 8;
+
   return (
     <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-5">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase">
-          Signal Evolution
-        </h3>
-        <div className="flex items-center gap-1 text-xs text-zinc-500">
-          <Activity className="w-3 h-3" />
-          <span>Pattern strength over time</span>
-        </div>
-      </div>
+      {/* Header */}
+      <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase mb-4">
+        Signal Evolution
+      </h3>
       
-      {/* Lifecycle Funnel */}
-      <div className="mb-5">
-        <div className="flex items-end gap-2 h-20">
-          {/* Emerging */}
-          <div className="flex-1 flex flex-col items-center">
-            <motion.div 
-              className="w-full bg-gradient-to-t from-indigo-500/30 to-indigo-500/10 rounded-t-lg border border-indigo-500/20"
-              initial={{ height: 0 }}
-              animate={{ height: statusCounts.emerging > 0 ? Math.max(20, (statusCounts.emerging / totalSignals) * 80) : 0 }}
-              transition={{ duration: 0.5 }}
-            />
-            <span className="text-lg font-bold text-indigo-400 mt-1">{statusCounts.emerging}</span>
-            <span className="text-[10px] text-zinc-500">Emerging</span>
+      {/* Lifecycle Pipeline - Horizontal flow */}
+      <div className="flex items-center justify-between gap-1 mb-4">
+        {/* Stage 1: Emerging */}
+        <div className="flex-1 text-center">
+          <motion.div 
+            className="mx-auto w-full max-w-[60px] bg-gradient-to-t from-indigo-500/40 to-indigo-500/20 rounded-lg border border-indigo-500/30"
+            initial={{ height: 0 }}
+            animate={{ height: getHeight(statusCounts.emerging) }}
+            transition={{ duration: 0.5 }}
+          />
+          <div className="mt-2">
+            <div className="text-xl font-bold text-indigo-400">{statusCounts.emerging}</div>
+            <div className="text-[10px] text-zinc-500">Emerging</div>
+            <div className="text-[9px] text-zinc-600">1-2 obs</div>
           </div>
-          
-          {/* Arrow */}
-          <div className="flex items-center justify-center w-8 pb-8">
-            <ChevronRight className="w-4 h-4 text-zinc-600" />
+        </div>
+        
+        {/* Arrow */}
+        <ChevronRight className="w-4 h-4 text-zinc-600 flex-shrink-0" />
+        
+        {/* Stage 2: Confirmed */}
+        <div className="flex-1 text-center">
+          <motion.div 
+            className="mx-auto w-full max-w-[60px] bg-gradient-to-t from-emerald-500/40 to-emerald-500/20 rounded-lg border border-emerald-500/30"
+            initial={{ height: 0 }}
+            animate={{ height: getHeight(statusCounts.confirmed) }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          />
+          <div className="mt-2">
+            <div className="text-xl font-bold text-emerald-400">{statusCounts.confirmed}</div>
+            <div className="text-[10px] text-zinc-500">Confirmed</div>
+            <div className="text-[9px] text-zinc-600">3-5 obs</div>
           </div>
-          
-          {/* Confirmed */}
-          <div className="flex-1 flex flex-col items-center">
-            <motion.div 
-              className="w-full bg-gradient-to-t from-emerald-500/30 to-emerald-500/10 rounded-t-lg border border-emerald-500/20"
-              initial={{ height: 0 }}
-              animate={{ height: statusCounts.confirmed > 0 ? Math.max(20, (statusCounts.confirmed / totalSignals) * 80) : 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            />
-            <span className="text-lg font-bold text-emerald-400 mt-1">{statusCounts.confirmed}</span>
-            <span className="text-[10px] text-zinc-500">Confirmed</span>
-          </div>
-          
-          {/* Arrow */}
-          <div className="flex items-center justify-center w-8 pb-8">
-            <ChevronRight className="w-4 h-4 text-zinc-600" />
-          </div>
-          
-          {/* Durable */}
-          <div className="flex-1 flex flex-col items-center">
-            <motion.div 
-              className="w-full bg-gradient-to-t from-blue-500/30 to-blue-500/10 rounded-t-lg border border-blue-500/20"
-              initial={{ height: 0 }}
-              animate={{ height: statusCounts.durable > 0 ? Math.max(20, (statusCounts.durable / totalSignals) * 80) : 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            />
-            <span className="text-lg font-bold text-blue-400 mt-1">{statusCounts.durable}</span>
-            <span className="text-[10px] text-zinc-500">Durable</span>
+        </div>
+        
+        {/* Arrow */}
+        <ChevronRight className="w-4 h-4 text-zinc-600 flex-shrink-0" />
+        
+        {/* Stage 3: Durable */}
+        <div className="flex-1 text-center">
+          <motion.div 
+            className="mx-auto w-full max-w-[60px] bg-gradient-to-t from-blue-500/40 to-blue-500/20 rounded-lg border border-blue-500/30"
+            initial={{ height: 0 }}
+            animate={{ height: getHeight(statusCounts.durable) }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          />
+          <div className="mt-2">
+            <div className="text-xl font-bold text-blue-400">{statusCounts.durable}</div>
+            <div className="text-[10px] text-zinc-500">Durable</div>
+            <div className="text-[9px] text-zinc-600">6+ obs</div>
           </div>
         </div>
       </div>
       
       {/* Stats Row */}
-      <div className="grid grid-cols-3 gap-3 pt-4 border-t border-white/5">
-        <div className="text-center">
-          <div className="text-lg font-bold text-white">{avgConfidence}%</div>
+      <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/5">
+        <div className="text-center p-2 bg-white/5 rounded-lg">
+          <div className="text-base font-bold text-white">{avgConfidence}%</div>
           <div className="text-[10px] text-zinc-500">Avg Confidence</div>
         </div>
-        <div className="text-center">
-          <div className="text-lg font-bold text-white">{avgVideoCount}</div>
-          <div className="text-[10px] text-zinc-500">Avg Videos/Signal</div>
-        </div>
-        <div className="text-center">
-          <div className="text-lg font-bold text-white">{evolutionData.filter(d => d.signals > 0).length}/4</div>
-          <div className="text-[10px] text-zinc-500">Evidence Depth</div>
+        <div className="text-center p-2 bg-white/5 rounded-lg">
+          <div className="text-base font-bold text-white">{avgVideoCount}</div>
+          <div className="text-[10px] text-zinc-500">Avg Videos</div>
         </div>
       </div>
       
-      {/* Legend */}
-      <div className="mt-4 pt-4 border-t border-white/5">
-        <div className="flex items-center justify-center gap-4 text-[10px] text-zinc-500">
-          <span>Emerging = 1-2 observations</span>
-          <span>•</span>
-          <span>Confirmed = 3-5 observations</span>
-          <span>•</span>
-          <span>Durable = 6+ observations</span>
-        </div>
+      {/* How to read */}
+      <div className="mt-3 p-2 bg-indigo-500/5 rounded-lg border border-indigo-500/10">
+        <p className="text-[10px] text-zinc-400 text-center">
+          As patterns repeat across analyses, signals progress from Emerging → Confirmed → Durable
+        </p>
       </div>
     </div>
   );
