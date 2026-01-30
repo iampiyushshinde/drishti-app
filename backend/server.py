@@ -1412,50 +1412,84 @@ async def save_signals_to_db(signals: List[Signal]) -> int:
 
 async def match_and_compound_signals(
     new_signals: List[Signal],
-    user_email: str
+    user_email: str,
+    new_video_ids: List[str] = None,
+    new_period_start: str = None,
+    new_period_end: str = None
 ) -> dict:
     """
     Phase 2: Match new signals against existing ones and compound them.
     
-    SAFEGUARDS for data integrity:
+    PRODUCTION SAFEGUARDS for data integrity:
     1. Same analysis can't strengthen a signal twice
-    2. Matching is strict (same category + semantic match)
+    2. High video overlap (>50%) = skip (same data)
+    3. High period overlap (>7 days) = be cautious
+    4. Matching is strict (same category + semantic match)
+    5. Confidence calculated from unique videos, not just observations
     
-    Returns dict with counts: {new: N, strengthened: N, skipped: N, total: N}
+    Returns dict with counts: {new: N, strengthened: N, skipped: N, skipped_reasons: {...}, total: N}
     """
     if not new_signals:
-        return {"new": 0, "strengthened": 0, "skipped": 0, "total": 0}
+        return {"new": 0, "strengthened": 0, "skipped": 0, "skipped_reasons": {}, "total": 0}
     
-    # Get the analysis ID from the first signal (all signals in batch share same analysis)
+    # Get the analysis ID and video IDs from the first signal
     current_analysis_id = new_signals[0].supporting_analyses[0] if new_signals[0].supporting_analyses else None
+    current_video_ids = new_video_ids or (new_signals[0].contributing_video_ids if new_signals else [])
     
     # Get existing active signals for this user
     existing_signals = await db.signals.find({
         "user_email": user_email,
-        "status": {"$nin": ["archived", "declining"]}
+        "status": {"$nin": ["archived"]}  # Include declining to potentially revive
     }, {"_id": 0}).to_list(500)
     
     new_count = 0
     strengthened_count = 0
     skipped_count = 0
+    skipped_reasons = {
+        "analysis_duplicate": 0,
+        "video_overlap": 0,
+        "period_overlap": 0
+    }
     
     for new_signal in new_signals:
         # Try to find a matching existing signal
         match = await find_matching_signal(new_signal, existing_signals)
         
         if match:
-            # SAFEGUARD: Check if this analysis already contributed to this signal
+            # SAFEGUARD 1: Check if this analysis already contributed
             existing_analyses = match.get('supporting_analyses', [])
             if current_analysis_id and current_analysis_id in existing_analyses:
-                # Same analysis already counted - skip to prevent double-counting
                 skipped_count += 1
-                logger.info(f"Skipped signal {match['id'][:8]}... (analysis {current_analysis_id[:8]} already counted)")
+                skipped_reasons["analysis_duplicate"] += 1
+                logger.info(f"Skipped signal {match['id'][:8]}... (analysis already counted)")
                 continue
             
-            # Strengthen existing signal
-            await strengthen_signal(match, new_signal)
+            # SAFEGUARD 2: Check video overlap
+            existing_video_ids = match.get('contributing_video_ids', [])
+            video_overlap = calculate_video_overlap(existing_video_ids, current_video_ids)
+            if video_overlap > OVERLAP_CONFIG["max_overlap_percentage"]:
+                skipped_count += 1
+                skipped_reasons["video_overlap"] += 1
+                logger.info(f"Skipped signal {match['id'][:8]}... ({video_overlap:.0%} video overlap)")
+                continue
+            
+            # SAFEGUARD 3: Check period overlap (warning, not blocking)
+            existing_periods = match.get('analysis_periods', [])
+            period_overlap_days = calculate_period_overlap(existing_periods, new_period_start, new_period_end)
+            if period_overlap_days > OVERLAP_CONFIG["max_period_overlap_days"]:
+                # Log warning but still allow - period overlap is less critical than video overlap
+                logger.warning(f"Signal {match['id'][:8]} has {period_overlap_days} days period overlap")
+            
+            # All checks passed - strengthen the signal
+            await strengthen_signal(
+                match, 
+                new_signal,
+                new_video_ids=current_video_ids,
+                new_period_start=new_period_start,
+                new_period_end=new_period_end
+            )
             strengthened_count += 1
-            logger.info(f"Strengthened signal: {match['id'][:8]}... (now {match.get('evidence_count', 1) + 1}x)")
+            logger.info(f"Strengthened signal: {match['id'][:8]}...")
         else:
             # Save as new signal
             doc = new_signal.model_dump()
@@ -1471,6 +1505,7 @@ async def match_and_compound_signals(
         "new": new_count,
         "strengthened": strengthened_count,
         "skipped": skipped_count,
+        "skipped_reasons": skipped_reasons,
         "total": new_count + strengthened_count
     }
 
