@@ -290,7 +290,7 @@ export default function SignalMemoryPage() {
           </label>
         </div>
         
-        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto bg-blue-500 hover:bg-blue-600 text-white">
+        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto bg-blue-500 hover:bg-blue-600 text-white shrink-0">
           {analyzing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
           <span className="ml-1.5">{analyzing ? "Analyzing..." : "Run"}</span>
         </Button>
