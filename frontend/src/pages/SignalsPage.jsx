@@ -691,12 +691,17 @@ export default function SignalsPage() {
         <QuickStartGuide onDismiss={() => setShowGuide(false)} />
       )}
       
-      {/* Category Breakdown + Stats */}
+      {/* Category Breakdown + Signal Evolution + Stats */}
       {activeSignals.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Category Visualization */}
-          <div className="lg:col-span-2">
+          <div>
             <CategoryBreakdown signals={activeSignals} />
+          </div>
+          
+          {/* Signal Evolution Chart */}
+          <div>
+            <SignalEvolutionChart signals={activeSignals} />
           </div>
           
           {/* Priority Stats */}
