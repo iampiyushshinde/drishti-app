@@ -728,47 +728,57 @@ export default function SignalsPage() {
         </div>
       )}
       
-      {/* Filters */}
-      <div className="flex items-center gap-3 p-4 bg-[#0A0A0A] border border-white/10 rounded-xl">
-        <button
-          onClick={() => setShowSavedOnly(!showSavedOnly)}
-          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors
-            ${showSavedOnly 
-              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' 
-              : 'bg-white/5 text-zinc-400 border border-white/10 hover:border-white/20'
-            }`}
-        >
-          <Bookmark className={`w-3.5 h-3.5 ${showSavedOnly ? 'fill-current' : ''}`} />
-          Saved ({savedCount})
-        </button>
+      {/* Simple Filter Tabs */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {/* Quick filter pills */}
+          <button
+            onClick={() => { setFilterCategory("all"); setFilterPriority("all"); setShowSavedOnly(false); }}
+            className={`px-4 py-2 rounded-full text-xs font-medium transition-all
+              ${filterCategory === "all" && filterPriority === "all" && !showSavedOnly
+                ? 'bg-white text-black' 
+                : 'bg-white/5 text-zinc-400 hover:bg-white/10'
+              }`}
+          >
+            All ({activeSignals.length})
+          </button>
+          
+          <button
+            onClick={() => { setFilterPriority("high"); setFilterCategory("all"); setShowSavedOnly(false); }}
+            className={`px-4 py-2 rounded-full text-xs font-medium transition-all
+              ${filterPriority === "high" && !showSavedOnly
+                ? 'bg-red-500/20 text-red-400 ring-1 ring-red-500/30' 
+                : 'bg-white/5 text-zinc-400 hover:bg-white/10'
+              }`}
+          >
+            Act Now ({highPriority.length})
+          </button>
+          
+          <button
+            onClick={() => { setFilterPriority("medium"); setFilterCategory("all"); setShowSavedOnly(false); }}
+            className={`px-4 py-2 rounded-full text-xs font-medium transition-all
+              ${filterPriority === "medium" && !showSavedOnly
+                ? 'bg-amber-500/20 text-amber-400 ring-1 ring-amber-500/30' 
+                : 'bg-white/5 text-zinc-400 hover:bg-white/10'
+              }`}
+          >
+            Consider ({mediumPriority.length})
+          </button>
+          
+          <button
+            onClick={() => setShowSavedOnly(!showSavedOnly)}
+            className={`px-4 py-2 rounded-full text-xs font-medium transition-all flex items-center gap-1.5
+              ${showSavedOnly
+                ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30' 
+                : 'bg-white/5 text-zinc-400 hover:bg-white/10'
+              }`}
+          >
+            <Bookmark className={`w-3 h-3 ${showSavedOnly ? 'fill-current' : ''}`} />
+            Saved ({savedCount})
+          </button>
+        </div>
         
-        <div className="h-6 w-px bg-white/10" />
-        
-        <Select value={filterCategory} onValueChange={setFilterCategory}>
-          <SelectTrigger className="w-36 h-9 bg-white/5 border-white/10 text-xs">
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Categories</SelectItem>
-            {MAIN_CATEGORIES.map(key => (
-              <SelectItem key={key} value={key}>{CATEGORY_CONFIG[key].label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        
-        <Select value={filterPriority} onValueChange={setFilterPriority}>
-          <SelectTrigger className="w-32 h-9 bg-white/5 border-white/10 text-xs">
-            <SelectValue placeholder="Priority" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Priorities</SelectItem>
-            <SelectItem value="high">Act Now</SelectItem>
-            <SelectItem value="medium">Consider</SelectItem>
-            <SelectItem value="low">Monitor</SelectItem>
-          </SelectContent>
-        </Select>
-        
-        <span className="ml-auto text-xs font-mono text-zinc-600">
+        <span className="text-xs text-zinc-500">
           {filteredSignals.length} signal{filteredSignals.length !== 1 ? 's' : ''}
         </span>
       </div>
