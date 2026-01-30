@@ -166,13 +166,14 @@ function CategoryBreakdown({ signals }) {
   });
   
   const maxCount = Math.max(...Object.values(categoryCounts), 1);
+  const totalSignals = signals.length;
   
   return (
-    <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-5">
+    <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-5 h-full flex flex-col">
       <h3 className="text-xs font-mono text-zinc-500 tracking-wide uppercase mb-4">
         Signals by Category
       </h3>
-      <div className="space-y-3">
+      <div className="space-y-4 flex-1">
         {MAIN_CATEGORIES.map(cat => {
           const config = CATEGORY_CONFIG[cat];
           const count = categoryCounts[cat];
@@ -185,7 +186,7 @@ function CategoryBreakdown({ signals }) {
                 <Icon className={`w-3.5 h-3.5 ${config.text}`} />
               </div>
               <span className="text-xs text-zinc-400 w-20">{config.label}</span>
-              <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
+              <div className="flex-1 h-2.5 bg-white/5 rounded-full overflow-hidden">
                 <motion.div 
                   className={`h-full ${config.barColor} rounded-full`}
                   initial={{ width: 0 }}
@@ -197,6 +198,9 @@ function CategoryBreakdown({ signals }) {
             </div>
           );
         })}
+      </div>
+      <div className="mt-4 pt-3 border-t border-white/5 text-center">
+        <span className="text-[10px] text-zinc-500">Total: {totalSignals} signals across 5 categories</span>
       </div>
     </div>
   );
