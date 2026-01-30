@@ -311,73 +311,71 @@ function SignalEvolutionChart({ signals }) {
   );
 }
 
+// Status configuration for visual indicators
+const STATUS_CONFIG = {
+  emerging: { label: "Emerging", color: "text-zinc-400", dot: "bg-zinc-400" },
+  confirmed: { label: "Confirmed", color: "text-emerald-400", dot: "bg-emerald-400" },
+  durable: { label: "Durable", color: "text-blue-400", dot: "bg-blue-400", glow: true },
+  declining: { label: "Declining", color: "text-red-400", dot: "bg-red-400" },
+};
+
 function SignalCard({ signal, onClick, onSave }) {
   const category = CATEGORY_CONFIG[signal.category] || CATEGORY_CONFIG.content;
   const priority = PRIORITY_CONFIG[signal.priority] || PRIORITY_CONFIG.medium;
+  const status = STATUS_CONFIG[signal.status] || STATUS_CONFIG.emerging;
   const CategoryIcon = category.icon;
-  const isSaved = signal.status === 'confirmed' || signal.status === 'durable';
+  const isSaved = signal.saved;
+  const isDurable = signal.status === 'durable';
+  const isConfirmed = signal.status === 'confirmed';
 
   return (
     <motion.div 
       variants={fadeUp}
-      className={`p-5 ${category.cardBg} rounded-xl border ${category.cardBorder} ${category.cardHover} transition-all group`}
+      onClick={() => onClick(signal)}
+      className={`group relative p-4 bg-zinc-900/50 hover:bg-zinc-900 rounded-xl border border-white/5 hover:border-white/10 transition-all cursor-pointer
+        ${isDurable ? 'ring-1 ring-blue-500/30' : ''}
+        ${isConfirmed ? 'ring-1 ring-emerald-500/20' : ''}
+      `}
       data-testid={`signal-card-${signal.id}`}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <CategoryIcon className={`w-4 h-4 ${category.text}`} />
-          <span className={`text-xs font-medium ${category.text}`}>{category.label}</span>
+      {/* Status indicator for Durable/Confirmed */}
+      {(isDurable || isConfirmed) && (
+        <div className={`absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-medium
+          ${isDurable ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : ''}
+          ${isConfirmed ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : ''}
+        `}>
+          {status.label}
         </div>
-        <Badge className={`text-[10px] ${priority.bg} ${priority.border} ${priority.color} border`}>
-          {priority.label}
-        </Badge>
+      )}
+      
+      {/* Top row: Category + Priority */}
+      <div className="flex items-center gap-2 mb-3">
+        <CategoryIcon className={`w-3.5 h-3.5 ${category.text}`} />
+        <span className={`text-[11px] ${category.text}`}>{category.label}</span>
+        <span className="ml-auto text-[10px] text-zinc-600">{priority.label}</span>
       </div>
       
-      {/* Statement - the key insight */}
-      <p className="text-sm text-white font-medium mb-3 leading-relaxed">
+      {/* Statement */}
+      <p className="text-[13px] text-zinc-200 leading-relaxed mb-3">
         {signal.statement}
       </p>
       
-      {/* Evidence - why this matters */}
-      {signal.evidence_summary && (
-        <p className="text-xs text-zinc-500 mb-4 line-clamp-2">
-          {signal.evidence_summary}
-        </p>
-      )}
-      
-      {/* Action buttons */}
-      <div className="flex items-center gap-2 pt-3 border-t border-white/5">
-        <button 
-          onClick={(e) => { e.stopPropagation(); onClick(signal); }}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
-        >
-          See Details
-          <ChevronRight className="w-3 h-3" />
-        </button>
+      {/* Bottom row: Video count + Save */}
+      <div className="flex items-center justify-between pt-2 border-t border-white/5">
+        <span className="text-[10px] text-zinc-500">
+          {signal.unique_video_count || signal.evidence_count || 1} videos
+        </span>
         
         <button 
           onClick={(e) => { e.stopPropagation(); onSave(signal); }}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors
+          className={`p-1.5 rounded-md transition-colors
             ${isSaved 
-              ? 'text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20' 
-              : 'text-zinc-400 bg-white/5 hover:bg-white/10'
+              ? 'text-emerald-400 bg-emerald-500/10' 
+              : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/5'
             }`}
         >
-          <Bookmark className={`w-3 h-3 ${isSaved ? 'fill-current' : ''}`} />
-          {isSaved ? 'Saved' : 'Save'}
+          <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
         </button>
-        
-        {/* Show sample size indicator - unique videos is more meaningful than observation count */}
-        {(signal.unique_video_count > 1 || signal.evidence_count > 1) && (
-          <span className="ml-auto flex items-center gap-1 text-[10px] font-mono text-purple-400">
-            <TrendingUp className="w-3 h-3" />
-            {signal.unique_video_count > 0 
-              ? `${signal.unique_video_count} videos` 
-              : `${signal.evidence_count}x seen`
-            }
-          </span>
-        )}
       </div>
     </motion.div>
   );
