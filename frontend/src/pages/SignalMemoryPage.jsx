@@ -159,18 +159,18 @@ export default function SignalMemoryPage() {
         </Button>
       </div>
 
-      {/* Controls - Responsive layout */}
-      <div className="flex flex-wrap items-center gap-3 p-4 bg-white/5 border border-white/10 rounded-xl mb-6">
+      {/* Controls - Compact single line */}
+      <div className="flex items-center gap-2 p-3 bg-white/5 border border-white/10 rounded-xl mb-6 overflow-x-auto">
         {/* Channel Selector */}
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="h-9 text-xs gap-1.5 bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
-              <Users className="w-3.5 h-3.5" />
+            <Button variant="outline" size="sm" className="h-8 text-xs gap-1 px-2 bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white shrink-0">
+              <Users className="w-3 h-3" />
               {config.channel_ids.length === 0 
-                ? "All Channels" 
+                ? "Channels" 
                 : config.channel_ids.length === 1 
-                  ? channels.find(c => c.channel_id === config.channel_ids[0])?.brand_name || "1 Channel"
-                  : `${config.channel_ids.length} Channels`
+                  ? channels.find(c => c.channel_id === config.channel_ids[0])?.brand_name?.slice(0,8) || "1"
+                  : `${config.channel_ids.length}`
               }
               <ChevronDown className="w-3 h-3 opacity-50" />
             </Button>
