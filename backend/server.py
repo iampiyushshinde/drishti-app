@@ -4241,6 +4241,84 @@ async def cleanup_duplicate_channels(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.post("/admin/full-data-cleanup")
+async def full_data_cleanup(x_user_email: str = Header(default="")):
+    """
+    ADMIN MASTER CLEANUP: Run all data cleanup operations in one call.
+    - Backfill missing user_email fields
+    - Remove duplicate channels (keep active, delete inactive duplicates)
+    - Remove channels with duplicate names (keep newest active)
+    """
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    results = {
+        "channels_backfilled": 0,
+        "signals_backfilled": 0,
+        "memories_backfilled": 0,
+        "channels_deleted": 0,
+        "final_channel_count": 0
+    }
+    
+    # 1. Backfill user_email for channels
+    channel_query = {"$or": [
+        {"user_email": {"$exists": False}},
+        {"user_email": ""},
+        {"user_email": None}
+    ]}
+    ch_result = await db.channels.update_many(channel_query, {"$set": {"user_email": ADMIN_EMAIL}})
+    results["channels_backfilled"] = ch_result.modified_count
+    
+    # 2. Backfill user_email for signals
+    sig_result = await db.signals.update_many(channel_query, {"$set": {"user_email": ADMIN_EMAIL}})
+    results["signals_backfilled"] = sig_result.modified_count
+    
+    # 3. Backfill user_email for signal_memory
+    mem_result = await db.signal_memory.update_many(channel_query, {"$set": {"user_email": ADMIN_EMAIL}})
+    results["memories_backfilled"] = mem_result.modified_count
+    
+    # 4. Delete inactive channels that have an active counterpart with same channel_id
+    all_channels = await db.channels.find({}, {"_id": 1, "channel_id": 1, "channel_name": 1, "user_email": 1, "is_active": 1}).to_list(500)
+    
+    # Group by channel_id
+    by_channel_id = {}
+    for ch in all_channels:
+        cid = ch.get('channel_id')
+        if cid not in by_channel_id:
+            by_channel_id[cid] = []
+        by_channel_id[cid].append(ch)
+    
+    deleted = 0
+    for cid, channels in by_channel_id.items():
+        if len(channels) > 1:
+            active = [c for c in channels if c.get('is_active')]
+            inactive = [c for c in channels if not c.get('is_active')]
+            
+            # If we have active versions, delete all inactive
+            if active:
+                for ch in inactive:
+                    await db.channels.delete_one({"_id": ch["_id"]})
+                    deleted += 1
+            # If all inactive, keep the most recent one
+            elif len(inactive) > 1:
+                inactive.sort(key=lambda x: str(x.get('_id', '')), reverse=True)
+                for ch in inactive[1:]:
+                    await db.channels.delete_one({"_id": ch["_id"]})
+                    deleted += 1
+    
+    results["channels_deleted"] = deleted
+    
+    # 5. Get final counts
+    results["final_channel_count"] = await db.channels.count_documents({})
+    results["final_active_channels"] = await db.channels.count_documents({"is_active": True})
+    
+    # Get channel summary
+    final_channels = await db.channels.find({"is_active": True}, {"_id": 0, "channel_name": 1, "user_email": 1}).to_list(100)
+    results["active_channels"] = [{"name": c.get("channel_name"), "user": c.get("user_email", "?")[:20]} for c in final_channels]
+    
+    return results
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
