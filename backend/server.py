@@ -4035,7 +4035,20 @@ async def backfill_signal_memory_user_email(x_user_email: str = Header(default="
     if x_user_email != ADMIN_EMAIL:
         raise HTTPException(status_code=403, detail="Admin only")
     
-    # Debug: count documents matching the query
+    # Debug: Get sample document to see actual field value
+    sample = await db.signal_memory.find_one({}, {"_id": 0, "user_email": 1, "label": 1})
+    sample_signal = await db.signals.find_one({}, {"_id": 0, "user_email": 1, "statement": 1})
+    
+    # Count with different queries
+    query_exists_false = {"user_email": {"$exists": False}}
+    query_empty = {"user_email": ""}
+    query_none = {"user_email": None}
+    
+    memory_exists_false = await db.signal_memory.count_documents(query_exists_false)
+    memory_empty = await db.signal_memory.count_documents(query_empty)
+    memory_none = await db.signal_memory.count_documents(query_none)
+    
+    # The main query
     query = {"$or": [
         {"user_email": {"$exists": False}},
         {"user_email": ""},
@@ -4043,16 +4056,13 @@ async def backfill_signal_memory_user_email(x_user_email: str = Header(default="
         {"user_email": "NOT SET"}
     ]}
     
-    # Count before update
-    memory_count_before = await db.signal_memory.count_documents(query)
-    signals_count_before = await db.signals.count_documents(query)
     total_memories = await db.signal_memory.count_documents({})
     total_signals = await db.signals.count_documents({})
+    memory_count_before = await db.signal_memory.count_documents(query)
+    signals_count_before = await db.signals.count_documents(query)
     
-    # Update all signal_memory without user_email (key missing, empty, or None)
+    # Update all signal_memory without user_email
     result = await db.signal_memory.update_many(query, {"$set": {"user_email": ADMIN_EMAIL}})
-    
-    # Also update all signals without user_email
     signals_result = await db.signals.update_many(query, {"$set": {"user_email": ADMIN_EMAIL}})
     
     return {
@@ -4063,7 +4073,12 @@ async def backfill_signal_memory_user_email(x_user_email: str = Header(default="
             "total_memories": total_memories,
             "total_signals": total_signals,
             "memories_matching_query": memory_count_before,
-            "signals_matching_query": signals_count_before
+            "signals_matching_query": signals_count_before,
+            "memory_exists_false": memory_exists_false,
+            "memory_empty": memory_empty,
+            "memory_none": memory_none,
+            "sample_memory": sample,
+            "sample_signal": sample_signal
         }
     }
 
