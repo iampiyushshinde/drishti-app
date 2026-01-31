@@ -49,14 +49,19 @@ export default function ChannelsPage() {
   const [lookupResult, setLookupResult] = useState(null);
 
   useEffect(() => {
+    // Debug: log current user email
+    const email = sessionStorage.getItem("drishti_user_email");
+    console.log("[ChannelsPage] Current user email:", email);
     fetchChannels();
   }, []);
 
   const fetchChannels = async () => {
     try {
       const response = await axios.get(`${API}/channels`);
+      console.log("[ChannelsPage] Fetched channels:", response.data.length);
       setChannels(response.data);
     } catch (error) {
+      console.error("[ChannelsPage] Error:", error);
       toast.error("Failed to fetch channels");
     } finally {
       setLoading(false);
