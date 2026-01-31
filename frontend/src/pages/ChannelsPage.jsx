@@ -40,10 +40,13 @@ export default function ChannelsPage() {
     channel_id: "",
     channel_name: "",
     brand_name: "",
+    thumbnail_url: "",
     domain: "finance",
     channel_type: "brand"
   });
   const [adding, setAdding] = useState(false);
+  const [lookingUp, setLookingUp] = useState(false);
+  const [lookupResult, setLookupResult] = useState(null);
 
   useEffect(() => {
     fetchChannels();
@@ -70,6 +73,34 @@ export default function ChannelsPage() {
       toast.error(error.response?.data?.detail || "Failed to refresh stats");
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  // Lookup channel from YouTube
+  const lookupChannel = async () => {
+    if (!newChannel.channel_id) {
+      toast.error("Please enter a Channel ID");
+      return;
+    }
+    
+    setLookingUp(true);
+    setLookupResult(null);
+    try {
+      const res = await axios.get(`${API}/channels/lookup/${newChannel.channel_id}`);
+      setLookupResult(res.data);
+      // Auto-fill fields
+      setNewChannel(prev => ({
+        ...prev,
+        channel_name: res.data.channel_name,
+        brand_name: res.data.channel_name, // Default brand name to channel name
+        thumbnail_url: res.data.thumbnail_url
+      }));
+      toast.success("Channel found!");
+    } catch (error) {
+      toast.error(error.response?.data?.detail || "Channel not found");
+      setLookupResult(null);
+    } finally {
+      setLookingUp(false);
     }
   };
 
