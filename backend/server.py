@@ -4799,29 +4799,41 @@ Be SPECIFIC. {"Quote actual comments as evidence where available." if all_commen
             if response_text.startswith("json"):
                 response_text = response_text[4:]
         gaps = json.loads(response_text)
+        
+        # Normalize key names (handle both old and new naming)
+        if 'blue_ocean_opportunities' in gaps and 'white_space_opportunities' not in gaps:
+            gaps['white_space_opportunities'] = gaps.pop('blue_ocean_opportunities')
+            
     except Exception as e:
         logger.error(f"Gap analysis failed: {e}")
         gaps = {
             "high_demand_gaps": [],
             "format_gaps": [],
             "underserved_questions": [],
-            "blue_ocean_opportunities": []
+            "white_space_opportunities": []
         }
     
-    # Store analysis with user_email
+    # Store analysis with user_email and data thresholds
     analysis_id = str(uuid.uuid4())
     channels_in_report = list(set(v.get('channel_name', '') for v in top_videos))
     
     await db.content_gaps.insert_one({
         "id": analysis_id,
-        "user_email": x_user_email,  # ADD USER EMAIL
+        "user_email": x_user_email,
         "analysis_date": datetime.now(timezone.utc).isoformat(),
         "signal_memory_id": config.signal_memory_id,
         "signal_memory_label": memory.get('label', ''),
         "videos_analyzed": len(all_videos),
         "comments_analyzed": len(all_comments),
         "channels_analyzed": channels_in_report,
-        "gaps": gaps
+        "gaps": gaps,
+        # Store what analyses were valid
+        "data_quality": {
+            "can_analyze_demand": can_analyze_demand,
+            "can_analyze_formats": can_analyze_formats,
+            "can_analyze_questions": can_analyze_questions,
+            "can_analyze_whitespace": can_analyze_whitespace
+        }
     })
     
     return {
@@ -4830,7 +4842,13 @@ Be SPECIFIC. {"Quote actual comments as evidence where available." if all_commen
         "signal_memory_label": memory.get('label', ''),
         "videos_analyzed": len(all_videos),
         "comments_analyzed": len(all_comments),
-        "gaps": gaps
+        "gaps": gaps,
+        "data_quality": {
+            "can_analyze_demand": can_analyze_demand,
+            "can_analyze_formats": can_analyze_formats,
+            "can_analyze_questions": can_analyze_questions,
+            "can_analyze_whitespace": can_analyze_whitespace
+        }
     }
 
 @api_router.get("/content-gaps")
