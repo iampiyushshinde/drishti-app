@@ -4035,15 +4035,25 @@ async def backfill_signal_memory_user_email(x_user_email: str = Header(default="
     if x_user_email != ADMIN_EMAIL:
         raise HTTPException(status_code=403, detail="Admin only")
     
-    # Update all signal_memory without user_email
+    # Update all signal_memory without user_email (key missing, empty, or None)
     result = await db.signal_memory.update_many(
-        {"$or": [{"user_email": {"$exists": False}}, {"user_email": ""}, {"user_email": None}]},
+        {"$or": [
+            {"user_email": {"$exists": False}},
+            {"user_email": ""},
+            {"user_email": None},
+            {"user_email": "NOT SET"}
+        ]},
         {"$set": {"user_email": ADMIN_EMAIL}}
     )
     
     # Also update all signals without user_email
     signals_result = await db.signals.update_many(
-        {"$or": [{"user_email": {"$exists": False}}, {"user_email": ""}, {"user_email": None}]},
+        {"$or": [
+            {"user_email": {"$exists": False}},
+            {"user_email": ""},
+            {"user_email": None},
+            {"user_email": "NOT SET"}
+        ]},
         {"$set": {"user_email": ADMIN_EMAIL}}
     )
     
