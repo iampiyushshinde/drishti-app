@@ -54,6 +54,7 @@ class Channel(BaseModel):
     domain: str = "finance"  # finance, tech, podcasts, lifestyle, gaming, education, entertainment, health, food, travel, business, news
     channel_type: str = "brand"  # brand, creator
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    user_email: str = ""  # Owner of the channel
 
 class ChannelCreate(BaseModel):
     channel_id: str
