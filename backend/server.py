@@ -4704,11 +4704,17 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
     num_videos = len(all_videos)
     num_comments = len(all_comments)
     
-    logger.info(f"Content Gap Analysis - Videos: {num_videos}, Comments: {num_comments}")
+    logger.info(f"Content Gap Analysis - Videos: {num_videos}, Comments: {num_comments}, Comments collected in Signal Memory: {comments_were_collected}")
     
     # Content Gaps REQUIRES comments - it's purely comment-driven
     if num_comments < MIN_COMMENTS_REQUIRED:
-        logger.info(f"Insufficient comments for Content Gap analysis ({num_comments} < {MIN_COMMENTS_REQUIRED})")
+        # Determine the specific reason
+        if not comments_were_collected:
+            reason = "Signal Memory was run WITHOUT 'Comments' enabled. Re-run Signal Memory with Comments toggle ON."
+        else:
+            reason = f"Only {num_comments} comments found. Need at least {MIN_COMMENTS_REQUIRED}."
+        
+        logger.info(f"Insufficient comments for Content Gap analysis: {reason}")
         
         # Store the attempt
         analysis_id = str(uuid.uuid4())
@@ -4720,12 +4726,14 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
             "signal_memory_label": memory.get('label', ''),
             "videos_analyzed": num_videos,
             "comments_analyzed": num_comments,
+            "comments_were_collected": comments_were_collected,
             "channels_analyzed": list(set(v.get('channel_name', '') for v in top_videos)),
             "gaps": {
                 "unanswered_questions": [],
                 "unmet_demand": []
             },
             "insufficient_data": True,
+            "insufficient_data_reason": reason,
             "min_comments_required": MIN_COMMENTS_REQUIRED
         })
         
@@ -4735,6 +4743,7 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
             "signal_memory_label": memory.get('label', ''),
             "videos_analyzed": num_videos,
             "comments_analyzed": num_comments,
+            "comments_were_collected": comments_were_collected,
             "gaps": {
                 "unanswered_questions": [],
                 "unmet_demand": []
