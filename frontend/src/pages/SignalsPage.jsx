@@ -355,11 +355,13 @@ function SignalCard({ signal, onClick, onSave }) {
         {signal.statement}
       </p>
       
-      {/* Bottom row: Video count + Save */}
+      {/* Bottom row: Video count + Observations + Save */}
       <div className="flex items-center justify-between pt-2 border-t border-white/5">
-        <span className="text-[10px] text-zinc-500">
-          {signal.unique_video_count || signal.evidence_count || 1} videos
-        </span>
+        <div className="flex items-center gap-2 text-[10px] text-zinc-500">
+          <span>{signal.unique_video_count || signal.evidence_count || 1} videos</span>
+          <span>•</span>
+          <span className="text-blue-400">{(signal.observation_dates || []).length || 1} obs</span>
+        </div>
         
         <button 
           onClick={(e) => { e.stopPropagation(); onSave(signal); }}
