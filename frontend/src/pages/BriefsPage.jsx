@@ -141,6 +141,19 @@ export default function BriefsPage() {
         setLatestMemory({ id: latest.id, label: latest.label || `${latest.config?.time_window_days}d analysis` });
       }
       
+      // Handle "new" query param - mark brief as just created
+      const newBriefId = searchParams.get('new');
+      if (newBriefId) {
+        const found = briefsRes.data.find(b => b.id === newBriefId);
+        if (found) {
+          setNewBriefIds([newBriefId]);
+          setSelectedBrief(found);
+          // Clear the query param after processing
+          setSearchParams({});
+          return;
+        }
+      }
+      
       // Auto-select from query params or first brief
       const briefId = searchParams.get('brief');
       if (briefId) {
