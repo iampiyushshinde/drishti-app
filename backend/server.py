@@ -4676,19 +4676,24 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
         # Still proceed but with video-only analysis
         logger.warning(f"No comments found for content gap analysis, proceeding with video-only analysis")
     
-    # Use LLM to analyze gaps
-    chat = await get_llm_chat(
-        session_id=f"content-gaps-{str(uuid.uuid4())[:8]}",
-        system_message="""You are a content strategist analyzing YouTube competitor data to find content gaps.
-
-Analyze the existing video topics and audience comments to find GAPS - topics people want but competitors haven't covered well.
-
-Output JSON:
+    # Build system message based on what data we have
+    has_comments = len(all_comments) > 0
+    
+    # Define which sections are available based on data
+    available_sections = {
+        "high_demand_gaps": True,  # Can infer from video topics
+        "format_gaps": True,  # Can infer from video formats
+        "underserved_questions": has_comments,  # ONLY if we have real comments
+        "blue_ocean_opportunities": True  # Can infer from coverage gaps
+    }
+    
+    # Build output schema based on available data
+    output_schema = """Output JSON:
 {
     "high_demand_gaps": [
         {
             "topic": "specific topic idea",
-            "evidence": "why this is a gap (comment quotes, missing coverage)",
+            "evidence": "why this is a gap (based on coverage analysis)",
             "demand_signal": "HIGH/MEDIUM",
             "suggested_format": "Short/Mid/Long",
             "why_now": "timing relevance"
@@ -4701,14 +4706,22 @@ Output JSON:
             "opportunity_format": "underserved format",
             "reasoning": "why this format would work better"
         }
-    ],
+    ],"""
+    
+    if has_comments:
+        output_schema += """
     "underserved_questions": [
         {
-            "question": "actual question from comments",
+            "question": "ACTUAL question quoted from comments",
             "frequency": "how often asked",
             "video_idea": "how to answer this as content"
         }
-    ],
+    ],"""
+    else:
+        output_schema += """
+    "underserved_questions": [],"""
+    
+    output_schema += """
     "blue_ocean_opportunities": [
         {
             "opportunity": "unique angle no one is doing",
@@ -4717,6 +4730,22 @@ Output JSON:
         }
     ]
 }"""
+    
+    system_msg = f"""You are a content strategist analyzing YouTube competitor data to find content gaps.
+
+{"Analyze the existing video topics AND audience comments to find GAPS." if has_comments else "Analyze the existing video topics to find GAPS. NOTE: No comments available - only analyze based on video coverage."}
+
+CRITICAL RULES:
+- "underserved_questions" MUST {"contain ACTUAL questions quoted from the comments provided. Do not invent questions." if has_comments else "be an empty array [] since no comments are available."}
+- "high_demand_gaps" should identify topics with insufficient coverage
+- "format_gaps" should identify topics in wrong formats
+- "blue_ocean_opportunities" should identify unique angles
+
+{output_schema}"""
+    
+    chat = await get_llm_chat(
+        session_id=f"content-gaps-{str(uuid.uuid4())[:8]}",
+        system_message=system_msg
     )
     
     prompt = f"""Analyze these competitor videos and audience comments to find CONTENT GAPS.
