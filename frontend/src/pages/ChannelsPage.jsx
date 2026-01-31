@@ -57,8 +57,10 @@ export default function ChannelsPage() {
 
   const fetchChannels = async () => {
     try {
-      const response = await axios.get(`${API}/channels`);
-      console.log("[ChannelsPage] Fetched channels:", response.data.length);
+      // Add cache-busting timestamp
+      const response = await axios.get(`${API}/channels?_t=${Date.now()}`);
+      console.log("[ChannelsPage] API returned:", response.data.length, "channels");
+      console.log("[ChannelsPage] Channel names:", response.data.map(c => c.channel_name));
       setChannels(response.data);
     } catch (error) {
       console.error("[ChannelsPage] Error:", error);
