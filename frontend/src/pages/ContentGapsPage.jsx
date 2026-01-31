@@ -100,7 +100,7 @@ export default function ContentGapsPage() {
       if (res.data && res.data.id) {
         toast.success(`Brief created: "${res.data.topic}"`);
         // Navigate with the new brief ID so it appears in "Just Created"
-        navigate(`/briefs?new=${res.data.id}`);
+        navigate(`/app/briefs?new=${res.data.id}`);
       }
     } catch (e) {
       // Handle Pydantic validation errors (detail is an array of objects)
