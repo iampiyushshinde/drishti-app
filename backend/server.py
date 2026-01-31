@@ -2695,14 +2695,27 @@ async def update_channel(channel_id: str, updates: dict, x_user_email: str = Hea
     return {"message": "Channel updated", "updates": allowed_updates}
 
 @api_router.delete("/channels/{channel_id}")
-async def remove_channel(channel_id: str):
+async def remove_channel(channel_id: str, x_user_email: str = Header(default="")):
+    user_filter = get_user_filter(x_user_email)
     result = await db.channels.update_one(
-        {"channel_id": channel_id},
+        {"channel_id": channel_id, **user_filter},
         {"$set": {"is_active": False}}
     )
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Channel not found")
     return {"message": "Channel removed"}
+
+
+@api_router.delete("/admin/channels/{channel_id}/hard-delete")
+async def hard_delete_channel(channel_id: str, x_user_email: str = Header(default="")):
+    """Admin endpoint to permanently delete a channel from the database"""
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    result = await db.channels.delete_one({"channel_id": channel_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Channel not found")
+    return {"message": f"Channel {channel_id} permanently deleted"}
 
 @api_router.post("/channels/refresh")
 async def refresh_channel_stats():
