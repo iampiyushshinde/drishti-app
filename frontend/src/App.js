@@ -17,6 +17,7 @@ const SettingsPage = lazy(() => import("@/pages/SettingsPage"));
 const ContentGapsPage = lazy(() => import("@/pages/ContentGapsPage"));
 const AlertsPage = lazy(() => import("@/pages/AlertsPage"));
 const SignalsPage = lazy(() => import("@/pages/SignalsPage"));
+const AdminPage = lazy(() => import("@/pages/AdminPage"));
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
