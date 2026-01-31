@@ -4724,16 +4724,15 @@ Output JSON:
 EXISTING VIDEO TOPICS ({len(video_topics)} videos):
 {chr(10).join([f"• {t}" for t in video_topics[:50]])}
 
-AUDIENCE COMMENTS ({len(all_comments)} comments sampled):
-{chr(10).join([f"• {c[:150]}" for c in all_comments[:100]])}
+{"AUDIENCE COMMENTS (" + str(len(all_comments)) + " comments sampled):" + chr(10) + chr(10).join([f"• {c[:150]}" for c in all_comments[:100]]) if all_comments else "NOTE: No comments available - analyze based on video titles and identify potential gaps based on topic coverage."}
 
 Find:
-1. Topics with HIGH demand (many comments) but LOW coverage (few videos)
-2. Questions asked repeatedly that NO video answers
+1. Topics with HIGH demand but LOW or no coverage
+2. Questions that could be asked based on video topics
 3. Formats underused for popular topics (e.g., Shorts version of long-form topic)
 4. Unique angles no competitor is taking
 
-Be SPECIFIC. Quote actual comments as evidence. Focus on actionable opportunities."""
+Be SPECIFIC. {"Quote actual comments as evidence where available." if all_comments else "Base analysis on video topics and industry knowledge."} Focus on actionable opportunities."""
 
     try:
         response = await chat.send_message(UserMessage(text=prompt))
@@ -4752,12 +4751,13 @@ Be SPECIFIC. Quote actual comments as evidence. Focus on actionable opportunitie
             "blue_ocean_opportunities": []
         }
     
-    # Store analysis
+    # Store analysis with user_email
     analysis_id = str(uuid.uuid4())
     channels_in_report = list(set(v.get('channel_name', '') for v in top_videos))
     
     await db.content_gaps.insert_one({
         "id": analysis_id,
+        "user_email": x_user_email,  # ADD USER EMAIL
         "analysis_date": datetime.now(timezone.utc).isoformat(),
         "signal_memory_id": config.signal_memory_id,
         "signal_memory_label": memory.get('label', ''),
