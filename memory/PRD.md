@@ -823,3 +823,58 @@ Updated 0 channels docs (already had emails)
   - Removed redundant icon
   - Added max-height scroll
 
+
+## Iteration 20 Updates (Jan 31, 2026)
+
+### Content Gaps - Narrowed Scope (No Overlap with Signals) - COMPLETE ✅
+
+**Problem Identified:**
+Content Gaps was overlapping with Signals page:
+- "Format Gaps" = Signals "Format" category
+- "White Space" = Signals "Opportunity" category
+- "High Demand" = Signals "Audience" category
+
+**Solution - Sharply Narrowed Scope:**
+Content Gaps now ONLY surfaces absence-based, comment-driven insights:
+
+| REMOVED (Moved to Signals) | KEPT (Comment-driven only) |
+|---------------------------|---------------------------|
+| ❌ Format Gaps | ✅ Unanswered Questions |
+| ❌ White Space | ✅ Unmet Demand |
+| ❌ High Demand | |
+
+**New Flow (No Overlap):**
+```
+Signal Memory → "What exists" (competitor content analysis)
+Content Gaps  → "What's missing" (comment-driven ONLY)
+Signals       → "What's trustworthy" (patterns validated over time)
+Briefs        → "What to make" (actionable video ideas)
+```
+
+**Key Behavior:**
+- Content Gaps REQUIRES 10+ comments to function
+- No comments = "Insufficient Comment Data" message with instructions
+- Only extracts ACTUAL questions from comments
+- Cross-references with videos to identify truly unanswered topics
+
+**Backend Changes:**
+- Rewritten `/analyze-content-gaps` endpoint
+- Minimum 10 comments required
+- Only outputs `unanswered_questions` and `unmet_demand`
+- Returns `insufficient_data: true` when not enough comments
+
+**Frontend Changes:**
+- Removed Format Gaps, White Space, High Demand sections
+- Added "Insufficient Comment Data" empty state with instructions
+- Simplified to 2 sections: Unanswered Questions + Unmet Demand
+
+### Files Modified
+- `/app/backend/server.py`:
+  - Rewrote Content Gaps prompt and logic
+  - Added minimum comment threshold (10)
+  - Removed format/whitespace analysis
+- `/app/frontend/src/pages/ContentGapsPage.jsx`:
+  - Removed 4 sections, kept 2
+  - Added insufficient data UI
+  - Simplified code
+
