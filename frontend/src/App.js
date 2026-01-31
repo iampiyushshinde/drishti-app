@@ -25,13 +25,14 @@ export const API = `${BACKEND_URL}/api`;
 axios.defaults.timeout = 60000; // 60 seconds for LLM operations
 
 // Set up axios interceptor to include user email in all requests
+// Uses sessionStorage for tab-specific sessions (prevents cross-tab user collisions)
 axios.interceptors.request.use((config) => {
-  const userEmail = localStorage.getItem("drishti_user_email") || "";
+  const userEmail = sessionStorage.getItem("drishti_user_email") || "";
   if (userEmail && userEmail.includes("@")) {
     config.headers["X-User-Email"] = userEmail;
   } else {
     // No valid email - user needs to re-login
-    console.warn("No valid user email in localStorage - API calls may fail");
+    console.warn("No valid user email in sessionStorage - API calls may fail");
   }
   return config;
 });
@@ -49,10 +50,10 @@ axios.interceptors.response.use(
   }
 );
 
-// Logout function
+// Logout function - clears sessionStorage (tab-specific)
 export const handleLogout = () => {
-  localStorage.removeItem("drishti_access");
-  localStorage.removeItem("drishti_user_email");
+  sessionStorage.removeItem("drishti_access");
+  sessionStorage.removeItem("drishti_user_email");
   window.location.href = "/app";
 };
 
