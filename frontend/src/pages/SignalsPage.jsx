@@ -691,16 +691,18 @@ export default function SignalsPage() {
   const fetchSignals = async () => {
     try {
       setLoading(true);
-      // Fetch signals and stats in parallel
+      // Fetch signals and stats in parallel with timeout
       const [signalsRes, statsRes] = await Promise.all([
-        axios.get(`${API}/signals?limit=100`),
-        axios.get(`${API}/signals/stats`).catch(() => ({ data: null }))
+        axios.get(`${API}/signals?limit=100`, { timeout: 15000 }),
+        axios.get(`${API}/signals/stats`, { timeout: 10000 }).catch(() => ({ data: null }))
       ]);
-      setSignals(signalsRes.data);
+      setSignals(signalsRes.data || []);
       if (statsRes.data) setStats(statsRes.data);
     } catch (e) {
-      console.error("Failed to fetch signals");
-      toast.error("Failed to load signals");
+      console.error("Failed to fetch signals:", e);
+      // Show error but still allow page to render
+      setSignals([]);
+      toast.error("Failed to load signals - please refresh");
     } finally {
       setLoading(false);
     }
