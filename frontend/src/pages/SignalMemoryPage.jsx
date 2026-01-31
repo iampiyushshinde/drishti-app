@@ -86,17 +86,64 @@ export default function SignalMemoryPage() {
     }
   };
 
+  // Background job state
+  const [analysisJob, setAnalysisJob] = useState(null);
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [analysisMessage, setAnalysisMessage] = useState("");
+
   const runAnalysis = async () => {
     setAnalyzing(true);
+    setAnalysisProgress(0);
+    setAnalysisMessage("Starting analysis...");
+    
     try {
+      // Start background job
       const res = await axios.post(`${API}/signal-memory/analyze`, config);
-      setMemories([res.data, ...memories]);
-      setSelectedMemory(res.data);
-      toast.success("Done!");
+      const jobId = res.data.job_id;
+      setAnalysisJob(jobId);
+      
+      // Poll for completion
+      const pollInterval = setInterval(async () => {
+        try {
+          const statusRes = await axios.get(`${API}/signal-memory/job/${jobId}`);
+          const { status, progress, message, result, error } = statusRes.data;
+          
+          setAnalysisProgress(progress);
+          setAnalysisMessage(message);
+          
+          if (status === "completed" && result) {
+            clearInterval(pollInterval);
+            setMemories([result, ...memories]);
+            setSelectedMemory(result);
+            setAnalyzing(false);
+            setAnalysisJob(null);
+            toast.success("Analysis complete!");
+          } else if (status === "failed") {
+            clearInterval(pollInterval);
+            setAnalyzing(false);
+            setAnalysisJob(null);
+            toast.error(error || "Analysis failed");
+          }
+        } catch (pollError) {
+          console.error("Poll error:", pollError);
+        }
+      }, 2000); // Poll every 2 seconds
+      
+      // Safety timeout after 5 minutes
+      setTimeout(() => {
+        clearInterval(pollInterval);
+        if (analyzing) {
+          setAnalyzing(false);
+          setAnalysisJob(null);
+          // Don't show error - just refresh to see if it completed
+          fetchData();
+        }
+      }, 300000);
+      
     } catch (e) {
-      toast.error(e.response?.data?.detail || "Failed");
-    } finally {
+      toast.error(e.response?.data?.detail || "Failed to start analysis");
       setAnalyzing(false);
+      setAnalysisJob(null);
     }
   };
 
