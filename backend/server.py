@@ -2609,7 +2609,7 @@ async def get_youtube_api_key():
 
 # --- Channels ---
 @api_router.get("/channels", response_model=List[Channel])
-async def get_channels(x_user_email: str = Header(default=""), response: Response = None):
+async def get_channels(x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
     query = {"is_active": True, **user_filter}
     channels = await db.channels.find(query, {"_id": 0}).to_list(100)
