@@ -4633,11 +4633,13 @@ class ContentGapConfig(BaseModel):
     max_comments_per_video: int = 30
 
 @api_router.post("/analyze-content-gaps")
-async def analyze_content_gaps(config: ContentGapConfig):
+async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Header(default="")):
     """Analyze content gaps from a specific Signal Memory report"""
     
-    # Get the Signal Memory report
-    memory = await db.signal_memory.find_one({"id": config.signal_memory_id}, {"_id": 0})
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get the Signal Memory report (with user filter)
+    memory = await db.signal_memory.find_one({"id": config.signal_memory_id, **user_filter}, {"_id": 0})
     if not memory:
         raise HTTPException(status_code=404, detail="Signal Memory report not found")
     
@@ -4671,10 +4673,8 @@ async def analyze_content_gaps(config: ContentGapConfig):
                 logger.warning(f"Failed to fetch comments for {v.get('video_id')}: {e}")
     
     if not all_comments:
-        return {
-            "success": False,
-            "message": "No comments found. Try running a Signal Memory analysis first."
-        }
+        # Still proceed but with video-only analysis
+        logger.warning(f"No comments found for content gap analysis, proceeding with video-only analysis")
     
     # Use LLM to analyze gaps
     chat = await get_llm_chat(
