@@ -4092,6 +4092,15 @@ async def backfill_channels_user_email(x_user_email: str = Header(default="")):
     if x_user_email != ADMIN_EMAIL:
         raise HTTPException(status_code=403, detail="Admin only")
     
+    # Debug individual queries
+    exists_false = await db.channels.count_documents({"user_email": {"$exists": False}})
+    is_empty = await db.channels.count_documents({"user_email": ""})
+    is_null = await db.channels.count_documents({"user_email": None})
+    is_not_set = await db.channels.count_documents({"user_email": "NOT SET"})
+    
+    # Get sample
+    sample = await db.channels.find_one({}, {"_id": 0, "channel_name": 1, "user_email": 1})
+    
     query = {"$or": [
         {"user_email": {"$exists": False}},
         {"user_email": ""},
@@ -4108,7 +4117,14 @@ async def backfill_channels_user_email(x_user_email: str = Header(default="")):
         "message": f"Backfilled {result.modified_count} channels with user_email",
         "channels_updated": result.modified_count,
         "total_channels": total_channels,
-        "matched": matching
+        "matched": matching,
+        "debug": {
+            "exists_false": exists_false,
+            "is_empty": is_empty,
+            "is_null": is_null,
+            "is_not_set": is_not_set,
+            "sample": sample
+        }
     }
 
 
