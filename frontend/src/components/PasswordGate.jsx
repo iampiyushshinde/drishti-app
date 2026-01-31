@@ -15,17 +15,17 @@ export default function PasswordGate({ children }) {
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
-    // Check if already authenticated AND has email stored
-    const auth = localStorage.getItem("drishti_access");
-    const storedEmail = localStorage.getItem("drishti_user_email");
+    // Use sessionStorage for email (tab-specific) to prevent cross-tab collisions
+    // Each tab maintains its own user session
+    const storedEmail = sessionStorage.getItem("drishti_user_email");
+    const accessGranted = sessionStorage.getItem("drishti_access") === "granted";
     
-    // Must have both access granted AND a valid email
-    if (auth === "granted" && storedEmail && storedEmail.includes("@")) {
+    if (accessGranted && storedEmail && storedEmail.includes("@")) {
       setIsAuthenticated(true);
     } else {
       // Clear any partial auth state
-      localStorage.removeItem("drishti_access");
-      localStorage.removeItem("drishti_user_email");
+      sessionStorage.removeItem("drishti_access");
+      sessionStorage.removeItem("drishti_user_email");
     }
     setLoading(false);
   }, []);
@@ -41,12 +41,21 @@ export default function PasswordGate({ children }) {
     
     try {
       await axios.post(`${API}/verify-password`, { email, password });
-      localStorage.setItem("drishti_access", "granted");
-      localStorage.setItem("drishti_user_email", email);
+      // Use sessionStorage - each tab has its own session
+      sessionStorage.setItem("drishti_access", "granted");
+      sessionStorage.setItem("drishti_user_email", email);
       setIsAuthenticated(true);
     } catch (err) {
       setError("Invalid password");
     }
+  };
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("drishti_access");
+    sessionStorage.removeItem("drishti_user_email");
+    setIsAuthenticated(false);
+    setEmail("");
+    setPassword("");
   };
 
   if (loading) {
@@ -80,8 +89,8 @@ export default function PasswordGate({ children }) {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600"
-            autoFocus
+            className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600"
+            autoComplete="email"
           />
           
           <div className="relative">
@@ -90,31 +99,32 @@ export default function PasswordGate({ children }) {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 pr-12"
+              className="bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-600 pr-10"
+              autoComplete="current-password"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
             >
-              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
-          
+
           {error && (
-            <p className="text-red-400 text-sm text-center">{error}</p>
+            <p className="text-red-400 text-sm">{error}</p>
           )}
 
-          <Button 
+          <Button
             type="submit"
-            className="w-full h-12 rounded-lg bg-white text-black font-medium hover:bg-zinc-200"
+            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white"
           >
             Sign In
           </Button>
         </form>
-
-        <p className="text-center mt-6 text-zinc-600 text-xs">
-          Don&apos;t have access? <a href="/" className="text-blue-400 hover:underline">Request access</a>
+        
+        <p className="text-zinc-600 text-xs text-center mt-6">
+          Each browser tab maintains a separate session
         </p>
       </div>
     </div>
