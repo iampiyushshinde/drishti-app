@@ -170,7 +170,14 @@ export default function BriefsPage() {
       setBriefs([...res.data, ...briefs]);
       setSelectedBrief(res.data[0]);
       toast.success(`${res.data.length} briefs created!`);
-    } catch (e) { toast.error(e.response?.data?.detail || "Failed"); }
+    } catch (e) { 
+      const errorMsg = e.response?.data?.detail || "Failed to generate briefs";
+      if (errorMsg.includes("No Signal Memory")) {
+        toast.error("Please run a Signal Memory analysis first before generating briefs", { duration: 5000 });
+      } else {
+        toast.error(errorMsg);
+      }
+    }
     finally { setGenerating(false); }
   };
 
