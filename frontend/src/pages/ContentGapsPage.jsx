@@ -268,19 +268,35 @@ export default function ContentGapsPage() {
 
                 {/* Sections */}
                 {sections.map(section => {
-                  const gaps = selectedAnalysis.gaps?.[section.key] || [];
+                  // Handle both old (blue_ocean_opportunities) and new (white_space_opportunities) keys
+                  let gaps = selectedAnalysis.gaps?.[section.key] || [];
+                  if (section.key === 'white_space_opportunities' && gaps.length === 0) {
+                    gaps = selectedAnalysis.gaps?.['blue_ocean_opportunities'] || [];
+                  }
                   
-                  // Show message for underserved_questions when no comments
-                  if (section.key === 'underserved_questions' && selectedAnalysis.comments_analyzed === 0) {
+                  const videosAnalyzed = selectedAnalysis.videos_analyzed || 0;
+                  const commentsAnalyzed = selectedAnalysis.comments_analyzed || 0;
+                  
+                  // Determine if this section has enough data
+                  const hasEnoughData = section.requires === 'comments' 
+                    ? commentsAnalyzed >= section.minRequired
+                    : videosAnalyzed >= section.minRequired;
+                  
+                  // Show insufficient data message
+                  if (!hasEnoughData) {
+                    const needed = section.requires === 'comments' 
+                      ? `${section.minRequired}+ comments (have ${commentsAnalyzed})`
+                      : `${section.minRequired}+ videos (have ${videosAnalyzed})`;
+                    
                     return (
                       <div key={section.key} className="opacity-50">
                         <div className={`flex items-center gap-3 mb-4 py-3 px-4 rounded-xl ${section.bg} border ${section.border}`}>
                           <section.icon className={`w-5 h-5 ${section.color}`} />
                           <div>
                             <h2 className={`font-semibold ${section.color}`}>{section.title}</h2>
-                            <p className="text-xs text-zinc-500">Requires comments data - run analysis on reports with comments</p>
+                            <p className="text-xs text-zinc-500">Requires {needed}</p>
                           </div>
-                          <span className="ml-auto text-xs text-amber-500">No data</span>
+                          <span className="ml-auto text-xs text-amber-500">Insufficient data</span>
                         </div>
                       </div>
                     );
