@@ -2706,6 +2706,37 @@ async def refresh_channel_stats():
     
     return {"message": f"Refreshed {updated} channels"}
 
+@api_router.get("/channels/lookup/{channel_id}")
+async def lookup_channel(channel_id: str):
+    """Lookup channel info from YouTube API before adding"""
+    try:
+        api_key = await get_youtube_api_key()
+        youtube = get_youtube_service(api_key)
+        
+        response = youtube.channels().list(
+            part="statistics,snippet",
+            id=channel_id
+        ).execute()
+        
+        if not response.get('items'):
+            raise HTTPException(status_code=404, detail="Channel not found on YouTube")
+        
+        item = response['items'][0]
+        snippet = item['snippet']
+        stats = item['statistics']
+        
+        return {
+            "channel_id": channel_id,
+            "channel_name": snippet['title'],
+            "thumbnail_url": snippet['thumbnails'].get('medium', snippet['thumbnails'].get('default', {})).get('url'),
+            "description": snippet.get('description', '')[:200],
+            "subscriber_count": int(stats.get('subscriberCount', 0)),
+            "video_count": int(stats.get('videoCount', 0))
+        }
+    except HttpError as e:
+        logger.error(f"YouTube API error looking up channel {channel_id}: {e}")
+        raise HTTPException(status_code=400, detail="Failed to lookup channel from YouTube")
+
 # --- Signal Memory ---
 @api_router.get("/signal-memory", response_model=List[SignalMemory])
 async def get_signal_memories(x_user_email: str = Header(default="")):
