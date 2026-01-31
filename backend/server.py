@@ -4634,7 +4634,12 @@ class ContentGapConfig(BaseModel):
 
 @api_router.post("/analyze-content-gaps")
 async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Header(default="")):
-    """Analyze content gaps from a specific Signal Memory report"""
+    """Analyze content gaps from a specific Signal Memory report.
+    
+    CRITICAL: Content Gaps ONLY uses data from Signal Memory.
+    It does NOT fetch new comments. If Signal Memory didn't collect comments,
+    Content Gaps will fail with "insufficient data".
+    """
     
     user_filter = get_user_filter(x_user_email)
     
@@ -4643,16 +4648,17 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
     if not memory:
         raise HTTPException(status_code=404, detail="Signal Memory report not found")
     
-    api_key = await get_youtube_api_key()
-    youtube = get_youtube_service(api_key)
-    
     # Use videos from the Signal Memory report
     top_videos = memory.get('top_videos', [])
     if not top_videos:
         raise HTTPException(status_code=400, detail="No videos in this report")
     
+    # Check if Signal Memory collected comments
+    memory_config = memory.get('config', {})
+    comments_were_collected = memory_config.get('include_comments', False)
+    
+    # Build video data
     all_videos = []
-    all_comments = []
     video_topics = []
     
     for v in top_videos:
@@ -4663,18 +4669,27 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
             'format': 'Short' if v.get('duration_seconds', 0) <= 180 else 'Mid' if v.get('duration_seconds', 0) < 600 else 'Long'
         })
         video_topics.append(v.get('title', ''))
-        
-        # Fetch comments
-        if v.get('comment_count', 0) > 5:
-            try:
-                comments = await fetch_video_comments(youtube, v.get('video_id', ''), max_results=config.max_comments_per_video)
-                all_comments.extend(comments)
-            except Exception as e:
-                logger.warning(f"Failed to fetch comments for {v.get('video_id')}: {e}")
     
-    if not all_comments:
-        # Still proceed but with limited analysis
-        logger.warning(f"No comments found for content gap analysis")
+    # CRITICAL: Only fetch comments if Signal Memory had comments enabled
+    # This ensures data consistency - Content Gaps analyzes what Signal Memory collected
+    all_comments = []
+    
+    if comments_were_collected:
+        # Fetch comments for videos that have them
+        api_key = await get_youtube_api_key()
+        youtube = get_youtube_service(api_key)
+        
+        for v in top_videos:
+            if v.get('comment_count', 0) > 5:
+                try:
+                    comments = await fetch_video_comments(youtube, v.get('video_id', ''), max_results=config.max_comments_per_video)
+                    all_comments.extend(comments)
+                except Exception as e:
+                    logger.warning(f"Failed to fetch comments for {v.get('video_id')}: {e}")
+        
+        logger.info(f"Content Gaps: Collected {len(all_comments)} comments from {len(top_videos)} videos")
+    else:
+        logger.info(f"Content Gaps: Signal Memory did not collect comments - analysis unavailable")
     
     # CONTENT GAPS: Narrowed scope - ONLY absence-based, comment-driven insights
     # - Unanswered Questions: Actual questions from comments that no video addresses
