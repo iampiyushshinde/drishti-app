@@ -2809,16 +2809,335 @@ What changed? What's new? What's fading?"""
         "comparison": comparison
     }
 
+
+async def run_analysis_background(job_id: str, config: AnalysisConfig, x_user_email: str):
+    """
+    Background task to run Signal Memory analysis.
+    Updates job status as it progresses.
+    """
+    try:
+        analysis_jobs[job_id]["status"] = "running"
+        analysis_jobs[job_id]["progress"] = 5
+        analysis_jobs[job_id]["message"] = "Starting analysis..."
+        
+        api_key = await get_youtube_api_key()
+        youtube = get_youtube_service(api_key)
+        
+        user_filter = get_user_filter(x_user_email)
+        
+        # Get channels
+        analysis_jobs[job_id]["progress"] = 10
+        analysis_jobs[job_id]["message"] = "Loading channels..."
+        
+        if config.channel_ids and len(config.channel_ids) > 0:
+            channels = await db.channels.find(
+                {"channel_id": {"$in": config.channel_ids}, "is_active": True, **user_filter}, 
+                {"_id": 0}
+            ).to_list(100)
+        else:
+            channels = await db.channels.find({**user_filter, "is_active": True}, {"_id": 0}).to_list(100)
+        
+        if not channels:
+            raise Exception("No channels configured")
+        
+        topic_options = get_topics_for_channels(channels)
+        
+        # Calculate time window
+        period_end = datetime.now(timezone.utc)
+        period_start = period_end - timedelta(days=config.time_window_days)
+        published_after = period_start.isoformat()
+        
+        # Fetch videos
+        analysis_jobs[job_id]["progress"] = 20
+        analysis_jobs[job_id]["message"] = f"Fetching videos from {len(channels)} channels..."
+        
+        all_videos = []
+        for i, ch in enumerate(channels):
+            videos = await fetch_channel_videos(
+                youtube, 
+                ch['channel_id'], 
+                max_results=config.max_videos_per_channel,
+                published_after=published_after
+            )
+            
+            # Filter by content scope
+            if config.content_scope == "shorts":
+                videos = [v for v in videos if v.get('video_format') == 'short']
+            elif config.content_scope == "short_form":
+                videos = [v for v in videos if v.get('video_format') == 'short_form']
+            elif config.content_scope == "long_form":
+                videos = [v for v in videos if v.get('video_format') == 'long_form']
+            
+            all_videos.extend(videos)
+            analysis_jobs[job_id]["progress"] = 20 + int((i + 1) / len(channels) * 20)
+        
+        if not all_videos:
+            raise Exception("No videos found in the specified time window")
+        
+        # Apply topic filters if specified
+        analysis_jobs[job_id]["progress"] = 45
+        analysis_jobs[job_id]["message"] = f"Processing {len(all_videos)} videos..."
+        
+        if config.topic_filters or config.keywords:
+            pre_filter_count = len(all_videos)
+            all_videos = await ai_classify_videos_batch(all_videos, topic_options)
+            all_videos = filter_videos_by_ai_topics(all_videos, config.topic_filters, config.keywords)
+            
+            if not all_videos:
+                raise Exception("No videos match the selected topic filters")
+        
+        # Prepare for AI analysis
+        analysis_jobs[job_id]["progress"] = 55
+        analysis_jobs[job_id]["message"] = "Analyzing patterns with AI..."
+        
+        video_summaries = []
+        transcript_summaries = []
+        comment_clusters = []
+        
+        sorted_videos = sorted(all_videos, key=lambda x: x['view_count'], reverse=True)
+        
+        for v in all_videos[:50]:
+            video_summaries.append({
+                "channel": v['channel_name'],
+                "title": v['title'],
+                "views": v['view_count'],
+                "likes": v['like_count'],
+                "comments": v['comment_count'],
+                "is_short": v['is_short'],
+                "published": v['published_at'][:10]
+            })
+        
+        # Transcripts (optional)
+        if config.include_transcripts:
+            analysis_jobs[job_id]["message"] = "Analyzing transcripts..."
+            for v in sorted_videos[:8]:
+                transcript = await fetch_video_transcript(v['video_id'])
+                if transcript:
+                    try:
+                        gemini = await get_gemini_chat(
+                            session_id=f"transcript-{v['video_id'][:8]}",
+                            system_message="Summarize video transcripts in 2-3 bullet points."
+                        )
+                        summary = await gemini.send_message(UserMessage(text=f"Summarize: {transcript[:2000]}"))
+                        transcript_summaries.append({"title": v['title'], "summary": summary[:300]})
+                    except:
+                        pass
+        
+        # Comments (optional)
+        if config.include_comments:
+            analysis_jobs[job_id]["message"] = "Analyzing comments..."
+            all_comments = []
+            for v in sorted_videos[:8]:
+                comments = await fetch_video_comments(youtube, v['video_id'], max_results=20)
+                all_comments.extend(comments[:10])
+            
+            if all_comments:
+                try:
+                    gemini = await get_gemini_chat(
+                        session_id=f"comments-{str(uuid.uuid4())[:8]}",
+                        system_message="Cluster YouTube comments into 3-5 themes."
+                    )
+                    clusters = await gemini.send_message(UserMessage(text=f"Cluster: {chr(10).join(all_comments[:50])}"))
+                    comment_clusters = [clusters]
+                except:
+                    pass
+        
+        # Build context
+        extra_context = ""
+        if transcript_summaries:
+            extra_context += "\n\nTRANSCRIPT INSIGHTS:\n" + "\n".join([f"• {t['title']}: {t['summary']}" for t in transcript_summaries])
+        if comment_clusters:
+            extra_context += "\n\nAUDIENCE THEMES:\n" + comment_clusters[0]
+        
+        # Main AI synthesis
+        analysis_jobs[job_id]["progress"] = 70
+        analysis_jobs[job_id]["message"] = "Synthesizing insights..."
+        
+        chat = await get_llm_chat(
+            session_id=f"signal-memory-{str(uuid.uuid4())[:8]}",
+            system_message="""You are a YouTube content strategist. Analyze competitor data and provide ACTIONABLE insights.
+RULES:
+- Use SHORT bullet points (max 15 words each)
+- Be SPECIFIC (cite actual video titles, view counts)
+- Focus on WHAT TO DO
+
+Output JSON:
+{
+    "key_insights": ["insight 1", "insight 2", "insight 3", "insight 4", "insight 5"],
+    "whats_working": ["format/theme 1", "format/theme 2", "format/theme 3"],
+    "hooks_to_use": ["hook style 1", "hook style 2", "hook style 3"],
+    "hooks_to_avoid": ["tired hook 1", "tired hook 2"],
+    "audience_wants": ["need 1", "need 2", "need 3"],
+    "opportunities": ["gap 1", "gap 2"],
+    "summary": "2-3 sentences max."
+}"""
+        )
+        
+        topic_context = ""
+        if config.topic_filters:
+            domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+            topic_labels = [domain[t]["label"] for t in config.topic_filters if t in domain]
+            if topic_labels:
+                topic_context = f" focused on {', '.join(topic_labels)}"
+        if config.keywords:
+            topic_context += f" (keywords: {config.keywords})"
+        
+        analysis_prompt = f"""Analyze {len(all_videos)} videos from {len(channels)} fintech channels (last {config.time_window_days} days){topic_context}.
+
+TOP VIDEOS BY VIEWS:
+{json.dumps(video_summaries[:20], indent=2)}
+{extra_context}
+
+Give me actionable insights. What should I create? What's working? What's overdone?"""
+
+        response = await chat.send_message(UserMessage(text=analysis_prompt))
+        
+        # Parse JSON
+        response_text = response.strip()
+        if response_text.startswith("```"):
+            response_text = response_text.split("```")[1]
+            if response_text.startswith("json"):
+                response_text = response_text[4:]
+        
+        try:
+            analysis = json.loads(response_text)
+        except json.JSONDecodeError:
+            analysis = {
+                "key_insights": [response[:200] if isinstance(response, str) else "Analysis completed"],
+                "whats_working": [], "hooks_to_use": [], "hooks_to_avoid": [],
+                "audience_wants": [], "opportunities": [],
+                "summary": response[:300] if isinstance(response, str) else "Analysis completed"
+            }
+        
+        analysis_jobs[job_id]["progress"] = 85
+        analysis_jobs[job_id]["message"] = "Saving results..."
+        
+        # Prepare video data
+        all_videos_data = [{
+            'video_id': v['video_id'], 'title': v['title'], 'thumbnail_url': v['thumbnail_url'],
+            'channel_name': v['channel_name'], 'view_count': v['view_count'], 'like_count': v['like_count'],
+            'comment_count': v['comment_count'], 'published_at': v['published_at'], 'is_short': v['is_short'],
+            'video_format': v.get('video_format', 'short' if v['is_short'] else 'long_form'),
+            'duration_seconds': v['duration_seconds']
+        } for v in sorted_videos]
+        
+        # Create label
+        scope_labels = {"both": "All", "shorts": "Shorts (≤3m)", "short_form": "Short (3-10m)", "long_form": "Long (10m+)"}
+        scope_label = scope_labels.get(config.content_scope, "All")
+        
+        topic_label = ""
+        if config.topic_filters:
+            domain = DOMAIN_TOPICS.get(ACTIVE_DOMAIN, {})
+            topic_names = [domain[t]["label"].split(" ")[0] for t in config.topic_filters if t in domain]
+            if topic_names:
+                topic_label = f" • {'+'.join(topic_names[:2])}" + ("..." if len(topic_names) > 2 else "")
+        
+        label = f"{config.time_window_days}d • {scope_label}{topic_label} • {len(all_videos)} videos"
+        
+        # Determine dominant domain and channel_type
+        domain_counts = {}
+        type_counts = {}
+        for ch in channels:
+            d = ch.get('domain', 'finance')
+            t = ch.get('channel_type', 'brand')
+            domain_counts[d] = domain_counts.get(d, 0) + 1
+            type_counts[t] = type_counts.get(t, 0) + 1
+        
+        dominant_domain = max(domain_counts, key=domain_counts.get) if domain_counts else 'finance'
+        dominant_channel_type = max(type_counts, key=type_counts.get) if type_counts else 'brand'
+        
+        # Create Signal Memory record
+        signal_memory = SignalMemory(
+            period_start=period_start,
+            period_end=period_end,
+            channels_analyzed=[ch['brand_name'] for ch in channels],
+            config=config.model_dump(),
+            performance_patterns={"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
+            hook_evolution={"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
+            audience_signals={"wants": analysis.get('audience_wants', [])},
+            competitive_positioning={},
+            summary=analysis.get('summary', ''),
+            key_insights=analysis.get('key_insights', []),
+            raw_videos_count=len(all_videos),
+            top_videos=all_videos_data,
+            label=label
+        )
+        
+        # Save to database
+        doc = signal_memory.model_dump()
+        doc['user_email'] = x_user_email
+        doc['domain'] = dominant_domain
+        doc['channel_type'] = dominant_channel_type
+        for date_field in ['period_start', 'period_end', 'analysis_date']:
+            doc[date_field] = doc[date_field].isoformat()
+        await db.signal_memory.insert_one(doc)
+        
+        # Signal extraction
+        analysis_jobs[job_id]["progress"] = 90
+        analysis_jobs[job_id]["message"] = "Extracting signals..."
+        
+        try:
+            video_ids = [v.get('video_id', '') for v in all_videos_data if v.get('video_id')]
+            
+            analysis_data = {
+                'key_insights': analysis.get('key_insights', []),
+                'performance_patterns': {"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
+                'hook_evolution': {"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
+                'audience_signals': {"wants": analysis.get('audience_wants', [])},
+                'summary': analysis.get('summary', ''),
+                'top_videos': all_videos_data[:10]
+            }
+            
+            extracted_signals = await extract_signals_from_analysis(
+                analysis_id=signal_memory.id,
+                analysis_data=analysis_data,
+                domain=dominant_domain,
+                channel_type=dominant_channel_type,
+                user_email=x_user_email,
+                video_ids=video_ids,
+                period_start=period_start.isoformat(),
+                period_end=period_end.isoformat()
+            )
+            
+            if extracted_signals:
+                result = await match_and_compound_signals(
+                    extracted_signals, 
+                    x_user_email,
+                    new_video_ids=video_ids,
+                    new_period_start=period_start.isoformat(),
+                    new_period_end=period_end.isoformat()
+                )
+                logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened, {result['skipped']} skipped")
+        except Exception as e:
+            logger.error(f"Signal extraction failed (non-blocking): {e}")
+        
+        # Mark complete
+        analysis_jobs[job_id]["status"] = "completed"
+        analysis_jobs[job_id]["progress"] = 100
+        analysis_jobs[job_id]["message"] = "Analysis complete!"
+        analysis_jobs[job_id]["result_id"] = signal_memory.id
+        analysis_jobs[job_id]["updated_at"] = datetime.now(timezone.utc).isoformat()
+        
+        logger.info(f"Analysis job {job_id} completed: {signal_memory.id}")
+        
+    except Exception as e:
+        logger.error(f"Analysis job {job_id} failed: {e}")
+        analysis_jobs[job_id]["status"] = "failed"
+        analysis_jobs[job_id]["error"] = str(e)
+        analysis_jobs[job_id]["message"] = f"Failed: {str(e)}"
+        analysis_jobs[job_id]["updated_at"] = datetime.now(timezone.utc).isoformat()
+
+
 @api_router.post("/signal-memory/analyze")
 async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: BackgroundTasks, x_user_email: str = Header(default="")):
-    """Run Signal Memory analysis for the specified time window"""
+    """
+    Start Signal Memory analysis as a background job.
+    Returns job_id immediately for status polling.
+    """
+    # Validate upfront
     api_key = await get_youtube_api_key()
-    youtube = get_youtube_service(api_key)
-    
-    # Get user filter
     user_filter = get_user_filter(x_user_email)
     
-    # Get channels - either selected ones or all active for this user
     if config.channel_ids and len(config.channel_ids) > 0:
         channels = await db.channels.find(
             {"channel_id": {"$in": config.channel_ids}, "is_active": True, **user_filter}, 
@@ -2828,6 +3147,61 @@ async def run_signal_memory_analysis(config: AnalysisConfig, background_tasks: B
         channels = await db.channels.find({**user_filter, "is_active": True}, {"_id": 0}).to_list(100)
     
     if not channels:
+        raise HTTPException(status_code=400, detail="No channels configured")
+    
+    # Create job
+    job_id = str(uuid.uuid4())
+    analysis_jobs[job_id] = {
+        "id": job_id,
+        "status": "pending",
+        "progress": 0,
+        "message": "Queued...",
+        "result_id": None,
+        "error": None,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "user_email": x_user_email,
+        "config": config.model_dump()
+    }
+    
+    # Start background task
+    background_tasks.add_task(run_analysis_background, job_id, config, x_user_email)
+    
+    return {"job_id": job_id, "status": "pending", "message": "Analysis started"}
+
+
+@api_router.get("/signal-memory/job/{job_id}")
+async def get_analysis_job_status(job_id: str, x_user_email: str = Header(default="")):
+    """Get status of a background analysis job"""
+    if job_id not in analysis_jobs:
+        raise HTTPException(status_code=404, detail="Job not found")
+    
+    job = analysis_jobs[job_id]
+    
+    # Security check
+    if job["user_email"] != x_user_email and x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # If completed, fetch the result
+    result = None
+    if job["status"] == "completed" and job["result_id"]:
+        result = await db.signal_memory.find_one({"id": job["result_id"]}, {"_id": 0})
+    
+    return {
+        "job_id": job_id,
+        "status": job["status"],
+        "progress": job["progress"],
+        "message": job["message"],
+        "error": job.get("error"),
+        "result": result
+    }
+
+
+# Legacy endpoint - keep for backward compatibility but redirect to new flow
+@api_router.post("/signal-memory/analyze-sync")
+async def run_signal_memory_analysis_sync(config: AnalysisConfig, background_tasks: BackgroundTasks, x_user_email: str = Header(default="")):
+    """Legacy synchronous analysis endpoint (deprecated - use /analyze with job polling)"""
+    api_key = await get_youtube_api_key()
         raise HTTPException(status_code=400, detail="No channels configured")
     
     # Get dynamic topics based on selected channels
