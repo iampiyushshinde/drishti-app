@@ -318,13 +318,20 @@ DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
 ADMIN_EMAIL = "piyushshinde6@gmail.com"
 
 # Helper to get user filter for queries
-def get_user_filter(user_email: str) -> dict:
-    """Returns empty filter for admin, user_email filter for others"""
-    if user_email == ADMIN_EMAIL:
-        return {}  # Admin sees everything
-    if not user_email or "@" not in user_email:
-        # Log warning for debugging - this shouldn't happen in normal operation
-        logger.warning(f"API called with empty/invalid user_email: '{user_email}'")
+def get_user_filter(user_email: str, include_all: bool = False) -> dict:
+    """
+    Returns MongoDB filter for user-specific queries.
+    - Regular users: always filtered to their data
+    - Admin: filtered to their own data by default, unless include_all=True
+    """
+    if not user_email:
+        return {"user_email": "__invalid__"}  # Return nothing if no email
+    
+    # Admin can optionally see all data with include_all flag
+    if user_email == ADMIN_EMAIL and include_all:
+        return {}  # Empty filter = see all
+    
+    # Everyone (including admin) sees only their own data by default
     return {"user_email": user_email}
 
 # ============ TEMPLATES & SCRIPTS MODELS ============
