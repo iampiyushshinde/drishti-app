@@ -926,14 +926,18 @@ AVAILABLE TOPICS:
 VIDEOS:
 {video_list}
 
-RULES:
-- "Premium Credit Cards" = other (NOT insurance)
+RULES (follow strictly):
+- "loans" = ONLY home loan, personal loan, car loan, education loan, EMI, credit score, CIBIL, credit cards, credit limit
+- "bonds", "fixed income investing", "corporate bonds", "government bonds", "debt instruments" = banking or other (NOT loans)
+- "Fixed Deposit" or "FD" = banking (NOT loans, NOT mutual_funds)
 - Stock recommendations like "3 stocks to buy" = stocks (NOT trading)
-- "FD returns" or "Fixed Deposit" = banking (NOT tax, NOT mutual_funds)
+- F&O, options, futures, intraday = trading
 - "SIP" content = sip (NOT mutual_funds unless specifically about MF products)
-- Market news/commentary = other (unless specifically about a topic)
+- Market news/commentary without specific product = other
 - "Auto Stocks" or sector stocks = stocks
 - General AI/tech news = other
+- "Premium Credit Cards" = other (NOT insurance)
+- "Masterclass on Investing" or general investing = other (NOT loans)
 
 OUTPUT FORMAT (one per line):
 1: topic_id
