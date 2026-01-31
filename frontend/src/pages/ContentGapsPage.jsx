@@ -93,7 +93,14 @@ export default function ContentGapsPage() {
         navigate(`/briefs?new=${res.data.id}`);
       }
     } catch (e) {
-      toast.error(e.response?.data?.detail || "Failed to create brief");
+      // Handle Pydantic validation errors (detail is an array of objects)
+      const detail = e.response?.data?.detail;
+      const errorMsg = typeof detail === 'string' 
+        ? detail 
+        : Array.isArray(detail) 
+          ? detail.map(d => d.msg || d).join(', ')
+          : "Failed to create brief";
+      toast.error(errorMsg);
     } finally {
       setCreatingBrief(null);
     }
