@@ -657,3 +657,47 @@ The Signal Architecture is now production-ready with TIME-BASED validation:
   - `add_videos_without_observation()`: New function for same-day filter runs
   - `strengthen_signal()`: Uses YYYY-MM-DD dates, evidence_count = len(observation_dates)
 
+
+## Iteration 16 Updates (Jan 31, 2026)
+
+### Background Analysis Jobs - COMPLETE ✅
+
+**Problems Solved:**
+1. Analysis showed "failed" even when it succeeded (timeout issue)
+2. UI was blocked during analysis - couldn't navigate to other pages
+
+**Implementation:**
+1. ✅ **Background job pattern** - Analysis runs in background, returns job ID immediately
+2. ✅ **Status polling endpoint** - `GET /api/signal-memory/job/{job_id}` returns progress 0-100%
+3. ✅ **Progress bar UI** - Shows real-time progress with message
+4. ✅ **Navigation message** - "You can navigate to other pages while this runs"
+
+**New API Endpoints:**
+- `POST /api/signal-memory/analyze` - Returns `{job_id, status: "pending"}` immediately
+- `GET /api/signal-memory/job/{job_id}` - Returns `{status, progress, message, result}`
+
+**Job States:**
+| Status | Description |
+|--------|-------------|
+| pending | Job queued |
+| running | Analysis in progress (0-100%) |
+| completed | Done - result field contains SignalMemory |
+| failed | Error - error field contains message |
+
+**Frontend Changes:**
+- `SignalMemoryPage.jsx`: Polls every 2 seconds until completion
+- Progress bar with percentage and status message
+- Auto-refreshes list when job completes
+- 5-minute safety timeout
+
+### Files Modified
+- `/app/backend/server.py`:
+  - Added `AnalysisJob` model and `analysis_jobs` in-memory store
+  - Added `run_analysis_background()` function
+  - Refactored `/signal-memory/analyze` to use BackgroundTasks
+  - Added `/signal-memory/job/{job_id}` status endpoint
+- `/app/frontend/src/pages/SignalMemoryPage.jsx`:
+  - Added job polling logic with `setInterval`
+  - Added progress bar UI with progress % and message
+  - Added "navigate away" message
+
