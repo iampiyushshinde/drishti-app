@@ -1778,16 +1778,24 @@ async def strengthen_signal(
     new_period_end: str = None
 ):
     """
-    Strengthen an existing signal with new evidence.
+    Strengthen an existing signal with new evidence (NEW OBSERVATION).
+    
+    This should ONLY be called when:
+    - Signal was NOT already observed in the current 24-hour window
+    - The caller has verified this is a time-separated recurrence
     
     PRODUCTION SAFEGUARDS:
     - Tracks unique video IDs (not just observation count)
-    - Tracks observation_dates for time spread validation
+    - Tracks observation_dates (YYYY-MM-DD format) for time spread validation
     - Status based on time spread + valid observations + sample size
     - Confidence based on unique videos
+    
+    CRITICAL: observation_dates uses DATE only (not datetime) to enforce
+    the 24-hour observation window rule.
     """
     signal_id = existing['id']
     now = datetime.now(timezone.utc)
+    today = now.date().isoformat()  # YYYY-MM-DD format
     
     # Get existing video IDs and add new ones (deduplicated)
     existing_video_ids = set(existing.get('contributing_video_ids', []))
@@ -1798,17 +1806,41 @@ async def strengthen_signal(
     all_video_ids = list(existing_video_ids | new_videos_to_add)
     unique_video_count = len(all_video_ids)
     
-    # Increment evidence count
-    new_evidence_count = existing.get('evidence_count', 1) + 1
-    
-    # Track observation dates (for time spread calculation)
+    # Track observation dates (YYYY-MM-DD format for 24h window deduplication)
     observation_dates = existing.get('observation_dates', [])
-    # Add first_observed if not in list
+    
+    # Normalize existing dates to YYYY-MM-DD if they contain timestamps
+    normalized_dates = []
+    for d in observation_dates:
+        if isinstance(d, str):
+            # Extract just the date part (YYYY-MM-DD)
+            normalized_dates.append(d[:10])
+        elif hasattr(d, 'isoformat'):
+            normalized_dates.append(d.date().isoformat() if hasattr(d, 'date') else d.isoformat()[:10])
+    observation_dates = list(dict.fromkeys(normalized_dates))  # Remove duplicates, preserve order
+    
+    # Add first_observed date if not in list
     first_observed = existing.get('first_observed')
-    if first_observed and first_observed not in observation_dates:
-        observation_dates.insert(0, first_observed if isinstance(first_observed, str) else first_observed.isoformat())
-    # Add current observation
-    observation_dates.append(now.isoformat())
+    if first_observed:
+        if isinstance(first_observed, str):
+            first_date = first_observed[:10]
+        elif hasattr(first_observed, 'date'):
+            first_date = first_observed.date().isoformat()
+        else:
+            first_date = str(first_observed)[:10]
+        
+        if first_date not in observation_dates:
+            observation_dates.insert(0, first_date)
+    
+    # Add today's observation (only if not already present)
+    if today not in observation_dates:
+        observation_dates.append(today)
+    
+    # Sort observation dates
+    observation_dates.sort()
+    
+    # Evidence count = number of unique observation dates
+    new_evidence_count = len(observation_dates)
     
     # Calculate confidence based on UNIQUE VIDEOS
     new_confidence = calculate_confidence(
