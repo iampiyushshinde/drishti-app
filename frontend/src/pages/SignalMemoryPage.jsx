@@ -237,8 +237,8 @@ export default function SignalMemoryPage() {
         </Button>
       </div>
 
-      {/* Controls - Compact single line */}
-      <div className="flex items-center gap-2 p-3 bg-white/5 border border-white/10 rounded-xl mb-6 overflow-x-auto">
+      {/* Controls - Compact responsive line */}
+      <div className="flex flex-wrap items-center gap-2 p-3 bg-white/5 border border-white/10 rounded-xl mb-6">
         {/* Channel Selector */}
         <Popover>
           <PopoverTrigger asChild>
