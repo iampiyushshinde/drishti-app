@@ -2369,7 +2369,8 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
                 description=f'"{video["title"][:50]}..." has {video["view_count"]:,} views vs {prev_avg_views:,.0f} channel average',
                 video_id=video["video_id"],
                 video_title=video["title"],
-                data={"views": video["view_count"], "avg_views": prev_avg_views, "multiplier": video["view_count"] / prev_avg_views}
+                data={"views": video["view_count"], "avg_views": prev_avg_views, "multiplier": video["view_count"] / prev_avg_views},
+                user_email=user_email
             ))
     
     # 3. FORMAT SHIFT - Sudden change in format distribution
@@ -2390,7 +2391,8 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
                     channel_name=channel_name,
                     title=f"Format shift to {fmt_label}",
                     description=f"{channel_name} shifted from {prev_pct:.0f}% to {curr_pct:.0f}% {fmt_label} content",
-                    data={"format": fmt, "prev_pct": prev_pct, "curr_pct": curr_pct}
+                    data={"format": fmt, "prev_pct": prev_pct, "curr_pct": curr_pct},
+                    user_email=user_email
                 ))
     
     # 4. RAMP UP - Posting frequency increased 50%+
@@ -2408,7 +2410,8 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
                 channel_name=channel_name,
                 title=f"Posting ramp up detected",
                 description=f"{channel_name} increased from {prev_posting_freq:.1f} to {current_freq:.1f} videos/week (+{((current_freq/prev_posting_freq)-1)*100:.0f}%)",
-                data={"prev_freq": prev_posting_freq, "curr_freq": current_freq}
+                data={"prev_freq": prev_posting_freq, "curr_freq": current_freq},
+                user_email=user_email
             ))
     
     # 5. PERFORMANCE DIP - Last 5 videos underperforming
@@ -2423,7 +2426,8 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
                 channel_name=channel_name,
                 title=f"Performance dip - opportunity window",
                 description=f"{channel_name}'s last 5 videos averaging {recent_avg:,.0f} views vs {prev_avg_views:,.0f} usual ({(recent_avg/prev_avg_views)*100:.0f}%)",
-                data={"recent_avg": recent_avg, "historical_avg": prev_avg_views}
+                data={"recent_avg": recent_avg, "historical_avg": prev_avg_views},
+                user_email=user_email
             ))
     
     # 6. ENGAGEMENT ANOMALY - Comment/view ratio 3x higher than normal
@@ -2438,7 +2442,8 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
                 description=f'"{video["title"][:50]}..." has {video["engagement_ratio"]:.2f} comments/100 views (3x their normal)',
                 video_id=video["video_id"],
                 video_title=video["title"],
-                data={"engagement_ratio": video["engagement_ratio"], "avg_engagement": prev_avg_engagement, "comment_count": video["comment_count"]}
+                data={"engagement_ratio": video["engagement_ratio"], "avg_engagement": prev_avg_engagement, "comment_count": video["comment_count"]},
+                user_email=user_email
             ))
     
     return alerts
