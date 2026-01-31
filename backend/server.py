@@ -4035,32 +4035,36 @@ async def backfill_signal_memory_user_email(x_user_email: str = Header(default="
     if x_user_email != ADMIN_EMAIL:
         raise HTTPException(status_code=403, detail="Admin only")
     
+    # Debug: count documents matching the query
+    query = {"$or": [
+        {"user_email": {"$exists": False}},
+        {"user_email": ""},
+        {"user_email": None},
+        {"user_email": "NOT SET"}
+    ]}
+    
+    # Count before update
+    memory_count_before = await db.signal_memory.count_documents(query)
+    signals_count_before = await db.signals.count_documents(query)
+    total_memories = await db.signal_memory.count_documents({})
+    total_signals = await db.signals.count_documents({})
+    
     # Update all signal_memory without user_email (key missing, empty, or None)
-    result = await db.signal_memory.update_many(
-        {"$or": [
-            {"user_email": {"$exists": False}},
-            {"user_email": ""},
-            {"user_email": None},
-            {"user_email": "NOT SET"}
-        ]},
-        {"$set": {"user_email": ADMIN_EMAIL}}
-    )
+    result = await db.signal_memory.update_many(query, {"$set": {"user_email": ADMIN_EMAIL}})
     
     # Also update all signals without user_email
-    signals_result = await db.signals.update_many(
-        {"$or": [
-            {"user_email": {"$exists": False}},
-            {"user_email": ""},
-            {"user_email": None},
-            {"user_email": "NOT SET"}
-        ]},
-        {"$set": {"user_email": ADMIN_EMAIL}}
-    )
+    signals_result = await db.signals.update_many(query, {"$set": {"user_email": ADMIN_EMAIL}})
     
     return {
         "message": f"Backfilled {result.modified_count} signal_memory and {signals_result.modified_count} signals with user_email",
         "signal_memory_updated": result.modified_count,
-        "signals_updated": signals_result.modified_count
+        "signals_updated": signals_result.modified_count,
+        "debug": {
+            "total_memories": total_memories,
+            "total_signals": total_signals,
+            "memories_matching_query": memory_count_before,
+            "signals_matching_query": signals_count_before
+        }
     }
 
 
