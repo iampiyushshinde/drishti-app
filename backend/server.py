@@ -2198,7 +2198,7 @@ async def get_dashboard_stats(x_user_email: str = Header(default="")):
         db.channels.count_documents({**user_filter, "is_active": True}),
         db.signal_memory.count_documents(user_filter),
         db.briefs.count_documents(user_filter),
-        db.alerts.count_documents({"is_read": False, "is_dismissed": {"$ne": True}}),
+        db.alerts.count_documents({**user_filter, "is_read": False, "is_dismissed": {"$ne": True}}),
         db.settings.find_one({"type": "app_settings"}, {"_id": 0}),
         db.signal_memory.find_one(user_filter, {"_id": 0}, sort=[("analysis_date", -1)])
     )
