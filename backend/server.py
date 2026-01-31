@@ -4026,6 +4026,34 @@ async def backfill_alerts_user_email(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.post("/signal-memory/backfill-user-email")
+async def backfill_signal_memory_user_email(x_user_email: str = Header(default="")):
+    """
+    MIGRATION ENDPOINT: Backfill user_email for signal_memory records.
+    Assigns all records without user_email to the admin.
+    """
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Update all signal_memory without user_email
+    result = await db.signal_memory.update_many(
+        {"$or": [{"user_email": {"$exists": False}}, {"user_email": ""}, {"user_email": None}]},
+        {"$set": {"user_email": ADMIN_EMAIL}}
+    )
+    
+    # Also update all signals without user_email
+    signals_result = await db.signals.update_many(
+        {"$or": [{"user_email": {"$exists": False}}, {"user_email": ""}, {"user_email": None}]},
+        {"$set": {"user_email": ADMIN_EMAIL}}
+    )
+    
+    return {
+        "message": f"Backfilled {result.modified_count} signal_memory and {signals_result.modified_count} signals with user_email",
+        "signal_memory_updated": result.modified_count,
+        "signals_updated": signals_result.modified_count
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
