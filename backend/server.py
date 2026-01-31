@@ -4676,104 +4676,97 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
         # Still proceed but with limited analysis
         logger.warning(f"No comments found for content gap analysis")
     
-    # CRITICAL: Define minimum thresholds for honest analysis
-    MIN_VIDEOS_FOR_PATTERNS = 10  # Need 10+ videos to detect patterns
-    MIN_COMMENTS_FOR_DEMAND = 10  # Need 10+ comments to gauge demand
+    # CONTENT GAPS: Narrowed scope - ONLY absence-based, comment-driven insights
+    # - Unanswered Questions: Actual questions from comments that no video addresses
+    # - Unmet Demand: Topics with high comment frequency but zero/low video coverage
+    # 
+    # REMOVED (now handled by Signals page):
+    # - Format Gaps → Signals "Format" category
+    # - White Space → Signals "Opportunity" category
+    
+    MIN_COMMENTS_REQUIRED = 10  # Minimum comments to run analysis
     
     num_videos = len(all_videos)
     num_comments = len(all_comments)
     
-    # Determine what analyses are actually valid based on data
-    can_analyze_demand = num_comments >= MIN_COMMENTS_FOR_DEMAND  # High demand needs comments
-    can_analyze_formats = num_videos >= MIN_VIDEOS_FOR_PATTERNS   # Format patterns need video sample
-    can_analyze_questions = num_comments >= MIN_COMMENTS_FOR_DEMAND  # Questions need comments
-    can_analyze_whitespace = num_videos >= 3  # White space can work with minimal data
-    
     logger.info(f"Content Gap Analysis - Videos: {num_videos}, Comments: {num_comments}")
-    logger.info(f"  Can analyze demand: {can_analyze_demand}, formats: {can_analyze_formats}, questions: {can_analyze_questions}, whitespace: {can_analyze_whitespace}")
     
-    # Build output schema based on VALID analyses only
-    output_sections = []
-    
-    if can_analyze_demand:
-        output_sections.append('''"high_demand_gaps": [
-        {
-            "topic": "specific topic with demonstrated audience interest",
-            "evidence": "MUST quote actual comments showing demand",
-            "demand_signal": "HIGH/MEDIUM based on comment frequency",
-            "suggested_format": "Short/Mid/Long",
-            "why_now": "timing relevance"
+    # Content Gaps REQUIRES comments - it's purely comment-driven
+    if num_comments < MIN_COMMENTS_REQUIRED:
+        logger.info(f"Insufficient comments for Content Gap analysis ({num_comments} < {MIN_COMMENTS_REQUIRED})")
+        
+        # Store the attempt
+        analysis_id = str(uuid.uuid4())
+        await db.content_gaps.insert_one({
+            "id": analysis_id,
+            "user_email": x_user_email,
+            "analysis_date": datetime.now(timezone.utc).isoformat(),
+            "signal_memory_id": config.signal_memory_id,
+            "signal_memory_label": memory.get('label', ''),
+            "videos_analyzed": num_videos,
+            "comments_analyzed": num_comments,
+            "channels_analyzed": list(set(v.get('channel_name', '') for v in top_videos)),
+            "gaps": {
+                "unanswered_questions": [],
+                "unmet_demand": []
+            },
+            "insufficient_data": True,
+            "min_comments_required": MIN_COMMENTS_REQUIRED
+        })
+        
+        return {
+            "success": True,
+            "id": analysis_id,
+            "signal_memory_label": memory.get('label', ''),
+            "videos_analyzed": num_videos,
+            "comments_analyzed": num_comments,
+            "gaps": {
+                "unanswered_questions": [],
+                "unmet_demand": []
+            },
+            "insufficient_data": True,
+            "min_comments_required": MIN_COMMENTS_REQUIRED,
+            "message": f"Content Gaps requires {MIN_COMMENTS_REQUIRED}+ comments. Enable 'Comments' in Signal Memory analysis."
         }
-    ]''')
-    else:
-        output_sections.append('"high_demand_gaps": []')
     
-    if can_analyze_formats:
-        output_sections.append('''"format_gaps": [
-        {
-            "topic": "topic covered in one format but missing in another",
-            "current_format": "format(s) competitors use",
-            "opportunity_format": "underserved format",
-            "reasoning": "why this format would work - cite specific video examples"
-        }
-    ]''')
-    else:
-        output_sections.append('"format_gaps": []')
-    
-    if can_analyze_questions:
-        output_sections.append('''"underserved_questions": [
-        {
-            "question": "EXACT question quoted from comments",
-            "frequency": "how often this or similar questions appear",
-            "video_idea": "how to answer this as content"
-        }
-    ]''')
-    else:
-        output_sections.append('"underserved_questions": []')
-    
-    if can_analyze_whitespace:
-        output_sections.append('''"white_space_opportunities": [
-        {
-            "opportunity": "angle or topic no competitor is covering",
-            "differentiation": "why this is genuinely different from existing content",
-            "evidence": "what's missing from the videos analyzed",
-            "potential": "HIGH/MEDIUM/LOW"
-        }
-    ]''')
-    else:
-        output_sections.append('"white_space_opportunities": []')
-    
-    output_schema = "Output JSON:\n{\n    " + ",\n    ".join(output_sections) + "\n}"
-    
-    # Build honest system message
-    data_limitations = []
-    if not can_analyze_demand:
-        data_limitations.append(f"- high_demand_gaps: EMPTY (need {MIN_COMMENTS_FOR_DEMAND}+ comments, have {num_comments})")
-    if not can_analyze_formats:
-        data_limitations.append(f"- format_gaps: EMPTY (need {MIN_VIDEOS_FOR_PATTERNS}+ videos, have {num_videos})")
-    if not can_analyze_questions:
-        data_limitations.append(f"- underserved_questions: EMPTY (need {MIN_COMMENTS_FOR_DEMAND}+ comments, have {num_comments})")
-    
-    system_msg = f"""You are a content strategist analyzing YouTube competitor data to find content gaps.
-
-DATA AVAILABLE:
-- {num_videos} videos analyzed
-- {num_comments} comments analyzed
-
-{"DATA LIMITATIONS - These sections MUST be empty arrays:" + chr(10) + chr(10).join(data_limitations) if data_limitations else "All analyses can proceed."}
-
-CRITICAL RULES:
-1. NEVER fabricate insights. Only report what the data actually shows.
-2. "high_demand_gaps" requires ACTUAL comments demonstrating demand - if no comments, return empty array.
-3. "format_gaps" requires enough videos to detect patterns - if <{MIN_VIDEOS_FOR_PATTERNS} videos, return empty array.
-4. "underserved_questions" requires ACTUAL questions from comments - quote them exactly or return empty.
-5. "white_space_opportunities" can identify missing angles but must cite what's actually missing from the videos.
-
-{output_schema}"""
+    # Build video topics list for cross-referencing
+    video_topics_text = "\n".join([f"• {v.get('title', '')}" for v in all_videos[:30]])
+    comments_text = "\n".join([f"• {c[:200]}" for c in all_comments[:100]])
     
     chat = await get_llm_chat(
         session_id=f"content-gaps-{str(uuid.uuid4())[:8]}",
-        system_message=system_msg
+        system_message="""You are analyzing YouTube comments to find ABSENCE-BASED content gaps.
+
+Your job is to find what's MISSING - not what's working.
+
+OUTPUT JSON FORMAT:
+{
+    "unanswered_questions": [
+        {
+            "question": "EXACT question quoted from a comment",
+            "similar_comments": "other comments asking the same thing",
+            "frequency": "how many comments ask this or similar",
+            "video_exists": false,
+            "video_idea": "how to answer this as content"
+        }
+    ],
+    "unmet_demand": [
+        {
+            "topic": "topic people are asking about",
+            "evidence": "QUOTE actual comments showing demand",
+            "comment_count": "approximate number of comments about this",
+            "current_coverage": "none/minimal/partial",
+            "gap_description": "what specifically is missing"
+        }
+    ]
+}
+
+CRITICAL RULES:
+1. ONLY include questions that are ACTUALLY ASKED in the comments provided
+2. QUOTE the exact comment text as evidence
+3. Cross-reference with video titles - only report if NO video addresses the topic
+4. "unmet_demand" = many people asking, but videos don't cover it
+5. If you can't find genuine gaps, return empty arrays - DO NOT fabricate"""
     )
     
     prompt = f"""Analyze these competitor videos and audience comments to find CONTENT GAPS.
