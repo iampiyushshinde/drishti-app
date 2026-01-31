@@ -22,7 +22,7 @@ const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
 // Set default axios timeout to prevent hanging requests
-axios.defaults.timeout = 30000; // 30 seconds
+axios.defaults.timeout = 60000; // 60 seconds for LLM operations
 
 // Set up axios interceptor to include user email in all requests
 axios.interceptors.request.use((config) => {
@@ -41,7 +41,7 @@ axios.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.code === 'ECONNABORTED') {
-      console.error('Request timeout');
+      console.error('Request timeout - operation took too long');
     } else if (!error.response) {
       console.error('Network error - server may be unreachable');
     }
