@@ -4155,6 +4155,62 @@ async def backfill_channels_user_email(x_user_email: str = Header(default="")):
     }
 
 
+# ============ ADMIN PANEL ============
+
+@api_router.get("/admin/users")
+async def get_all_users(x_user_email: str = Header(default="")):
+    """
+    Admin Panel: Get list of all users with their channel counts.
+    Shows email, channel count, and analysis count for each user.
+    """
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Get all unique user emails from channels
+    pipeline = [
+        {"$match": {"is_active": True, "user_email": {"$ne": None, "$ne": ""}}},
+        {"$group": {
+            "_id": "$user_email",
+            "channel_count": {"$sum": 1},
+            "channels": {"$push": "$channel_name"}
+        }},
+        {"$sort": {"_id": 1}}
+    ]
+    
+    channel_stats = await db.channels.aggregate(pipeline).to_list(100)
+    
+    # Get signal counts per user
+    signal_pipeline = [
+        {"$match": {"user_email": {"$ne": None, "$ne": ""}}},
+        {"$group": {"_id": "$user_email", "signal_count": {"$sum": 1}}}
+    ]
+    signal_stats = {s["_id"]: s["signal_count"] for s in await db.signals.aggregate(signal_pipeline).to_list(100)}
+    
+    # Get analysis counts per user
+    analysis_pipeline = [
+        {"$match": {"user_email": {"$ne": None, "$ne": ""}}},
+        {"$group": {"_id": "$user_email", "analysis_count": {"$sum": 1}}}
+    ]
+    analysis_stats = {a["_id"]: a["analysis_count"] for a in await db.signal_memory.aggregate(analysis_pipeline).to_list(100)}
+    
+    users = []
+    for stat in channel_stats:
+        email = stat["_id"]
+        users.append({
+            "email": email,
+            "is_admin": email == ADMIN_EMAIL,
+            "channels": stat["channels"],
+            "channel_count": stat["channel_count"],
+            "signal_count": signal_stats.get(email, 0),
+            "analysis_count": analysis_stats.get(email, 0)
+        })
+    
+    return {
+        "total_users": len(users),
+        "users": users
+    }
+
+
 @api_router.get("/debug/all-channels")
 async def debug_all_channels(x_user_email: str = Header(default="")):
     """Debug endpoint to see ALL channels regardless of is_active or user_email"""
