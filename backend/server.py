@@ -2318,6 +2318,7 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
     
     channel_id = channel["channel_id"]
     channel_name = channel.get("brand_name") or channel.get("channel_name")
+    user_email = channel.get("user_email", "")  # Get user_email from channel
     
     # Calculate current metrics
     current_avg_views = sum(v["view_count"] for v in current_videos) / len(current_videos) if current_videos else 0
@@ -2352,7 +2353,8 @@ async def detect_alerts(channel: dict, current_videos: list, previous_snapshot: 
                 description=f'"{video["title"][:50]}..." is getting {video["velocity"]:.0f} views/hour (5x their average)',
                 video_id=video["video_id"],
                 video_title=video["title"],
-                data={"velocity": video["velocity"], "avg_velocity": prev_avg_velocity, "multiplier": video["velocity"] / prev_avg_velocity}
+                data={"velocity": video["velocity"], "avg_velocity": prev_avg_velocity, "multiplier": video["velocity"] / prev_avg_velocity},
+                user_email=user_email
             ))
     
     # 2. BREAKOUT VIDEO - Video outperforming their avg by 3x+
