@@ -928,6 +928,8 @@ VIDEOS:
 {video_list}
 
 RULES (follow strictly):
+
+FOR FINANCE BRANDS:
 - "loans" = ONLY home loan, personal loan, car loan, education loan, EMI, credit score, CIBIL, credit cards, credit limit
 - "bonds", "fixed income investing", "corporate bonds", "government bonds", "debt instruments" = banking or other (NOT loans)
 - "Fixed Deposit" or "FD" = banking (NOT loans, NOT mutual_funds)
@@ -939,6 +941,16 @@ RULES (follow strictly):
 - General AI/tech news = other
 - "Premium Credit Cards" = other (NOT insurance)
 - "Masterclass on Investing" or general investing = other (NOT loans)
+
+FOR FINANCE CREATORS:
+- "investment_tips" = ONLY explicit recommendations like "Best X to buy", "Top funds for 2026", "X stocks to buy now", specific fund/stock picks
+- "basics" = Educational explainers, "How X works", "What is X", concept breakdowns, beginner guides
+- "Investing in X via Y" or "How to invest in X" = basics (educational), NOT investment_tips
+- IPO analysis without explicit "buy/avoid" recommendation = basics or trending
+- "market_opinions" = Personal views on market direction, predictions, commentary
+- "trending" = News reactions, current events, viral topics
+- "reviews" = App comparisons, broker reviews, platform reviews
+- "personal_stories" = Journey, mistakes, lessons learned
 
 OUTPUT FORMAT (one per line):
 1: topic_id
