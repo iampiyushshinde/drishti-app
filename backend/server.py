@@ -4083,6 +4083,35 @@ async def backfill_signal_memory_user_email(x_user_email: str = Header(default="
     }
 
 
+@api_router.post("/channels/backfill-user-email")
+async def backfill_channels_user_email(x_user_email: str = Header(default="")):
+    """
+    MIGRATION ENDPOINT: Backfill user_email for channels.
+    Assigns all channels without user_email to the admin.
+    """
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    query = {"$or": [
+        {"user_email": {"$exists": False}},
+        {"user_email": ""},
+        {"user_email": None},
+        {"user_email": "NOT SET"}
+    ]}
+    
+    total_channels = await db.channels.count_documents({})
+    matching = await db.channels.count_documents(query)
+    
+    result = await db.channels.update_many(query, {"$set": {"user_email": ADMIN_EMAIL}})
+    
+    return {
+        "message": f"Backfilled {result.modified_count} channels with user_email",
+        "channels_updated": result.modified_count,
+        "total_channels": total_channels,
+        "matched": matching
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
