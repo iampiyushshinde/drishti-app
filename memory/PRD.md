@@ -701,3 +701,59 @@ The Signal Architecture is now production-ready with TIME-BASED validation:
   - Added progress bar UI with progress % and message
   - Added "navigate away" message
 
+
+## Iteration 17 Updates (Jan 31, 2026)
+
+### Multi-User Polish & UX Bug Fixes - COMPLETE ✅
+
+**Problems Fixed:**
+1. ❌ Briefs failing for new users → ✅ Clear error message shown
+2. ❌ Channels without thumbnails → ✅ Lookup + refresh now fetches from YouTube
+3. ❌ "Cmts" truncated label → ✅ Full "Comments" label
+4. ❌ Button alignment issues → ✅ flex-wrap for responsive controls
+
+**New Features:**
+1. **Channel Lookup Endpoint** - `GET /api/channels/lookup/{channel_id}`
+   - Fetches channel info from YouTube API before adding
+   - Returns: name, thumbnail, description, subscribers, video count
+   - Preview shown in Add Channel dialog
+
+2. **Auto-fill Channel Details**
+   - Lookup button in Add Channel dialog
+   - Auto-fills channel name, brand name, thumbnail
+   - Shows preview with subscriber count
+
+3. **Improved Briefs Error Handling**
+   - Clear message: "Please run a Signal Memory analysis first"
+   - Toast duration extended to 5 seconds
+
+**UI Fixes:**
+- Labels: "Transcripts" and "Comments" (not "Trans" / "Cmts")
+- Button: "Run Analysis" (not just "Run")
+- Controls: `flex-wrap` for responsive layout
+
+### Multi-User Isolation Verified ✅
+| User | Channels | Memories | Briefs | Status |
+|------|----------|----------|--------|--------|
+| piyushshinde6@gmail.com | 6 | 42 | 46 | ADMIN |
+| test@example.com | 0 | 0 | 0 | EMPTY |
+
+### Files Modified
+- `/app/backend/server.py`:
+  - Added `GET /api/channels/lookup/{channel_id}` endpoint
+- `/app/frontend/src/pages/SignalMemoryPage.jsx`:
+  - Fixed labels: "Transcripts", "Comments"
+  - Fixed button: "Run Analysis"
+  - Added flex-wrap for responsiveness
+- `/app/frontend/src/pages/ChannelsPage.jsx`:
+  - Added lookup functionality
+  - Auto-fill channel details from YouTube
+  - Preview card with thumbnail
+- `/app/frontend/src/pages/BriefsPage.jsx`:
+  - Improved error message for new users
+
+### Testing
+- Test report: `/app/test_reports/iteration_12.json`
+- Backend: 100% (9/9 tests passed)
+- Frontend: 100% (all features verified)
+
