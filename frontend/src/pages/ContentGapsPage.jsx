@@ -160,17 +160,17 @@ export default function ContentGapsPage() {
           <p className="text-zinc-500 text-sm">Opportunities from your competitor analysis</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-zinc-500">
-            <Brain className="w-4 h-4" />
-          </div>
           <Select value={selectedMemoryId} onValueChange={setSelectedMemoryId}>
-            <SelectTrigger className="w-[180px] h-9 text-sm bg-transparent border-white/10 text-zinc-300">
-              <SelectValue placeholder="Select report" />
+            <SelectTrigger className="w-[240px] h-9 text-sm bg-transparent border-white/10 text-zinc-300">
+              <SelectValue placeholder="Select analysis" />
             </SelectTrigger>
-            <SelectContent className="bg-[#0A0A0A] border-white/10">
-              {signalMemories.map((m) => (
+            <SelectContent className="bg-[#0A0A0A] border-white/10 max-h-[300px]">
+              {signalMemories.map((m, i) => (
                 <SelectItem key={m.id} value={m.id} className="text-sm">
-                  {m.label || `${m.config?.time_window_days}d analysis`}
+                  <span className="flex items-center gap-2">
+                    {i === 0 && <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">Latest</span>}
+                    {m.label || `${m.config?.time_window_days}d analysis`}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
