@@ -4064,6 +4064,7 @@ IMPORTANT: Prioritize creating briefs that leverage the PROVEN PATTERNS above. E
 Return ONLY valid JSON array."""
 
     try:
+        logger.info(f"Generating {request.num_briefs} briefs for user {x_user_email}")
         response = await chat.send_message(UserMessage(text=prompt))
         
         # Parse JSON response
@@ -4074,12 +4075,13 @@ Return ONLY valid JSON array."""
                 response_text = response_text[4:]
         
         briefs_data = json.loads(response_text)
+        logger.info(f"Successfully generated {len(briefs_data)} briefs")
     except json.JSONDecodeError as e:
-        logger.error(f"JSON parse error: {e}, Response: {response[:500]}")
-        raise HTTPException(status_code=500, detail="Failed to parse AI response")
+        logger.error(f"JSON parse error: {e}, Response: {response[:500] if response else 'None'}")
+        raise HTTPException(status_code=500, detail="AI returned invalid response. Please try again.")
     except Exception as e:
-        logger.error(f"Brief generation error: {e}")
-        raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)}")
+        logger.error(f"Brief generation error for user {x_user_email}: {e}")
+        raise HTTPException(status_code=500, detail=f"Brief generation failed. Please try again.")
     
     # Create and save briefs
     created_briefs = []
