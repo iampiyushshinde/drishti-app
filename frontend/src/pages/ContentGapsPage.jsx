@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
-import { Search, Loader2, Clock, Sparkles, ChevronDown, ChevronUp, Brain, TrendingUp, Layers, HelpCircle, Compass } from "lucide-react";
+import { Search, Loader2, Clock, ChevronDown, ChevronUp, TrendingUp, HelpCircle, FileText } from "lucide-react";
 
 export default function ContentGapsPage() {
   const [analyses, setAnalyses] = useState([]);
