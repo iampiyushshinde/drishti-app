@@ -99,16 +99,6 @@ export default function ContentGapsPage() {
     }
   };
 
-  const toggleExpand = (key) => {
-    setExpandedCards(prev => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const formatLabel = (format) => {
-    if (format === 'Short' || format === 'Shorts') return 'Shorts';
-    if (format === 'Mid') return 'Mid-form';
-    return 'Long-form';
-  };
-
   if (loading) return <LoadingSpinner />;
 
   // Section config - NARROWED SCOPE: Only absence-based, comment-driven insights
