@@ -4690,7 +4690,7 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
         youtube = get_youtube_service(api_key)
         
         for v in top_videos:
-            if v.get('comment_count', 0) > 5:
+            if v.get('comment_count', 0) > 2:
                 try:
                     comments = await fetch_video_comments(youtube, v.get('video_id', ''), max_results=config.max_comments_per_video)
                     all_comments.extend(comments)
