@@ -111,51 +111,26 @@ export default function ContentGapsPage() {
 
   if (loading) return <LoadingSpinner />;
 
-  // Section config - now with data requirements
+  // Section config - NARROWED SCOPE: Only absence-based, comment-driven insights
+  // Format Gaps and White Space moved to Signals page
   const sections = [
     { 
-      key: 'high_demand_gaps', 
-      title: 'High Demand', 
-      subtitle: 'Topics with proven audience interest',
-      icon: TrendingUp,
-      color: 'text-red-400',
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/20',
-      requires: 'comments',
-      minRequired: 10
-    },
-    { 
-      key: 'format_gaps', 
-      title: 'Format Gaps', 
-      subtitle: 'Right topic, wrong format',
-      icon: Layers,
-      color: 'text-blue-400',
-      bg: 'bg-blue-500/10',
-      border: 'border-blue-500/20',
-      requires: 'videos',
-      minRequired: 10
-    },
-    { 
-      key: 'underserved_questions', 
-      title: 'Underserved Questions', 
-      subtitle: 'What audiences keep asking',
+      key: 'unanswered_questions', 
+      title: 'Unanswered Questions', 
+      subtitle: 'Actual questions from comments that no video addresses',
       icon: HelpCircle,
       color: 'text-amber-400',
       bg: 'bg-amber-500/10',
-      border: 'border-amber-500/20',
-      requires: 'comments',
-      minRequired: 10
+      border: 'border-amber-500/20'
     },
     { 
-      key: 'white_space_opportunities', 
-      title: 'White Space', 
-      subtitle: 'Angles no one is taking',
-      icon: Compass,
-      color: 'text-emerald-400',
-      bg: 'bg-emerald-500/10',
-      border: 'border-emerald-500/20',
-      requires: 'videos',
-      minRequired: 3
+      key: 'unmet_demand', 
+      title: 'Unmet Demand', 
+      subtitle: 'Topics people keep asking about but videos don\'t cover',
+      icon: TrendingUp,
+      color: 'text-red-400',
+      bg: 'bg-red-500/10',
+      border: 'border-red-500/20'
     }
   ];
 
