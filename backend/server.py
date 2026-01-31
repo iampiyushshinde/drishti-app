@@ -1724,6 +1724,52 @@ Reply with just the number (1, 2, 3...) or "NONE"."""
         return None
 
 
+async def add_videos_without_observation(
+    existing: dict,
+    new_video_ids: List[str] = None,
+    new_analysis_id: str = None
+):
+    """
+    Add videos to a signal WITHOUT incrementing observation count.
+    
+    This is used when the same signal is detected within the same 24-hour
+    observation window (e.g., running multiple topic/format filters in one day).
+    
+    RULE: Filters expand video count, but do NOT create validation.
+    Only time-separated recurrence creates validation.
+    """
+    signal_id = existing['id']
+    now = datetime.now(timezone.utc)
+    
+    # Get existing video IDs and add new ones (deduplicated)
+    existing_video_ids = set(existing.get('contributing_video_ids', []))
+    new_videos_to_add = set(new_video_ids or [])
+    
+    # Merge video sets
+    all_video_ids = list(existing_video_ids | new_videos_to_add)
+    unique_video_count = len(all_video_ids)
+    
+    # Track analysis ID (for deduplication) but NOT as new observation
+    supporting = existing.get('supporting_analyses', [])
+    if new_analysis_id and new_analysis_id not in supporting:
+        supporting.append(new_analysis_id)
+    
+    # Update in database - note: evidence_count and observation_dates NOT incremented
+    await db.signals.update_one(
+        {"id": signal_id},
+        {"$set": {
+            "contributing_video_ids": all_video_ids,
+            "unique_video_count": unique_video_count,
+            "supporting_analyses": supporting,
+            "last_updated": now.isoformat()
+            # NOTE: last_confirmed, evidence_count, observation_dates NOT updated
+            # This is intentional - same-day filter runs don't create validation
+        }}
+    )
+    
+    logger.info(f"Signal {signal_id[:8]} expanded: {len(existing_video_ids)} -> {unique_video_count} videos (no new observation)")
+
+
 async def strengthen_signal(
     existing: dict, 
     new_signal: Signal,
