@@ -4140,6 +4140,27 @@ async def debug_all_channels(x_user_email: str = Header(default="")):
     return {"total": len(channels), "channels": channels}
 
 
+@api_router.post("/admin/fix-channel-ownership")
+async def fix_channel_ownership(channel_id: str, new_owner_email: str, reactivate: bool = True, x_user_email: str = Header(default="")):
+    """Admin endpoint to fix channel ownership and optionally reactivate"""
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    update_fields = {"user_email": new_owner_email}
+    if reactivate:
+        update_fields["is_active"] = True
+    
+    result = await db.channels.update_one(
+        {"channel_id": channel_id},
+        {"$set": update_fields}
+    )
+    
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Channel not found")
+    
+    return {"message": f"Channel {channel_id} ownership updated to {new_owner_email}", "reactivated": reactivate}
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
