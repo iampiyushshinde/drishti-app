@@ -4769,20 +4769,19 @@ CRITICAL RULES:
 5. If you can't find genuine gaps, return empty arrays - DO NOT fabricate"""
     )
     
-    prompt = f"""Analyze these competitor videos and audience comments to find CONTENT GAPS.
+    prompt = f"""Analyze these comments to find what's MISSING from the videos.
 
-EXISTING VIDEO TOPICS ({len(video_topics)} videos):
-{chr(10).join([f"• {t}" for t in video_topics[:50]])}
+EXISTING VIDEO TOPICS ({num_videos} videos):
+{video_topics_text}
 
-{"AUDIENCE COMMENTS (" + str(len(all_comments)) + " comments sampled):" + chr(10) + chr(10).join([f"• {c[:150]}" for c in all_comments[:100]]) if all_comments else "NOTE: No comments available - analyze based on video titles and identify potential gaps based on topic coverage."}
+AUDIENCE COMMENTS ({num_comments} comments):
+{comments_text}
 
 Find:
-1. Topics with HIGH demand but LOW or no coverage
-2. Questions that could be asked based on video topics
-3. Formats underused for popular topics (e.g., Shorts version of long-form topic)
-4. Unique angles no competitor is taking
+1. UNANSWERED QUESTIONS: Actual questions in comments that no video addresses
+2. UNMET DEMAND: Topics people keep asking about but videos don't cover
 
-Be SPECIFIC. {"Quote actual comments as evidence where available." if all_comments else "Base analysis on video topics and industry knowledge."} Focus on actionable opportunities."""
+QUOTE the actual comments as evidence. Only report genuine gaps."""
 
     try:
         response = await chat.send_message(UserMessage(text=prompt))
@@ -4793,20 +4792,20 @@ Be SPECIFIC. {"Quote actual comments as evidence where available." if all_commen
                 response_text = response_text[4:]
         gaps = json.loads(response_text)
         
-        # Normalize key names (handle both old and new naming)
-        if 'blue_ocean_opportunities' in gaps and 'white_space_opportunities' not in gaps:
-            gaps['white_space_opportunities'] = gaps.pop('blue_ocean_opportunities')
+        # Ensure correct structure
+        if 'unanswered_questions' not in gaps:
+            gaps['unanswered_questions'] = []
+        if 'unmet_demand' not in gaps:
+            gaps['unmet_demand'] = []
             
     except Exception as e:
         logger.error(f"Gap analysis failed: {e}")
         gaps = {
-            "high_demand_gaps": [],
-            "format_gaps": [],
-            "underserved_questions": [],
-            "white_space_opportunities": []
+            "unanswered_questions": [],
+            "unmet_demand": []
         }
     
-    # Store analysis with user_email and data thresholds
+    # Store analysis
     analysis_id = str(uuid.uuid4())
     channels_in_report = list(set(v.get('channel_name', '') for v in top_videos))
     
@@ -4816,17 +4815,11 @@ Be SPECIFIC. {"Quote actual comments as evidence where available." if all_commen
         "analysis_date": datetime.now(timezone.utc).isoformat(),
         "signal_memory_id": config.signal_memory_id,
         "signal_memory_label": memory.get('label', ''),
-        "videos_analyzed": len(all_videos),
-        "comments_analyzed": len(all_comments),
+        "videos_analyzed": num_videos,
+        "comments_analyzed": num_comments,
         "channels_analyzed": channels_in_report,
         "gaps": gaps,
-        # Store what analyses were valid
-        "data_quality": {
-            "can_analyze_demand": can_analyze_demand,
-            "can_analyze_formats": can_analyze_formats,
-            "can_analyze_questions": can_analyze_questions,
-            "can_analyze_whitespace": can_analyze_whitespace
-        }
+        "insufficient_data": False
     })
     
     return {
