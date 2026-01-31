@@ -106,7 +106,7 @@ export default function ChannelsPage() {
 
   const addChannel = async () => {
     if (!newChannel.channel_id || !newChannel.channel_name || !newChannel.brand_name) {
-      toast.error("Please fill all fields");
+      toast.error("Please fill all required fields");
       return;
     }
     
@@ -115,7 +115,8 @@ export default function ChannelsPage() {
       await axios.post(`${API}/channels`, newChannel);
       await fetchChannels();
       setAddDialogOpen(false);
-      setNewChannel({ channel_id: "", channel_name: "", brand_name: "", domain: "finance", channel_type: "brand" });
+      setNewChannel({ channel_id: "", channel_name: "", brand_name: "", thumbnail_url: "", domain: "finance", channel_type: "brand" });
+      setLookupResult(null);
       toast.success("Channel added successfully");
     } catch (error) {
       toast.error(error.response?.data?.detail || "Failed to add channel");
