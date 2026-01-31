@@ -291,6 +291,22 @@ class PasswordVerifyRequest(BaseModel):
     email: str = ""
     password: str
 
+# ============ BACKGROUND JOB TRACKING ============
+class AnalysisJob(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    status: str = "pending"  # pending, running, completed, failed
+    progress: int = 0  # 0-100
+    message: str = ""
+    result_id: Optional[str] = None  # Signal Memory ID when completed
+    error: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    user_email: str = ""
+    config: Dict[str, Any] = {}
+
+# In-memory job store (for simplicity - could use Redis for production)
+analysis_jobs: Dict[str, Dict] = {}
+
 # Dashboard access password (can be changed in .env)
 DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
 
