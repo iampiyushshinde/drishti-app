@@ -246,7 +246,10 @@ export default function ContentGapsPage() {
                 <div className="flex items-center gap-3 text-xs text-zinc-500 pb-4 border-b border-white/10">
                   <span>{selectedAnalysis.videos_analyzed} videos</span>
                   <span>•</span>
-                  <span>{selectedAnalysis.comments_analyzed} comments</span>
+                  <span className={selectedAnalysis.comments_analyzed === 0 ? 'text-amber-500' : ''}>
+                    {selectedAnalysis.comments_analyzed} comments
+                    {selectedAnalysis.comments_analyzed === 0 && ' (questions unavailable)'}
+                  </span>
                   {selectedAnalysis.signal_memory_label && (
                     <>
                       <span>•</span>
@@ -258,6 +261,23 @@ export default function ContentGapsPage() {
                 {/* Sections */}
                 {sections.map(section => {
                   const gaps = selectedAnalysis.gaps?.[section.key] || [];
+                  
+                  // Show message for underserved_questions when no comments
+                  if (section.key === 'underserved_questions' && selectedAnalysis.comments_analyzed === 0) {
+                    return (
+                      <div key={section.key} className="opacity-50">
+                        <div className={`flex items-center gap-3 mb-4 py-3 px-4 rounded-xl ${section.bg} border ${section.border}`}>
+                          <section.icon className={`w-5 h-5 ${section.color}`} />
+                          <div>
+                            <h2 className={`font-semibold ${section.color}`}>{section.title}</h2>
+                            <p className="text-xs text-zinc-500">Requires comments data - run analysis on reports with comments</p>
+                          </div>
+                          <span className="ml-auto text-xs text-amber-500">No data</span>
+                        </div>
+                      </div>
+                    );
+                  }
+                  
                   if (gaps.length === 0) return null;
                   
                   const Icon = section.icon;
