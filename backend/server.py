@@ -1660,6 +1660,12 @@ async def match_and_compound_signals(
             for date_field in ['first_observed', 'last_confirmed', 'last_updated']:
                 if isinstance(doc.get(date_field), datetime):
                     doc[date_field] = doc[date_field].isoformat()
+            
+            # CRITICAL: Initialize observation_dates with today's date
+            # This ensures the signal starts with 1 observation for proper time-spread tracking
+            if not doc.get('observation_dates'):
+                doc['observation_dates'] = [today]
+            
             await db.signals.insert_one(doc)
             new_count += 1
             # Add to existing_signals list for subsequent matching in same batch
