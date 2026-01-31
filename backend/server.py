@@ -4161,6 +4161,73 @@ async def fix_channel_ownership(channel_id: str, new_owner_email: str, reactivat
     return {"message": f"Channel {channel_id} ownership updated to {new_owner_email}", "reactivated": reactivate}
 
 
+@api_router.post("/admin/cleanup-duplicate-channels")
+async def cleanup_duplicate_channels(x_user_email: str = Header(default="")):
+    """
+    Admin endpoint to cleanup duplicate channels.
+    Keeps only the most recently created channel for each channel_id per user.
+    Also deactivates inactive duplicates completely.
+    """
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Get all channels
+    all_channels = await db.channels.find({}, {"_id": 1, "channel_id": 1, "channel_name": 1, "user_email": 1, "is_active": 1, "created_at": 1}).to_list(500)
+    
+    # Group by (channel_id, user_email)
+    grouped = {}
+    for ch in all_channels:
+        key = (ch.get('channel_id'), ch.get('user_email', ''))
+        if key not in grouped:
+            grouped[key] = []
+        grouped[key].append(ch)
+    
+    deleted_count = 0
+    kept_channels = []
+    
+    for key, channels in grouped.items():
+        if len(channels) > 1:
+            # Sort by created_at (newest first), then by is_active (active first)
+            channels.sort(key=lambda x: (not x.get('is_active', False), x.get('created_at', '')), reverse=True)
+            
+            # Keep the first (best) one, delete the rest
+            kept_channels.append(channels[0])
+            for ch in channels[1:]:
+                await db.channels.delete_one({"_id": ch["_id"]})
+                deleted_count += 1
+        else:
+            kept_channels.append(channels[0])
+    
+    # Now handle inactive channels that have active counterparts
+    # (e.g., Paytm inactive + Paytm active should only keep active)
+    by_channel_id = {}
+    for ch in kept_channels:
+        cid = ch.get('channel_id')
+        if cid not in by_channel_id:
+            by_channel_id[cid] = []
+        by_channel_id[cid].append(ch)
+    
+    for cid, channels in by_channel_id.items():
+        if len(channels) > 1:
+            # If there's both active and inactive, delete inactive
+            active = [c for c in channels if c.get('is_active')]
+            inactive = [c for c in channels if not c.get('is_active')]
+            
+            if active and inactive:
+                for ch in inactive:
+                    await db.channels.delete_one({"_id": ch["_id"]})
+                    deleted_count += 1
+    
+    # Get final count
+    final_count = await db.channels.count_documents({})
+    
+    return {
+        "message": f"Cleanup complete. Deleted {deleted_count} duplicate channels.",
+        "deleted": deleted_count,
+        "remaining": final_count
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
