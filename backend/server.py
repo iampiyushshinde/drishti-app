@@ -2531,9 +2531,10 @@ async def run_alert_check():
     return {"alerts_found": len(all_alerts), "channels_checked": len(channels)}
 
 @api_router.get("/alerts")
-async def get_alerts(include_dismissed: bool = False):
-    """Get all alerts"""
-    query = {} if include_dismissed else {"is_dismissed": {"$ne": True}}
+async def get_alerts(include_dismissed: bool = False, x_user_email: str = Header(default="")):
+    """Get all alerts for the current user"""
+    user_filter = get_user_filter(x_user_email)
+    query = {**user_filter} if include_dismissed else {**user_filter, "is_dismissed": {"$ne": True}}
     alerts = await db.alerts.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
     
     # Parse dates and add metadata
@@ -2545,9 +2546,10 @@ async def get_alerts(include_dismissed: bool = False):
     return alerts
 
 @api_router.get("/alerts/unread-count")
-async def get_unread_count():
-    """Get count of unread alerts"""
-    count = await db.alerts.count_documents({"is_read": False, "is_dismissed": {"$ne": True}})
+async def get_unread_count(x_user_email: str = Header(default="")):
+    """Get count of unread alerts for the current user"""
+    user_filter = get_user_filter(x_user_email)
+    count = await db.alerts.count_documents({**user_filter, "is_read": False, "is_dismissed": {"$ne": True}})
     return {"count": count}
 
 @api_router.post("/alerts/{alert_id}/read")
