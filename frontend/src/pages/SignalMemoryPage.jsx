@@ -357,20 +357,20 @@ export default function SignalMemoryPage() {
 
         <div className="h-4 w-px bg-white/10 shrink-0" />
 
-        <div className="flex items-center gap-3 text-xs text-zinc-500 shrink-0">
-          <label className="flex items-center gap-1 cursor-pointer hover:text-zinc-300">
+        <div className="flex items-center gap-4 text-xs text-zinc-500 shrink-0">
+          <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
             <Switch checked={config.include_transcripts} onCheckedChange={(v) => setConfig({...config, include_transcripts: v})} className="scale-[0.6]" />
-            <span>Trans</span>
+            <span>Transcripts</span>
           </label>
-          <label className="flex items-center gap-1 cursor-pointer hover:text-zinc-300">
+          <label className="flex items-center gap-1.5 cursor-pointer hover:text-zinc-300">
             <Switch checked={config.include_comments} onCheckedChange={(v) => setConfig({...config, include_comments: v})} className="scale-[0.6]" />
-            <span>Cmts</span>
+            <span>Comments</span>
           </label>
         </div>
         
-        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto h-8 px-3 bg-blue-500 hover:bg-blue-600 text-white shrink-0">
+        <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="h-8 px-4 bg-blue-500 hover:bg-blue-600 text-white shrink-0">
           {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-          <span className="ml-1">{analyzing ? `${analysisProgress}%` : "Run"}</span>
+          <span className="ml-1.5">{analyzing ? `${analysisProgress}%` : "Run Analysis"}</span>
         </Button>
       </div>
       
