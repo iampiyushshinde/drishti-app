@@ -339,9 +339,31 @@ export default function SignalMemoryPage() {
         
         <Button onClick={runAnalysis} disabled={analyzing} size="sm" className="ml-auto h-8 px-3 bg-blue-500 hover:bg-blue-600 text-white shrink-0">
           {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-          <span className="ml-1">{analyzing ? "..." : "Run"}</span>
+          <span className="ml-1">{analyzing ? `${analysisProgress}%` : "Run"}</span>
         </Button>
       </div>
+      
+      {/* Analysis Progress Banner */}
+      {analyzing && (
+        <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-blue-400 flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              {analysisMessage}
+            </span>
+            <span className="text-xs text-zinc-500">{analysisProgress}%</span>
+          </div>
+          <div className="w-full h-1.5 bg-blue-500/20 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-blue-500 rounded-full transition-all duration-500"
+              style={{ width: `${analysisProgress}%` }}
+            />
+          </div>
+          <p className="text-xs text-zinc-500 mt-2">
+            You can navigate to other pages while this runs. The analysis will continue in the background.
+          </p>
+        </div>
+      )}
       
       {/* Warning for mixed channel types */}
       {topicWarning && (
