@@ -68,7 +68,10 @@ const navItems = [
   { path: "/app/scripts", icon: ScrollText, label: "Scripts" },
   { path: "/app/alerts", icon: Bell, label: "Alerts", hasBadge: true },
   { path: "/app/settings", icon: Settings, label: "Settings" },
+  { path: "/app/admin", icon: Shield, label: "Admin", adminOnly: true },
 ];
+
+const ADMIN_EMAIL = "piyushshinde6@gmail.com";
 
 function Sidebar({ theme, toggleTheme, alertCount }) {
   return (
