@@ -614,3 +614,46 @@ The Signal Architecture is now production-ready with TIME-BASED validation:
   - `strengthen_signal()`: Appends current date to observation_dates
 
 
+### 24-Hour Observation Window Deduplication - COMPLETE ✅ (Jan 31, 2026)
+
+**Problem Solved:**
+- Running multiple analyses with different filters (topics, formats) in the same day would inflate observation counts
+- Filters were acting as validation mechanisms instead of just lenses
+
+**Implementation:**
+1. ✅ **`same_observation_window` skip reason** - Added to `match_and_compound_signals()`
+2. ✅ **`add_videos_without_observation()` function** - Adds videos but doesn't increment observation count
+3. ✅ **Date normalization** - All observation_dates now use YYYY-MM-DD format (not timestamps)
+4. ✅ **evidence_count = len(observation_dates)** - Direct correlation, no inflation
+
+**Key Rule Enforced:**
+> Signals compound across time, not across filters.
+
+**Behavior:**
+| Scenario | Videos | Observations |
+|----------|--------|--------------|
+| 1 analysis Day 1 | +10 | +1 |
+| 2nd analysis Day 1 (different filter) | +15 | 0 (same window) |
+| 3rd analysis Day 1 (different filter) | +12 | 0 (same window) |
+| 1st analysis Day 2 | +8 | +1 (new window) |
+
+**New Skip Reason in API Response:**
+```json
+{
+  "skipped_reasons": {
+    "same_observation_window": 5,
+    "analysis_duplicate": 0,
+    "video_overlap": 0
+  }
+}
+```
+
+**Documentation Created:**
+- `/app/SIGNAL_ENGINE_LOGIC.md` - Complete specification of the signal engine logic
+
+### Files Modified
+- `/app/backend/server.py`:
+  - `match_and_compound_signals()`: Added 24h window check before strengthening
+  - `add_videos_without_observation()`: New function for same-day filter runs
+  - `strengthen_signal()`: Uses YYYY-MM-DD dates, evidence_count = len(observation_dates)
+
