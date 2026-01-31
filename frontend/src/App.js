@@ -223,6 +223,7 @@ function AppContent() {
             <Route path="/app/scripts" element={<ScriptsPage />} />
             <Route path="/app/alerts" element={<AlertsPage />} />
             <Route path="/app/settings" element={<SettingsPage />} />
+            <Route path="/app/admin" element={<AdminPage />} />
             <Route path="*" element={<Navigate to="/app" replace />} />
           </Routes>
         </Suspense>
