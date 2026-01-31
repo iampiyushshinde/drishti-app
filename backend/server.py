@@ -4130,6 +4130,16 @@ async def backfill_channels_user_email(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.get("/debug/all-channels")
+async def debug_all_channels(x_user_email: str = Header(default="")):
+    """Debug endpoint to see ALL channels regardless of is_active or user_email"""
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    channels = await db.channels.find({}, {"_id": 0, "channel_name": 1, "user_email": 1, "is_active": 1, "channel_id": 1}).to_list(100)
+    return {"total": len(channels), "channels": channels}
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
