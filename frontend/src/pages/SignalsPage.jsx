@@ -458,8 +458,18 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
           <div className="flex items-center gap-4 mt-3 text-xs text-zinc-500">
             <span>{signal.unique_video_count || signal.evidence_count || 1} videos</span>
             <span>•</span>
+            <span className="text-blue-400">{(signal.observation_dates || []).length || 1} observations</span>
+            <span>•</span>
             <span>{Math.round((signal.confidence || 0.5) * 100)}% confidence</span>
           </div>
+          
+          {/* Observation dates detail */}
+          {signal.observation_dates && signal.observation_dates.length > 0 && (
+            <div className="mt-2 text-[10px] text-zinc-600">
+              Observed: {signal.observation_dates.slice(-5).join(', ')}
+              {signal.observation_dates.length > 5 && ` (+${signal.observation_dates.length - 5} more)`}
+            </div>
+          )}
         </div>
         
         {/* Content */}
