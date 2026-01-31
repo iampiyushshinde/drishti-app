@@ -104,6 +104,7 @@ class SignalMemory(BaseModel):
     raw_videos_count: int
     top_videos: List[Dict[str, Any]] = []
     label: str = ""  # Human readable label like "30d • Long-form • 74 videos"
+    user_email: str = ""  # Owner of this analysis
 
 # ============ SIGNAL ARCHITECTURE MODELS ============
 
