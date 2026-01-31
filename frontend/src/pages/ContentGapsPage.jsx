@@ -242,82 +242,148 @@ export default function ContentGapsPage() {
                 </div>
 
                 {/* Sections */}
-                {sections.map(section => {
-                  // Handle both old (blue_ocean_opportunities) and new (white_space_opportunities) keys
-                  let gaps = selectedAnalysis.gaps?.[section.key] || [];
-                  if (section.key === 'white_space_opportunities' && gaps.length === 0) {
-                    gaps = selectedAnalysis.gaps?.['blue_ocean_opportunities'] || [];
-                  }
-                  
-                  const videosAnalyzed = selectedAnalysis.videos_analyzed || 0;
-                  const commentsAnalyzed = selectedAnalysis.comments_analyzed || 0;
-                  
-                  // Determine if this section has enough data
-                  const hasEnoughData = section.requires === 'comments' 
-                    ? commentsAnalyzed >= section.minRequired
-                    : videosAnalyzed >= section.minRequired;
-                  
-                  // Show insufficient data message
-                  if (!hasEnoughData) {
-                    const needed = section.requires === 'comments' 
-                      ? `${section.minRequired}+ comments (have ${commentsAnalyzed})`
-                      : `${section.minRequired}+ videos (have ${videosAnalyzed})`;
-                    
-                    return (
-                      <div key={section.key} className="opacity-50">
-                        <div className={`flex items-center gap-3 mb-4 py-3 px-4 rounded-xl ${section.bg} border ${section.border}`}>
-                          <section.icon className={`w-5 h-5 ${section.color}`} />
-                          <div>
-                            <h2 className={`font-semibold ${section.color}`}>{section.title}</h2>
-                            <p className="text-xs text-zinc-500">Requires {needed}</p>
-                          </div>
-                          <span className="ml-auto text-xs text-amber-500">Insufficient data</span>
-                        </div>
-                      </div>
-                    );
-                  }
-                  
-                  if (gaps.length === 0) return null;
-                  
-                  const Icon = section.icon;
-                  
-                  return (
-                    <div key={section.key}>
-                      {/* Section Header */}
-                      <div className={`flex items-center gap-3 mb-4 py-3 px-4 rounded-xl ${section.bg} border ${section.border}`}>
-                        <Icon className={`w-5 h-5 ${section.color}`} />
-                        <div>
-                          <h2 className={`font-semibold ${section.color}`}>{section.title}</h2>
-                          <p className="text-xs text-zinc-500">{section.subtitle}</p>
-                        </div>
-                        <span className="ml-auto text-xs text-zinc-500">{gaps.length} found</span>
-                      </div>
+                {/* Check if insufficient data */}
+                {selectedAnalysis.insufficient_data ? (
+                  <div className="text-center py-12 px-6">
+                    <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/10 flex items-center justify-center">
+                      <HelpCircle className="w-8 h-8 text-amber-500" />
+                    </div>
+                    <h3 className="text-lg font-medium text-white mb-2">Insufficient Comment Data</h3>
+                    <p className="text-zinc-400 mb-4 max-w-md mx-auto">
+                      Content Gaps requires at least {selectedAnalysis.min_comments_required || 10} comments to identify 
+                      unanswered questions and unmet demand.
+                    </p>
+                    <p className="text-sm text-zinc-500">
+                      Current analysis has {selectedAnalysis.comments_analyzed} comments.
+                    </p>
+                    <div className="mt-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg text-left max-w-md mx-auto">
+                      <p className="text-sm text-blue-400 font-medium mb-2">How to get comment data:</p>
+                      <ol className="text-xs text-zinc-400 space-y-1">
+                        <li>1. Go to Signal Memory</li>
+                        <li>2. Enable "Comments" toggle before running analysis</li>
+                        <li>3. Run analysis on videos with 5+ comment counts</li>
+                        <li>4. Return here to find gaps</li>
+                      </ol>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {sections.map(section => {
+                      const gaps = selectedAnalysis.gaps?.[section.key] || [];
                       
-                      {/* Gap Cards */}
-                      <div className="space-y-3">
-                        {gaps.map((gap, i) => {
-                          const gapKey = `${section.key}-${i}`;
-                          const isExpanded = expandedCards[gapKey];
-                          const topic = gap.topic || gap.question || gap.opportunity;
-                          const isCreating = creatingBrief === `${section.key}-${topic}`;
+                      if (gaps.length === 0) return null;
+                      
+                      const Icon = section.icon;
+                      
+                      return (
+                        <div key={section.key}>
+                          {/* Section Header */}
+                          <div className={`flex items-center gap-3 mb-4 py-3 px-4 rounded-xl ${section.bg} border ${section.border}`}>
+                            <Icon className={`w-5 h-5 ${section.color}`} />
+                            <div>
+                              <h2 className={`font-semibold ${section.color}`}>{section.title}</h2>
+                              <p className="text-xs text-zinc-500">{section.subtitle}</p>
+                            </div>
+                            <span className="ml-auto text-xs text-zinc-500">{gaps.length} found</span>
+                          </div>
                           
-                          return (
-                            <div 
-                              key={gapKey}
-                              className="border border-white/10 rounded-xl p-4 bg-white/5"
-                            >
-                              {/* Card Header */}
-                              <div className="flex items-start justify-between gap-4">
-                                <div className="flex-1">
-                                  {/* Format tag */}
-                                  {(gap.suggested_format || gap.opportunity_format) && section.key !== 'format_gaps' && (
-                                    <span className={`inline-block text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded ${
-                                      (gap.suggested_format || gap.opportunity_format) === 'Short' || (gap.suggested_format || gap.opportunity_format) === 'Shorts'
-                                        ? 'bg-purple-500/20 text-purple-400'
-                                        : (gap.suggested_format || gap.opportunity_format) === 'Mid'
-                                          ? 'bg-blue-500/20 text-blue-400'
-                                          : 'bg-green-500/20 text-green-400'
-                                    }`}>
+                          {/* Gap Cards */}
+                          <div className="space-y-3 mb-6">
+                            {gaps.map((gap, i) => {
+                              const gapKey = `${section.key}-${i}`;
+                              const isExpanded = expandedCards[gapKey];
+                              const topic = gap.topic || gap.question || gap.opportunity;
+                              const isCreating = creatingBrief === `${section.key}-${topic}`;
+                              
+                              return (
+                                <div 
+                                  key={gapKey}
+                                  className="border border-white/10 rounded-xl p-4 bg-white/5"
+                                >
+                                  {/* Card Header */}
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div className="flex-1">
+                                      <h3 className="font-medium text-white mb-2">{topic}</h3>
+                                      
+                                      {/* Evidence */}
+                                      {(gap.evidence || gap.similar_comments) && (
+                                        <p className="text-sm text-zinc-400 italic border-l-2 border-amber-500/50 pl-3 mb-2">
+                                          "{gap.evidence || gap.similar_comments}"
+                                        </p>
+                                      )}
+                                      
+                                      {/* Frequency/Count */}
+                                      {(gap.frequency || gap.comment_count) && (
+                                        <span className="text-xs text-zinc-500">
+                                          Frequency: {gap.frequency || gap.comment_count}
+                                        </span>
+                                      )}
+                                    </div>
+                                    
+                                    {/* Actions */}
+                                    <div className="flex items-center gap-2">
+                                      <Button
+                                        size="sm"
+                                        variant="ghost"
+                                        onClick={() => setExpandedCards(prev => ({...prev, [gapKey]: !isExpanded}))}
+                                        className="text-zinc-400 hover:text-white"
+                                      >
+                                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                                      </Button>
+                                    </div>
+                                  </div>
+                                  
+                                  {/* Expanded Content */}
+                                  {isExpanded && (
+                                    <div className="mt-4 pt-4 border-t border-white/10 space-y-3">
+                                      {gap.video_idea && (
+                                        <div>
+                                          <span className="text-xs font-medium text-zinc-500 uppercase">Video Idea</span>
+                                          <p className="text-sm text-zinc-300 mt-1">{gap.video_idea}</p>
+                                        </div>
+                                      )}
+                                      {gap.gap_description && (
+                                        <div>
+                                          <span className="text-xs font-medium text-zinc-500 uppercase">What's Missing</span>
+                                          <p className="text-sm text-zinc-300 mt-1">{gap.gap_description}</p>
+                                        </div>
+                                      )}
+                                      {gap.current_coverage && (
+                                        <div>
+                                          <span className="text-xs font-medium text-zinc-500 uppercase">Current Coverage</span>
+                                          <p className="text-sm text-zinc-300 mt-1">{gap.current_coverage}</p>
+                                        </div>
+                                      )}
+                                      
+                                      {/* Create Brief Button */}
+                                      <Button
+                                        size="sm"
+                                        onClick={() => createBriefFromGap(section.key, gap)}
+                                        disabled={isCreating}
+                                        className="bg-blue-500 hover:bg-blue-600 text-white mt-2"
+                                      >
+                                        {isCreating ? <Loader2 className="w-3 h-3 animate-spin mr-1.5" /> : <FileText className="w-3 h-3 mr-1.5" />}
+                                        Create Brief
+                                      </Button>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                    
+                    {/* No gaps found message */}
+                    {sections.every(s => (selectedAnalysis.gaps?.[s.key] || []).length === 0) && (
+                      <div className="text-center py-12 text-zinc-500">
+                        <p>No content gaps found in this analysis.</p>
+                        <p className="text-sm mt-2">The comments don't reveal any unanswered questions or unmet demand.</p>
+                      </div>
+                    )}
+                  </>
+                )}
                                       {formatLabel(gap.suggested_format || gap.opportunity_format)}
                                     </span>
                                   )}
