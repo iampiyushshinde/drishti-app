@@ -75,10 +75,20 @@ export default function ContentGapsPage() {
     setCreatingBrief(gapKey);
     
     try {
+      // Handle evidence - could be string or array
+      let evidenceStr = null;
+      if (gap.evidence) {
+        evidenceStr = Array.isArray(gap.evidence) 
+          ? gap.evidence.join(' | ') 
+          : gap.evidence;
+      } else if (gap.differentiation) {
+        evidenceStr = gap.differentiation;
+      }
+      
       const payload = {
         gap_type: gapType,
-        topic: gap.topic || gap.question || gap.opportunity,
-        evidence: gap.evidence || gap.differentiation || null,
+        topic: gap.topic || gap.question || gap.opportunity || "Content Gap Opportunity",
+        evidence: evidenceStr,
         suggested_format: gap.suggested_format || gap.opportunity_format || 'Long',
         why_now: gap.why_now || null,
         video_idea: gap.video_idea || null,
