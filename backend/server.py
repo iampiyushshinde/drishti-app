@@ -4826,15 +4826,10 @@ QUOTE the actual comments as evidence. Only report genuine gaps."""
         "success": True,
         "id": analysis_id,
         "signal_memory_label": memory.get('label', ''),
-        "videos_analyzed": len(all_videos),
-        "comments_analyzed": len(all_comments),
+        "videos_analyzed": num_videos,
+        "comments_analyzed": num_comments,
         "gaps": gaps,
-        "data_quality": {
-            "can_analyze_demand": can_analyze_demand,
-            "can_analyze_formats": can_analyze_formats,
-            "can_analyze_questions": can_analyze_questions,
-            "can_analyze_whitespace": can_analyze_whitespace
-        }
+        "insufficient_data": False
     }
 
 @api_router.get("/content-gaps")
