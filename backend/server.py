@@ -2608,7 +2608,7 @@ async def get_youtube_api_key():
     return settings["youtube_api_key"]
 
 # --- Channels ---
-@api_router.get("/channels", response_model=List[Channel])
+@api_router.get("/channels")
 async def get_channels(x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
     query = {"is_active": True, **user_filter}
@@ -2628,6 +2628,10 @@ async def get_channels(x_user_email: str = Header(default="")):
     for ch in channels:
         if isinstance(ch.get('created_at'), str):
             ch['created_at'] = datetime.fromisoformat(ch['created_at'])
+    
+    # DEBUG: Log channel count
+    import logging
+    logging.info(f"[CHANNELS API] User: {x_user_email}, Returning {len(channels)} channels")
     
     return channels
 
