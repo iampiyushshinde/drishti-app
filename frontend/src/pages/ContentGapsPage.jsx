@@ -219,9 +219,10 @@ export default function ContentGapsPage() {
                 <div className="flex items-center gap-3 text-xs text-zinc-500 pb-4 border-b border-white/10">
                   <span>{selectedAnalysis.videos_analyzed} videos</span>
                   <span>•</span>
-                  <span className={selectedAnalysis.comments_analyzed === 0 ? 'text-amber-500' : ''}>
-                    {selectedAnalysis.comments_analyzed} comments
-                    {selectedAnalysis.comments_analyzed === 0 && ' (questions unavailable)'}
+                  <span className={selectedAnalysis.comments_analyzed === 0 || !selectedAnalysis.comments_were_collected ? 'text-amber-500' : ''}>
+                    {selectedAnalysis.comments_were_collected === false 
+                      ? 'Comments not collected' 
+                      : `${selectedAnalysis.comments_analyzed} comments`}
                   </span>
                   {selectedAnalysis.signal_memory_label && (
                     <>
@@ -239,22 +240,37 @@ export default function ContentGapsPage() {
                       <HelpCircle className="w-8 h-8 text-amber-500" />
                     </div>
                     <h3 className="text-lg font-medium text-white mb-2">Insufficient Comment Data</h3>
-                    <p className="text-zinc-400 mb-4 max-w-md mx-auto">
-                      Content Gaps requires at least {selectedAnalysis.min_comments_required || 10} comments to identify 
-                      unanswered questions and unmet demand.
-                    </p>
-                    <p className="text-sm text-zinc-500">
-                      Current analysis has {selectedAnalysis.comments_analyzed} comments.
-                    </p>
-                    <div className="mt-6 p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg text-left max-w-md mx-auto">
-                      <p className="text-sm text-blue-400 font-medium mb-2">How to get comment data:</p>
-                      <ol className="text-xs text-zinc-400 space-y-1">
-                        <li>1. Go to Signal Memory</li>
-                        <li>2. Enable "Comments" toggle before running analysis</li>
-                        <li>3. Run analysis on videos with 5+ comment counts</li>
-                        <li>4. Return here to find gaps</li>
-                      </ol>
-                    </div>
+                    
+                    {/* Show specific reason */}
+                    {selectedAnalysis.comments_were_collected === false ? (
+                      <>
+                        <p className="text-zinc-400 mb-4 max-w-md mx-auto">
+                          The Signal Memory analysis was run <strong className="text-amber-400">without "Comments" enabled</strong>.
+                        </p>
+                        <p className="text-sm text-zinc-500 mb-4">
+                          Content Gaps requires comment data to identify unanswered questions and unmet demand.
+                        </p>
+                        <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg text-left max-w-md mx-auto">
+                          <p className="text-sm text-amber-400 font-medium mb-2">To fix this:</p>
+                          <ol className="text-xs text-zinc-400 space-y-1">
+                            <li>1. Go to Signal Memory</li>
+                            <li>2. <strong className="text-white">Enable "Comments" toggle</strong></li>
+                            <li>3. Re-run the analysis</li>
+                            <li>4. Return here to find gaps</li>
+                          </ol>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-zinc-400 mb-4 max-w-md mx-auto">
+                          Only {selectedAnalysis.comments_analyzed} comments found. 
+                          Need at least {selectedAnalysis.min_comments_required || 10} comments.
+                        </p>
+                        <p className="text-sm text-zinc-500">
+                          Try running Signal Memory on videos with more engagement.
+                        </p>
+                      </>
+                    )}
                   </div>
                 ) : (
                   <>
