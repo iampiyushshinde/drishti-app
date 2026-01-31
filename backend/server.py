@@ -264,6 +264,7 @@ class Alert(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     is_read: bool = False
     is_dismissed: bool = False
+    user_email: str = ""  # Owner of the channel that triggered this alert
 
 class ChannelSnapshot(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
