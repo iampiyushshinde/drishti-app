@@ -111,16 +111,18 @@ export default function ContentGapsPage() {
 
   if (loading) return <LoadingSpinner />;
 
-  // Section config
+  // Section config - now with data requirements
   const sections = [
     { 
       key: 'high_demand_gaps', 
       title: 'High Demand', 
-      subtitle: 'Topics with strong audience interest',
+      subtitle: 'Topics with proven audience interest',
       icon: TrendingUp,
       color: 'text-red-400',
       bg: 'bg-red-500/10',
-      border: 'border-red-500/20'
+      border: 'border-red-500/20',
+      requires: 'comments',
+      minRequired: 10
     },
     { 
       key: 'format_gaps', 
@@ -129,7 +131,9 @@ export default function ContentGapsPage() {
       icon: Layers,
       color: 'text-blue-400',
       bg: 'bg-blue-500/10',
-      border: 'border-blue-500/20'
+      border: 'border-blue-500/20',
+      requires: 'videos',
+      minRequired: 10
     },
     { 
       key: 'underserved_questions', 
@@ -138,16 +142,20 @@ export default function ContentGapsPage() {
       icon: HelpCircle,
       color: 'text-amber-400',
       bg: 'bg-amber-500/10',
-      border: 'border-amber-500/20'
+      border: 'border-amber-500/20',
+      requires: 'comments',
+      minRequired: 10
     },
     { 
-      key: 'blue_ocean_opportunities', 
+      key: 'white_space_opportunities', 
       title: 'White Space', 
-      subtitle: 'Unique angles no one is taking',
+      subtitle: 'Angles no one is taking',
       icon: Compass,
       color: 'text-emerald-400',
       bg: 'bg-emerald-500/10',
-      border: 'border-emerald-500/20'
+      border: 'border-emerald-500/20',
+      requires: 'videos',
+      minRequired: 3
     }
   ];
 
