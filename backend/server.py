@@ -4155,7 +4155,12 @@ async def debug_all_channels(x_user_email: str = Header(default="")):
         raise HTTPException(status_code=403, detail="Admin only")
     
     channels = await db.channels.find({}, {"_id": 0, "channel_name": 1, "user_email": 1, "is_active": 1, "channel_id": 1}).to_list(100)
-    return {"total": len(channels), "channels": channels}
+    return {
+        "total": len(channels), 
+        "channels": channels,
+        "database": DB_NAME,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
 
 
 @api_router.post("/admin/fix-channel-ownership")
