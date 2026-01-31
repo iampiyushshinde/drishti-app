@@ -3974,6 +3974,46 @@ async def backfill_observation_dates(x_user_email: str = Header(default="")):
     }
 
 
+@api_router.post("/alerts/backfill-user-email")
+async def backfill_alerts_user_email(x_user_email: str = Header(default="")):
+    """
+    MIGRATION ENDPOINT: Backfill user_email for existing alerts.
+    
+    Alerts are linked to channels, so we look up the channel owner for each alert.
+    If the channel doesn't have a user_email, we assign to the admin user.
+    """
+    if x_user_email != ADMIN_EMAIL:
+        raise HTTPException(status_code=403, detail="Admin only")
+    
+    # Get all alerts without user_email
+    alerts = await db.alerts.find(
+        {"$or": [{"user_email": {"$exists": False}}, {"user_email": ""}, {"user_email": None}]},
+        {"_id": 0, "id": 1, "channel_id": 1}
+    ).to_list(500)
+    
+    updated_count = 0
+    
+    for alert in alerts:
+        # Find the channel to get the owner
+        channel = await db.channels.find_one({"channel_id": alert.get("channel_id")}, {"user_email": 1})
+        owner_email = channel.get("user_email", ADMIN_EMAIL) if channel else ADMIN_EMAIL
+        
+        # If channel doesn't have user_email, use admin
+        if not owner_email:
+            owner_email = ADMIN_EMAIL
+        
+        await db.alerts.update_one(
+            {"id": alert["id"]},
+            {"$set": {"user_email": owner_email}}
+        )
+        updated_count += 1
+    
+    return {
+        "message": f"Backfilled {updated_count} alerts with user_email",
+        "updated": updated_count
+    }
+
+
 @api_router.get("/briefs/{brief_id}")
 async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
     user_filter = get_user_filter(x_user_email)
