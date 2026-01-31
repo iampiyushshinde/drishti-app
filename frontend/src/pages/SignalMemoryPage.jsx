@@ -90,8 +90,24 @@ export default function SignalMemoryPage() {
   const [analysisJob, setAnalysisJob] = useState(null);
   const [analysisProgress, setAnalysisProgress] = useState(0);
   const [analysisMessage, setAnalysisMessage] = useState("");
+  const [pollIntervalRef, setPollIntervalRef] = useState(null);
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      if (pollIntervalRef) {
+        clearInterval(pollIntervalRef);
+      }
+    };
+  }, [pollIntervalRef]);
 
   const runAnalysis = async () => {
+    // Prevent multiple concurrent analyses
+    if (analyzing) {
+      toast.info("Analysis already in progress");
+      return;
+    }
+    
     setAnalyzing(true);
     setAnalysisProgress(0);
     setAnalysisMessage("Starting analysis...");
@@ -101,6 +117,11 @@ export default function SignalMemoryPage() {
       const res = await axios.post(`${API}/signal-memory/analyze`, config);
       const jobId = res.data.job_id;
       setAnalysisJob(jobId);
+      
+      // Clear any existing poll interval
+      if (pollIntervalRef) {
+        clearInterval(pollIntervalRef);
+      }
       
       // Poll for completion
       const pollInterval = setInterval(async () => {
@@ -113,29 +134,39 @@ export default function SignalMemoryPage() {
           
           if (status === "completed" && result) {
             clearInterval(pollInterval);
-            setMemories([result, ...memories]);
+            setPollIntervalRef(null);
+            // Refresh the full list to get accurate data
+            const memRes = await axios.get(`${API}/signal-memory`);
+            setMemories(memRes.data);
             setSelectedMemory(result);
             setAnalyzing(false);
             setAnalysisJob(null);
             toast.success("Analysis complete!");
           } else if (status === "failed") {
             clearInterval(pollInterval);
+            setPollIntervalRef(null);
             setAnalyzing(false);
             setAnalysisJob(null);
             toast.error(error || "Analysis failed");
           }
         } catch (pollError) {
           console.error("Poll error:", pollError);
+          // Don't spam errors - just log
         }
-      }, 2000); // Poll every 2 seconds
+      }, 2500); // Poll every 2.5 seconds (slightly slower to reduce load)
+      
+      setPollIntervalRef(pollInterval);
       
       // Safety timeout after 5 minutes
       setTimeout(() => {
-        clearInterval(pollInterval);
+        if (pollInterval) {
+          clearInterval(pollInterval);
+          setPollIntervalRef(null);
+        }
+        // Silently refresh if still analyzing
         if (analyzing) {
           setAnalyzing(false);
           setAnalysisJob(null);
-          // Don't show error - just refresh to see if it completed
           fetchData();
         }
       }, 300000);
