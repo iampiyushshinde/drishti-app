@@ -74,6 +74,12 @@ const navItems = [
 const ADMIN_EMAIL = "piyushshinde6@gmail.com";
 
 function Sidebar({ theme, toggleTheme, alertCount }) {
+  const currentUserEmail = sessionStorage.getItem("drishti_user_email") || "";
+  const isAdmin = currentUserEmail === ADMIN_EMAIL;
+  
+  // Filter nav items - hide admin-only items for non-admins
+  const visibleNavItems = navItems.filter(item => !item.adminOnly || isAdmin);
+  
   return (
     <aside className="fixed left-0 top-0 h-screen w-60 bg-[#030303] border-r border-white/5 flex flex-col z-40">
       <div className="p-5 border-b border-white/5">
@@ -89,7 +95,7 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
       </div>
       
       <nav className="flex-1 p-3 space-y-1">
-        {navItems.map((item) => (
+        {visibleNavItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
