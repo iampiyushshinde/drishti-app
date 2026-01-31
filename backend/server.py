@@ -1544,6 +1544,10 @@ async def match_and_compound_signals(
     3. High period overlap (>7 days) = be cautious
     4. Matching is strict (same category + semantic match)
     5. Confidence calculated from unique videos, not just observations
+    6. **24-HOUR OBSERVATION WINDOW**: Multiple analyses in the same day = ONE observation
+    
+    CRITICAL RULE: Signals compound across time, not across filters.
+    Filters (topic, format, time range) are lenses, not validation mechanisms.
     
     Returns dict with counts: {new: N, strengthened: N, skipped: N, skipped_reasons: {...}, total: N}
     """
@@ -1553,6 +1557,9 @@ async def match_and_compound_signals(
     # Get the analysis ID and video IDs from the first signal
     current_analysis_id = new_signals[0].supporting_analyses[0] if new_signals[0].supporting_analyses else None
     current_video_ids = new_video_ids or (new_signals[0].contributing_video_ids if new_signals else [])
+    
+    # Get today's date for observation window deduplication
+    today = datetime.now(timezone.utc).date().isoformat()
     
     # Get existing active signals for this user
     existing_signals = await db.signals.find({
@@ -1566,7 +1573,8 @@ async def match_and_compound_signals(
     skipped_reasons = {
         "analysis_duplicate": 0,
         "video_overlap": 0,
-        "period_overlap": 0
+        "period_overlap": 0,
+        "same_observation_window": 0  # NEW: 24-hour window deduplication
     }
     
     for new_signal in new_signals:
@@ -1582,7 +1590,25 @@ async def match_and_compound_signals(
                 logger.info(f"Skipped signal {match['id'][:8]}... (analysis already counted)")
                 continue
             
-            # SAFEGUARD 2: Check video overlap
+            # SAFEGUARD 2 (NEW): 24-hour observation window deduplication
+            # If signal was already observed TODAY, skip strengthening observation count
+            # This prevents filters from inflating confidence
+            existing_observation_dates = match.get('observation_dates', [])
+            if today in existing_observation_dates:
+                # Signal already observed today - add videos but DON'T count as new observation
+                skipped_count += 1
+                skipped_reasons["same_observation_window"] += 1
+                logger.info(f"Skipped signal {match['id'][:8]}... (already observed in this 24h window)")
+                
+                # Still add new videos to expand sample size, but don't increment observation
+                await add_videos_without_observation(
+                    match,
+                    new_video_ids=current_video_ids,
+                    new_analysis_id=current_analysis_id
+                )
+                continue
+            
+            # SAFEGUARD 3: Check video overlap
             existing_video_ids = match.get('contributing_video_ids', [])
             video_overlap = calculate_video_overlap(existing_video_ids, current_video_ids)
             if video_overlap > OVERLAP_CONFIG["max_overlap_percentage"]:
@@ -1591,14 +1617,14 @@ async def match_and_compound_signals(
                 logger.info(f"Skipped signal {match['id'][:8]}... ({video_overlap:.0%} video overlap)")
                 continue
             
-            # SAFEGUARD 3: Check period overlap (warning, not blocking)
+            # SAFEGUARD 4: Check period overlap (warning, not blocking)
             existing_periods = match.get('analysis_periods', [])
             period_overlap_days = calculate_period_overlap(existing_periods, new_period_start, new_period_end)
             if period_overlap_days > OVERLAP_CONFIG["max_period_overlap_days"]:
                 # Log warning but still allow - period overlap is less critical than video overlap
                 logger.warning(f"Signal {match['id'][:8]} has {period_overlap_days} days period overlap")
             
-            # All checks passed - strengthen the signal
+            # All checks passed - strengthen the signal (this IS a new observation)
             await strengthen_signal(
                 match, 
                 new_signal,
