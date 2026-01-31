@@ -757,3 +757,35 @@ The Signal Architecture is now production-ready with TIME-BASED validation:
 - Backend: 100% (9/9 tests passed)
 - Frontend: 100% (all features verified)
 
+
+## Iteration 18 Updates (Jan 31, 2026)
+
+### Data Migration & Timeout Fixes - COMPLETE ✅
+
+**Root Cause Found:**
+- 19 signal_memory docs had null/empty `user_email` (created before multi-user system)
+- When friend logged in with different email, data didn't match
+- Axios timeout was 30s, which could timeout for LLM operations
+
+**Fixes Applied:**
+1. ✅ **Data Backfill** - All old signal_memory docs now have admin email
+2. ✅ **Increased Timeout** - Changed from 30s to 60s for LLM operations
+3. ✅ **Better Error Messages** - "AI returned invalid response. Please try again."
+4. ✅ **Better Logging** - Brief generation now logs user email and success/failure
+
+**Data Migration Results:**
+```
+Updated 19 signal_memory docs with user_email
+Updated 0 signals docs (already had emails)
+Updated 0 briefs docs (already had emails)
+Updated 0 channels docs (already had emails)
+```
+
+### Files Modified
+- `/app/frontend/src/App.js`:
+  - Increased axios timeout from 30s to 60s
+  - Better timeout error message
+- `/app/backend/server.py`:
+  - Added logging for brief generation
+  - Improved error messages for AI failures
+
