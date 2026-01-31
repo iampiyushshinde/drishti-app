@@ -184,17 +184,48 @@ export default function ChannelsPage() {
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
                   <Label htmlFor="channel_id">YouTube Channel ID</Label>
-                  <Input
-                    id="channel_id"
-                    placeholder="UC..."
-                    value={newChannel.channel_id}
-                    onChange={(e) => setNewChannel({...newChannel, channel_id: e.target.value})}
-                    data-testid="channel-id-input"
-                  />
+                  <div className="flex gap-2">
+                    <Input
+                      id="channel_id"
+                      placeholder="UC..."
+                      value={newChannel.channel_id}
+                      onChange={(e) => setNewChannel({...newChannel, channel_id: e.target.value})}
+                      data-testid="channel-id-input"
+                      className="flex-1"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={lookupChannel}
+                      disabled={lookingUp || !newChannel.channel_id}
+                    >
+                      {lookingUp ? <Loader2 className="w-4 h-4 animate-spin" /> : "Lookup"}
+                    </Button>
+                  </div>
                   <p className="text-xs text-muted-foreground">
-                    Find this in the channel's URL or About page
+                    Enter the channel ID and click Lookup to auto-fill details
                   </p>
                 </div>
+                
+                {/* Lookup Result Preview */}
+                {lookupResult && (
+                  <div className="flex items-center gap-3 p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
+                    {lookupResult.thumbnail_url && (
+                      <img 
+                        src={lookupResult.thumbnail_url} 
+                        alt={lookupResult.channel_name}
+                        className="w-12 h-12 rounded-full object-cover"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <p className="font-medium text-sm truncate">{lookupResult.channel_name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {lookupResult.subscriber_count?.toLocaleString()} subscribers • {lookupResult.video_count} videos
+                      </p>
+                    </div>
+                  </div>
+                )}
+                
                 <div className="space-y-2">
                   <Label htmlFor="channel_name">Channel Name</Label>
                   <Input
