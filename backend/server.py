@@ -391,6 +391,8 @@ class Script(BaseModel):
     is_final: bool = False
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    domain: str = "finance"  # Domain this script is for
+    channel_type: str = "brand"  # Channel type this script is for
 
 class ConvertBriefRequest(BaseModel):
     brief_id: str
