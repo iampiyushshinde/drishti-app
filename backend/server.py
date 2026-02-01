@@ -3547,7 +3547,16 @@ async def get_signals(
     if min_confidence is not None:
         query["confidence"] = {"$gte": min_confidence}
     
-    signals = await db.signals.find(query, {"_id": 0}).sort([
+    # Optimize: Exclude large fields that aren't needed for the list view
+    # (confidence_history, contributing_video_ids can be fetched on-demand)
+    projection = {
+        "_id": 0,
+        "confidence_history": 0,  # Large array, fetch only when viewing detail
+        "contributing_video_ids": 0,  # Can be large, not needed for list
+        "analysis_periods": 0  # Not needed for list display
+    }
+    
+    signals = await db.signals.find(query, projection).sort([
         ("confidence", -1),
         ("last_updated", -1)
     ]).to_list(limit)
