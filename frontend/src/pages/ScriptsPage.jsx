@@ -249,20 +249,38 @@ export default function ScriptsPage() {
         <div className="flex items-center gap-3">
           {/* Channel Type Filter */}
           {availableChannelTypes.length > 0 && (
-            <Select value={filterChannelType} onValueChange={setFilterChannelType}>
-              <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-zinc-300">
-                <Filter className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Filter by channel" />
-              </SelectTrigger>
-              <SelectContent className="bg-[#0A0A0A] border-white/10">
-                <SelectItem value="all">All Channels</SelectItem>
-                {availableChannelTypes.map(type => (
-                  <SelectItem key={type} value={type}>
-                    {type.charAt(0).toUpperCase() + type.slice(1)}
+            <div className="flex items-center gap-2 px-3 py-1.5 bg-white/5 rounded-lg border border-white/10">
+              <Filter className="w-3 h-3 text-zinc-500" />
+              <Select value={filterChannelType} onValueChange={setFilterChannelType}>
+                <SelectTrigger className="h-7 bg-transparent border-0 text-xs shadow-none focus:ring-0 min-w-[120px]">
+                  <SelectValue placeholder="All Scripts" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Scripts</SelectItem>
+                  <SelectItem value="brand">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-3 h-3" />
+                      Brand Scripts
+                    </div>
                   </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  <SelectItem value="creator">
+                    <div className="flex items-center gap-2">
+                      <User className="w-3 h-3" />
+                      Creator Scripts
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+              {filterChannelType !== "all" && (
+                <button 
+                  onClick={() => setFilterChannelType("all")}
+                  className="text-zinc-500 hover:text-white p-1"
+                  title="Clear filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+            </div>
           )}
           
           <Button 
