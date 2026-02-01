@@ -58,17 +58,41 @@ export const handleLogout = () => {
   window.location.href = "/app";
 };
 
-const navItems = [
-  { path: "/app", icon: LayoutDashboard, label: "Dashboard" },
-  { path: "/app/channels", icon: Youtube, label: "Channels" },
-  { path: "/app/signal-memory", icon: Brain, label: "Signal Memory" },
-  { path: "/app/signals", icon: Sparkles, label: "Signals" },
-  { path: "/app/content-gaps", icon: Target, label: "Content Gaps" },
-  { path: "/app/briefs", icon: FileText, label: "Briefs" },
-  { path: "/app/scripts", icon: ScrollText, label: "Scripts" },
-  { path: "/app/alerts", icon: Bell, label: "Alerts", hasBadge: true },
-  { path: "/app/settings", icon: Settings, label: "Settings" },
-  { path: "/app/admin", icon: Shield, label: "Admin", adminOnly: true },
+// Navigation structure with workflow-based grouping
+const navSections = [
+  {
+    items: [
+      { path: "/app", icon: LayoutDashboard, label: "Overview" },
+    ]
+  },
+  {
+    header: "RESEARCH",
+    items: [
+      { path: "/app/channels", icon: Youtube, label: "Channels" },
+      { path: "/app/signal-memory", icon: Search, label: "Run Analysis" },
+    ]
+  },
+  {
+    header: "INSIGHTS",
+    items: [
+      { path: "/app/signals", icon: Sparkles, label: "Patterns" },
+      { path: "/app/content-gaps", icon: Square, label: "White Space" },
+    ]
+  },
+  {
+    header: "ACTION",
+    items: [
+      { path: "/app/briefs", icon: FileText, label: "Briefs" },
+      { path: "/app/scripts", icon: ScrollText, label: "Scripts" },
+    ]
+  },
+  {
+    items: [
+      { path: "/app/alerts", icon: Bell, label: "Alerts", hasBadge: true },
+      { path: "/app/settings", icon: Settings, label: "Settings" },
+      { path: "/app/admin", icon: Shield, label: "Admin", adminOnly: true },
+    ]
+  }
 ];
 
 const ADMIN_EMAIL = "piyushshinde6@gmail.com";
@@ -76,9 +100,6 @@ const ADMIN_EMAIL = "piyushshinde6@gmail.com";
 function Sidebar({ theme, toggleTheme, alertCount }) {
   const currentUserEmail = sessionStorage.getItem("drishti_user_email") || "";
   const isAdmin = currentUserEmail === ADMIN_EMAIL;
-  
-  // Filter nav items - hide admin-only items for non-admins
-  const visibleNavItems = navItems.filter(item => !item.adminOnly || isAdmin);
   
   return (
     <aside className="fixed left-0 top-0 h-screen w-60 bg-[#030303] border-r border-white/5 flex flex-col z-40">
@@ -94,29 +115,42 @@ function Sidebar({ theme, toggleTheme, alertCount }) {
         </a>
       </div>
       
-      <nav className="flex-1 p-3 space-y-1">
-        {visibleNavItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end={item.path === "/app"}
-            data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
-                isActive
-                  ? "bg-white/10 text-white"
-                  : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
-              }`
-            }
-          >
-            <item.icon className="w-4 h-4" />
-            <span className="font-medium">{item.label}</span>
-            {item.hasBadge && alertCount > 0 && (
-              <span className="ml-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                {alertCount > 9 ? "9+" : alertCount}
-              </span>
+      <nav className="flex-1 p-3 overflow-y-auto">
+        {navSections.map((section, sectionIdx) => (
+          <div key={sectionIdx} className={section.header ? "mt-4" : ""}>
+            {section.header && (
+              <p className="px-3 py-2 text-[10px] font-semibold tracking-wider text-zinc-600 uppercase">
+                {section.header}
+              </p>
             )}
-          </NavLink>
+            <div className="space-y-0.5">
+              {section.items
+                .filter(item => !item.adminOnly || isAdmin)
+                .map((item) => (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    end={item.path === "/app"}
+                    data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-all ${
+                        isActive
+                          ? "bg-white/10 text-white"
+                          : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200"
+                      }`
+                    }
+                  >
+                    <item.icon className="w-4 h-4" />
+                    <span className="font-medium">{item.label}</span>
+                    {item.hasBadge && alertCount > 0 && (
+                      <span className="ml-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                        {alertCount > 9 ? "9+" : alertCount}
+                      </span>
+                    )}
+                  </NavLink>
+                ))}
+            </div>
+          </div>
         ))}
       </nav>
       
