@@ -971,7 +971,7 @@ export default function SignalsPage() {
             </Select>
             
             {/* Current selection indicator */}
-            {(filterDomain !== "all" || filterChannelType !== "all") && (
+            {(filterDomain !== "all" || filterChannelType !== "all") ? (
               <div className="flex items-center gap-2 ml-auto">
                 <span className="text-[10px] text-indigo-400 px-2 py-1 bg-indigo-500/10 rounded-full">
                   {filterDomain !== "all" ? filterDomain : 'All'} • {filterChannelType !== "all" ? filterChannelType : 'All types'}
@@ -983,6 +983,12 @@ export default function SignalsPage() {
                 >
                   <X className="w-3 h-3" />
                 </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 ml-auto text-[10px] text-zinc-500">
+                <span className="px-2 py-1 bg-zinc-800/50 rounded-full">
+                  Showing all signal universes
+                </span>
               </div>
             )}
           </div>
