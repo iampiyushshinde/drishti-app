@@ -207,16 +207,11 @@ export default function LandingPage() {
                   <div className="p-6">
                     <div className="grid grid-cols-3 gap-4">
                       {sampleVideos.map((video, i) => (
-                        <div key={i} className="group rounded-xl overflow-hidden border border-white/[0.06] bg-zinc-900">
+                        <div key={i} className="group rounded-xl overflow-hidden border border-white/[0.06]">
                           <div className="aspect-video relative overflow-hidden">
-                            <img 
-                              src={video.thumb} 
-                              alt={video.title}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                              onError={(e) => {
-                                e.target.parentElement.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center"><svg class="w-10 h-10 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>`;
-                              }}
-                            />
+                            <div className={`w-full h-full bg-gradient-to-br ${video.gradient} flex items-center justify-center`}>
+                              <Play className="w-10 h-10 text-white/30" />
+                            </div>
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                             <div className="absolute bottom-3 left-3 right-3">
                               <p className="text-xs text-white font-semibold truncate mb-0.5">{video.title}</p>
