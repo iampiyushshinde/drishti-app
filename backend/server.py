@@ -5313,34 +5313,48 @@ Return ONLY valid JSON object (not array)."""
         raise HTTPException(status_code=500, detail="AI returned invalid response. Please try again.")
     except Exception as e:
         logger.error(f"Gap brief generation error for user {x_user_email}: {e}")
-        raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)}")
+        error_str = str(e).lower()
+        if "timeout" in error_str or "timed out" in error_str:
+            raise HTTPException(status_code=500, detail="AI request timed out. Please try again.")
+        elif "rate limit" in error_str or "quota" in error_str:
+            raise HTTPException(status_code=500, detail="AI rate limit reached. Please wait a moment and try again.")
+        elif "api key" in error_str or "authentication" in error_str:
+            raise HTTPException(status_code=500, detail="AI service configuration error. Please contact support.")
+        else:
+            raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)}")
     
     # Create and save brief
-    brief = CreativeBrief(
-        topic=brief_data.get('topic', request.topic),
-        target_audience=brief_data.get('target_audience', ''),
-        core_insight=brief_data.get('core_insight', ''),
-        hook_suggestion=brief_data.get('hook_suggestion', ''),
-        format_type=format_type,
-        narrative_approach=brief_data.get('narrative_approach', ''),
-        tone=brief_data.get('tone', ''),
-        cta=brief_data.get('cta', ''),
-        success_metric=brief_data.get('success_metric', ''),
-        why_now=brief_data.get('why_now', request.why_now or ''),
-        competitor_gap=brief_data.get('competitor_gap', request.evidence or ''),
-        based_on_signal_memory_id=latest_memory.get('id') if latest_memory else None
-    )
-    
-    doc = brief.model_dump()
-    doc['created_at'] = doc['created_at'].isoformat()
-    doc['user_email'] = x_user_email or ADMIN_EMAIL
-    # Add domain and channel_type from the source memory
-    doc['domain'] = latest_memory.get('domain', 'finance') if latest_memory else 'finance'
-    doc['channel_type'] = latest_memory.get('channel_type', 'brand') if latest_memory else 'brand'
-    await db.briefs.insert_one(doc)
-    
-    # Return the doc without user_email and _id for the frontend
-    return {k: v for k, v in doc.items() if k != 'user_email' and k != '_id'}
+    try:
+        brief = CreativeBrief(
+            topic=brief_data.get('topic', request.topic),
+            target_audience=brief_data.get('target_audience', ''),
+            core_insight=brief_data.get('core_insight', ''),
+            hook_suggestion=brief_data.get('hook_suggestion', ''),
+            format_type=format_type,
+            narrative_approach=brief_data.get('narrative_approach', ''),
+            tone=brief_data.get('tone', ''),
+            cta=brief_data.get('cta', ''),
+            success_metric=brief_data.get('success_metric', ''),
+            why_now=brief_data.get('why_now', request.why_now or ''),
+            competitor_gap=brief_data.get('competitor_gap', request.evidence or ''),
+            based_on_signal_memory_id=latest_memory.get('id') if latest_memory else None
+        )
+        
+        doc = brief.model_dump()
+        doc['created_at'] = doc['created_at'].isoformat()
+        doc['user_email'] = x_user_email or ADMIN_EMAIL
+        # Add domain and channel_type from the source memory
+        doc['domain'] = latest_memory.get('domain', 'finance') if latest_memory else 'finance'
+        doc['channel_type'] = latest_memory.get('channel_type', 'brand') if latest_memory else 'brand'
+        await db.briefs.insert_one(doc)
+        
+        logger.info(f"Brief saved successfully: {doc['id']} for user {x_user_email}")
+        
+        # Return the doc without user_email and _id for the frontend
+        return {k: v for k, v in doc.items() if k != 'user_email' and k != '_id'}
+    except Exception as e:
+        logger.error(f"Error saving brief to database for user {x_user_email}: {e}")
+        raise HTTPException(status_code=500, detail="Failed to save brief to database. Please try again.")
 
 # ============ VIDEO DEEP DIVE ============
 
