@@ -1,58 +1,12 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Play, FileText, Sparkles, Menu, X, ChevronRight } from "lucide-react";
+import { ArrowRight, Play, FileText, Sparkles, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import axios from "axios";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
-
-// Animation variants
-const fadeUp = {
-  initial: { opacity: 0, y: 20 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, ease: "easeOut" }
-};
-
-const stagger = {
-  animate: { transition: { staggerChildren: 0.1 } }
-};
-
-// Real thumbnails from actual YouTube videos in the system
-const realVideos = [
-  { 
-    title: "Why West Bengal's SMALL Debt Is a BIG Problem!", 
-    channel: "Zerodha", 
-    views: "1.2M",
-    thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg"
-  },
-  { 
-    title: "The Reason I Trust Small Finance Banks", 
-    channel: "Wint Wealth", 
-    views: "890K",
-    thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg"
-  },
-  { 
-    title: "Why Time in Market Beats Timing", 
-    channel: "PhonePe", 
-    views: "2.1M",
-    thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg"
-  },
-];
-
-const samplePatterns = [
-  { text: "Tutorial-style content drives 3x higher watch time than promotional", status: "confirmed", confidence: 91 },
-  { text: "Comparison formats (A vs B) outperform single-topic explainers", status: "stable", confidence: 85 },
-  { text: "Question-based titles gaining traction in finance brands", status: "emerging", confidence: 68 },
-];
-
-const sampleBrief = {
-  title: "Index Funds vs Direct Stocks: What's Right for You?",
-  hook: "Comparison format + question hook = proven performer",
-  format: "Tutorial-style (8-12 min)",
-  angle: "Balanced pros/cons with clear recommendation"
-};
 
 export default function LandingPage() {
   const [accessModalOpen, setAccessModalOpen] = useState(false);
@@ -76,26 +30,44 @@ export default function LandingPage() {
     setSubmitting(false);
   };
 
+  // Sample data for cards
+  const analysisData = [
+    { label: 'W1', value: 45 },
+    { label: 'W2', value: 52 },
+    { label: 'W3', value: 48 },
+    { label: 'W4', value: 61 },
+    { label: 'W5', value: 58 },
+    { label: 'W6', value: 72 },
+    { label: 'W7', value: 68 },
+    { label: 'W8', value: 85 },
+  ];
+
+  const patterns = [
+    { status: "emerging", title: '"Why [X] is wrong"', desc: "Contrarian hook pattern", meta: "3 channels · 2 weeks" },
+    { status: "fading", title: "Long-form commentary", desc: "Format losing velocity", meta: "Down 34% · 4 analyses" },
+    { status: "stable", title: "Mid-form explainers", desc: "Consistent performer", meta: "Top format · 6 analyses" },
+  ];
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
       {/* Header */}
       <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#0a0a0a]/80 border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <a href="/" className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-                <span className="text-white text-xs font-bold">D</span>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+                <span className="text-white text-sm font-bold">D</span>
               </div>
-              <span className="font-semibold text-base tracking-tight">Drishti</span>
+              <span className="font-semibold text-lg tracking-tight">Drishti</span>
             </a>
 
             <nav className="hidden md:flex items-center gap-8">
-              <a href="#product" className="text-sm text-zinc-400 hover:text-white transition-colors">Product</a>
               <a href="#approach" className="text-sm text-zinc-400 hover:text-white transition-colors">Approach</a>
+              <a href="#capabilities" className="text-sm text-zinc-400 hover:text-white transition-colors">Capabilities</a>
               <a href="/app" className="text-sm text-zinc-400 hover:text-white transition-colors">Login</a>
               <Button 
                 onClick={() => setAccessModalOpen(true)}
-                className="h-9 px-5 rounded-full bg-white text-black text-sm font-medium hover:bg-zinc-200 transition-all"
+                className="h-10 px-6 rounded-full bg-white text-black text-sm font-medium hover:bg-zinc-200 transition-all"
               >
                 Request Access
               </Button>
@@ -117,8 +89,8 @@ export default function LandingPage() {
             className="md:hidden border-t border-white/5 bg-[#0a0a0a]/95 backdrop-blur-md"
           >
             <div className="px-6 py-4 space-y-4">
-              <a href="#product" className="block text-sm text-zinc-400 hover:text-white">Product</a>
               <a href="#approach" className="block text-sm text-zinc-400 hover:text-white">Approach</a>
+              <a href="#capabilities" className="block text-sm text-zinc-400 hover:text-white">Capabilities</a>
               <a href="/app" className="block text-sm text-zinc-400 hover:text-white">Login</a>
               <Button 
                 onClick={() => { setAccessModalOpen(true); setMobileMenuOpen(false); }}
@@ -131,218 +103,148 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-28 pb-8 md:pt-36 md:pb-12">
-        <div className="max-w-7xl mx-auto px-6">
-          
-          {/* Centered Hero Copy */}
-          <motion.div
-            initial="initial"
-            animate="animate"
-            variants={stagger}
-            className="text-center mb-12 md:mb-16"
-          >
-            {/* Eyebrow */}
-            <motion.div 
-              variants={fadeUp}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6"
-            >
-              <span className="text-xs text-zinc-400">Research</span>
-              <ChevronRight className="w-3 h-3 text-zinc-600" />
-              <span className="text-xs text-zinc-400">Insights</span>
-              <ChevronRight className="w-3 h-3 text-zinc-600" />
-              <span className="text-xs text-zinc-400">Action</span>
-            </motion.div>
+      {/* Hero Section - Left/Right Split */}
+      <section className="relative min-h-screen flex items-center pt-16">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             
-            {/* Main Headline */}
-            <motion.h1 
-              variants={fadeUp}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-5"
-            >
-              Intelligence that compounds.
-            </motion.h1>
-
-            {/* Subheadline */}
-            <motion.p 
-              variants={fadeUp}
-              className="text-base md:text-lg text-zinc-400 max-w-lg mx-auto mb-8"
-            >
-              From competitor videos to production-ready briefs.
-              <br className="hidden sm:block" />
-              One system. Tightly coupled.
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button 
-                onClick={() => setAccessModalOpen(true)}
-                className="h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all group"
-              >
-                Request Access
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-              <Button 
-                variant="ghost"
-                className="h-12 px-8 rounded-full bg-white/5 border border-white/10 text-white hover:bg-white/10 transition-all"
-                asChild
-              >
-                <a href="#product">See how it works</a>
-              </Button>
-            </motion.div>
-          </motion.div>
-
-          {/* Hero Visual - Stacked Cards */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            id="product"
-            className="space-y-5"
-          >
-            {/* Card 1: Run Analysis */}
+            {/* Left Side - Copy */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6 }}
+              className="space-y-8"
             >
-              <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                {/* Header */}
-                <div className="h-11 px-5 border-b border-white/5 flex items-center bg-[#0c0c0c]">
-                  <span className="text-xs text-zinc-500 font-medium">Run Analysis — Competitor Videos</span>
-                </div>
-                {/* Content */}
-                <div className="p-5">
-                  <div className="grid grid-cols-3 gap-4">
-                    {realVideos.map((video, i) => (
-                      <div key={i} className="rounded-lg overflow-hidden border border-white/5 bg-[#0a0a0a]">
-                        <div className="aspect-video relative overflow-hidden">
-                          <img 
-                            src={video.thumbnail} 
-                            alt={video.title}
-                            className="w-full h-full object-cover"
-                            onError={(e) => {
-                              e.target.style.display = 'none';
-                              e.target.nextSibling.style.display = 'flex';
-                            }}
-                          />
-                          <div className="w-full h-full bg-gradient-to-br from-zinc-700 to-zinc-900 items-center justify-center hidden">
-                            <Play className="w-8 h-8 text-white/30" />
-                          </div>
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                          <div className="absolute bottom-3 left-3 right-3">
-                            <p className="text-sm text-white font-medium truncate">{video.title}</p>
-                            <p className="text-xs text-white/60">{video.channel} · {video.views}</p>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs text-zinc-500">6 channels · 156 videos analyzed</span>
-                    <span className="text-xs text-blue-400 font-medium">Extracting patterns →</span>
-                  </div>
-                </div>
+              {/* Eyebrow */}
+              <p className="text-xs font-mono tracking-[0.2em] uppercase text-zinc-500">
+                Know what content works. And why.
+              </p>
+              
+              {/* Headline */}
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.05] tracking-tight">
+                <span className="text-white">Intelligence</span>
+                <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-violet-500">that</span>
+                <br />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-purple-500">compounds.</span>
+              </h1>
+
+              {/* Subtext */}
+              <p className="text-lg text-zinc-400 max-w-md leading-relaxed">
+                Patterns get sharper with every analysis. Drishti builds persistent signals, not snapshots.
+              </p>
+
+              {/* CTA Buttons */}
+              <div className="flex flex-wrap gap-4 pt-2">
+                <Button 
+                  onClick={() => setAccessModalOpen(true)}
+                  className="h-12 px-7 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all group"
+                >
+                  Request Access
+                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                </Button>
+                <Button 
+                  variant="ghost"
+                  className="h-12 px-7 rounded-full bg-white/5 text-white hover:bg-white/10 transition-all"
+                  asChild
+                >
+                  <a href="#approach">How it works</a>
+                </Button>
               </div>
             </motion.div>
 
-            {/* Card 2: Patterns */}
+            {/* Right Side - Playing Cards Style */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.55 }}
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative h-[500px] lg:h-[580px]"
             >
-              <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                {/* Header */}
-                <div className="h-11 px-5 border-b border-white/5 flex items-center bg-[#0c0c0c]">
-                  <span className="text-xs text-zinc-500 font-medium">Patterns — Extracted Insights</span>
-                </div>
-                {/* Content */}
-                <div className="p-5">
+              {/* Card 1: Patterns (Back card - rotated left) */}
+              <motion.div
+                initial={{ opacity: 0, rotate: -8, y: 20 }}
+                animate={{ opacity: 1, rotate: -8, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="absolute top-8 left-0 right-12 lg:right-8"
+              >
+                <div className="bg-[#111] border border-white/10 rounded-2xl p-5 shadow-2xl">
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="text-xs text-zinc-500 font-medium tracking-wide">PATTERNS · EXTRACTED</span>
+                    <span className="text-xs text-emerald-400 font-medium">+18% confidence</span>
+                  </div>
+                  
+                  {/* Pattern Items */}
                   <div className="space-y-3">
-                    {samplePatterns.map((pattern, i) => (
-                      <div key={i} className="flex items-center gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/5">
-                        <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
-                          pattern.status === 'confirmed' ? 'bg-emerald-400' :
-                          pattern.status === 'stable' ? 'bg-blue-400' : 'bg-amber-400'
-                        }`} />
-                        <p className="text-sm text-zinc-300 flex-1">{pattern.text}</p>
-                        <span className={`text-[10px] font-semibold px-2.5 py-1 rounded uppercase ${
-                          pattern.status === 'confirmed' ? 'bg-emerald-500/15 text-emerald-400' :
-                          pattern.status === 'stable' ? 'bg-blue-500/15 text-blue-400' :
-                          'bg-amber-500/15 text-amber-400'
-                        }`}>
-                          {pattern.status}
-                        </span>
-                        <div className="w-20 h-1.5 bg-white/[0.06] rounded-full overflow-hidden hidden sm:block">
-                          <div 
-                            className={`h-full rounded-full ${
-                              pattern.status === 'confirmed' ? 'bg-emerald-400' :
-                              pattern.status === 'stable' ? 'bg-blue-400' : 'bg-amber-400'
-                            }`}
-                            style={{ width: `${pattern.confidence}%` }}
-                          />
+                    {patterns.map((p, i) => (
+                      <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <div className={`w-1.5 h-1.5 rounded-full ${
+                            p.status === 'emerging' ? 'bg-emerald-400' :
+                            p.status === 'fading' ? 'bg-amber-400' : 'bg-blue-400'
+                          }`} />
+                          <span className={`text-[10px] font-semibold uppercase tracking-wide ${
+                            p.status === 'emerging' ? 'text-emerald-400' :
+                            p.status === 'fading' ? 'text-amber-400' : 'text-blue-400'
+                          }`}>
+                            {p.status}
+                          </span>
                         </div>
-                        <span className="text-sm text-zinc-500 font-mono">{pattern.confidence}%</span>
+                        <p className="text-sm text-white font-medium mb-0.5">{p.title}</p>
+                        <p className="text-xs text-zinc-500">{p.desc}</p>
                       </div>
                     ))}
                   </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs text-zinc-500">119 patterns tracked</span>
-                    <span className="text-xs text-emerald-400 font-medium">25 confirmed</span>
-                  </div>
                 </div>
-              </div>
-            </motion.div>
+              </motion.div>
 
-            {/* Card 3: Creative Brief */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-            >
-              <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                {/* Header */}
-                <div className="h-11 px-5 border-b border-white/5 flex items-center bg-[#0c0c0c]">
-                  <span className="text-xs text-zinc-500 font-medium">Creative Brief — Ready to Execute</span>
-                </div>
-                {/* Content */}
-                <div className="p-5">
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-xs text-emerald-400 font-medium uppercase tracking-wide mb-2">Generated Brief</p>
-                      <h3 className="text-lg text-white font-semibold">{sampleBrief.title}</h3>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/5">
-                      <div>
-                        <p className="text-[10px] text-zinc-500 font-medium uppercase mb-1">Hook Strategy</p>
-                        <p className="text-sm text-zinc-300">{sampleBrief.hook}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-zinc-500 font-medium uppercase mb-1">Format</p>
-                        <p className="text-sm text-zinc-300">{sampleBrief.format}</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-zinc-500 font-medium uppercase mb-1">Angle</p>
-                        <p className="text-sm text-zinc-300">{sampleBrief.angle}</p>
-                      </div>
-                    </div>
+              {/* Card 2: Analysis (Front card - rotated right) */}
+              <motion.div
+                initial={{ opacity: 0, rotate: 6, y: 20 }}
+                animate={{ opacity: 1, rotate: 6, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.45 }}
+                className="absolute top-24 left-12 lg:left-8 right-0"
+              >
+                <div className="bg-[#111] border border-white/10 rounded-2xl p-5 shadow-2xl">
+                  {/* Card Header */}
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs text-zinc-500 font-medium tracking-wide">SIGNAL MEMORY · ANALYSIS #8</span>
                   </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-xs text-zinc-500">Based on 25 confirmed patterns</span>
-                    <button className="text-xs text-emerald-400 font-medium hover:text-emerald-300 transition-colors">
-                      Generate Script →
-                    </button>
+
+                  {/* Chart Label */}
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] text-zinc-500 font-medium tracking-widest uppercase">Pattern Confidence Over Time</span>
+                    <span className="text-xs text-emerald-400 font-medium">+12% vs prior period</span>
+                  </div>
+                  
+                  {/* Bar Chart */}
+                  <div className="flex items-end gap-2 h-28 mb-3">
+                    {analysisData.map((d, i) => (
+                      <motion.div
+                        key={i}
+                        className="flex-1 bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-sm"
+                        initial={{ height: 0 }}
+                        animate={{ height: `${d.value}%` }}
+                        transition={{ duration: 0.4, delay: 0.6 + i * 0.05 }}
+                      />
+                    ))}
+                  </div>
+                  
+                  {/* Chart X-Axis */}
+                  <div className="flex justify-between text-[10px] text-zinc-600">
+                    <span>Analysis 1</span>
+                    <span>Analysis 10</span>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Approach Section - RESTORED */}
-      <section id="approach" className="py-16 md:py-24 relative">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+      {/* Approach Section */}
+      <section id="approach" className="py-24 lg:py-32 relative">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -357,7 +259,6 @@ export default function LandingPage() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            {/* Connecting line */}
             <div className="hidden md:block absolute top-1/2 left-[20%] right-[20%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
             
             {[
@@ -417,9 +318,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Capabilities Section - RESTORED */}
-      <section className="py-16 md:py-24 bg-[#070707]">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+      {/* Capabilities Section */}
+      <section id="capabilities" className="py-24 lg:py-32 bg-[#070707]">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -435,26 +336,10 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
-              {
-                title: "Pattern Compounding",
-                desc: "Patterns get stronger with repeated observation. Confidence builds over time, not from single snapshots.",
-                color: "blue"
-              },
-              {
-                title: "White Space Detection",
-                desc: "Find questions competitors aren't answering. Extracted from real audience signals in comments.",
-                color: "purple"
-              },
-              {
-                title: "Video Deep Dives",
-                desc: "Understand why specific content performed. Which hook, why that format, what need it addressed.",
-                color: "emerald"
-              },
-              {
-                title: "Brief to Script",
-                desc: "From insight to production-ready script in one click. Topic, hook, format, structure — all generated.",
-                color: "amber"
-              }
+              { title: "Pattern Compounding", desc: "Patterns get stronger with repeated observation. Confidence builds over time, not from single snapshots.", color: "blue" },
+              { title: "White Space Detection", desc: "Find questions competitors aren't answering. Extracted from real audience signals in comments.", color: "purple" },
+              { title: "Video Deep Dives", desc: "Understand why specific content performed. Which hook, why that format, what need it addressed.", color: "emerald" },
+              { title: "Brief to Script", desc: "From insight to production-ready script in one click. Topic, hook, format, structure — all generated.", color: "amber" }
             ].map((cap, i) => (
               <motion.div
                 key={cap.title}
@@ -477,9 +362,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA Section - RESTORED */}
-      <section className="py-16 md:py-24 bg-gradient-to-t from-blue-500/5 to-transparent">
-        <div className="max-w-2xl mx-auto px-6 md:px-8 text-center">
+      {/* CTA Section */}
+      <section className="py-24 lg:py-32 bg-gradient-to-t from-blue-500/5 to-transparent">
+        <div className="max-w-2xl mx-auto px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -502,9 +387,9 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer - RESTORED */}
+      {/* Footer */}
       <footer className="py-12 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-6 md:px-8">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
