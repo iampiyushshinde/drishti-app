@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data for the hero visual - Using real YouTube thumbnails
+// Sample data for the hero visual - Zerodha, Groww, Akshat
 const sampleVideos = [
-  { title: "Trading Tutorial 2025", views: "1.2M", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/QaKbnXndWUY/mqdefault.jpg" },
-  { title: "Complete Kite Guide", views: "856K", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/pEGr_Jyohq8/mqdefault.jpg" },
-  { title: "Mutual Funds Explained", views: "524K", channel: "Groww", thumb: "https://i.ytimg.com/vi/d0AuqRhqaos/mqdefault.jpg" },
+  { title: "Stock Market for Beginners", views: "2.1M", channel: "Akshat Shrivastava", thumb: "https://i.ytimg.com/vi/Xn7KWR9EOGQ/hqdefault.jpg" },
+  { title: "How to Start Investing", views: "1.8M", channel: "Groww", thumb: "https://i.ytimg.com/vi/12m7eBSuCsk/hqdefault.jpg" },
+  { title: "Trading for Beginners", views: "956K", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/lNDqkhMHFnE/hqdefault.jpg" },
 ];
 
 const samplePatterns = [
