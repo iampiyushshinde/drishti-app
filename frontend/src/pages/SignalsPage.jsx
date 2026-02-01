@@ -586,9 +586,19 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
                       onClick={() => createBriefFromTopic({ title: signal.statement, hook: signal.recommendation, angle: signal.evidence_summary })}
                       variant="outline"
                       className="border-white/10 text-zinc-400 hover:text-white"
+                      disabled={creatingBrief}
                     >
-                      <Zap className="w-4 h-4 mr-2" />
-                      Single Video Brief
+                      {creatingBrief ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          Creating...
+                        </>
+                      ) : (
+                        <>
+                          <Zap className="w-4 h-4 mr-2" />
+                          Single Video Brief
+                        </>
+                      )}
                     </Button>
                   </div>
                 ) : (
