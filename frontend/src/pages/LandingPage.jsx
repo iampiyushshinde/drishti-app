@@ -147,12 +147,11 @@ export default function LandingPage() {
             
             <motion.h1 
               variants={fadeUp}
-              className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
+              className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl font-bold tracking-tight leading-none mb-6"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
-              Intelligence<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400">
-                that compounds.
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-zinc-400">
+                Intelligence that compounds.
               </span>
             </motion.h1>
 
