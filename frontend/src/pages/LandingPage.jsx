@@ -203,7 +203,29 @@ export default function LandingPage() {
               </div>
               
               {/* Three-column pipeline */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-white/5">
+              <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-white/5 relative">
+                
+                {/* Flow connectors - subtle arrows between sections (desktop only) */}
+                <div className="hidden lg:block absolute top-1/2 left-[33.33%] -translate-x-1/2 -translate-y-1/2 z-10">
+                  <motion.div 
+                    initial={{ opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 1.2, duration: 0.5 }}
+                    className="w-6 h-6 rounded-full bg-[#0A0A0A] border border-white/10 flex items-center justify-center"
+                  >
+                    <ChevronRight className="w-3 h-3 text-zinc-500" />
+                  </motion.div>
+                </div>
+                <div className="hidden lg:block absolute top-1/2 left-[66.66%] -translate-x-1/2 -translate-y-1/2 z-10">
+                  <motion.div 
+                    initial={{ opacity: 0, x: -5 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 1.4, duration: 0.5 }}
+                    className="w-6 h-6 rounded-full bg-[#0A0A0A] border border-white/10 flex items-center justify-center"
+                  >
+                    <ChevronRight className="w-3 h-3 text-zinc-500" />
+                  </motion.div>
+                </div>
                 
                 {/* Column 1: Research - Video Thumbnails */}
                 <div className="p-6 lg:p-8">
@@ -225,18 +247,19 @@ export default function LandingPage() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.5 + i * 0.1 }}
-                        className="flex gap-3 group"
+                        whileHover={{ x: 2 }}
+                        className="flex gap-3 group cursor-pointer"
                       >
-                        <div className="relative w-24 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-white/5">
+                        <div className="relative w-24 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-white/5 group-hover:ring-1 group-hover:ring-blue-500/30 transition-all">
                           <img 
                             src={video.thumb} 
                             alt="" 
-                            className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                            className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs text-zinc-200 font-medium leading-tight line-clamp-2 mb-1">{video.title}</p>
+                          <p className="text-xs text-zinc-200 font-medium leading-tight line-clamp-2 mb-1 group-hover:text-white transition-colors">{video.title}</p>
                           <p className="text-[10px] text-zinc-500">{video.channel} · {video.views} views</p>
                         </div>
                       </motion.div>
@@ -260,7 +283,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   
-                  {/* Pattern cards */}
+                  {/* Pattern cards - enhanced with more life */}
                   <div className="space-y-3">
                     {samplePatterns.map((pattern, i) => (
                       <motion.div 
@@ -268,39 +291,58 @@ export default function LandingPage() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.7 + i * 0.1 }}
-                        className="p-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-white/10 transition-colors"
+                        whileHover={{ scale: 1.01, y: -1 }}
+                        className={`p-3 rounded-xl border transition-all duration-200 cursor-pointer ${
+                          pattern.status === 'confirmed' 
+                            ? 'bg-emerald-500/[0.03] border-emerald-500/10 hover:border-emerald-500/30 hover:bg-emerald-500/[0.06]' 
+                            : pattern.status === 'stable'
+                            ? 'bg-blue-500/[0.03] border-blue-500/10 hover:border-blue-500/30 hover:bg-blue-500/[0.06]'
+                            : 'bg-amber-500/[0.03] border-amber-500/10 hover:border-amber-500/30 hover:bg-amber-500/[0.06]'
+                        }`}
                       >
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <p className="text-xs text-zinc-300 leading-relaxed flex-1">{pattern.text}</p>
-                          <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wide flex-shrink-0 ${
-                            pattern.status === 'confirmed' ? 'bg-emerald-500/15 text-emerald-400' :
-                            pattern.status === 'stable' ? 'bg-blue-500/15 text-blue-400' :
-                            'bg-amber-500/15 text-amber-400'
+                        <div className="flex items-start justify-between gap-2 mb-2.5">
+                          <div className="flex items-start gap-2 flex-1">
+                            <div className={`w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0 ${
+                              pattern.status === 'confirmed' ? 'bg-emerald-400' :
+                              pattern.status === 'stable' ? 'bg-blue-400' :
+                              'bg-amber-400 animate-pulse'
+                            }`} />
+                            <p className="text-xs text-zinc-300 leading-relaxed">{pattern.text}</p>
+                          </div>
+                          <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wider flex-shrink-0 ${
+                            pattern.status === 'confirmed' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/20' :
+                            pattern.status === 'stable' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/20' :
+                            'bg-amber-500/20 text-amber-400 border border-amber-500/20'
                           }`}>
                             {pattern.status}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
+                          <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
                             <motion.div 
                               className={`h-full rounded-full ${
-                                pattern.status === 'confirmed' ? 'bg-emerald-400/70' :
-                                pattern.status === 'stable' ? 'bg-blue-400/70' :
-                                'bg-amber-400/70'
+                                pattern.status === 'confirmed' ? 'bg-gradient-to-r from-emerald-500/50 to-emerald-400' :
+                                pattern.status === 'stable' ? 'bg-gradient-to-r from-blue-500/50 to-blue-400' :
+                                'bg-gradient-to-r from-amber-500/50 to-amber-400'
                               }`}
                               initial={{ width: 0 }}
                               animate={{ width: `${pattern.confidence}%` }}
                               transition={{ duration: 0.8, delay: 0.9 + i * 0.1 }}
                             />
                           </div>
-                          <span className="text-[10px] font-mono text-zinc-500">{pattern.confidence}%</span>
+                          <span className={`text-[10px] font-mono ${
+                            pattern.confidence >= 85 ? 'text-emerald-400' :
+                            pattern.confidence >= 70 ? 'text-blue-400' :
+                            'text-amber-400'
+                          }`}>{pattern.confidence}%</span>
                         </div>
                       </motion.div>
                     ))}
                   </div>
                   
-                  <div className="mt-5 pt-4 border-t border-white/5">
-                    <p className="text-[10px] font-mono text-zinc-600">119 patterns tracked · 25 confirmed</p>
+                  <div className="mt-5 pt-4 border-t border-white/5 flex items-center justify-between">
+                    <p className="text-[10px] font-mono text-zinc-600">119 patterns tracked</p>
+                    <p className="text-[10px] font-mono text-emerald-400/70">25 confirmed</p>
                   </div>
                 </div>
 
@@ -321,7 +363,8 @@ export default function LandingPage() {
                     initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 1 }}
-                    className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20"
+                    whileHover={{ scale: 1.01 }}
+                    className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20 hover:border-emerald-500/40 transition-all cursor-pointer"
                   >
                     <p className="text-sm text-white font-medium mb-4 leading-snug">{sampleBrief.title}</p>
                     
@@ -351,9 +394,14 @@ export default function LandingPage() {
                     <p className="text-[10px] font-mono text-zinc-600">Ready to execute</p>
                   </motion.div>
                   
-                  <div className="mt-4 pt-4 border-t border-white/5">
-                    <p className="text-[10px] font-mono text-zinc-600">Generate script from brief →</p>
-                  </div>
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 1.3 }}
+                    className="mt-4 pt-4 border-t border-white/5"
+                  >
+                    <p className="text-[10px] font-mono text-emerald-400/60 hover:text-emerald-400 transition-colors cursor-pointer">Generate script from brief →</p>
+                  </motion.div>
                 </div>
               </div>
             </div>
