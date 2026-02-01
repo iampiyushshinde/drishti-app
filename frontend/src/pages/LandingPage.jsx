@@ -342,8 +342,9 @@ export default function LandingPage() {
               viewport={{ once: true }}
               className="md:col-span-3 bg-[#111111] rounded-2xl p-8 min-h-[280px] relative overflow-hidden"
             >
-              {/* Dark navy blue gradient on right side - matching reference */}
-              <div className="absolute inset-0 bg-gradient-to-l from-[#1e3a5f]/60 via-[#152238]/40 to-transparent pointer-events-none" />
+              {/* Brighter steel blue gradient on right side - matching reference exactly */}
+              <div className="absolute top-0 right-0 w-[55%] h-full bg-gradient-to-l from-[#3b6b9a]/80 via-[#2d5a85]/60 to-transparent pointer-events-none" />
+              <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-bl from-[#5a8fbf]/40 to-transparent pointer-events-none" />
               
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
