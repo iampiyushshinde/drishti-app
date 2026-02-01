@@ -262,18 +262,18 @@ export default function ContentGapsPage() {
                     {selectedAnalysis.comments_were_collected === false ? (
                       <>
                         <p className="text-zinc-400 mb-4 max-w-md mx-auto">
-                          The Signal Memory analysis was run <strong className="text-amber-400">without "Comments" enabled</strong>.
+                          The analysis was run <strong className="text-amber-400">without "Comments" enabled</strong>.
                         </p>
                         <p className="text-sm text-zinc-500 mb-4">
-                          Content Gaps requires comment data to identify unanswered questions and unmet demand.
+                          White Space detection requires comment data to identify unanswered questions and unmet demand.
                         </p>
                         <div className="mt-4 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg text-left max-w-md mx-auto">
                           <p className="text-sm text-amber-400 font-medium mb-2">To fix this:</p>
                           <ol className="text-xs text-zinc-400 space-y-1">
-                            <li>1. Go to Signal Memory</li>
+                            <li>1. Go to Run Analysis</li>
                             <li>2. <strong className="text-white">Enable "Comments" toggle</strong></li>
                             <li>3. Re-run the analysis</li>
-                            <li>4. Return here to find gaps</li>
+                            <li>4. Return here to find white space</li>
                           </ol>
                         </div>
                       </>
@@ -284,7 +284,7 @@ export default function ContentGapsPage() {
                           Need at least {selectedAnalysis.min_comments_required || 10} comments.
                         </p>
                         <p className="text-sm text-zinc-500">
-                          Try running Signal Memory on videos with more engagement.
+                          Try running analysis on videos with more engagement.
                         </p>
                       </>
                     )}
