@@ -42,15 +42,16 @@ const realVideos = [
 ];
 
 const samplePatterns = [
-  { text: "Tutorial-style content drives 3x higher watch time", status: "confirmed", confidence: 91 },
-  { text: "Comparison formats outperform single-topic explainers", status: "stable", confidence: 85 },
-  { text: "Question-based titles gaining traction in finance", status: "emerging", confidence: 68 },
+  { text: "Tutorial-style content drives 3x higher watch time than promotional", status: "confirmed", confidence: 91 },
+  { text: "Comparison formats (A vs B) outperform single-topic explainers", status: "stable", confidence: 85 },
+  { text: "Question-based titles gaining traction in finance brands", status: "emerging", confidence: 68 },
 ];
 
 const sampleBrief = {
   title: "Index Funds vs Direct Stocks: What's Right for You?",
   hook: "Comparison format + question hook = proven performer",
   format: "Tutorial-style (8-12 min)",
+  angle: "Balanced pros/cons with clear recommendation"
 };
 
 export default function LandingPage() {
@@ -130,21 +131,21 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Hero Section - Linear Style */}
-      <section className="relative pt-32 pb-8 md:pt-40 md:pb-16">
-        <div className="max-w-6xl mx-auto px-6">
+      {/* Hero Section */}
+      <section className="relative pt-28 pb-8 md:pt-36 md:pb-12">
+        <div className="max-w-7xl mx-auto px-6">
           
           {/* Centered Hero Copy */}
           <motion.div
             initial="initial"
             animate="animate"
             variants={stagger}
-            className="text-center mb-16 md:mb-20"
+            className="text-center mb-12 md:mb-16"
           >
             {/* Eyebrow */}
             <motion.div 
               variants={fadeUp}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6"
             >
               <span className="text-xs text-zinc-400">Research</span>
               <ChevronRight className="w-3 h-3 text-zinc-600" />
@@ -153,10 +154,10 @@ export default function LandingPage() {
               <span className="text-xs text-zinc-400">Action</span>
             </motion.div>
             
-            {/* Main Headline - Big & Bold */}
+            {/* Main Headline */}
             <motion.h1 
               variants={fadeUp}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6"
+              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-5"
             >
               Intelligence that compounds.
             </motion.h1>
@@ -164,7 +165,7 @@ export default function LandingPage() {
             {/* Subheadline */}
             <motion.p 
               variants={fadeUp}
-              className="text-base md:text-lg text-zinc-400 max-w-lg mx-auto mb-10"
+              className="text-base md:text-lg text-zinc-400 max-w-lg mx-auto mb-8"
             >
               From competitor videos to production-ready briefs.
               <br className="hidden sm:block" />
@@ -190,32 +191,32 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Hero Visual - Linear Style Overlapping Cards */}
+          {/* Hero Visual - Overlapping Cards */}
           <motion.div
-            initial={{ opacity: 0, y: 60 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             id="product"
-            className="relative mx-auto"
+            className="relative"
             style={{ perspective: "2000px" }}
           >
-            {/* Cards Container - Centered with proper stacking */}
-            <div className="relative w-full max-w-5xl mx-auto h-[520px] sm:h-[580px] md:h-[640px]">
+            {/* Cards Container - Full width utilization */}
+            <div className="relative w-full h-[600px] sm:h-[680px] lg:h-[720px]">
               
-              {/* Card 1: Video Analysis - Back Left */}
+              {/* Card 1: Run Analysis - TOP, spans most of width */}
               <motion.div
-                initial={{ opacity: 0, x: -50, y: 30 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.5 }}
-                className="absolute left-0 top-0 w-[85%] sm:w-[75%] md:w-[65%] z-10"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.4 }}
+                className="absolute left-0 right-0 top-0 mx-auto w-[95%] lg:w-[90%] z-30"
                 style={{ 
-                  transform: "rotateY(-8deg) rotateX(4deg)",
+                  transform: "rotateX(8deg) rotateY(-3deg)",
                   transformStyle: "preserve-3d"
                 }}
               >
                 <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
                   {/* Window Header */}
-                  <div className="h-10 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
+                  <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
                     <div className="flex gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
                       <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
@@ -224,8 +225,8 @@ export default function LandingPage() {
                     <span className="text-xs text-zinc-500 ml-2">Run Analysis — Competitor Videos</span>
                   </div>
                   {/* Content */}
-                  <div className="p-4 sm:p-5">
-                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                  <div className="p-5 sm:p-6">
+                    <div className="grid grid-cols-3 gap-3 sm:gap-4">
                       {realVideos.map((video, i) => (
                         <div key={i} className="group rounded-lg overflow-hidden border border-white/5 bg-[#0a0a0a]">
                           <div className="aspect-video relative overflow-hidden">
@@ -241,39 +242,39 @@ export default function LandingPage() {
                             <div 
                               className="w-full h-full bg-gradient-to-br from-zinc-700 to-zinc-900 items-center justify-center hidden"
                             >
-                              <Play className="w-6 h-6 text-white/30" />
+                              <Play className="w-8 h-8 text-white/30" />
                             </div>
                             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                            <div className="absolute bottom-2 left-2 right-2">
-                              <p className="text-[10px] sm:text-xs text-white font-medium truncate">{video.title}</p>
-                              <p className="text-[9px] text-white/60">{video.channel} · {video.views}</p>
+                            <div className="absolute bottom-2 sm:bottom-3 left-2 sm:left-3 right-2 sm:right-3">
+                              <p className="text-xs sm:text-sm text-white font-medium truncate">{video.title}</p>
+                              <p className="text-[10px] sm:text-xs text-white/60">{video.channel} · {video.views}</p>
                             </div>
                           </div>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs text-zinc-500">6 channels · 156 videos analyzed</span>
-                      <span className="text-[10px] sm:text-xs text-blue-400">Extracting patterns →</span>
+                    <div className="mt-4 sm:mt-5 flex items-center justify-between">
+                      <span className="text-xs text-zinc-500">6 channels · 156 videos analyzed</span>
+                      <span className="text-xs text-blue-400 font-medium">Extracting patterns →</span>
                     </div>
                   </div>
                 </div>
               </motion.div>
 
-              {/* Card 2: Patterns - Middle Center */}
+              {/* Card 2: Patterns - MIDDLE LEFT */}
               <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.65 }}
-                className="absolute left-[10%] sm:left-[12%] top-[25%] w-[85%] sm:w-[75%] md:w-[65%] z-20"
+                initial={{ opacity: 0, x: -30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7, delay: 0.55 }}
+                className="absolute left-0 top-[38%] w-[92%] sm:w-[70%] lg:w-[60%] z-20"
                 style={{ 
-                  transform: "rotateY(-6deg) rotateX(3deg)",
+                  transform: "rotateX(6deg) rotateY(-5deg)",
                   transformStyle: "preserve-3d"
                 }}
               >
                 <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
                   {/* Window Header */}
-                  <div className="h-10 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
+                  <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
                     <div className="flex gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
                       <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
@@ -282,48 +283,48 @@ export default function LandingPage() {
                     <span className="text-xs text-zinc-500 ml-2">Patterns — Extracted Insights</span>
                   </div>
                   {/* Content */}
-                  <div className="p-4 sm:p-5">
-                    <div className="space-y-2">
+                  <div className="p-5 sm:p-6">
+                    <div className="space-y-2 sm:space-y-3">
                       {samplePatterns.map((pattern, i) => (
-                        <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/5">
-                          <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                        <div key={i} className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg bg-white/[0.02] border border-white/5">
+                          <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
                             pattern.status === 'confirmed' ? 'bg-emerald-400' :
                             pattern.status === 'stable' ? 'bg-blue-400' : 'bg-amber-400'
                           }`} />
                           <p className="text-xs sm:text-sm text-zinc-300 flex-1">{pattern.text}</p>
-                          <span className={`text-[9px] font-semibold px-2 py-0.5 rounded uppercase ${
+                          <span className={`text-[9px] sm:text-[10px] font-semibold px-2 py-0.5 rounded uppercase ${
                             pattern.status === 'confirmed' ? 'bg-emerald-500/15 text-emerald-400' :
                             pattern.status === 'stable' ? 'bg-blue-500/15 text-blue-400' :
                             'bg-amber-500/15 text-amber-400'
                           }`}>
                             {pattern.status}
                           </span>
-                          <span className="text-xs text-zinc-500 font-mono">{pattern.confidence}%</span>
+                          <span className="text-xs text-zinc-500 font-mono hidden sm:block">{pattern.confidence}%</span>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs text-zinc-500">119 patterns tracked</span>
-                      <span className="text-[10px] sm:text-xs text-emerald-400">25 confirmed</span>
+                    <div className="mt-4 sm:mt-5 flex items-center justify-between">
+                      <span className="text-xs text-zinc-500">119 patterns tracked</span>
+                      <span className="text-xs text-emerald-400 font-medium">25 confirmed</span>
                     </div>
                   </div>
                 </div>
               </motion.div>
 
-              {/* Card 3: Brief - Front Right */}
+              {/* Card 3: Brief - BOTTOM RIGHT */}
               <motion.div
-                initial={{ opacity: 0, x: 50, y: 30 }}
-                animate={{ opacity: 1, x: 0, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.8 }}
-                className="absolute right-0 top-[50%] w-[85%] sm:w-[75%] md:w-[65%] z-30"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7, delay: 0.7 }}
+                className="absolute right-0 top-[52%] w-[92%] sm:w-[70%] lg:w-[58%] z-10"
                 style={{ 
-                  transform: "rotateY(-4deg) rotateX(2deg)",
+                  transform: "rotateX(4deg) rotateY(-6deg)",
                   transformStyle: "preserve-3d"
                 }}
               >
                 <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
                   {/* Window Header */}
-                  <div className="h-10 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
+                  <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
                     <div className="flex gap-1.5">
                       <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
                       <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
@@ -332,32 +333,32 @@ export default function LandingPage() {
                     <span className="text-xs text-zinc-500 ml-2">Creative Brief — Ready to Execute</span>
                   </div>
                   {/* Content */}
-                  <div className="p-4 sm:p-5">
+                  <div className="p-5 sm:p-6">
                     <div className="flex gap-4 sm:gap-6">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-3">
-                          <Sparkles className="w-3 h-3 text-emerald-400" />
-                          <span className="text-[9px] text-emerald-400 font-semibold uppercase tracking-wide">Generated Brief</span>
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wide">Generated Brief</span>
                         </div>
-                        <h3 className="text-sm sm:text-base text-white font-semibold mb-4">{sampleBrief.title}</h3>
+                        <h3 className="text-sm sm:text-lg text-white font-semibold mb-4">{sampleBrief.title}</h3>
                         <div className="space-y-3">
                           <div className="flex gap-2">
                             <div className="w-0.5 bg-emerald-500/60 rounded-full" />
                             <div>
-                              <p className="text-[9px] text-emerald-400/70 font-semibold uppercase mb-0.5">Hook</p>
-                              <p className="text-xs text-zinc-400">{sampleBrief.hook}</p>
+                              <p className="text-[9px] text-emerald-400/70 font-semibold uppercase mb-0.5">Hook Strategy</p>
+                              <p className="text-xs sm:text-sm text-zinc-400">{sampleBrief.hook}</p>
                             </div>
                           </div>
                           <div className="flex gap-2">
                             <div className="w-0.5 bg-emerald-500/60 rounded-full" />
                             <div>
                               <p className="text-[9px] text-emerald-400/70 font-semibold uppercase mb-0.5">Format</p>
-                              <p className="text-xs text-zinc-400">{sampleBrief.format}</p>
+                              <p className="text-xs sm:text-sm text-zinc-400">{sampleBrief.format}</p>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div className="w-32 sm:w-40 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                      <div className="w-28 sm:w-40 p-3 sm:p-4 rounded-lg bg-white/[0.02] border border-white/5">
                         <p className="text-[9px] text-zinc-500 font-semibold uppercase mb-2">Script Preview</p>
                         <div className="space-y-1.5">
                           <div className="h-1.5 bg-white/[0.08] rounded w-full" />
@@ -379,44 +380,56 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Approach Section */}
-      <section id="approach" className="py-20 md:py-28 relative">
-        <div className="max-w-5xl mx-auto px-6">
+      {/* Approach Section - RESTORED */}
+      <section id="approach" className="py-16 md:py-24 relative">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-16"
+            className="text-center mb-20"
           >
             <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">The approach</p>
-            <h2 className="text-2xl md:text-4xl font-semibold tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
               From raw data to clear decisions
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
             {/* Connecting line */}
-            <div className="hidden md:block absolute top-1/2 left-[16%] right-[16%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+            <div className="hidden md:block absolute top-1/2 left-[20%] right-[20%] h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
             
             {[
               { 
                 icon: Play, 
                 title: "Run Analysis", 
-                desc: "Track competitor channels. Capture structured data on titles, hooks, and engagement.",
-                color: "blue"
+                desc: "Track competitor channels. Capture structured data on titles, hooks, formats, and engagement across custom time windows.",
+                anchor: "Any channel count · Up to 180 days",
+                gradient: "from-blue-500/10 to-transparent",
+                iconBg: "bg-blue-500/15",
+                iconColor: "text-blue-400",
+                borderColor: "border-blue-500/20 hover:border-blue-500/40"
               },
               { 
                 icon: Sparkles, 
                 title: "Extract Patterns", 
-                desc: "Each analysis builds on the last. Patterns that persist get stronger.",
-                color: "purple"
+                desc: "Each analysis builds on the last. Patterns that persist get stronger. Patterns that fade get flagged.",
+                anchor: "Cross-report tracking · Confidence scoring",
+                gradient: "from-purple-500/10 to-transparent",
+                iconBg: "bg-purple-500/15",
+                iconColor: "text-purple-400",
+                borderColor: "border-purple-500/20 hover:border-purple-500/40"
               },
               { 
                 icon: FileText, 
                 title: "Generate Briefs", 
-                desc: "Convert intelligence into briefs and scripts. What to make, how to frame it.",
-                color: "emerald"
+                desc: "Convert accumulated intelligence into briefs and scripts. What to make, how to frame it, why now.",
+                anchor: "Topic · Hook · Format · Script",
+                gradient: "from-emerald-500/10 to-transparent",
+                iconBg: "bg-emerald-500/15",
+                iconColor: "text-emerald-400",
+                borderColor: "border-emerald-500/20 hover:border-emerald-500/40"
               }
             ].map((step, i) => (
               <motion.div
@@ -427,14 +440,15 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative"
               >
-                <div className={`p-6 bg-white/[0.02] border border-white/5 hover:border-${step.color}-500/30 rounded-xl transition-all duration-300`}>
-                  <div className={`w-10 h-10 rounded-lg bg-${step.color}-500/10 flex items-center justify-center mb-4`}>
-                    <step.icon className={`w-5 h-5 text-${step.color}-400`} />
+                <div className={`p-8 bg-gradient-to-br ${step.gradient} border ${step.borderColor} rounded-2xl transition-all duration-300 h-full`}>
+                  <div className={`w-12 h-12 rounded-xl ${step.iconBg} flex items-center justify-center mb-6`}>
+                    <step.icon className={`w-6 h-6 ${step.iconColor}`} />
                   </div>
-                  <h3 className="text-base font-semibold mb-2">{step.title}</h3>
-                  <p className="text-sm text-zinc-500 leading-relaxed">{step.desc}</p>
+                  <h3 className="text-xl font-semibold mb-3">{step.title}</h3>
+                  <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
+                  <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
-                <div className="absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-[#0a0a0a] border border-white/20 flex items-center justify-center text-xs font-mono text-zinc-400">
+                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#0a0a0a] border border-white/20 flex items-center justify-center text-sm font-mono text-zinc-400">
                   {i + 1}
                 </div>
               </motion.div>
@@ -443,23 +457,83 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 md:py-28">
-        <div className="max-w-2xl mx-auto px-6 text-center">
+      {/* Capabilities Section - RESTORED */}
+      <section className="py-16 md:py-24 bg-[#070707]">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-20"
+          >
+            <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">Capabilities</p>
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight">
+              Built for strategic depth
+            </h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                title: "Pattern Compounding",
+                desc: "Patterns get stronger with repeated observation. Confidence builds over time, not from single snapshots.",
+                color: "blue"
+              },
+              {
+                title: "White Space Detection",
+                desc: "Find questions competitors aren't answering. Extracted from real audience signals in comments.",
+                color: "purple"
+              },
+              {
+                title: "Video Deep Dives",
+                desc: "Understand why specific content performed. Which hook, why that format, what need it addressed.",
+                color: "emerald"
+              },
+              {
+                title: "Brief to Script",
+                desc: "From insight to production-ready script in one click. Topic, hook, format, structure — all generated.",
+                color: "amber"
+              }
+            ].map((cap, i) => (
+              <motion.div
+                key={cap.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="p-6 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-xl transition-all duration-300"
+              >
+                <div className={`w-2 h-2 rounded-full mb-4 ${
+                  cap.color === 'blue' ? 'bg-blue-400' :
+                  cap.color === 'purple' ? 'bg-purple-400' :
+                  cap.color === 'emerald' ? 'bg-emerald-400' : 'bg-amber-400'
+                }`} />
+                <h3 className="text-base font-semibold mb-2">{cap.title}</h3>
+                <p className="text-sm text-zinc-500 leading-relaxed">{cap.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section - RESTORED */}
+      <section className="py-16 md:py-24 bg-gradient-to-t from-blue-500/5 to-transparent">
+        <div className="max-w-2xl mx-auto px-6 md:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-2xl md:text-4xl font-semibold tracking-tight mb-6">
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-6">
               Clarity before action
             </h2>
-            <p className="text-base text-zinc-400 mb-10">
+            <p className="text-lg text-zinc-400 mb-10">
               For teams who treat content as a strategic function.
             </p>
             <Button 
               onClick={() => setAccessModalOpen(true)}
-              className="h-12 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all"
+              className="h-13 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-all shadow-[0_0_40px_rgba(255,255,255,0.1)] text-base"
             >
               Request Access
               <ArrowRight className="w-4 h-4 ml-2" />
@@ -468,17 +542,17 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-10 border-t border-white/5">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
+      {/* Footer - RESTORED */}
+      <footer className="py-12 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6 md:px-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
                 <span className="text-white text-xs font-bold">D</span>
               </div>
               <span className="font-semibold text-sm">Drishti</span>
             </div>
-            <p className="text-xs text-zinc-600">
+            <p className="text-sm text-zinc-600">
               Strategic intelligence for content decisions.
             </p>
           </div>
@@ -489,7 +563,7 @@ export default function LandingPage() {
       <Dialog open={accessModalOpen} onOpenChange={setAccessModalOpen}>
         <DialogContent className="bg-[#111] border-white/10 text-white max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-lg font-semibold">
+            <DialogTitle className="text-xl font-semibold">
               Request Access
             </DialogTitle>
             <DialogDescription className="text-zinc-400">
@@ -505,24 +579,24 @@ export default function LandingPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="h-11 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus:border-violet-500/50"
+                className="h-12 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 focus:border-violet-500/50"
               />
               <Button 
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-lg bg-white text-black font-medium hover:bg-zinc-200 disabled:opacity-50"
+                className="w-full h-12 rounded-lg bg-white text-black font-medium hover:bg-zinc-200 disabled:opacity-50"
               >
                 {submitting ? "Submitting..." : "Submit Request"}
               </Button>
             </form>
           ) : (
-            <div className="mt-4 text-center py-6">
-              <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-3">
-                <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="mt-4 text-center py-8">
+              <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+                <svg className="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
-              <p className="text-white font-medium mb-1">You&apos;re on the list!</p>
+              <p className="text-white font-medium mb-2">You&apos;re on the list!</p>
               <p className="text-sm text-zinc-400">We&apos;ll reach out soon.</p>
             </div>
           )}
