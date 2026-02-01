@@ -288,11 +288,11 @@ export default function LandingPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
               >
-                <div className={`p-8 bg-gradient-to-br ${
+                <div className={`p-10 bg-gradient-to-br ${
                   step.color === 'blue' ? 'from-blue-500/5 to-transparent border-blue-500/10 hover:border-blue-500/30' :
                   step.color === 'purple' ? 'from-purple-500/5 to-transparent border-purple-500/10 hover:border-purple-500/30' :
                   'from-emerald-500/5 to-transparent border-emerald-500/10 hover:border-emerald-500/30'
-                } border rounded-2xl transition-all duration-300 h-full min-h-[220px] flex flex-col`}>
+                } border rounded-2xl transition-all duration-300 h-full min-h-[260px] flex flex-col`}>
                   <div className="flex items-center gap-3 mb-6">
                     <span className={`text-xs font-mono ${
                       step.color === 'blue' ? 'text-blue-400/60' :
