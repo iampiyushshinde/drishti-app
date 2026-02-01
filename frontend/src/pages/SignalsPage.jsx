@@ -498,6 +498,16 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
           )}
         </div>
         
+        {/* Confidence History Chart */}
+        {(confidenceHistory && confidenceHistory.length > 0) && (
+          <div className="px-6 py-4 border-b border-white/5 bg-white/[0.02]">
+            <h3 className="text-[11px] font-medium text-zinc-500 uppercase tracking-wide mb-3">
+              Confidence Over Time
+            </h3>
+            <SignalConfidenceChart history={confidenceHistory} height={100} />
+          </div>
+        )}
+        
         {/* Content */}
         <div className="p-6 space-y-5">
           {/* Recommendation */}
