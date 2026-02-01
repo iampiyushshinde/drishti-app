@@ -5040,12 +5040,14 @@ class GapBriefRequest(BaseModel):
     differentiation: Optional[str] = None
 
 @api_router.post("/briefs/generate-from-gap")
-async def generate_brief_from_gap(request: GapBriefRequest):
+async def generate_brief_from_gap(request: GapBriefRequest, x_user_email: str = Header(default="")):
     """Generate a single creative brief from a content gap suggestion"""
     
-    # Get latest signal memory for context
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get latest signal memory for context (filtered by user)
     latest_memory = await db.signal_memory.find_one(
-        {}, 
+        user_filter, 
         {"_id": 0},
         sort=[("analysis_date", -1)]
     )
