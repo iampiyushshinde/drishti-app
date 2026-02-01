@@ -247,6 +247,24 @@ export default function ScriptsPage() {
           <p className="text-zinc-500 text-sm">Generated scripts from your briefs</p>
         </div>
         <div className="flex items-center gap-3">
+          {/* Channel Type Filter */}
+          {availableChannelTypes.length > 0 && (
+            <Select value={filterChannelType} onValueChange={setFilterChannelType}>
+              <SelectTrigger className="w-[180px] bg-white/5 border-white/10 text-zinc-300">
+                <Filter className="w-4 h-4 mr-2" />
+                <SelectValue placeholder="Filter by channel" />
+              </SelectTrigger>
+              <SelectContent className="bg-[#0A0A0A] border-white/10">
+                <SelectItem value="all">All Channels</SelectItem>
+                {availableChannelTypes.map(type => (
+                  <SelectItem key={type} value={type}>
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+          
           <Button 
             variant="outline" 
             size="sm"
