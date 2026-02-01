@@ -411,7 +411,7 @@ export default function LandingPage() {
               <Zap className="w-7 h-7 text-amber-400 mb-5" />
               <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Strategic Briefs</h3>
               <p className="text-zinc-400 leading-relaxed text-[15px]">
-                Briefs are decisions. Topic, hook, format, timing, rationale. Ready to execute.
+                Built from real signals and pattern analysis. Topic, hook, format, timing — all grounded in data.
               </p>
             </motion.div>
           </div>
