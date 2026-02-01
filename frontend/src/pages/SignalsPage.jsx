@@ -441,8 +441,12 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
   };
 
   const createBriefFromTopic = async (topic) => {
+    if (creatingBrief) return; // Prevent multiple clicks
+    
+    setCreatingBrief(true);
+    toast.loading("Creating brief...", { id: "create-brief" });
+    
     try {
-      // Generate a single brief based on the signal topic
       const res = await axios.post(`${API}/briefs/generate-from-gap`, {
         gap_type: "signal_based",
         topic: topic.title || signal?.statement || "Signal-Based Content",
@@ -452,12 +456,21 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
         video_idea: topic.title || null,
         differentiation: topic.angle || null
       });
-      toast.success("Brief created! Check Briefs page.");
-      // Navigate to briefs page with the new brief highlighted
-      window.location.href = `/app/briefs?new=${res.data.id}`;
+      
+      toast.success("Brief created!", { id: "create-brief" });
+      
+      // Close modal first, then navigate
+      onClose();
+      
+      // Small delay to ensure modal closes before navigation
+      setTimeout(() => {
+        navigate(`/app/briefs?new=${res.data.id}`);
+      }, 100);
+      
     } catch (e) {
       console.error("Failed to create brief:", e);
-      toast.error(e.response?.data?.detail || "Failed to create brief");
+      toast.error(e.response?.data?.detail || "Failed to create brief", { id: "create-brief" });
+      setCreatingBrief(false);
     }
   };
 
