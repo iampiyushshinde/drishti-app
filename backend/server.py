@@ -952,6 +952,12 @@ FOR FINANCE BRANDS:
 - "Premium Credit Cards" = other (NOT insurance)
 - "Masterclass on Investing" or general investing = other (NOT loans)
 
+GOLD CLASSIFICATION (CRITICAL):
+- "gold" = ONLY videos about gold as investment/commodity: gold prices, gold ETF, gold vs silver, buying physical gold, gold market analysis
+- "Earn gold coins", "Gold coins rewards", "Digital gold via payments" = payments or product_features (NOT gold)
+- "Pay with X and earn gold" = payments (NOT gold) - this is a rewards/loyalty feature, not gold investment
+- "Gold coins on UPI payments" = payments (NOT gold)
+
 FOR FINANCE CREATORS:
 - "investment_tips" = ONLY explicit recommendations like "Best X to buy", "Top funds for 2026", "X stocks to buy now", specific fund/stock picks
 - "basics" = Educational explainers, "How X works", "What is X", concept breakdowns, beginner guides
