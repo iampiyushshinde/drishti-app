@@ -56,15 +56,28 @@ export default function SignalMemoryPage() {
 
   const fetchData = async () => {
     try {
+      // Build query params for channel_type filtering
+      let queryParams = "";
+      if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
+      
       const [memoriesRes, channelsRes, topicsRes] = await Promise.all([
-        axios.get(`${API}/signal-memory`),
+        axios.get(`${API}/signal-memory${queryParams}`),
         axios.get(`${API}/channels`),
         axios.get(`${API}/topic-filters`)
       ]);
-      setMemories(memoriesRes.data);
+      
+      const fetchedMemories = memoriesRes.data;
+      setMemories(fetchedMemories);
       setChannels(channelsRes.data.filter(c => c.is_active));
       setTopicOptions(topicsRes.data.topics || []);
-      if (memoriesRes.data.length > 0) setSelectedMemory(memoriesRes.data[0]);
+      
+      // Extract unique channel_types for filter dropdown
+      const channelTypes = [...new Set(fetchedMemories.map(m => m.channel_type).filter(Boolean))];
+      if (filterChannelType === "all") {
+        setAvailableChannelTypes(channelTypes);
+      }
+      
+      if (fetchedMemories.length > 0) setSelectedMemory(fetchedMemories[0]);
     } catch (e) {
       toast.error("Failed to load");
     } finally {
