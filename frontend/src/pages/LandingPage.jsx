@@ -523,27 +523,27 @@ export default function LandingPage() {
                 <span className="text-[11px] font-mono text-zinc-500">RUN ANALYSIS · COMPETITOR VIDEOS</span>
                 <span className="text-[10px] font-mono text-blue-400">6 channels · 156 videos</span>
               </div>
-              <div className="p-5">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+              <div className="p-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
                   {[
-                    { title: "Why West Bengal's Debt Problem", channel: "Zerodha", views: "1.2M", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg" },
-                    { title: "Small Finance Banks Trust", channel: "Wint Wealth", views: "890K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg" },
-                    { title: "Smart Payment Guide", channel: "PhonePe", views: "2.1M", thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg" },
-                    { title: "India's Largest Pharma", channel: "Groww", views: "1.5M", thumbnail: "https://img.youtube.com/vi/Ph_oP5DkVZ8/maxresdefault.jpg" },
-                    { title: "Credit Card Strategy", channel: "ET Money", views: "980K", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/hqdefault.jpg" },
-                    { title: "Tax Saving Mistakes", channel: "CA Rachana", views: "750K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/hqdefault.jpg" },
+                    { title: "Guess India's largest pharma", channel: "Groww", id: "EWOMRI5NR78" },
+                    { title: "How to get loan with low credit", channel: "Groww", id: "KIjbIarArkw" },
+                    { title: "3 Defence stocks down 30%", channel: "Groww", id: "N6WnIBr50Vg" },
+                    { title: "Why I Trust Small Finance Banks", channel: "Wint Wealth", id: "DmsYK5v1AUw" },
+                    { title: "FD Strategy Kept Returns High", channel: "Wint Wealth", id: "Q_3Exlkyw0Q" },
+                    { title: "Simple FD Strategy for ₹10Cr", channel: "Wint Wealth", id: "7Vd4f3hmj00" },
                   ].map((video, i) => (
-                    <div key={i} className="rounded-lg overflow-hidden border border-white/5 bg-black">
-                      <div className="aspect-video relative overflow-hidden">
+                    <div key={i} className="rounded-xl overflow-hidden border border-white/5 bg-black">
+                      <div className="aspect-[16/10] relative overflow-hidden">
                         <img 
-                          src={video.thumbnail} 
+                          src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
                           alt={video.title}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                        <div className="absolute bottom-1.5 left-1.5 right-1.5">
-                          <p className="text-[10px] text-white font-medium truncate">{video.title}</p>
-                          <p className="text-[9px] text-white/60">{video.channel}</p>
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                        <div className="absolute bottom-2 left-2 right-2">
+                          <p className="text-[11px] text-white font-medium truncate">{video.title}</p>
+                          <p className="text-[10px] text-white/60">{video.channel}</p>
                         </div>
                       </div>
                     </div>
