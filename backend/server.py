@@ -3755,7 +3755,11 @@ async def delete_signal(signal_id: str, x_user_email: str = Header(default="")):
 
 
 @api_router.get("/signals/lifecycle/data")
-async def get_signal_lifecycle_data(x_user_email: str = Header(default="")):
+async def get_signal_lifecycle_data(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None
+):
     """
     Get signal lifecycle data for visualization.
     
@@ -3768,11 +3772,18 @@ async def get_signal_lifecycle_data(x_user_email: str = Header(default="")):
     """
     user_filter = get_user_filter(x_user_email)
     
-    # Get all non-archived signals
-    signals = await db.signals.find({
+    # Build query with optional domain/channel_type filtering
+    query = {
         **user_filter,
         "status": {"$nin": ["archived"]}
-    }, {"_id": 0}).to_list(1000)
+    }
+    if domain:
+        query["domain"] = domain
+    if channel_type:
+        query["channel_type"] = channel_type
+    
+    # Get all non-archived signals
+    signals = await db.signals.find(query, {"_id": 0}).to_list(1000)
     
     if not signals:
         return {
