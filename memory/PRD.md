@@ -1,5 +1,7 @@
 # YouTube Competitive Research & Creative Brief Agent
 
+## Last Updated: February 1, 2026
+
 ## Project Overview
 An AI-powered tool for analyzing competitor YouTube content and generating actionable creative briefs for fintech content creators.
 
