@@ -2027,6 +2027,23 @@ async def strengthen_signal(
     if new_period_start and new_period_end:
         existing_periods.append({"start": new_period_start, "end": new_period_end})
     
+    # === CONFIDENCE HISTORY TRACKING ===
+    # Get existing history or initialize
+    confidence_history = existing.get('confidence_history', [])
+    
+    # Add new tracked snapshot (only if we don't already have one for today)
+    existing_dates_in_history = {h.get('date') for h in confidence_history}
+    if today not in existing_dates_in_history:
+        new_snapshot = create_confidence_snapshot(
+            confidence=new_confidence,
+            status=new_status,
+            date=today,
+            source="tracked"
+        )
+        confidence_history.append(new_snapshot)
+        # Sort by date
+        confidence_history.sort(key=lambda x: x.get('date', ''))
+    
     # Update in database
     await db.signals.update_one(
         {"id": signal_id},
@@ -2040,7 +2057,8 @@ async def strengthen_signal(
             "contributing_video_ids": all_video_ids,
             "unique_video_count": unique_video_count,
             "analysis_periods": existing_periods,
-            "observation_dates": observation_dates
+            "observation_dates": observation_dates,
+            "confidence_history": confidence_history
         }}
     )
     
