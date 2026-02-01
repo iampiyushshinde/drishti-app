@@ -153,87 +153,64 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* Right Side - Playing Cards Style */}
+            {/* Right Side - Single Run Analysis Card */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative h-[500px] lg:h-[580px]"
+              className="flex items-center justify-center"
             >
-              {/* Card 1: Patterns (Back card - rotated left) */}
               <motion.div
-                initial={{ opacity: 0, rotate: -8, y: 20 }}
-                animate={{ opacity: 1, rotate: -8, y: 0 }}
+                initial={{ opacity: 0, rotate: 3, y: 20 }}
+                animate={{ opacity: 1, rotate: 3, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
-                className="absolute top-8 left-0 right-12 lg:right-8"
+                className="w-full max-w-lg"
               >
-                <div className="bg-[#111] border border-white/10 rounded-2xl p-5 shadow-2xl">
+                <div className="bg-[#111] border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
                   {/* Card Header */}
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="text-xs text-zinc-500 font-medium tracking-wide">PATTERNS · EXTRACTED</span>
-                    <span className="text-xs text-emerald-400 font-medium">+18% confidence</span>
+                  <div className="px-5 py-4 border-b border-white/5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-zinc-500 font-medium tracking-wide">RUN ANALYSIS · COMPETITOR VIDEOS</span>
+                      <span className="text-xs text-blue-400 font-medium">6 channels</span>
+                    </div>
                   </div>
                   
-                  {/* Pattern Items */}
-                  <div className="space-y-3">
-                    {patterns.map((p, i) => (
-                      <div key={i} className="p-3 rounded-xl bg-white/[0.03] border border-white/5">
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <div className={`w-1.5 h-1.5 rounded-full ${
-                            p.status === 'emerging' ? 'bg-emerald-400' :
-                            p.status === 'fading' ? 'bg-amber-400' : 'bg-blue-400'
-                          }`} />
-                          <span className={`text-[10px] font-semibold uppercase tracking-wide ${
-                            p.status === 'emerging' ? 'text-emerald-400' :
-                            p.status === 'fading' ? 'text-amber-400' : 'text-blue-400'
-                          }`}>
-                            {p.status}
-                          </span>
-                        </div>
-                        <p className="text-sm text-white font-medium mb-0.5">{p.title}</p>
-                        <p className="text-xs text-zinc-500">{p.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Card 2: Analysis (Front card - rotated right) */}
-              <motion.div
-                initial={{ opacity: 0, rotate: 6, y: 20 }}
-                animate={{ opacity: 1, rotate: 6, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.45 }}
-                className="absolute top-24 left-12 lg:left-8 right-0"
-              >
-                <div className="bg-[#111] border border-white/10 rounded-2xl p-5 shadow-2xl">
-                  {/* Card Header */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-xs text-zinc-500 font-medium tracking-wide">SIGNAL MEMORY · ANALYSIS #8</span>
-                  </div>
-
-                  {/* Chart Label */}
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[10px] text-zinc-500 font-medium tracking-widest uppercase">Pattern Confidence Over Time</span>
-                    <span className="text-xs text-emerald-400 font-medium">+12% vs prior period</span>
-                  </div>
-                  
-                  {/* Bar Chart */}
-                  <div className="flex items-end gap-2 h-28 mb-3">
-                    {analysisData.map((d, i) => (
-                      <motion.div
-                        key={i}
-                        className="flex-1 bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-sm"
-                        initial={{ height: 0 }}
-                        animate={{ height: `${d.value}%` }}
-                        transition={{ duration: 0.4, delay: 0.6 + i * 0.05 }}
-                      />
-                    ))}
-                  </div>
-                  
-                  {/* Chart X-Axis */}
-                  <div className="flex justify-between text-[10px] text-zinc-600">
-                    <span>Analysis 1</span>
-                    <span>Analysis 10</span>
+                  {/* Thumbnails Grid */}
+                  <div className="p-5">
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        { title: "Why West Bengal's Debt Problem", channel: "Zerodha", views: "1.2M", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg" },
+                        { title: "Small Finance Banks Trust", channel: "Wint Wealth", views: "890K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg" },
+                        { title: "Time in Market Strategy", channel: "PhonePe", views: "2.1M", thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg" },
+                      ].map((video, i) => (
+                        <motion.div 
+                          key={i} 
+                          className="rounded-lg overflow-hidden border border-white/5 bg-[#0a0a0a]"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.5 + i * 0.1 }}
+                        >
+                          <div className="aspect-video relative overflow-hidden">
+                            <img 
+                              src={video.thumbnail} 
+                              alt={video.title}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                            <div className="absolute bottom-2 left-2 right-2">
+                              <p className="text-[11px] text-white font-medium truncate">{video.title}</p>
+                              <p className="text-[10px] text-white/60">{video.channel} · {video.views}</p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                    
+                    {/* Footer */}
+                    <div className="mt-4 flex items-center justify-between">
+                      <span className="text-xs text-zinc-500">156 videos analyzed</span>
+                      <span className="text-xs text-blue-400 font-medium">Extracting patterns →</span>
+                    </div>
                   </div>
                 </div>
               </motion.div>
