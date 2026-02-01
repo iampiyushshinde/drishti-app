@@ -241,6 +241,8 @@ class CreativeBrief(BaseModel):
     why_now: str
     competitor_gap: str
     based_on_signal_memory_id: Optional[str] = None
+    domain: str = "finance"  # Domain this brief is for
+    channel_type: str = "brand"  # Channel type this brief is for
 
 class BriefGenerationRequest(BaseModel):
     category_focus: Optional[str] = None
