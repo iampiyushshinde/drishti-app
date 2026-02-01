@@ -47,7 +47,7 @@ export default function SignalMemoryPage() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [filterChannelType]); // Re-fetch when filter changes
   
   // Update topics when channel selection changes
   useEffect(() => {
