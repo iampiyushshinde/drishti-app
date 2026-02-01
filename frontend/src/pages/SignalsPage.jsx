@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
@@ -9,7 +10,7 @@ import { toast } from "sonner";
 import { 
   Sparkles, TrendingUp, Target, Lightbulb, 
   Users, Layers, Zap, AlertTriangle, Bookmark,
-  ChevronRight, RefreshCw, X, Copy, ArrowRight, Clock
+  ChevronRight, RefreshCw, X, Copy, ArrowRight, Clock, Loader2
 } from "lucide-react";
 import { SignalLifecycleSection, SignalSparkline, SignalConfidenceChart } from "@/components/SignalLifecycle";
 
