@@ -386,7 +386,7 @@ export default function LandingPage() {
               </p>
             </motion.div>
 
-            {/* Deep Dives */}
+            {/* Video Deep Dives */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -395,7 +395,7 @@ export default function LandingPage() {
               className="p-8 md:p-10 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
             >
               <Eye className="w-7 h-7 text-emerald-400 mb-5" />
-              <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Deep Dives</h3>
+              <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Video Deep Dives</h3>
               <p className="text-zinc-400 leading-relaxed text-[15px]">
                 Understand why specific content performed. Which hook, why that format, what need it addressed.
               </p>
