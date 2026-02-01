@@ -145,7 +145,7 @@ export default function HomePage() {
 
         {/* Quick Actions */}
         <div className="space-y-4">
-          {/* Signal Memory */}
+          {/* Run Analysis */}
           <Link 
             to="/app/signal-memory"
             className="block p-5 bg-white/5 border border-white/10 rounded-xl hover:border-blue-500/30 hover:bg-blue-500/5 transition-all group"
@@ -154,16 +154,16 @@ export default function HomePage() {
               <div className="w-9 h-9 rounded-lg bg-blue-500/15 flex items-center justify-center">
                 <Brain className="w-4 h-4 text-blue-400" />
               </div>
-              <h3 className="font-medium text-white">Signal Memory</h3>
+              <h3 className="font-medium text-white">Run Analysis</h3>
             </div>
             <p className="text-sm text-zinc-500 mb-3">Analyze competitor patterns</p>
             <div className="flex items-center text-sm text-blue-400">
               <Play className="w-3 h-3 mr-1.5" />
-              Run Analysis
+              Start New
             </div>
           </Link>
 
-          {/* Content Gaps */}
+          {/* White Space */}
           <Link 
             to="/app/content-gaps"
             className="block p-5 bg-white/5 border border-white/10 rounded-xl hover:border-emerald-500/30 hover:bg-emerald-500/5 transition-all group"
@@ -172,12 +172,12 @@ export default function HomePage() {
               <div className="w-9 h-9 rounded-lg bg-emerald-500/15 flex items-center justify-center">
                 <Target className="w-4 h-4 text-emerald-400" />
               </div>
-              <h3 className="font-medium text-white">Content Gaps</h3>
+              <h3 className="font-medium text-white">White Space</h3>
             </div>
-            <p className="text-sm text-zinc-500 mb-3">Find underserved topics</p>
+            <p className="text-sm text-zinc-500 mb-3">Find unaddressed demand</p>
             <div className="flex items-center text-sm text-emerald-400">
               <ArrowRight className="w-3 h-3 mr-1.5" />
-              Explore Gaps
+              Explore
             </div>
           </Link>
 
