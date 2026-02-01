@@ -30,18 +30,10 @@ export default function LandingPage() {
     setSubmitting(false);
   };
 
-  // Sample data for cards
-  const analysisData = [
-    { label: 'W1', value: 45 },
-    { label: 'W2', value: 52 },
-    { label: 'W3', value: 48 },
-    { label: 'W4', value: 61 },
-    { label: 'W5', value: 58 },
-    { label: 'W6', value: 72 },
-    { label: 'W7', value: 68 },
-    { label: 'W8', value: 85 },
-  ];
+  // Bar chart data
+  const chartData = [35, 42, 38, 45, 52, 48, 55, 58, 62, 68, 72, 78, 85];
 
+  // Pattern cards
   const patterns = [
     { status: "emerging", title: '"Why [X] is wrong"', desc: "Contrarian hook pattern", meta: "3 channels · 2 weeks" },
     { status: "fading", title: "Long-form commentary", desc: "Format losing velocity", meta: "Down 34% · 4 analyses" },
@@ -103,7 +95,7 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Hero Section - Left/Right Split */}
+      {/* Hero Section */}
       <section className="relative min-h-screen flex items-center pt-16">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -153,67 +145,87 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* Right Side - Single Run Analysis Card */}
+            {/* Right Side - Signal Memory Card */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="flex items-center justify-center"
+              className="flex justify-center lg:justify-end"
             >
-              <motion.div
-                initial={{ opacity: 0, rotate: 3, y: 20 }}
-                animate={{ opacity: 1, rotate: 3, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="w-full max-w-lg"
-              >
+              <div className="w-full max-w-xl">
                 <div className="bg-[#111] border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
                   {/* Card Header */}
-                  <div className="px-5 py-4 border-b border-white/5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-zinc-500 font-medium tracking-wide">RUN ANALYSIS · COMPETITOR VIDEOS</span>
-                      <span className="text-xs text-blue-400 font-medium">6 channels</span>
+                  <div className="px-5 py-4 border-b border-white/5 flex items-center gap-2">
+                    <div className="flex gap-1.5">
+                      <div className="w-2.5 h-2.5 rounded-full bg-zinc-600"></div>
+                      <div className="w-2.5 h-2.5 rounded-full bg-zinc-600"></div>
+                      <div className="w-2.5 h-2.5 rounded-full bg-zinc-600"></div>
                     </div>
+                    <span className="text-xs text-zinc-500 font-medium ml-2">Signal Memory · Analysis #8</span>
                   </div>
                   
-                  {/* Thumbnails Grid */}
-                  <div className="p-5">
-                    <div className="grid grid-cols-3 gap-3">
-                      {[
-                        { title: "Why West Bengal's Debt Problem", channel: "Zerodha", views: "1.2M", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg" },
-                        { title: "Small Finance Banks Trust", channel: "Wint Wealth", views: "890K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg" },
-                        { title: "Time in Market Strategy", channel: "PhonePe", views: "2.1M", thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg" },
-                      ].map((video, i) => (
-                        <motion.div 
-                          key={i} 
-                          className="rounded-lg overflow-hidden border border-white/5 bg-[#0a0a0a]"
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.4, delay: 0.5 + i * 0.1 }}
-                        >
-                          <div className="aspect-video relative overflow-hidden">
-                            <img 
-                              src={video.thumbnail} 
-                              alt={video.title}
-                              className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                            <div className="absolute bottom-2 left-2 right-2">
-                              <p className="text-[11px] text-white font-medium truncate">{video.title}</p>
-                              <p className="text-[10px] text-white/60">{video.channel} · {video.views}</p>
-                            </div>
-                          </div>
-                        </motion.div>
+                  {/* Chart Section */}
+                  <div className="p-6">
+                    {/* Chart Header */}
+                    <div className="flex items-center justify-between mb-4">
+                      <span className="text-[10px] text-zinc-500 font-medium tracking-widest uppercase">Pattern Confidence Over Time</span>
+                      <span className="text-xs text-emerald-400 font-medium">+12% vs prior period</span>
+                    </div>
+                    
+                    {/* Bar Chart */}
+                    <div className="flex items-end gap-2 h-36 mb-3">
+                      {chartData.map((value, i) => (
+                        <motion.div
+                          key={i}
+                          className="flex-1 bg-gradient-to-t from-blue-600 to-blue-400 rounded-sm"
+                          initial={{ height: 0 }}
+                          animate={{ height: `${value}%` }}
+                          transition={{ duration: 0.5, delay: 0.4 + i * 0.04 }}
+                        />
                       ))}
                     </div>
                     
-                    {/* Footer */}
-                    <div className="mt-4 flex items-center justify-between">
-                      <span className="text-xs text-zinc-500">156 videos analyzed</span>
-                      <span className="text-xs text-blue-400 font-medium">Extracting patterns →</span>
+                    {/* Chart X-Axis */}
+                    <div className="flex justify-between text-[10px] text-zinc-600 mb-8">
+                      <span>Analysis 1</span>
+                      <span>Analysis 10</span>
+                    </div>
+
+                    {/* Pattern Cards */}
+                    <div className="grid grid-cols-3 gap-3">
+                      {patterns.map((p, i) => (
+                        <motion.div 
+                          key={i} 
+                          className={`p-4 rounded-xl border ${
+                            p.status === 'emerging' ? 'bg-emerald-500/5 border-emerald-500/20' :
+                            p.status === 'fading' ? 'bg-amber-500/5 border-amber-500/20' :
+                            'bg-blue-500/5 border-blue-500/20'
+                          }`}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.4, delay: 0.8 + i * 0.1 }}
+                        >
+                          <div className="flex items-center gap-1.5 mb-2">
+                            <div className={`w-1.5 h-1.5 rounded-full ${
+                              p.status === 'emerging' ? 'bg-emerald-400' :
+                              p.status === 'fading' ? 'bg-amber-400' : 'bg-blue-400'
+                            }`} />
+                            <span className={`text-[9px] font-semibold uppercase tracking-wide ${
+                              p.status === 'emerging' ? 'text-emerald-400' :
+                              p.status === 'fading' ? 'text-amber-400' : 'text-blue-400'
+                            }`}>
+                              {p.status}
+                            </span>
+                          </div>
+                          <p className="text-sm text-white font-medium mb-1 leading-tight">{p.title}</p>
+                          <p className="text-[11px] text-zinc-500 leading-tight">{p.desc}</p>
+                          <p className="text-[10px] text-zinc-600 mt-2">{p.meta}</p>
+                        </motion.div>
+                      ))}
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             </motion.div>
           </div>
         </div>
