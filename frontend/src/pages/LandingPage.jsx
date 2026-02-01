@@ -342,33 +342,30 @@ export default function LandingPage() {
               viewport={{ once: true }}
               className="md:col-span-3 bg-[#0f1419] border border-blue-500/20 rounded-2xl p-8 min-h-[280px]"
             >
-              
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-6">
-                  <TrendingUp className="w-6 h-6 text-blue-400" />
-                  <span className="text-[11px] font-mono tracking-wider uppercase px-3 py-1 rounded-full bg-amber-500/20 text-amber-400">
-                    Core Capability
-                  </span>
+              <div className="flex items-center gap-3 mb-6">
+                <TrendingUp className="w-6 h-6 text-blue-400" />
+                <span className="text-[11px] font-mono tracking-wider uppercase px-3 py-1 rounded-full bg-amber-500/20 text-amber-400">
+                  Core Capability
+                </span>
+              </div>
+              <h3 className="text-2xl font-semibold mb-4 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>
+                Patterns
+              </h3>
+              <p className="text-zinc-400 leading-relaxed text-base mb-8 max-w-2xl">
+                Most tools show snapshots. Drishti remembers. Each analysis compounds into persistent intelligence about what works, what&apos;s changing, and what&apos;s next.
+              </p>
+              <div className="flex flex-wrap gap-6 text-sm">
+                <div className="flex items-center gap-2 text-zinc-400">
+                  <div className="w-2 h-2 rounded-full bg-emerald-400" />
+                  <span>Emerging patterns</span>
                 </div>
-                <h3 className="text-2xl font-semibold mb-4 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>
-                  Patterns
-                </h3>
-                <p className="text-zinc-400 leading-relaxed text-base mb-8 max-w-2xl">
-                  Most tools show snapshots. Drishti remembers. Each analysis compounds into persistent intelligence about what works, what&apos;s changing, and what&apos;s next.
-                </p>
-                <div className="flex flex-wrap gap-6 text-sm">
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span>Emerging patterns</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <div className="w-2 h-2 rounded-full bg-amber-400" />
-                    <span>Fading signals</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-zinc-400">
-                    <div className="w-2 h-2 rounded-full bg-blue-400" />
-                    <span>Stable winners</span>
-                  </div>
+                <div className="flex items-center gap-2 text-zinc-400">
+                  <div className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span>Fading signals</span>
+                </div>
+                <div className="flex items-center gap-2 text-zinc-400">
+                  <div className="w-2 h-2 rounded-full bg-blue-400" />
+                  <span>Stable winners</span>
                 </div>
               </div>
             </motion.div>
