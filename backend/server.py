@@ -1401,6 +1401,104 @@ def calculate_confidence(
     return round(confidence, 3)
 
 
+def create_confidence_snapshot(
+    confidence: float,
+    status: str,
+    date: str = None,
+    source: str = "tracked"
+) -> Dict[str, Any]:
+    """
+    Create a confidence history snapshot.
+    
+    Args:
+        confidence: Current confidence value (0.0 to 1.0)
+        status: Signal status at this point
+        date: ISO date string (YYYY-MM-DD). Defaults to today.
+        source: "tracked" for real-time, "estimated" for synthesized
+    
+    Returns:
+        Dict with date, confidence, status, source
+    """
+    if date is None:
+        date = datetime.now(timezone.utc).date().isoformat()
+    
+    return {
+        "date": date[:10],  # Ensure YYYY-MM-DD format
+        "confidence": round(confidence, 3),
+        "status": status,
+        "source": source
+    }
+
+
+def synthesize_confidence_history(
+    observation_dates: List[str],
+    contributing_video_ids: List[str],
+    first_observed: datetime,
+    current_status: str
+) -> List[Dict[str, Any]]:
+    """
+    Synthesize confidence history from observation_dates for existing signals.
+    Uses deterministic logic based on video count progression and time decay.
+    
+    GUARDRAILS:
+    - All synthesized points marked as source="estimated"
+    - Uses same confidence formula as real-time tracking
+    - No smoothing or interpolation - only actual observation points
+    
+    Returns:
+        List of confidence snapshots with source="estimated"
+    """
+    if not observation_dates:
+        return []
+    
+    history = []
+    total_videos = len(contributing_video_ids)
+    num_observations = len(observation_dates)
+    
+    # Sort dates chronologically
+    sorted_dates = sorted(observation_dates)
+    
+    for i, obs_date in enumerate(sorted_dates):
+        # Estimate video count at this observation point
+        # Assume linear accumulation of videos across observations
+        if num_observations > 1:
+            video_count_at_point = max(1, int(total_videos * (i + 1) / num_observations))
+        else:
+            video_count_at_point = total_videos
+        
+        # Parse observation date
+        try:
+            obs_datetime = datetime.fromisoformat(obs_date[:10] + "T12:00:00+00:00")
+        except:
+            continue
+        
+        # Calculate confidence as it would have been at that point
+        # For historical points, we calculate against that date (not "now")
+        confidence = calculate_confidence(
+            unique_video_count=video_count_at_point,
+            last_confirmed=obs_datetime,
+            base_confidence=CONFIDENCE_CONFIG["base_confidence"]
+        )
+        
+        # Determine status based on accumulated metrics at that point
+        obs_dates_up_to_now = sorted_dates[:i+1]
+        status = determine_signal_status(
+            unique_video_count=video_count_at_point,
+            days_since_confirmed=0,  # Just observed at this point
+            evidence_count=i + 1,
+            observation_dates=obs_dates_up_to_now
+        )
+        
+        history.append(create_confidence_snapshot(
+            confidence=confidence,
+            status=status,
+            date=obs_date[:10],
+            source="estimated"
+        ))
+    
+    return history
+
+
 def calculate_video_overlap(existing_video_ids: List[str], new_video_ids: List[str]) -> float:
     """
     Calculate what percentage of new videos are already in the existing set.
