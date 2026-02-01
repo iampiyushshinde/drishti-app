@@ -138,6 +138,12 @@ class Signal(BaseModel):
     # === NEW: Observation dates for time-spread validation ===
     observation_dates: List[str] = []  # ISO date strings when signal was observed
     
+    # === NEW: Confidence history for lifecycle tracking ===
+    # Each entry: {date: "2026-01-15", confidence: 0.45, status: "emerging", source: "tracked"|"estimated"}
+    # - "tracked": Real-time recorded snapshot
+    # - "estimated": Synthesized from observation_dates (bootstrapping only)
+    confidence_history: List[Dict[str, Any]] = []
+    
     # Temporal
     first_observed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     last_confirmed: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
