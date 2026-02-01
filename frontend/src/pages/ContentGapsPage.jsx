@@ -179,9 +179,9 @@ export default function ContentGapsPage() {
 
       {signalMemories.length === 0 ? (
         <div className="text-center py-20">
-          <p className="text-zinc-500 mb-4">Run a Signal Memory analysis first</p>
+          <p className="text-zinc-500 mb-4">Run an analysis first</p>
           <Button variant="outline" size="sm" asChild className="bg-transparent border-white/10 text-zinc-300 hover:bg-white/5 hover:text-white">
-            <a href="/app/signal-memory">Go to Signal Memory</a>
+            <a href="/app/signal-memory">Go to Run Analysis</a>
           </Button>
         </div>
       ) : analyses.length === 0 ? (
