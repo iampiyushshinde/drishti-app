@@ -3227,11 +3227,6 @@ Give me actionable insights. What should I create? What's working? What's overdo
                         new_period_end=period_end.isoformat()
                     )
                     logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened, {result['skipped']} skipped")
-                    new_video_ids=video_ids,
-                    new_period_start=period_start.isoformat(),
-                    new_period_end=period_end.isoformat()
-                )
-                logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened, {result['skipped']} skipped")
         except Exception as e:
             logger.error(f"Signal extraction failed (non-blocking): {e}")
         
