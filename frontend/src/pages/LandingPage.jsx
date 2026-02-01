@@ -371,7 +371,7 @@ export default function LandingPage() {
               </div>
             </motion.div>
 
-            {/* Content Gaps */}
+            {/* White Space */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -380,7 +380,7 @@ export default function LandingPage() {
               className="p-8 md:p-10 bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl"
             >
               <BarChart3 className="w-7 h-7 text-purple-400 mb-5" />
-              <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>Content Gaps</h3>
+              <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>White Space</h3>
               <p className="text-zinc-400 leading-relaxed text-[15px]">
                 Find questions competitors aren&apos;t answering. Extracted from real audience signals.
               </p>
