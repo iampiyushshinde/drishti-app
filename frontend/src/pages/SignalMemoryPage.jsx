@@ -54,27 +54,45 @@ export default function SignalMemoryPage() {
     fetchTopicsForChannels();
   }, [config.channel_ids]);
 
-  const fetchData = async () => {
+  const fetchData = async (initialLoad = false) => {
     try {
-      // Build query params for channel_type filtering
-      let queryParams = "";
-      if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
-      
-      const [memoriesRes, channelsRes, topicsRes] = await Promise.all([
-        axios.get(`${API}/signal-memory${queryParams}`),
+      const [channelsRes, topicsRes] = await Promise.all([
         axios.get(`${API}/channels`),
         axios.get(`${API}/topic-filters`)
       ]);
       
-      const fetchedMemories = memoriesRes.data;
-      setMemories(fetchedMemories);
-      setChannels(channelsRes.data.filter(c => c.is_active));
+      const activeChannels = channelsRes.data.filter(c => c.is_active);
+      setChannels(activeChannels);
       setTopicOptions(topicsRes.data.topics || []);
       
-      // Extract unique channel_types for filter dropdown
-      const channelTypes = [...new Set(fetchedMemories.map(m => m.channel_type).filter(Boolean))];
-      if (filterChannelType === "all") {
-        setAvailableChannelTypes(channelTypes);
+      // Auto-detect channel type based on current active channels
+      // If ALL active channels are creators, default filter to "creator"
+      // If ALL active channels are brands, default filter to "brand"
+      // If mixed or no channels, default to "all"
+      let effectiveFilter = filterChannelType;
+      
+      if (initialLoad && activeChannels.length > 0) {
+        const channelTypes = [...new Set(activeChannels.map(c => c.channel_type).filter(Boolean))];
+        if (channelTypes.length === 1) {
+          // All channels are the same type - auto-set filter
+          effectiveFilter = channelTypes[0];
+          setFilterChannelType(effectiveFilter);
+        }
+      }
+      
+      // Now fetch memories with the effective filter
+      let queryParams = "";
+      if (effectiveFilter !== "all") queryParams = `?channel_type=${effectiveFilter}`;
+      
+      const memoriesRes = await axios.get(`${API}/signal-memory${queryParams}`);
+      const fetchedMemories = memoriesRes.data;
+      setMemories(fetchedMemories);
+      
+      // Extract unique channel_types for filter dropdown (fetch all to populate dropdown)
+      if (initialLoad) {
+        const allMemoriesRes = await axios.get(`${API}/signal-memory`);
+        const allMemoryTypes = [...new Set(allMemoriesRes.data.map(m => m.channel_type).filter(Boolean))];
+        setAvailableChannelTypes(allMemoryTypes);
       }
       
       if (fetchedMemories.length > 0) setSelectedMemory(fetchedMemories[0]);
