@@ -4158,6 +4158,8 @@ async def manually_extract_signals(analysis_id: str, x_user_email: str = Header(
     result = await match_and_compound_signals(
         extracted_signals, 
         x_user_email,
+        domain=domain,
+        channel_type=channel_type,
         new_video_ids=video_ids,
         new_period_start=period_start,
         new_period_end=period_end
