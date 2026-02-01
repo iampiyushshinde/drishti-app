@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { 
   FileText, Trash2, Download, RefreshCw, Check, Clock, 
   ChevronDown, ChevronUp, Upload, Plus, X, Loader2,
-  File, FolderOpen
+  File, FolderOpen, Filter, Building2, User
 } from "lucide-react";
 import {
   Dialog,
