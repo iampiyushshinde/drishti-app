@@ -340,11 +340,11 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="md:col-span-3 bg-[#0f1419] border border-blue-500/20 rounded-2xl p-8 min-h-[280px]"
+              className="md:col-span-3 bg-gradient-to-br from-[#0f1a24] via-[#0d1620] to-[#030303] border border-blue-500/20 rounded-2xl p-8 min-h-[280px]"
             >
               <div className="flex items-center gap-3 mb-6">
                 <TrendingUp className="w-6 h-6 text-blue-400" />
-                <span className="text-[11px] font-mono tracking-wider uppercase px-3 py-1 rounded-full bg-amber-500/20 text-amber-400">
+                <span className="text-[11px] font-mono tracking-wider uppercase text-amber-400">
                   Core Capability
                 </span>
               </div>
