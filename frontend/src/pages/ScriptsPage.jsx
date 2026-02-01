@@ -58,7 +58,7 @@ export default function ScriptsPage() {
   useEffect(() => {
     fetchScripts();
     fetchBrandDocs();
-  }, [filterChannelType]);
+  }, [fetchScripts]);
 
   const fetchScripts = useCallback(async () => {
     try {
