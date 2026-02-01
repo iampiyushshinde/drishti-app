@@ -147,12 +147,10 @@ export default function LandingPage() {
             
             <motion.h1 
               variants={fadeUp}
-              className="text-[4rem] sm:text-[5.5rem] lg:text-[7rem] xl:text-[8rem] font-bold tracking-tighter leading-none mb-6 whitespace-nowrap"
+              className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-none mb-6"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
-              <span className="text-white">
-                Intelligence that compounds.
-              </span>
+              <span className="text-white">Intelligence that compounds.</span>
             </motion.h1>
 
             <motion.p 
