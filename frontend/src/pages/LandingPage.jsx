@@ -432,87 +432,85 @@ export default function LandingPage() {
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
               What Drishti surfaces
             </h2>
-            <p className="text-zinc-600 mt-4 text-sm">Illustrative example from real analysis</p>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden shadow-2xl max-w-5xl mx-auto"
-          >
-            <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-white/10" />
-                <div className="w-3 h-3 rounded-full bg-white/10" />
-                <div className="w-3 h-3 rounded-full bg-white/10" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {/* Patterns Output */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+              className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                <span className="text-[11px] font-mono text-zinc-500">PATTERNS · 6 CHANNELS</span>
+                <span className="text-[10px] font-mono text-emerald-400">12 confirmed</span>
               </div>
-              <span className="text-[11px] font-mono text-zinc-600">Analysis #8 · Multi-channel · 14 days</span>
-            </div>
-
-            <div className="p-6 md:p-8">
-              {/* Video Thumbnails Row */}
-              <div className="grid grid-cols-3 gap-3 mb-8">
+              <div className="p-5 space-y-3">
                 {[
-                  { title: "Why West Bengal's SMALL Debt Is a BIG Problem!", channel: "Zerodha", views: "1.2M", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg" },
-                  { title: "The Reason I Trust Small Finance Banks", channel: "Wint Wealth", views: "890K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg" },
-                  { title: "PhonePe User's Full Guide to Smart Payments", channel: "PhonePe", views: "2.1M", thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg" },
-                ].map((video, i) => (
-                  <div key={i} className="rounded-lg overflow-hidden border border-white/5 bg-black">
-                    <div className="aspect-video relative overflow-hidden">
-                      <img 
-                        src={video.thumbnail} 
-                        alt={video.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                      <div className="absolute bottom-2 left-2 right-2">
-                        <p className="text-[11px] text-white font-medium truncate">{video.title}</p>
-                        <p className="text-[10px] text-white/60">{video.channel} · {video.views}</p>
-                      </div>
-                    </div>
+                  { status: "confirmed", title: "Tutorial-style drives 3x watch time", confidence: 94 },
+                  { status: "confirmed", title: "Question-based titles outperform", confidence: 89 },
+                  { status: "emerging", title: "Contrarian hooks gaining traction", confidence: 72 },
+                  { status: "stable", title: "Mid-form (5-8 min) optimal", confidence: 86 },
+                  { status: "fading", title: "Long-form commentary declining", confidence: 45 },
+                ].map((p, i) => (
+                  <div key={i} className="flex items-center gap-4 p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                    <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                      p.status === 'confirmed' ? 'bg-emerald-400' :
+                      p.status === 'emerging' ? 'bg-blue-400' :
+                      p.status === 'stable' ? 'bg-purple-400' : 'bg-amber-400'
+                    }`} />
+                    <p className="text-sm text-zinc-300 flex-1">{p.title}</p>
+                    <span className={`text-[9px] font-mono px-2 py-0.5 rounded uppercase ${
+                      p.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' :
+                      p.status === 'emerging' ? 'bg-blue-500/10 text-blue-400' :
+                      p.status === 'stable' ? 'bg-purple-500/10 text-purple-400' :
+                      'bg-amber-500/10 text-amber-400'
+                    }`}>
+                      {p.status}
+                    </span>
+                    <span className="text-xs text-zinc-600 font-mono w-8 text-right">{p.confidence}%</span>
                   </div>
                 ))}
               </div>
+            </motion.div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Observations - Blue accent */}
-                <div className="p-6 bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 rounded-xl">
-                  <p className="text-[11px] font-mono uppercase text-blue-400 mb-5 tracking-wide">Observations</p>
-                  <div className="space-y-5">
-                    {[
-                      { signal: "Format shift detected", detail: "One competitor moved from long-form to mid-form. Recent videos show 2.1x higher velocity than prior baseline." },
-                      { signal: "Hook pattern emerging", detail: "Contrarian framing appearing in top performers across multiple channels. New in the last two analysis periods." },
-                      { signal: "Engagement anomaly", detail: "Video on niche topic hit 3.2x comment ratio vs channel average. Comments cluster around adjacent question." }
-                    ].map((item, i) => (
-                      <div key={i} className="pb-5 border-b border-white/5 last:border-0 last:pb-0">
-                        <p className="text-sm font-medium text-white mb-1.5">{item.signal}</p>
-                        <p className="text-sm text-zinc-500 leading-relaxed">{item.detail}</p>
-                      </div>
-                    ))}
+            {/* Brief Output */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                <span className="text-[11px] font-mono text-zinc-500">GENERATED BRIEF</span>
+                <span className="text-[10px] font-mono text-blue-400">From 12 patterns</span>
+              </div>
+              <div className="p-5">
+                <h4 className="text-lg text-white font-semibold mb-4">Index Funds vs Direct Stocks: What&apos;s Right for You?</h4>
+                <div className="space-y-4">
+                  <div className="p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                    <p className="text-[10px] font-mono text-zinc-500 mb-1">HOOK</p>
+                    <p className="text-sm text-zinc-300">Comparison format + question hook = proven performer</p>
                   </div>
-                </div>
-
-                {/* Conclusions - Emerald accent */}
-                <div className="p-6 bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20 rounded-xl">
-                  <p className="text-[11px] font-mono uppercase text-emerald-400 mb-5 tracking-wide">Conclusions</p>
-                  <div className="space-y-5">
-                    {[
-                      { call: "Mid-form is the current sweet spot", detail: "Long-form retention declining across competitive set. 5-8 minute videos hitting optimal completion." },
-                      { call: "Contrarian framing has room to run", detail: "Hook style early in adoption. Window before saturation remains open." },
-                      { call: "Adjacent topic is underserved", detail: "High engagement signal with low supply. Focused video could capture significant intent." }
-                    ].map((item, i) => (
-                      <div key={i} className="pb-5 border-b border-white/5 last:border-0 last:pb-0">
-                        <p className="text-sm font-medium text-white mb-1.5">{item.call}</p>
-                        <p className="text-sm text-zinc-500 leading-relaxed">{item.detail}</p>
-                      </div>
-                    ))}
+                  <div className="p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                    <p className="text-[10px] font-mono text-zinc-500 mb-1">FORMAT</p>
+                    <p className="text-sm text-zinc-300">Tutorial-style explainer (8-12 min)</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                    <p className="text-[10px] font-mono text-zinc-500 mb-1">ANGLE</p>
+                    <p className="text-sm text-zinc-300">Balanced pros/cons with clear recommendation</p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white/[0.02] border border-white/5">
+                    <p className="text-[10px] font-mono text-zinc-500 mb-1">WHY NOW</p>
+                    <p className="text-sm text-zinc-300">High search intent, low quality supply in market</p>
                   </div>
                 </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
