@@ -267,33 +267,21 @@ export default function LandingPage() {
                 title: "Run Analysis", 
                 desc: "Track competitor channels over custom time windows. Capture structured data on titles, hooks, formats, and engagement.",
                 anchor: "Any channel count · Up to 180 days",
-                color: "cyan",
-                borderColor: "border-cyan-500/50",
-                bgGradient: "from-cyan-500/20 via-cyan-600/10",
-                iconBg: "bg-cyan-500/20",
-                iconColor: "text-cyan-400"
+                color: "blue"
               },
               { 
                 icon: Lightbulb, 
                 title: "Patterns", 
                 desc: "Each analysis builds on the last. Patterns that persist get stronger. Patterns that fade get flagged.",
                 anchor: "Cross-report tracking · Persistence scoring",
-                color: "purple",
-                borderColor: "border-purple-500/50",
-                bgGradient: "from-purple-500/20 via-purple-600/10",
-                iconBg: "bg-purple-500/20",
-                iconColor: "text-purple-400"
+                color: "purple"
               },
               { 
                 icon: Target, 
                 title: "Briefs", 
                 desc: "Convert accumulated intelligence into briefs: what to make, how to frame it, why now.",
                 anchor: "Topic · Hook · Format · Timing",
-                color: "emerald",
-                borderColor: "border-emerald-500/50",
-                bgGradient: "from-emerald-500/20 via-emerald-600/10",
-                iconBg: "bg-emerald-500/20",
-                iconColor: "text-emerald-400"
+                color: "emerald"
               }
             ].map((step, i) => (
               <motion.div
@@ -304,18 +292,23 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative"
               >
-                <div className={`relative p-8 bg-[#0a0a0a] ${step.borderColor} border rounded-2xl transition-all duration-300 h-full overflow-hidden`}>
-                  {/* Colored gradient glow from left */}
-                  <div className={`absolute inset-0 bg-gradient-to-r ${step.bgGradient} to-transparent pointer-events-none`} />
-                  
-                  <div className="relative z-10">
-                    <div className={`w-12 h-12 rounded-xl ${step.iconBg} flex items-center justify-center mb-6`}>
-                      <step.icon className={`w-6 h-6 ${step.iconColor}`} />
-                    </div>
-                    <h3 className="text-xl font-semibold mb-3 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                    <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
-                    <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
+                <div className={`p-8 bg-gradient-to-br ${
+                  step.color === 'blue' ? 'from-blue-500/10 to-transparent border-blue-500/20 hover:border-blue-500/40' :
+                  step.color === 'purple' ? 'from-purple-500/10 to-transparent border-purple-500/20 hover:border-purple-500/40' :
+                  'from-emerald-500/10 to-transparent border-emerald-500/20 hover:border-emerald-500/40'
+                } border rounded-2xl transition-all duration-300 h-full`}>
+                  <div className={`w-12 h-12 rounded-xl ${
+                    step.color === 'blue' ? 'bg-blue-500/15' :
+                    step.color === 'purple' ? 'bg-purple-500/15' : 'bg-emerald-500/15'
+                  } flex items-center justify-center mb-6`}>
+                    <step.icon className={`w-6 h-6 ${
+                      step.color === 'blue' ? 'text-blue-400' :
+                      step.color === 'purple' ? 'text-purple-400' : 'text-emerald-400'
+                    }`} />
                   </div>
+                  <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
+                  <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
+                  <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
                 <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/20 flex items-center justify-center text-sm font-mono text-zinc-400">
                   {i + 1}
