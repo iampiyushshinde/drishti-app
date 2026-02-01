@@ -19,11 +19,12 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data for the hero visual - Brand examples (real video IDs)
+// Sample data for the hero visual - Using placeholder images for reliability
 const sampleVideos = [
-  { title: "Zerodha Trading Tutorial 2025", views: "1.2M", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/QaKbnXndWUY/mqdefault.jpg" },
-  { title: "Kite App Complete Guide", views: "856K", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/pEGr_Jyohq8/mqdefault.jpg" },
-  { title: "Mutual Funds for Beginners", views: "524K", channel: "Groww", thumb: "https://i.ytimg.com/vi/XNK5oYMnIcI/mqdefault.jpg" },
+  { title: "Trading Tutorial 2025", views: "1.2M", channel: "Zerodha", color: "from-blue-600 to-blue-400" },
+  { title: "Complete Kite Guide", views: "856K", channel: "Zerodha", color: "from-emerald-600 to-emerald-400" },
+  { title: "Mutual Funds Explained", views: "524K", channel: "Groww", color: "from-purple-600 to-purple-400" },
+  { title: "SIP vs Lumpsum", views: "392K", channel: "ET Money", color: "from-amber-600 to-amber-400" },
 ];
 
 const samplePatterns = [
