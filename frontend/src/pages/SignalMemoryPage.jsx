@@ -11,7 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown, Filter, Tag, AlertTriangle } from "lucide-react";
+import { Play, Loader2, Sparkles, ExternalLink, Eye, Clock, TrendingUp, TrendingDown, Minus, X, ArrowRight, Download, FileText, BarChart3, Users, ChevronDown, Filter, Tag, AlertTriangle, Building2, User } from "lucide-react";
 import VideoDeepDive from "@/components/VideoDeepDive";
 import ReportInsights from "@/components/ReportInsights";
 
@@ -23,6 +23,11 @@ export default function SignalMemoryPage() {
   const [loading, setLoading] = useState(true);
   const [analyzing, setAnalyzing] = useState(false);
   const [selectedMemory, setSelectedMemory] = useState(null);
+  
+  // Signal Universe filter for analyses
+  const [filterChannelType, setFilterChannelType] = useState("all");
+  const [availableChannelTypes, setAvailableChannelTypes] = useState([]);
+  
   const [config, setConfig] = useState({
     content_scope: "both",
     time_window_days: 30,
