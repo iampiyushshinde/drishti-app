@@ -46,7 +46,14 @@ export default function SignalMemoryPage() {
   const [showTrends, setShowTrends] = useState(true);
 
   useEffect(() => {
-    fetchData();
+    fetchData(true); // Initial load - auto-detect channel type
+  }, []); // Only on mount
+  
+  // Re-fetch when filter changes (but not on initial load)
+  useEffect(() => {
+    if (!loading) {
+      fetchData(false);
+    }
   }, [filterChannelType]); // Re-fetch when filter changes
   
   // Update topics when channel selection changes
