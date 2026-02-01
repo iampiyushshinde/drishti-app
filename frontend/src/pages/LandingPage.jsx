@@ -107,13 +107,13 @@ export default function LandingPage() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[700px] bg-gradient-radial from-blue-500/20 via-transparent to-transparent blur-3xl pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-6 md:px-8 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-center">
-            {/* Left: Copy - 2 columns */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+            {/* Left: Copy - 5 columns */}
             <motion.div
               initial="initial"
               animate="animate"
               variants={stagger}
-              className="lg:col-span-2"
+              className="lg:col-span-5"
             >
               <motion.p 
                 variants={fadeUp}
