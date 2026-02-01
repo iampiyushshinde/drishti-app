@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data - using popular YouTube thumbnails
+// Sample data - using reliable thumbnail URLs
 const sampleVideos = [
-  { title: "How I Built a $1M Business", views: "4.2M", channel: "Ali Abdaal", thumb: "https://i.ytimg.com/vi/J9YKhYbJhgM/maxresdefault.jpg" },
-  { title: "Morning Routine for Success", views: "2.8M", channel: "Matt D'Avella", thumb: "https://i.ytimg.com/vi/NTsdhCm1xTU/maxresdefault.jpg" },
-  { title: "The Science of Productivity", views: "3.1M", channel: "Veritasium", thumb: "https://i.ytimg.com/vi/Qycij5GKX6g/maxresdefault.jpg" },
+  { title: "How I Built a $1M Business", views: "4.2M", channel: "Ali Abdaal", thumb: "https://img.youtube.com/vi/J9YKhYbJhgM/hqdefault.jpg" },
+  { title: "Morning Routine for Success", views: "2.8M", channel: "Matt D'Avella", thumb: "https://img.youtube.com/vi/NTsdhCm1xTU/hqdefault.jpg" },
+  { title: "The Science of Productivity", views: "3.1M", channel: "Veritasium", thumb: "https://img.youtube.com/vi/Qycij5GKX6g/hqdefault.jpg" },
 ];
 
 const samplePatterns = [
