@@ -148,10 +148,19 @@ export default function BriefsPage() {
         axios.get(`${API}/script-formats`),
         axios.get(`${API}/brand-documents`)
       ]);
-      setBriefs(briefsRes.data);
+      
+      const fetchedBriefs = briefsRes.data;
+      setBriefs(fetchedBriefs);
       setBriefTemplates(templatesRes.data);
       setScriptFormats(formatsRes.data);
       setBrandDocs(docsRes.data);
+      
+      // Extract unique channel_types for filter dropdown
+      if (filterChannelType === "all") {
+        const channelTypes = [...new Set(fetchedBriefs.map(b => b.channel_type).filter(Boolean))];
+        setAvailableChannelTypes(channelTypes);
+      }
+      
       if (memoriesRes.data.length > 0) {
         const latest = memoriesRes.data[0];
         setLatestMemory({ id: latest.id, label: latest.label || `${latest.config?.time_window_days}d analysis` });
