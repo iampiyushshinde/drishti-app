@@ -351,7 +351,7 @@ function AggregateFlowChart({ flowData, statusDistribution }) {
 }
 
 // Main Lifecycle Section Component
-export function SignalLifecycleSection() {
+export function SignalLifecycleSection({ domain = null, channelType = null }) {
   const [isOpen, setIsOpen] = useState(true);
   const [lifecycleData, setLifecycleData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -361,7 +361,11 @@ export function SignalLifecycleSection() {
     const fetchLifecycleData = async () => {
       try {
         setLoading(true);
-        const res = await axios.get(`${API}/signals/lifecycle/data`);
+        let queryParams = [];
+        if (domain && domain !== "all") queryParams.push(`domain=${domain}`);
+        if (channelType && channelType !== "all") queryParams.push(`channel_type=${channelType}`);
+        const queryString = queryParams.length > 0 ? `?${queryParams.join('&')}` : '';
+        const res = await axios.get(`${API}/signals/lifecycle/data${queryString}`);
         setLifecycleData(res.data);
       } catch (e) {
         console.error("Failed to fetch lifecycle data:", e);
