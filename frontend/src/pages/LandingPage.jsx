@@ -434,7 +434,7 @@ export default function LandingPage() {
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
             {/* Patterns Output */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
@@ -507,6 +507,47 @@ export default function LandingPage() {
                     <p className="text-[10px] font-mono text-zinc-500 mb-1">WHY NOW</p>
                     <p className="text-sm text-zinc-300">High search intent, low quality supply in market</p>
                   </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Run Analysis - Full Width with Thumbnails */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              className="lg:col-span-2 bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                <span className="text-[11px] font-mono text-zinc-500">RUN ANALYSIS · COMPETITOR VIDEOS</span>
+                <span className="text-[10px] font-mono text-blue-400">6 channels · 156 videos</span>
+              </div>
+              <div className="p-5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                  {[
+                    { title: "Why West Bengal's Debt Problem", channel: "Zerodha", views: "1.2M", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg" },
+                    { title: "Small Finance Banks Trust", channel: "Wint Wealth", views: "890K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg" },
+                    { title: "Smart Payment Guide", channel: "PhonePe", views: "2.1M", thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg" },
+                    { title: "India's Largest Pharma", channel: "Groww", views: "1.5M", thumbnail: "https://img.youtube.com/vi/Ph_oP5DkVZ8/maxresdefault.jpg" },
+                    { title: "Credit Card Strategy", channel: "ET Money", views: "980K", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/hqdefault.jpg" },
+                    { title: "Tax Saving Mistakes", channel: "CA Rachana", views: "750K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/hqdefault.jpg" },
+                  ].map((video, i) => (
+                    <div key={i} className="rounded-lg overflow-hidden border border-white/5 bg-black">
+                      <div className="aspect-video relative overflow-hidden">
+                        <img 
+                          src={video.thumbnail} 
+                          alt={video.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                        <div className="absolute bottom-1.5 left-1.5 right-1.5">
+                          <p className="text-[10px] text-white font-medium truncate">{video.title}</p>
+                          <p className="text-[9px] text-white/60">{video.channel}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </motion.div>
