@@ -122,9 +122,7 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20 pb-16">
-        {/* Gradient orb */}
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-radial from-blue-500/15 via-purple-500/5 to-transparent blur-3xl pointer-events-none" />
+      <section className="relative min-h-screen flex items-center pt-20 pb-16 bg-[#030303]">
         
         <div className="max-w-7xl mx-auto px-6 md:px-8 w-full">
           {/* Hero Copy - Centered */}
