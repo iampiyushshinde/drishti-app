@@ -2951,13 +2951,30 @@ async def lookup_channel(channel_id: str):
 
 # --- Signal Memory ---
 @api_router.get("/signal-memory", response_model=List[SignalMemory])
-async def get_signal_memories(x_user_email: str = Header(default="")):
+async def get_signal_memories(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None
+):
     user_filter = get_user_filter(x_user_email)
-    memories = await db.signal_memory.find(user_filter, {"_id": 0}).sort("analysis_date", -1).to_list(50)
+    
+    # Build query with optional filters
+    query = {**user_filter}
+    if domain and domain != "all":
+        query["domain"] = domain
+    if channel_type and channel_type != "all":
+        query["channel_type"] = channel_type
+    
+    memories = await db.signal_memory.find(query, {"_id": 0}).sort("analysis_date", -1).to_list(50)
     for m in memories:
         for date_field in ['period_start', 'period_end', 'analysis_date']:
             if isinstance(m.get(date_field), str):
                 m[date_field] = datetime.fromisoformat(m[date_field])
+        # Ensure domain and channel_type have defaults for older records
+        if 'domain' not in m:
+            m['domain'] = 'finance'
+        if 'channel_type' not in m:
+            m['channel_type'] = 'brand'
     return memories
 
 @api_router.get("/signal-memory/{memory_id}")
