@@ -191,190 +191,187 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Hero Visual - Overlapping Cards */}
+          {/* Hero Visual - Stacked Cards */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             id="product"
-            className="relative"
-            style={{ perspective: "2000px" }}
+            className="space-y-6"
           >
-            {/* Cards Container - Full width utilization */}
-            <div className="relative w-full h-[580px] sm:h-[640px] lg:h-[680px]">
-              
-              {/* Card 1: Run Analysis - TOP CENTER, full width */}
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 0.4 }}
-                className="absolute inset-x-0 top-0 z-30"
-                style={{ 
-                  transform: "rotateX(6deg)",
-                  transformStyle: "preserve-3d"
-                }}
-              >
-                <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                  {/* Window Header */}
-                  <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
-                    <div className="flex gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
-                      <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-                      <div className="w-3 h-3 rounded-full bg-[#28ca42]"></div>
-                    </div>
-                    <span className="text-xs text-zinc-500 ml-2">Run Analysis — Competitor Videos</span>
+            {/* Card 1: Run Analysis */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+            >
+              <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+                {/* Window Header */}
+                <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
+                  <div className="flex gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#28ca42]"></div>
                   </div>
-                  {/* Content */}
-                  <div className="p-5 sm:p-6">
-                    <div className="grid grid-cols-3 gap-3 sm:gap-5">
-                      {realVideos.map((video, i) => (
-                        <div key={i} className="group rounded-lg overflow-hidden border border-white/5 bg-[#0a0a0a]">
-                          <div className="aspect-video relative overflow-hidden">
-                            <img 
-                              src={video.thumbnail} 
-                              alt={video.title}
-                              className="w-full h-full object-cover"
-                              onError={(e) => {
-                                e.target.style.display = 'none';
-                                e.target.nextSibling.style.display = 'flex';
-                              }}
-                            />
-                            <div 
-                              className="w-full h-full bg-gradient-to-br from-zinc-700 to-zinc-900 items-center justify-center hidden"
-                            >
-                              <Play className="w-8 h-8 text-white/30" />
-                            </div>
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                            <div className="absolute bottom-2 sm:bottom-3 left-2 sm:left-3 right-2 sm:right-3">
-                              <p className="text-xs sm:text-sm text-white font-medium truncate">{video.title}</p>
-                              <p className="text-[10px] sm:text-xs text-white/60">{video.channel} · {video.views}</p>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-4 sm:mt-5 flex items-center justify-between">
-                      <span className="text-xs text-zinc-500">6 channels · 156 videos analyzed</span>
-                      <span className="text-xs text-blue-400 font-medium">Extracting patterns →</span>
-                    </div>
-                  </div>
+                  <span className="text-xs text-zinc-500 ml-2">Run Analysis — Competitor Videos</span>
                 </div>
-              </motion.div>
-
-              {/* Card 2: Patterns - BOTTOM LEFT */}
-              <motion.div
-                initial={{ opacity: 0, x: -30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.55 }}
-                className="absolute left-0 bottom-0 w-full sm:w-[58%] z-20"
-                style={{ 
-                  transform: "rotateX(4deg) rotateY(2deg)",
-                  transformStyle: "preserve-3d"
-                }}
-              >
-                <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                  {/* Window Header */}
-                  <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
-                    <div className="flex gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
-                      <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-                      <div className="w-3 h-3 rounded-full bg-[#28ca42]"></div>
-                    </div>
-                    <span className="text-xs text-zinc-500 ml-2">Patterns — Extracted Insights</span>
-                  </div>
-                  {/* Content */}
-                  <div className="p-4 sm:p-5">
-                    <div className="space-y-2">
-                      {samplePatterns.map((pattern, i) => (
-                        <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-white/[0.02] border border-white/5">
-                          <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
-                            pattern.status === 'confirmed' ? 'bg-emerald-400' :
-                            pattern.status === 'stable' ? 'bg-blue-400' : 'bg-amber-400'
-                          }`} />
-                          <p className="text-xs sm:text-sm text-zinc-300 flex-1 truncate">{pattern.text}</p>
-                          <span className={`text-[9px] font-semibold px-2 py-0.5 rounded uppercase ${
-                            pattern.status === 'confirmed' ? 'bg-emerald-500/15 text-emerald-400' :
-                            pattern.status === 'stable' ? 'bg-blue-500/15 text-blue-400' :
-                            'bg-amber-500/15 text-amber-400'
-                          }`}>
-                            {pattern.status}
-                          </span>
-                          <span className="text-xs text-zinc-500 font-mono hidden sm:block">{pattern.confidence}%</span>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between">
-                      <span className="text-xs text-zinc-500">119 patterns tracked</span>
-                      <span className="text-xs text-emerald-400 font-medium">25 confirmed</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Card 3: Brief - BOTTOM RIGHT */}
-              <motion.div
-                initial={{ opacity: 0, x: 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.7 }}
-                className="absolute right-0 bottom-[5%] w-full sm:w-[48%] z-10 hidden sm:block"
-                style={{ 
-                  transform: "rotateX(4deg) rotateY(-2deg)",
-                  transformStyle: "preserve-3d"
-                }}
-              >
-                <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
-                  {/* Window Header */}
-                  <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
-                    <div className="flex gap-1.5">
-                      <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
-                      <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
-                      <div className="w-3 h-3 rounded-full bg-[#28ca42]"></div>
-                    </div>
-                    <span className="text-xs text-zinc-500 ml-2">Creative Brief — Ready to Execute</span>
-                  </div>
-                  {/* Content */}
-                  <div className="p-4 sm:p-5">
-                    <div className="flex gap-5">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wide">Generated Brief</span>
-                        </div>
-                        <h3 className="text-sm sm:text-base text-white font-semibold mb-3">{sampleBrief.title}</h3>
-                        <div className="space-y-2">
-                          <div className="flex gap-2">
-                            <div className="w-0.5 bg-emerald-500/60 rounded-full" />
-                            <div>
-                              <p className="text-[9px] text-emerald-400/70 font-semibold uppercase mb-0.5">Hook</p>
-                              <p className="text-xs text-zinc-400">{sampleBrief.hook}</p>
-                            </div>
+                {/* Content */}
+                <div className="p-5 sm:p-6">
+                  <div className="grid grid-cols-3 gap-3 sm:gap-5">
+                    {realVideos.map((video, i) => (
+                      <div key={i} className="group rounded-lg overflow-hidden border border-white/5 bg-[#0a0a0a]">
+                        <div className="aspect-video relative overflow-hidden">
+                          <img 
+                            src={video.thumbnail} 
+                            alt={video.title}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              e.target.nextSibling.style.display = 'flex';
+                            }}
+                          />
+                          <div 
+                            className="w-full h-full bg-gradient-to-br from-zinc-700 to-zinc-900 items-center justify-center hidden"
+                          >
+                            <Play className="w-8 h-8 text-white/30" />
                           </div>
-                          <div className="flex gap-2">
-                            <div className="w-0.5 bg-emerald-500/60 rounded-full" />
-                            <div>
-                              <p className="text-[9px] text-emerald-400/70 font-semibold uppercase mb-0.5">Format</p>
-                              <p className="text-xs text-zinc-400">{sampleBrief.format}</p>
-                            </div>
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                          <div className="absolute bottom-2 sm:bottom-3 left-2 sm:left-3 right-2 sm:right-3">
+                            <p className="text-xs sm:text-sm text-white font-medium truncate">{video.title}</p>
+                            <p className="text-[10px] sm:text-xs text-white/60">{video.channel} · {video.views}</p>
                           </div>
                         </div>
                       </div>
-                      <div className="w-32 p-3 rounded-lg bg-white/[0.02] border border-white/5">
-                        <p className="text-[9px] text-zinc-500 font-semibold uppercase mb-2">Script</p>
-                        <div className="space-y-1.5">
-                          <div className="h-1.5 bg-white/[0.08] rounded w-full" />
-                          <div className="h-1.5 bg-white/[0.08] rounded w-[90%]" />
-                          <div className="h-1.5 bg-white/[0.08] rounded w-[75%]" />
+                    ))}
+                  </div>
+                  <div className="mt-4 sm:mt-5 flex items-center justify-between">
+                    <span className="text-xs text-zinc-500">6 channels · 156 videos analyzed</span>
+                    <span className="text-xs text-blue-400 font-medium">Extracting patterns →</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Card 2: Patterns */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.55 }}
+            >
+              <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+                {/* Window Header */}
+                <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
+                  <div className="flex gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#28ca42]"></div>
+                  </div>
+                  <span className="text-xs text-zinc-500 ml-2">Patterns — Extracted Insights</span>
+                </div>
+                {/* Content */}
+                <div className="p-5 sm:p-6">
+                  <div className="space-y-3">
+                    {samplePatterns.map((pattern, i) => (
+                      <div key={i} className="flex items-center gap-4 p-4 rounded-lg bg-white/[0.02] border border-white/5">
+                        <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${
+                          pattern.status === 'confirmed' ? 'bg-emerald-400' :
+                          pattern.status === 'stable' ? 'bg-blue-400' : 'bg-amber-400'
+                        }`} />
+                        <p className="text-sm text-zinc-300 flex-1">{pattern.text}</p>
+                        <span className={`text-[10px] font-semibold px-2.5 py-1 rounded uppercase ${
+                          pattern.status === 'confirmed' ? 'bg-emerald-500/15 text-emerald-400' :
+                          pattern.status === 'stable' ? 'bg-blue-500/15 text-blue-400' :
+                          'bg-amber-500/15 text-amber-400'
+                        }`}>
+                          {pattern.status}
+                        </span>
+                        <div className="w-20 h-1.5 bg-white/[0.06] rounded-full overflow-hidden hidden sm:block">
+                          <div 
+                            className={`h-full rounded-full ${
+                              pattern.status === 'confirmed' ? 'bg-emerald-400' :
+                              pattern.status === 'stable' ? 'bg-blue-400' : 'bg-amber-400'
+                            }`}
+                            style={{ width: `${pattern.confidence}%` }}
+                          />
                         </div>
-                        <button className="mt-3 w-full py-1.5 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 transition-colors">
-                          <span className="text-[10px] text-emerald-400 font-medium">Generate →</span>
-                        </button>
+                        <span className="text-sm text-zinc-500 font-mono">{pattern.confidence}%</span>
                       </div>
+                    ))}
+                  </div>
+                  <div className="mt-5 flex items-center justify-between">
+                    <span className="text-xs text-zinc-500">119 patterns tracked</span>
+                    <span className="text-xs text-emerald-400 font-medium">25 confirmed</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Card 3: Creative Brief */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.7 }}
+            >
+              <div className="bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden">
+                {/* Window Header */}
+                <div className="h-11 px-4 border-b border-white/5 flex items-center gap-2 bg-[#0c0c0c]">
+                  <div className="flex gap-1.5">
+                    <div className="w-3 h-3 rounded-full bg-[#ff5f57]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#ffbd2e]"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#28ca42]"></div>
+                  </div>
+                  <span className="text-xs text-zinc-500 ml-2">Creative Brief — Ready to Execute</span>
+                </div>
+                {/* Content */}
+                <div className="p-5 sm:p-6">
+                  <div className="flex gap-6 sm:gap-8">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Sparkles className="w-4 h-4 text-emerald-400" />
+                        <span className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wide">Generated Brief</span>
+                      </div>
+                      <h3 className="text-lg sm:text-xl text-white font-semibold mb-5">{sampleBrief.title}</h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div className="flex gap-3">
+                          <div className="w-1 bg-emerald-500/60 rounded-full" />
+                          <div>
+                            <p className="text-[10px] text-emerald-400/70 font-semibold uppercase mb-1">Hook Strategy</p>
+                            <p className="text-sm text-zinc-400">{sampleBrief.hook}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <div className="w-1 bg-emerald-500/60 rounded-full" />
+                          <div>
+                            <p className="text-[10px] text-emerald-400/70 font-semibold uppercase mb-1">Format</p>
+                            <p className="text-sm text-zinc-400">{sampleBrief.format}</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-3">
+                          <div className="w-1 bg-emerald-500/60 rounded-full" />
+                          <div>
+                            <p className="text-[10px] text-emerald-400/70 font-semibold uppercase mb-1">Angle</p>
+                            <p className="text-sm text-zinc-400">{sampleBrief.angle}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="w-40 sm:w-48 p-4 rounded-xl bg-white/[0.02] border border-white/5 hidden sm:block">
+                      <p className="text-[10px] text-zinc-500 font-semibold uppercase mb-3">Script Preview</p>
+                      <div className="space-y-2">
+                        <div className="h-2 bg-white/[0.08] rounded w-full" />
+                        <div className="h-2 bg-white/[0.08] rounded w-[90%]" />
+                        <div className="h-2 bg-white/[0.08] rounded w-[75%]" />
+                        <div className="h-2 bg-white/[0.08] rounded w-[85%]" />
+                        <div className="h-2 bg-white/[0.08] rounded w-[60%]" />
+                      </div>
+                      <button className="mt-5 w-full py-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 transition-colors">
+                        <span className="text-xs text-emerald-400 font-semibold">Generate Script →</span>
+                      </button>
                     </div>
                   </div>
                 </div>
-              </motion.div>
-
-            </div>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
