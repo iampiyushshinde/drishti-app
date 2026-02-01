@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data - Indian YouTube thumbnails
+// Sample data - Indian YouTube thumbnails (verified working)
 const sampleVideos = [
-  { title: "Why India is Growing So Fast", views: "12M", channel: "Dhruv Rathee", thumb: "https://img.youtube.com/vi/1gKVHJrPmQw/hqdefault.jpg" },
-  { title: "iPhone 15 Pro Max Review", views: "8.2M", channel: "Technical Guruji", thumb: "https://img.youtube.com/vi/MvZL3KxVdpI/hqdefault.jpg" },
-  { title: "India vs Pakistan T20", views: "15M", channel: "Tanmay Bhat", thumb: "https://img.youtube.com/vi/8pEYw9zWRHs/hqdefault.jpg" },
+  { title: "Why India is Growing Fast", views: "12M", channel: "Dhruv Rathee", thumb: "https://i3.ytimg.com/vi/nJ3xT6lX7hU/hqdefault.jpg" },
+  { title: "Stock Market Basics", views: "8.5M", channel: "Pranjal Kamra", thumb: "https://i3.ytimg.com/vi/pmHljLX_2fM/hqdefault.jpg" },
+  { title: "Business Case Study", views: "6.2M", channel: "Think School", thumb: "https://i3.ytimg.com/vi/JD7P4Bmgmvw/hqdefault.jpg" },
 ];
 
 const samplePatterns = [
