@@ -5137,6 +5137,7 @@ Return ONLY valid JSON object (not array)."""
     
     doc = brief.model_dump()
     doc['created_at'] = doc['created_at'].isoformat()
+    doc['user_email'] = x_user_email or ADMIN_EMAIL
     await db.briefs.insert_one(doc)
     
     return brief
