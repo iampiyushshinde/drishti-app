@@ -252,46 +252,30 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-20"
+            className="text-center mb-16"
           >
             <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">The approach</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
-              From raw data to clear calls
+              From raw data to clear decisions
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-            
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { 
-                icon: Layers, 
                 title: "Run Analysis", 
-                desc: "Track competitor channels over custom time windows. Capture structured data on titles, hooks, formats, and engagement.",
-                anchor: "Any channel count · Up to 180 days",
-                gradient: "from-blue-500/10 to-transparent",
-                iconBg: "bg-blue-500/15",
-                iconColor: "text-blue-400",
-                borderColor: "border-blue-500/20 hover:border-blue-500/40"
+                desc: "Track competitor channels. Capture titles, hooks, formats, and engagement over time.",
+                anchor: "Any channel count · Up to 180 days"
               },
               { 
-                icon: Lightbulb, 
                 title: "Patterns", 
-                desc: "Each analysis builds on the last. Patterns that persist get stronger. Patterns that fade get flagged.",
-                anchor: "Cross-report tracking · Persistence scoring",
-                gradient: "from-purple-500/10 to-transparent",
-                iconBg: "bg-purple-500/15",
-                iconColor: "text-purple-400",
-                borderColor: "border-purple-500/20 hover:border-purple-500/40"
+                desc: "Each analysis compounds. Patterns that persist get stronger. Patterns that fade get flagged.",
+                anchor: "Cross-report tracking · Confidence scoring"
               },
               { 
-                icon: Target, 
                 title: "Briefs", 
-                desc: "Convert accumulated intelligence into briefs: what to make, how to frame it, why now.",
-                anchor: "Topic · Hook · Format · Timing",
-                gradient: "from-emerald-500/10 to-transparent",
-                iconBg: "bg-emerald-500/15",
-                iconColor: "text-emerald-400",
-                borderColor: "border-emerald-500/20 hover:border-emerald-500/40"
+                desc: "Convert intelligence into action. What to make, how to frame it, why now.",
+                anchor: "Topic · Hook · Format · Timing"
               }
             ].map((step, i) => (
               <motion.div
@@ -300,18 +284,15 @@ export default function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="relative"
               >
-                <div className={`p-6 bg-gradient-to-br ${step.gradient} border ${step.borderColor} rounded-2xl transition-all duration-300 h-full`}>
-                  <div className={`w-10 h-10 rounded-xl ${step.iconBg} flex items-center justify-center mb-5`}>
-                    <step.icon className={`w-5 h-5 ${step.iconColor}`} />
+                <div className="p-6 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl transition-all duration-300 h-full">
+                  <div className="flex items-center gap-3 mb-4">
+                    <span className="text-xs font-mono text-zinc-600">0{i + 1}</span>
+                    <div className="h-px flex-1 bg-white/5" />
                   </div>
-                  <h3 className="text-lg font-semibold mb-2" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-400 leading-relaxed text-sm">{step.desc}</p>
-                  <p className="text-[11px] font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
-                </div>
-                <div className="absolute -top-3 -left-3 w-7 h-7 rounded-full bg-[#030303] border border-white/20 flex items-center justify-center text-xs font-mono text-zinc-400">
-                  {i + 1}
+                  <h3 className="text-lg font-semibold mb-3 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
+                  <p className="text-zinc-500 leading-relaxed text-sm mb-4">{step.desc}</p>
+                  <p className="text-[11px] font-mono text-zinc-600">{step.anchor}</p>
                 </div>
               </motion.div>
             ))}
