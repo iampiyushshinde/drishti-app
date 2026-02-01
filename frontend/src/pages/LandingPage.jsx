@@ -157,12 +157,12 @@ export default function LandingPage() {
               </motion.div>
             </motion.div>
 
-            {/* Right: Signal Memory Visualization - 3 columns, larger */}
+            {/* Right: Signal Memory Visualization - 7 columns, larger */}
             <motion.div
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="relative hidden lg:block lg:col-span-3"
+              className="relative hidden lg:block lg:col-span-7"
             >
               <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
                 {/* Window chrome */}
