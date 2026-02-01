@@ -256,26 +256,32 @@ export default function LandingPage() {
           >
             <p className="text-xs font-mono tracking-widest uppercase text-zinc-500 mb-4">The approach</p>
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
-              From raw data to clear decisions
+              From raw data to clear calls
             </h2>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               { 
+                icon: Layers, 
                 title: "Run Analysis", 
-                desc: "Track competitor channels. Capture titles, hooks, formats, and engagement over time.",
-                anchor: "Any channel count · Up to 180 days"
+                desc: "Track competitor channels over custom time windows. Capture structured data on titles, hooks, formats, and engagement.",
+                anchor: "Any channel count · Up to 180 days",
+                color: "blue"
               },
               { 
+                icon: Lightbulb, 
                 title: "Patterns", 
-                desc: "Each analysis compounds. Patterns that persist get stronger. Patterns that fade get flagged.",
-                anchor: "Cross-report tracking · Confidence scoring"
+                desc: "Each analysis builds on the last. Patterns that persist get stronger. Patterns that fade get flagged.",
+                anchor: "Cross-report tracking · Persistence scoring",
+                color: "purple"
               },
               { 
+                icon: Target, 
                 title: "Briefs", 
-                desc: "Convert intelligence into action. What to make, how to frame it, why now.",
-                anchor: "Topic · Hook · Format · Timing"
+                desc: "Convert accumulated intelligence into briefs: what to make, how to frame it, why now.",
+                anchor: "Topic · Hook · Format · Timing",
+                color: "emerald"
               }
             ].map((step, i) => (
               <motion.div
@@ -284,16 +290,28 @@ export default function LandingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="relative"
               >
-                <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden h-full">
-                  <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-zinc-500">{step.title.toUpperCase()}</span>
-                    <span className="text-[10px] font-mono text-zinc-600">0{i + 1}</span>
+                <div className={`p-8 bg-gradient-to-br ${
+                  step.color === 'blue' ? 'from-blue-500/10 to-transparent border-blue-500/20 hover:border-blue-500/40' :
+                  step.color === 'purple' ? 'from-purple-500/10 to-transparent border-purple-500/20 hover:border-purple-500/40' :
+                  'from-emerald-500/10 to-transparent border-emerald-500/20 hover:border-emerald-500/40'
+                } border rounded-2xl transition-all duration-300 h-full`}>
+                  <div className={`w-12 h-12 rounded-xl ${
+                    step.color === 'blue' ? 'bg-blue-500/15' :
+                    step.color === 'purple' ? 'bg-purple-500/15' : 'bg-emerald-500/15'
+                  } flex items-center justify-center mb-6`}>
+                    <step.icon className={`w-6 h-6 ${
+                      step.color === 'blue' ? 'text-blue-400' :
+                      step.color === 'purple' ? 'text-purple-400' : 'text-emerald-400'
+                    }`} />
                   </div>
-                  <div className="p-6">
-                    <p className="text-zinc-400 leading-relaxed text-sm mb-6">{step.desc}</p>
-                    <p className="text-[11px] font-mono text-zinc-600">{step.anchor}</p>
-                  </div>
+                  <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
+                  <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
+                  <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
+                </div>
+                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/20 flex items-center justify-center text-sm font-mono text-zinc-400">
+                  {i + 1}
                 </div>
               </motion.div>
             ))}
