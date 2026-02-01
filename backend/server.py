@@ -6275,12 +6275,29 @@ Return ONLY the regenerated section in JSON format with these columns: {columns}
         return new_script
 
 @api_router.get("/scripts")
-async def get_scripts(x_user_email: str = Header(default="")):
-    """Get all scripts, ordered by date"""
+async def get_scripts(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None
+):
+    """Get all scripts, ordered by date. Optional filtering by domain/channel_type."""
     user_filter = get_user_filter(x_user_email)
-    scripts = await db.scripts.find(user_filter).sort("created_at", -1).to_list(100)
+    
+    # Build query with optional filters
+    query = {**user_filter}
+    if domain and domain != "all":
+        query["domain"] = domain
+    if channel_type and channel_type != "all":
+        query["channel_type"] = channel_type
+    
+    scripts = await db.scripts.find(query).sort("created_at", -1).to_list(100)
     for s in scripts:
         s.pop('_id', None)
+        # Ensure defaults for older records
+        if 'domain' not in s:
+            s['domain'] = 'finance'
+        if 'channel_type' not in s:
+            s['channel_type'] = 'brand'
     return scripts
 
 @api_router.get("/scripts/{script_id}")
