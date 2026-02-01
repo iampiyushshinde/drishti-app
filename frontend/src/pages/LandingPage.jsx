@@ -265,20 +265,17 @@ export default function LandingPage() {
               { 
                 title: "Run Analysis", 
                 desc: "Track competitor channels. Capture titles, hooks, formats, and engagement over time.",
-                anchor: "Any channel count · Up to 180 days",
-                color: "blue"
+                anchor: "Any channel count · Up to 180 days"
               },
               { 
                 title: "Patterns", 
                 desc: "Each analysis compounds. Patterns that persist get stronger. Patterns that fade get flagged.",
-                anchor: "Cross-report tracking · Confidence scoring",
-                color: "purple"
+                anchor: "Cross-report tracking · Confidence scoring"
               },
               { 
                 title: "Briefs", 
                 desc: "Convert intelligence into action. What to make, how to frame it, why now.",
-                anchor: "Topic · Hook · Format · Timing",
-                color: "emerald"
+                anchor: "Topic · Hook · Format · Timing"
               }
             ].map((step, i) => (
               <motion.div
@@ -288,27 +285,15 @@ export default function LandingPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
               >
-                <div className={`p-10 bg-gradient-to-br ${
-                  step.color === 'blue' ? 'from-blue-500/5 to-transparent border-blue-500/10 hover:border-blue-500/30' :
-                  step.color === 'purple' ? 'from-purple-500/5 to-transparent border-purple-500/10 hover:border-purple-500/30' :
-                  'from-emerald-500/5 to-transparent border-emerald-500/10 hover:border-emerald-500/30'
-                } border rounded-2xl transition-all duration-300 h-full min-h-[260px] flex flex-col`}>
-                  <div className="flex items-center gap-3 mb-6">
-                    <span className={`text-xs font-mono ${
-                      step.color === 'blue' ? 'text-blue-400/60' :
-                      step.color === 'purple' ? 'text-purple-400/60' : 'text-emerald-400/60'
-                    }`}>0{i + 1}</span>
-                    <div className={`h-px flex-1 ${
-                      step.color === 'blue' ? 'bg-blue-500/10' :
-                      step.color === 'purple' ? 'bg-purple-500/10' : 'bg-emerald-500/10'
-                    }`} />
+                <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden h-full">
+                  <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                    <span className="text-[11px] font-mono text-zinc-500">{step.title.toUpperCase()}</span>
+                    <span className="text-[10px] font-mono text-zinc-600">0{i + 1}</span>
                   </div>
-                  <h3 className="text-lg font-semibold mb-4 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-500 leading-relaxed text-sm mb-auto">{step.desc}</p>
-                  <p className={`text-[11px] font-mono pt-6 ${
-                    step.color === 'blue' ? 'text-blue-400/40' :
-                    step.color === 'purple' ? 'text-purple-400/40' : 'text-emerald-400/40'
-                  }`}>{step.anchor}</p>
+                  <div className="p-6">
+                    <p className="text-zinc-400 leading-relaxed text-sm mb-6">{step.desc}</p>
+                    <p className="text-[11px] font-mono text-zinc-600">{step.anchor}</p>
+                  </div>
                 </div>
               </motion.div>
             ))}
