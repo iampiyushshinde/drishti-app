@@ -439,12 +439,15 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
 
   const createBriefFromTopic = async (topic) => {
     try {
-      // Generate a single brief focused on this topic
+      // Generate a single brief based on the signal topic
       const res = await axios.post(`${API}/briefs/generate-from-gap`, {
-        gap_title: topic.title,
-        gap_description: topic.hook || topic.angle || `Based on signal: ${signal?.statement || 'Pattern identified'}`,
-        suggested_angle: topic.angle || topic.hook || '',
-        confidence_score: signal?.confidence || 0.7
+        gap_type: "signal_based",
+        topic: topic.title || signal?.statement || "Signal-Based Content",
+        evidence: topic.hook || topic.angle || `Based on signal: ${signal?.statement || 'Pattern identified'}`,
+        suggested_format: "Long",
+        why_now: signal?.recommendation || null,
+        video_idea: topic.title || null,
+        differentiation: topic.angle || null
       });
       toast.success("Brief created! Check Briefs page.");
       // Navigate to briefs page with the new brief highlighted
