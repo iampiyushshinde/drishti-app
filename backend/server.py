@@ -1684,6 +1684,8 @@ async def save_signals_to_db(signals: List[Signal]) -> int:
 async def match_and_compound_signals(
     new_signals: List[Signal],
     user_email: str,
+    domain: str = None,
+    channel_type: str = None,
     new_video_ids: List[str] = None,
     new_period_start: str = None,
     new_period_end: str = None
@@ -1698,9 +1700,11 @@ async def match_and_compound_signals(
     4. Matching is strict (same category + semantic match)
     5. Confidence calculated from unique videos, not just observations
     6. **24-HOUR OBSERVATION WINDOW**: Multiple analyses in the same day = ONE observation
+    7. **DOMAIN/CHANNEL_TYPE ISOLATION**: Signals only compound within same domain AND channel_type
     
     CRITICAL RULE: Signals compound across time, not across filters.
     Filters (topic, format, time range) are lenses, not validation mechanisms.
+    BUT: Signals from different channel_types (brand vs creator) are NEVER mixed.
     
     Returns dict with counts: {new: N, strengthened: N, skipped: N, skipped_reasons: {...}, total: N}
     """
@@ -1711,14 +1715,25 @@ async def match_and_compound_signals(
     current_analysis_id = new_signals[0].supporting_analyses[0] if new_signals[0].supporting_analyses else None
     current_video_ids = new_video_ids or (new_signals[0].contributing_video_ids if new_signals else [])
     
+    # Get domain and channel_type from new signals if not provided
+    if domain is None:
+        domain = new_signals[0].domain if new_signals else "finance"
+    if channel_type is None:
+        channel_type = new_signals[0].channel_type if new_signals else "brand"
+    
     # Get today's date for observation window deduplication
     today = datetime.now(timezone.utc).date().isoformat()
     
-    # Get existing active signals for this user
+    # Get existing active signals for this user - FILTERED BY DOMAIN AND CHANNEL_TYPE
+    # This ensures brand signals never mix with creator signals
     existing_signals = await db.signals.find({
         "user_email": user_email,
+        "domain": domain,
+        "channel_type": channel_type,
         "status": {"$nin": ["archived"]}  # Include declining to potentially revive
     }, {"_id": 0}).to_list(500)
+    
+    logger.info(f"Signal matching: domain={domain}, channel_type={channel_type}, found {len(existing_signals)} existing signals to match against")
     
     new_count = 0
     strengthened_count = 0
