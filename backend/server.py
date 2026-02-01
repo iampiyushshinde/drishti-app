@@ -3822,8 +3822,26 @@ async def get_signal_lifecycle_data(
     if channel_type:
         query["channel_type"] = channel_type
     
-    # Get all non-archived signals
-    signals = await db.signals.find(query, {"_id": 0}).to_list(1000)
+    # Optimize: Only fetch fields needed for lifecycle visualization (reduces payload)
+    projection = {
+        "_id": 0,
+        "id": 1,
+        "statement": 1,
+        "category": 1,
+        "status": 1,
+        "confidence": 1,
+        "priority": 1,
+        "unique_video_count": 1,
+        "evidence_count": 1,
+        "first_observed": 1,
+        "last_confirmed": 1,
+        "confidence_history": 1,
+        "observation_dates": 1,
+        "contributing_video_ids": 1
+    }
+    
+    # Get non-archived signals with limited fields (limit to 200 for performance)
+    signals = await db.signals.find(query, projection).sort("confidence", -1).to_list(200)
     
     if not signals:
         return {
