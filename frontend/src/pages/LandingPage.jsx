@@ -150,9 +150,9 @@ export default function LandingPage() {
               className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] mb-6"
               style={{ fontFamily: "Manrope, sans-serif" }}
             >
-              Insight before execution.<br />
+              Intelligence<br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400">
-                Patterns before briefs.
+                that compounds.
               </span>
             </motion.h1>
 
