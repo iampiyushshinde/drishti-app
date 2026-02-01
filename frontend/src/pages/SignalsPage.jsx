@@ -891,7 +891,7 @@ export default function SignalsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white mb-1" style={{ fontFamily: "Manrope, sans-serif" }}>
-            Signals
+            Patterns
           </h1>
           <p className="text-zinc-500 text-sm">
             Actionable patterns from your competitive analyses
