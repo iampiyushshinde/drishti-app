@@ -976,3 +976,51 @@ Answer three questions:
 - Content Calendar View
 - SaaS Mechanics (Stripe billing)
 - Configurable Signal Thresholds UI
+
+
+## Iteration 22 Updates (Feb 1, 2026)
+
+### Critical Bug Fixes
+
+**1. Signal Domain/Channel-Type Isolation (CRITICAL FIX)**
+
+**Problem:** Signals from different channel_types (brand vs creator) were being mixed/compounded together. Running analysis for "fintech brands" and then "fintech creators" would strengthen brand signals with creator data, polluting the signal intelligence.
+
+**Root Cause:** `match_and_compound_signals()` function was fetching ALL user signals regardless of domain or channel_type when looking for matches.
+
+**Fix:**
+- Modified `match_and_compound_signals()` to accept `domain` and `channel_type` parameters
+- Signal matching query now filters: `{"user_email": x, "domain": x, "channel_type": x, "status": {"$nin": ["archived"]}}`
+- Updated all callers to pass domain and channel_type
+- Lifecycle endpoint also updated to support domain/channel_type filtering
+
+**Impact:** Signals now correctly compound only within their domain AND channel_type. Brand signals never mix with creator signals.
+
+**2. Content Gaps → Brief Creation Fix**
+
+**Problem:** Creating briefs from Content Gaps page was failing - briefs weren't being saved with user context.
+
+**Root Cause:** `generate_brief_from_gap` endpoint was missing:
+- `x_user_email` header parameter
+- User filter when fetching signal_memory
+- `user_email` field when saving the brief
+
+**Fix:**
+- Added `x_user_email: str = Header(default="")` parameter
+- Added `user_filter = get_user_filter(x_user_email)` for signal_memory lookup
+- Added `doc['user_email'] = x_user_email or ADMIN_EMAIL` when saving brief
+
+**3. Signal Memory Analysis Verification**
+
+**Status:** Verified working. Analysis completes successfully with:
+- Video fetching from multiple channels
+- AI pattern analysis
+- Signal extraction and compounding
+- Proper domain/channel_type tagging
+
+### Files Modified
+- `/app/backend/server.py`:
+  - `match_and_compound_signals()` - Added domain/channel_type parameters and filtering
+  - `generate_brief_from_gap()` - Added user_email handling
+  - `get_signal_lifecycle_data()` - Added domain/channel_type query parameters
+  - Both callers of `match_and_compound_signals` updated to pass new parameters
