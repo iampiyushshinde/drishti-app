@@ -60,7 +60,7 @@ export default function ScriptsPage() {
     fetchBrandDocs();
   }, [filterChannelType]);
 
-  const fetchScripts = async () => {
+  const fetchScripts = useCallback(async () => {
     try {
       let queryParams = "";
       if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
@@ -82,7 +82,7 @@ export default function ScriptsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filterChannelType, selectedScript]);
 
   const fetchBrandDocs = async () => {
     try {
