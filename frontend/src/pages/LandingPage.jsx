@@ -408,7 +408,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3 }}
-              className="p-6 bg-gradient-to-br from-amber-500/5 to-transparent border border-amber-500/10 hover:border-amber-500/30 rounded-2xl transition-all duration-300"
+              className="p-8 bg-gradient-to-br from-amber-500/5 to-transparent border border-amber-500/10 hover:border-amber-500/30 rounded-2xl transition-all duration-300 min-h-[180px]"
             >
               <div className="flex items-center gap-3 mb-4">
                 <span className="text-xs font-mono text-amber-400/60">03</span>
