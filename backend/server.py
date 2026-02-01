@@ -6171,7 +6171,9 @@ Return the script in this JSON format:
         format_id=request.format_id,
         format_name=format_info['name'],
         sections=sections,
-        raw_content=str(response)
+        raw_content=str(response),
+        domain=brief.get('domain', 'finance'),
+        channel_type=brief.get('channel_type', 'brand')
     )
     
     script_doc = script.dict()
