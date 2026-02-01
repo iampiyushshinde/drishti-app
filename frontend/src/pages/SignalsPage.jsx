@@ -779,7 +779,7 @@ export default function SignalsPage() {
 
   useEffect(() => {
     fetchSignals();
-  }, []);
+  }, [filterDomain, filterChannelType]); // Re-fetch when domain/channel_type changes
 
   const handleSave = async (signal) => {
     const isSaved = signal.status === 'confirmed' || signal.status === 'durable';
