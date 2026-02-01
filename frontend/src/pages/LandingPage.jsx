@@ -19,24 +19,24 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data for the hero visual
+// Sample data for the hero visual - Brand examples
 const sampleVideos = [
-  { title: "Top 6 Stocks for 2026", views: "253K", channel: "Akshat Shrivastava", thumb: "https://i.ytimg.com/vi/LXqi9uqw5r0/mqdefault.jpg" },
-  { title: "Best Flexi-Cap Fund 2026", views: "148K", channel: "Pranjal Kamra", thumb: "https://i.ytimg.com/vi/U6x6PvDo_IQ/mqdefault.jpg" },
-  { title: "5 Monopoly Stocks at Discount", views: "117K", channel: "Akshat Shrivastava", thumb: "https://i.ytimg.com/vi/Hsk5HVl55K0/mqdefault.jpg" },
+  { title: "Zerodha Kite: Complete Tutorial", views: "1.2M", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/gfDE3sXhKYI/mqdefault.jpg" },
+  { title: "How Mutual Funds Work", views: "856K", channel: "Groww", thumb: "https://i.ytimg.com/vi/qMHdp2zqdsw/mqdefault.jpg" },
+  { title: "SIP vs Lumpsum: Which is Better?",  views: "524K", channel: "ET Money", thumb: "https://i.ytimg.com/vi/Sx5a2rLFY6Q/mqdefault.jpg" },
 ];
 
 const samplePatterns = [
-  { text: "Year-specific list hooks outperform generic titles by 2.3x", status: "confirmed", confidence: 87 },
-  { text: "Mid-form explainers (5-10min) have highest completion rates", status: "stable", confidence: 92 },
-  { text: "Contrarian framing emerging in top performers", status: "emerging", confidence: 64 },
+  { text: "Tutorial-style content drives 3x higher watch time than promotional", status: "confirmed", confidence: 91 },
+  { text: "Comparison formats (A vs B) outperform single-topic explainers", status: "stable", confidence: 85 },
+  { text: "Question-based titles gaining traction in finance brands", status: "emerging", confidence: 68 },
 ];
 
 const sampleBrief = {
-  title: "Best ELSS Funds for Tax Saving 2026",
-  hook: "Year-specific + category-specific = proven format",
-  format: "Mid-form (7-9 min)",
-  angle: "Data-first comparison with rolling returns"
+  title: "Index Funds vs Direct Stocks: What's Right for You?",
+  hook: "Comparison format + question hook = proven performer",
+  format: "Tutorial-style (8-12 min)",
+  angle: "Balanced pros/cons with clear recommendation"
 };
 
 export default function LandingPage() {
