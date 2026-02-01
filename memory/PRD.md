@@ -1091,3 +1091,49 @@ Added "Signal Universe" filter to Signals page:
 3. On Signal Memory page, user sees "Creator" badge on that analysis
 4. User can filter to see only creator analyses or only brand analyses
 5. Clear visual distinction between different types of analyses
+
+## Iteration 23 Updates (Feb 1, 2026)
+
+### Brief Creation Flow Fix
+
+**Issues Identified:**
+1. "Single Video Brief" button from Signal modal was using wrong API endpoint/request format
+2. Briefs were not storing `domain` and `channel_type` for data isolation
+
+**Fixes Applied:**
+
+**1. Frontend (`SignalsPage.jsx`):**
+- Fixed `createBriefFromTopic` function to use correct `/briefs/generate-from-gap` endpoint
+- Updated request payload to match `GapBriefRequest` model:
+  - `gap_type`: "signal_based"
+  - `topic`: signal statement
+  - `evidence`: hook/angle from signal
+  - `suggested_format`: "Long"
+  - `why_now`: signal recommendation
+  - `video_idea`, `differentiation`: additional context
+- Added navigation to briefs page after creation
+
+**2. Backend (`server.py`):**
+- Added `domain` and `channel_type` fields to `CreativeBrief` model
+- Updated `/briefs/generate` endpoint to include domain/channel_type from source memory
+- Updated `/briefs/generate-from-gap` endpoint to include domain/channel_type
+- Updated `/briefs` GET endpoint to:
+  - Accept optional `domain` and `channel_type` query parameters
+  - Add defaults for older records without these fields
+
+**Result:** Brief creation from Signals page now works correctly. Briefs are tagged with domain/channel_type for proper data isolation.
+
+### Data Isolation Summary
+
+All entities now properly support domain/channel_type isolation:
+
+| Entity | Domain | Channel Type | User Email |
+|--------|--------|--------------|------------|
+| Channels | ✅ | ✅ | ✅ |
+| Signal Memory | ✅ | ✅ | ✅ |
+| Signals | ✅ | ✅ | ✅ |
+| Briefs | ✅ (new) | ✅ (new) | ✅ |
+| Alerts | - | - | ✅ |
+| Scripts | - | - | ✅ |
+
+Signal compounding is isolated by domain + channel_type to prevent cross-contamination.
