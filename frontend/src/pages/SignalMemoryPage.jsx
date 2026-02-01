@@ -466,10 +466,22 @@ export default function SignalMemoryPage() {
                     : 'border-white/10 hover:border-white/20 bg-white/5'
                 }`}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Clock className="w-3 h-3 text-zinc-500" />
                   <span className="font-medium text-white">{fmtTime(m.analysis_date)}</span>
                   {i === 0 && <Badge className="text-[9px] px-1.5 py-0 bg-blue-500/20 text-blue-400 border-0">Latest</Badge>}
+                  {/* Channel Type Badge */}
+                  <Badge className={`text-[9px] px-1.5 py-0 border-0 ml-auto ${
+                    m.channel_type === 'creator' 
+                      ? 'bg-purple-500/20 text-purple-400' 
+                      : 'bg-emerald-500/20 text-emerald-400'
+                  }`}>
+                    {m.channel_type === 'creator' ? (
+                      <><User className="w-2.5 h-2.5 mr-1 inline" />Creator</>
+                    ) : (
+                      <><Building2 className="w-2.5 h-2.5 mr-1 inline" />Brand</>
+                    )}
+                  </Badge>
                 </div>
                 <p className="text-xs text-zinc-500 mt-1">{m.label || `${m.config?.time_window_days}d • ${m.raw_videos_count} videos`}</p>
               </button>
