@@ -876,7 +876,7 @@ export default function SignalsPage() {
       
       {/* Signal Lifecycle Section - Collapsible at top */}
       {activeSignals.length > 0 && (
-        <SignalLifecycleSection />
+        <SignalLifecycleSection domain={filterDomain} channelType={filterChannelType} />
       )}
       
       {/* Category Breakdown + Signal Evolution + Stats */}
