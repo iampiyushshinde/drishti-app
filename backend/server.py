@@ -3492,12 +3492,29 @@ async def get_analysis_job_status(job_id: str, x_user_email: str = Header(defaul
 
 # --- Creative Briefs ---
 @api_router.get("/briefs")
-async def get_briefs(x_user_email: str = Header(default="")):
+async def get_briefs(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None
+):
     user_filter = get_user_filter(x_user_email)
-    briefs = await db.briefs.find(user_filter, {"_id": 0}).sort("created_at", -1).to_list(100)
+    
+    # Build query with optional domain/channel_type filtering
+    query = {**user_filter}
+    if domain and domain != "all":
+        query["domain"] = domain
+    if channel_type and channel_type != "all":
+        query["channel_type"] = channel_type
+    
+    briefs = await db.briefs.find(query, {"_id": 0}).sort("created_at", -1).to_list(100)
     for b in briefs:
         if isinstance(b.get('created_at'), str):
             b['created_at'] = datetime.fromisoformat(b['created_at'])
+        # Ensure domain and channel_type have defaults for older records
+        if 'domain' not in b:
+            b['domain'] = 'finance'
+        if 'channel_type' not in b:
+            b['channel_type'] = 'brand'
     return briefs
 
 # --- Signals API (Phase 1 of Signal Architecture) ---
