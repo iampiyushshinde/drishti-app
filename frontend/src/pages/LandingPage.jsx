@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data for the hero visual - Zerodha, Groww, Akshat
+// Sample data - using popular YouTube thumbnails
 const sampleVideos = [
-  { title: "Stock Market for Beginners", views: "2.1M", channel: "Akshat Shrivastava", thumb: "https://i.ytimg.com/vi/Xn7KWR9EOGQ/hqdefault.jpg" },
-  { title: "How to Start Investing", views: "1.8M", channel: "Groww", thumb: "https://i.ytimg.com/vi/12m7eBSuCsk/hqdefault.jpg" },
-  { title: "Trading for Beginners", views: "956K", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/lNDqkhMHFnE/hqdefault.jpg" },
+  { title: "How I Built a $1M Business", views: "4.2M", channel: "Ali Abdaal", thumb: "https://i.ytimg.com/vi/J9YKhYbJhgM/maxresdefault.jpg" },
+  { title: "Morning Routine for Success", views: "2.8M", channel: "Matt D'Avella", thumb: "https://i.ytimg.com/vi/NTsdhCm1xTU/maxresdefault.jpg" },
+  { title: "The Science of Productivity", views: "3.1M", channel: "Veritasium", thumb: "https://i.ytimg.com/vi/Qycij5GKX6g/maxresdefault.jpg" },
 ];
 
 const samplePatterns = [
