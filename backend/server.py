@@ -3169,30 +3169,64 @@ Give me actionable insights. What should I create? What's working? What's overdo
         try:
             video_ids = [v.get('video_id', '') for v in all_videos_data if v.get('video_id')]
             
-            analysis_data = {
-                'key_insights': analysis.get('key_insights', []),
-                'performance_patterns': {"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
-                'hook_evolution': {"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
-                'audience_signals': {"wants": analysis.get('audience_wants', [])},
-                'summary': analysis.get('summary', ''),
-                'top_videos': all_videos_data[:10]
-            }
+            # CRITICAL SAFEGUARD: Check if these exact videos were already analyzed today
+            # This prevents duplicate signal creation from running the same analysis twice
+            video_set_hash = hash(frozenset(sorted(video_ids)))
+            today = datetime.now(timezone.utc).date().isoformat()
             
-            extracted_signals = await extract_signals_from_analysis(
-                analysis_id=signal_memory.id,
-                analysis_data=analysis_data,
-                domain=dominant_domain,
-                channel_type=dominant_channel_type,
-                user_email=x_user_email,
-                video_ids=video_ids,
-                period_start=period_start.isoformat(),
-                period_end=period_end.isoformat()
-            )
+            # Check if this video set was already analyzed today by this user
+            existing_analysis = await db.signal_memory.find_one({
+                "user_email": x_user_email,
+                "analysis_date": {"$regex": f"^{today}"},
+                "id": {"$ne": signal_memory.id}  # Exclude current analysis
+            }, {"top_videos": 1})
             
-            if extracted_signals:
-                result = await match_and_compound_signals(
-                    extracted_signals, 
-                    x_user_email,
+            skip_signal_extraction = False
+            if existing_analysis:
+                existing_video_ids = [v.get('video_id', '') for v in existing_analysis.get('top_videos', []) if v.get('video_id')]
+                existing_set = set(existing_video_ids)
+                current_set = set(video_ids)
+                
+                # If >80% overlap with a previous analysis today, skip signal extraction
+                if existing_set and current_set:
+                    overlap = len(existing_set & current_set) / max(len(existing_set), len(current_set))
+                    if overlap > 0.8:
+                        skip_signal_extraction = True
+                        logger.info(f"Skipping signal extraction - {overlap:.0%} video overlap with earlier analysis today")
+            
+            if skip_signal_extraction:
+                analysis_jobs[job_id]["message"] = "Analysis saved (signals already extracted from similar video set today)"
+                logger.info("Signal extraction skipped - same video set already analyzed today")
+            else:
+                analysis_data = {
+                    'key_insights': analysis.get('key_insights', []),
+                    'performance_patterns': {"whats_working": analysis.get('whats_working', []), "opportunities": analysis.get('opportunities', [])},
+                    'hook_evolution': {"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
+                    'audience_signals': {"wants": analysis.get('audience_wants', [])},
+                    'summary': analysis.get('summary', ''),
+                    'top_videos': all_videos_data[:10]
+                }
+                
+                extracted_signals = await extract_signals_from_analysis(
+                    analysis_id=signal_memory.id,
+                    analysis_data=analysis_data,
+                    domain=dominant_domain,
+                    channel_type=dominant_channel_type,
+                    user_email=x_user_email,
+                    video_ids=video_ids,
+                    period_start=period_start.isoformat(),
+                    period_end=period_end.isoformat()
+                )
+                
+                if extracted_signals:
+                    result = await match_and_compound_signals(
+                        extracted_signals, 
+                        x_user_email,
+                        new_video_ids=video_ids,
+                        new_period_start=period_start.isoformat(),
+                        new_period_end=period_end.isoformat()
+                    )
+                    logger.info(f"Signal processing: {result['new']} new, {result['strengthened']} strengthened, {result['skipped']} skipped")
                     new_video_ids=video_ids,
                     new_period_start=period_start.isoformat(),
                     new_period_end=period_end.isoformat()
