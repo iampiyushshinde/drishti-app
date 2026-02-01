@@ -11,6 +11,7 @@ import {
   Users, Layers, Zap, AlertTriangle, Bookmark,
   ChevronRight, RefreshCw, X, Copy, ArrowRight, Clock
 } from "lucide-react";
+import { SignalLifecycleSection, SignalSparkline, SignalConfidenceChart } from "@/components/SignalLifecycle";
 
 // Simplified categories - 5 non-redundant categories
 const CATEGORY_CONFIG = {
