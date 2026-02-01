@@ -1210,3 +1210,45 @@ Signal compounding is isolated by domain + channel_type to prevent cross-contami
 - Content Calendar View for competitor posting schedules
 - SaaS Mechanics with Stripe billing
 - Configurable signal thresholds from settings page
+
+## Navigation Restructure (Feb 1, 2026)
+
+### Problem
+Previous navigation was confusing with overlapping concepts like "Signal Memory" vs "Signals" and "Content Gaps" being unclear about its purpose.
+
+### Solution - Workflow-Based Grouping
+Restructured navigation into clear workflow stages:
+
+```
+📊 Overview
+─────────────────
+RESEARCH
+  📺 Channels       (competitors you track)
+  🔍 Run Analysis   (was: Signal Memory)
+  
+INSIGHTS  
+  ✨ Patterns       (was: Signals)
+  ⬜ White Space    (was: Content Gaps)
+
+ACTION
+  📝 Briefs
+  📄 Scripts
+─────────────────
+🔔 Alerts
+⚙️ Settings
+```
+
+### Naming Changes
+| Old Name | New Name | Rationale |
+|----------|----------|-----------|
+| Dashboard | Overview | Simpler, cleaner |
+| Signal Memory | Run Analysis | Action-oriented verb |
+| Signals | Patterns | What they actually are |
+| Content Gaps | White Space | Explicit about absence-based demand |
+
+### Files Modified
+- `/app/frontend/src/App.js` - New `navSections` structure with grouped items
+- `/app/frontend/src/pages/HomePage.jsx` - Updated header and quick action cards
+- `/app/frontend/src/pages/SignalMemoryPage.jsx` - Header: "Run Analysis"
+- `/app/frontend/src/pages/SignalsPage.jsx` - Header: "Patterns"
+- `/app/frontend/src/pages/ContentGapsPage.jsx` - Header: "White Space", updated cross-references
