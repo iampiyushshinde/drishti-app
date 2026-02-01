@@ -183,41 +183,209 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Hero Visual - Linear Style Overlapping Cards */}
+          {/* Hero Visual - Linear Style: Large Rotated Overlapping Cards */}
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             id="product"
-            className="relative mt-8 h-[600px] lg:h-[650px]"
+            className="relative mt-12 lg:mt-16 h-[550px] sm:h-[600px] lg:h-[700px] overflow-hidden"
+            style={{ perspective: "1500px" }}
           >
             {/* Ambient glow */}
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-emerald-500/10 blur-3xl opacity-60" />
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/15 to-emerald-600/10 blur-[100px] opacity-70" />
             
-            {/* Card 1: Run Analysis - Bottom Left */}
+            {/* CARD 1: Run Analysis - Large, Bottom Left, Slight Rotation */}
             <motion.div
-              initial={{ opacity: 0, x: -40, y: 20 }}
-              animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="absolute left-0 lg:left-[5%] top-[15%] w-[320px] lg:w-[380px] z-10"
+              initial={{ opacity: 0, y: 100, rotateY: -15 }}
+              animate={{ opacity: 1, y: 0, rotateY: -8 }}
+              transition={{ duration: 0.8, delay: 0.5, type: "spring", stiffness: 50 }}
+              className="absolute -left-[5%] sm:left-[2%] lg:left-[5%] bottom-[5%] w-[90%] sm:w-[500px] lg:w-[600px] z-10"
+              style={{ 
+                transformStyle: "preserve-3d",
+                transform: "rotateX(5deg) rotateY(-8deg) rotateZ(-2deg)"
+              }}
             >
-              <div className="bg-[#0C0C0C] border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
+              <div className="bg-[#111111] border border-white/10 rounded-2xl shadow-[0_50px_100px_-20px_rgba(0,0,0,0.8)] overflow-hidden">
                 {/* Window chrome */}
-                <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
-                  <span className="ml-3 text-[10px] font-mono text-zinc-600">Run Analysis</span>
+                <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2 bg-[#0a0a0a]">
+                  <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                  <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+                  <div className="w-3 h-3 rounded-full bg-[#28ca42]" />
+                  <span className="ml-4 text-[11px] font-medium text-zinc-500">Run Analysis</span>
                 </div>
                 
-                <div className="p-5">
-                  <div className="flex items-center gap-3 mb-5">
-                    <div className="w-9 h-9 rounded-xl bg-blue-500/15 flex items-center justify-center">
-                      <Play className="w-4 h-4 text-blue-400" />
+                <div className="p-6">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center border border-blue-500/20">
+                      <Play className="w-5 h-5 text-blue-400" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono text-blue-400 uppercase tracking-wider">Research</p>
-                      <p className="text-sm text-white font-medium">Competitor Videos</p>
+                      <p className="text-xs font-medium text-blue-400 uppercase tracking-wider">Research</p>
+                      <p className="text-base text-white font-semibold">Competitor Videos</p>
+                    </div>
+                  </div>
+                  
+                  {/* Video list */}
+                  <div className="space-y-3">
+                    {sampleVideos.slice(0, 4).map((video, i) => (
+                      <div key={i} className="flex items-center gap-4 p-3 rounded-xl bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.04] transition-colors">
+                        <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${video.color} flex items-center justify-center flex-shrink-0 shadow-lg`}>
+                          <Play className="w-5 h-5 text-white/90" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm text-zinc-200 font-medium truncate">{video.title}</p>
+                          <p className="text-xs text-zinc-500">{video.channel} · {video.views}</p>
+                        </div>
+                        <div className="text-xs text-zinc-600 font-mono">analyzing...</div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-6 pt-4 border-t border-white/[0.04] flex items-center justify-between">
+                    <span className="text-xs font-medium text-zinc-500">4 channels · 30 days</span>
+                    <span className="text-xs font-medium text-blue-400">74 videos →</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* CARD 2: Patterns - Center, Overlapping, More Rotation */}
+            <motion.div
+              initial={{ opacity: 0, y: 80, rotateY: 10 }}
+              animate={{ opacity: 1, y: 0, rotateY: 5 }}
+              transition={{ duration: 0.8, delay: 0.7, type: "spring", stiffness: 50 }}
+              className="absolute left-[15%] sm:left-[25%] lg:left-[30%] top-[8%] sm:top-[5%] w-[85%] sm:w-[450px] lg:w-[520px] z-20"
+              style={{ 
+                transformStyle: "preserve-3d",
+                transform: "rotateX(8deg) rotateY(5deg) rotateZ(1deg)"
+              }}
+            >
+              <div className="bg-[#111111] border border-white/10 rounded-2xl shadow-[0_60px_120px_-30px_rgba(0,0,0,0.9)] overflow-hidden">
+                {/* Window chrome */}
+                <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2 bg-[#0a0a0a]">
+                  <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                  <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+                  <div className="w-3 h-3 rounded-full bg-[#28ca42]" />
+                  <span className="ml-4 text-[11px] font-medium text-zinc-500">Patterns</span>
+                </div>
+                
+                <div className="p-6">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-600/10 flex items-center justify-center border border-purple-500/20">
+                      <Sparkles className="w-5 h-5 text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-purple-400 uppercase tracking-wider">Insights</p>
+                      <p className="text-base text-white font-semibold">Extracted Patterns</p>
+                    </div>
+                  </div>
+                  
+                  {/* Pattern cards */}
+                  <div className="space-y-3">
+                    {samplePatterns.map((pattern, i) => (
+                      <div key={i} className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <p className="text-sm text-zinc-300 leading-relaxed flex-1">{pattern.text}</p>
+                          <span className={`text-[10px] font-semibold px-2 py-1 rounded-md uppercase tracking-wide flex-shrink-0 ${
+                            pattern.status === 'confirmed' ? 'bg-emerald-500/20 text-emerald-400' :
+                            pattern.status === 'stable' ? 'bg-blue-500/20 text-blue-400' :
+                            'bg-amber-500/20 text-amber-400'
+                          }`}>
+                            {pattern.status}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className="flex-1 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                            <motion.div 
+                              className={`h-full rounded-full ${
+                                pattern.status === 'confirmed' ? 'bg-emerald-500' :
+                                pattern.status === 'stable' ? 'bg-blue-500' :
+                                'bg-amber-500'
+                              }`}
+                              initial={{ width: 0 }}
+                              animate={{ width: `${pattern.confidence}%` }}
+                              transition={{ duration: 1.2, delay: 1 + i * 0.2 }}
+                            />
+                          </div>
+                          <span className="text-xs font-mono text-zinc-400">{pattern.confidence}%</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-5 pt-4 border-t border-white/[0.04] flex items-center justify-between">
+                    <span className="text-xs font-medium text-zinc-500">119 patterns tracked</span>
+                    <span className="text-xs font-medium text-emerald-400">25 confirmed</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* CARD 3: Brief - Top Right, Smallest, Most Rotation */}
+            <motion.div
+              initial={{ opacity: 0, y: 60, rotateY: 15 }}
+              animate={{ opacity: 1, y: 0, rotateY: 10 }}
+              transition={{ duration: 0.8, delay: 0.9, type: "spring", stiffness: 50 }}
+              className="absolute right-[-10%] sm:right-[2%] lg:right-[8%] top-[2%] w-[75%] sm:w-[380px] lg:w-[420px] z-30"
+              style={{ 
+                transformStyle: "preserve-3d",
+                transform: "rotateX(10deg) rotateY(10deg) rotateZ(2deg)"
+              }}
+            >
+              <div className="bg-[#111111] border border-white/10 rounded-2xl shadow-[0_70px_140px_-40px_rgba(0,0,0,0.95)] overflow-hidden">
+                {/* Window chrome */}
+                <div className="px-4 py-3 border-b border-white/[0.06] flex items-center gap-2 bg-[#0a0a0a]">
+                  <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                  <div className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
+                  <div className="w-3 h-3 rounded-full bg-[#28ca42]" />
+                  <span className="ml-4 text-[11px] font-medium text-zinc-500">Creative Brief</span>
+                </div>
+                
+                <div className="p-6">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 flex items-center justify-center border border-emerald-500/20">
+                      <FileText className="w-5 h-5 text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium text-emerald-400 uppercase tracking-wider">Action</p>
+                      <p className="text-base text-white font-semibold">Generated Brief</p>
+                    </div>
+                  </div>
+                  
+                  {/* Brief content */}
+                  <div className="p-5 rounded-xl bg-gradient-to-br from-emerald-500/10 to-emerald-500/[0.02] border border-emerald-500/20">
+                    <p className="text-base text-white font-semibold mb-5 leading-tight">{sampleBrief.title}</p>
+                    
+                    <div className="space-y-4">
+                      <div className="flex gap-3">
+                        <div className="w-1 bg-emerald-500/60 rounded-full flex-shrink-0" />
+                        <div>
+                          <p className="text-[10px] font-semibold text-emerald-400/80 uppercase tracking-wider mb-1">Hook</p>
+                          <p className="text-xs text-zinc-400 leading-relaxed">{sampleBrief.hook}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-3">
+                        <div className="w-1 bg-emerald-500/60 rounded-full flex-shrink-0" />
+                        <div>
+                          <p className="text-[10px] font-semibold text-emerald-400/80 uppercase tracking-wider mb-1">Format</p>
+                          <p className="text-xs text-zinc-400">{sampleBrief.format}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-5 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-xs font-medium text-zinc-500">Ready</span>
+                    </div>
+                    <span className="text-xs font-semibold text-emerald-400">→ Generate Script</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
                     </div>
                   </div>
                   
