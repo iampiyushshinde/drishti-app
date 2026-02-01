@@ -174,14 +174,14 @@ export default function LandingPage() {
                 </div>
                 
                 {/* Content */}
-                <div className="p-6">
+                <div className="p-8">
                   {/* Pattern confidence over time */}
-                  <div className="mb-6">
-                    <div className="flex items-center justify-between text-[11px] mb-3">
+                  <div className="mb-8">
+                    <div className="flex items-center justify-between text-[11px] mb-4">
                       <span className="font-mono text-zinc-500 tracking-wide">PATTERN CONFIDENCE OVER TIME</span>
                       <span className="font-mono text-emerald-400">+12% vs prior period</span>
                     </div>
-                    <div className="flex gap-1.5 items-end h-16">
+                    <div className="flex gap-2 items-end h-24">
                       {[45, 52, 58, 55, 68, 72, 78, 82, 85, 91].map((v, i) => (
                         <div key={i} className="flex-1 bg-white/5 rounded-sm overflow-hidden h-full flex flex-col justify-end">
                           <motion.div 
