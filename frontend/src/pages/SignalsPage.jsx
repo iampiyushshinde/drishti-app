@@ -1124,12 +1124,12 @@ export default function SignalsPage() {
             <Sparkles className="w-7 h-7 text-blue-400" />
           </div>
           <h3 className="text-lg font-semibold text-white mb-2">
-            {showSavedOnly ? "No saved signals" : "No signals yet"}
+            {showSavedOnly ? "No saved patterns" : "No patterns yet"}
           </h3>
           <p className="text-zinc-500 text-sm max-w-md mx-auto mb-6">
             {showSavedOnly 
-              ? "Save signals you want to act on later."
-              : "Run a Signal Memory analysis to extract actionable patterns."
+              ? "Save patterns you want to act on later."
+              : "Run an analysis to extract actionable patterns."
             }
           </p>
           {!showSavedOnly && (
