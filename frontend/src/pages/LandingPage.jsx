@@ -340,11 +340,8 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="md:col-span-3 bg-[#111111] rounded-2xl p-8 min-h-[280px] relative overflow-hidden"
+              className="md:col-span-3 bg-[#0f1419] border border-blue-500/20 rounded-2xl p-8 min-h-[280px]"
             >
-              {/* Brighter steel blue gradient on right side - matching reference exactly */}
-              <div className="absolute top-0 right-0 w-[55%] h-full bg-gradient-to-l from-[#3b6b9a]/80 via-[#2d5a85]/60 to-transparent pointer-events-none" />
-              <div className="absolute top-0 right-0 w-[40%] h-full bg-gradient-to-bl from-[#5a8fbf]/40 to-transparent pointer-events-none" />
               
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
