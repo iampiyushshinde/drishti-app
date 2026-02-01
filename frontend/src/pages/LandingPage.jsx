@@ -338,15 +338,15 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="md:col-span-3 p-8 md:p-10 bg-white/[0.02] border border-white/10 rounded-2xl"
+              className="md:col-span-3 p-8 md:p-10 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-transparent border border-blue-500/20 rounded-2xl"
             >
               <div className="max-w-3xl">
                 <div className="flex items-center gap-3 mb-6">
-                  <span className="text-xs font-mono text-zinc-400">CORE</span>
-                  <div className="h-px w-12 bg-white/10" />
+                  <span className="text-xs font-mono text-blue-400/80">CORE</span>
+                  <div className="h-px w-12 bg-blue-500/20" />
                 </div>
                 <h3 className="text-2xl md:text-3xl font-semibold mb-4 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>Patterns</h3>
-                <p className="text-zinc-500 leading-relaxed text-base mb-8">
+                <p className="text-zinc-400 leading-relaxed text-base mb-8">
                   Most tools show snapshots. Drishti remembers. Each analysis compounds into persistent intelligence about what works, what&apos;s changing, and what&apos;s next.
                 </p>
                 <div className="flex flex-wrap gap-8 text-sm">
@@ -372,11 +372,11 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="p-6 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl transition-all duration-300"
+              className="p-6 bg-gradient-to-br from-purple-500/5 to-transparent border border-purple-500/10 hover:border-purple-500/30 rounded-2xl transition-all duration-300"
             >
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-mono text-zinc-600">01</span>
-                <div className="h-px flex-1 bg-white/5" />
+                <span className="text-xs font-mono text-purple-400/60">01</span>
+                <div className="h-px flex-1 bg-purple-500/10" />
               </div>
               <h3 className="text-lg font-semibold mb-3 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>White Space</h3>
               <p className="text-zinc-500 leading-relaxed text-sm">
@@ -390,11 +390,11 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
-              className="p-6 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl transition-all duration-300"
+              className="p-6 bg-gradient-to-br from-emerald-500/5 to-transparent border border-emerald-500/10 hover:border-emerald-500/30 rounded-2xl transition-all duration-300"
             >
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-mono text-zinc-600">02</span>
-                <div className="h-px flex-1 bg-white/5" />
+                <span className="text-xs font-mono text-emerald-400/60">02</span>
+                <div className="h-px flex-1 bg-emerald-500/10" />
               </div>
               <h3 className="text-lg font-semibold mb-3 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>Video Deep Dives</h3>
               <p className="text-zinc-500 leading-relaxed text-sm">
@@ -408,11 +408,11 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3 }}
-              className="p-6 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl transition-all duration-300"
+              className="p-6 bg-gradient-to-br from-amber-500/5 to-transparent border border-amber-500/10 hover:border-amber-500/30 rounded-2xl transition-all duration-300"
             >
               <div className="flex items-center gap-3 mb-4">
-                <span className="text-xs font-mono text-zinc-600">03</span>
-                <div className="h-px flex-1 bg-white/5" />
+                <span className="text-xs font-mono text-amber-400/60">03</span>
+                <div className="h-px flex-1 bg-amber-500/10" />
               </div>
               <h3 className="text-lg font-semibold mb-3 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>Strategic Briefs</h3>
               <p className="text-zinc-500 leading-relaxed text-sm">
