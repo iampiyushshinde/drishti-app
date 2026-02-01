@@ -723,17 +723,41 @@ export default function SignalsPage() {
   const [filterPriority, setFilterPriority] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  
+  // Domain/Channel-Type Filters (signal universe selection)
+  const [filterDomain, setFilterDomain] = useState("all");
+  const [filterChannelType, setFilterChannelType] = useState("all");
+  const [availableDomains, setAvailableDomains] = useState([]);
+  const [availableChannelTypes, setAvailableChannelTypes] = useState([]);
 
   const fetchSignals = async () => {
     try {
       setLoading(true);
+      
+      // Build query params for domain/channel_type filtering
+      let queryParams = "limit=500";
+      if (filterDomain !== "all") queryParams += `&domain=${filterDomain}`;
+      if (filterChannelType !== "all") queryParams += `&channel_type=${filterChannelType}`;
+      
       // Fetch signals and stats in parallel with timeout
       const [signalsRes, statsRes] = await Promise.all([
-        axios.get(`${API}/signals?limit=100`, { timeout: 15000 }),
+        axios.get(`${API}/signals?${queryParams}`, { timeout: 15000 }),
         axios.get(`${API}/signals/stats`, { timeout: 10000 }).catch(() => ({ data: null }))
       ]);
-      setSignals(signalsRes.data || []);
+      
+      const fetchedSignals = signalsRes.data || [];
+      setSignals(fetchedSignals);
       if (statsRes.data) setStats(statsRes.data);
+      
+      // Extract unique domains and channel_types for filter dropdowns
+      const domains = [...new Set(fetchedSignals.map(s => s.domain).filter(Boolean))];
+      const channelTypes = [...new Set(fetchedSignals.map(s => s.channel_type).filter(Boolean))];
+      
+      // Only update available filters if we haven't filtered yet (to show all options)
+      if (filterDomain === "all" && filterChannelType === "all") {
+        setAvailableDomains(domains);
+        setAvailableChannelTypes(channelTypes);
+      }
     } catch (e) {
       console.error("Failed to fetch signals:", e);
       // Show error but still allow page to render
