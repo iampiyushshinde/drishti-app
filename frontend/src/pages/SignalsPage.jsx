@@ -1069,6 +1069,7 @@ export default function SignalsPage() {
         <span className="text-xs text-zinc-500">
           {filteredSignals.length} signal{filteredSignals.length !== 1 ? 's' : ''}
         </span>
+        </div>
       </div>
       
       {/* Empty State */}
