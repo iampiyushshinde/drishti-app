@@ -200,38 +200,38 @@ export default function LandingPage() {
                   </div>
 
                   {/* Signal cards grid */}
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-4">
                     {/* Emerging */}
-                    <div className="p-4 bg-emerald-500/5 rounded-xl border border-emerald-500/10">
+                    <div className="p-5 bg-emerald-500/5 rounded-xl border border-emerald-500/10">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                         <span className="text-[10px] font-mono text-emerald-400 tracking-wide">EMERGING</span>
                       </div>
                       <p className="text-sm text-zinc-200 font-medium mb-1">&quot;Why [X] is wrong&quot;</p>
                       <p className="text-[11px] text-zinc-500">Contrarian hook pattern</p>
-                      <p className="text-[10px] text-zinc-600 mt-2">3 channels · 2 weeks</p>
+                      <p className="text-[10px] text-zinc-600 mt-3">3 channels · 2 weeks</p>
                     </div>
 
                     {/* Fading */}
-                    <div className="p-4 bg-amber-500/5 rounded-xl border border-amber-500/10">
+                    <div className="p-5 bg-amber-500/5 rounded-xl border border-amber-500/10">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-2 h-2 rounded-full bg-amber-400" />
                         <span className="text-[10px] font-mono text-amber-400 tracking-wide">FADING</span>
                       </div>
                       <p className="text-sm text-zinc-200 font-medium mb-1">Long-form commentary</p>
                       <p className="text-[11px] text-zinc-500">Format losing velocity</p>
-                      <p className="text-[10px] text-zinc-600 mt-2">Down 34% · 4 analyses</p>
+                      <p className="text-[10px] text-zinc-600 mt-3">Down 34% · 4 analyses</p>
                     </div>
 
                     {/* Stable */}
-                    <div className="p-4 bg-blue-500/5 rounded-xl border border-blue-500/10">
+                    <div className="p-5 bg-blue-500/5 rounded-xl border border-blue-500/10">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-2 h-2 rounded-full bg-blue-400" />
                         <span className="text-[10px] font-mono text-blue-400 tracking-wide">STABLE</span>
                       </div>
                       <p className="text-sm text-zinc-200 font-medium mb-1">Mid-form explainers</p>
                       <p className="text-[11px] text-zinc-500">Consistent performer</p>
-                      <p className="text-[10px] text-zinc-600 mt-2">Top format · 6 analyses</p>
+                      <p className="text-[10px] text-zinc-600 mt-3">Top format · 6 analyses</p>
                     </div>
                   </div>
                 </div>
