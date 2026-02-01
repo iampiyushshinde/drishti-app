@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data with gradient fallback colors
+// Sample data - Indian YouTube thumbnails
 const sampleVideos = [
-  { title: "How I Built a $1M Business", views: "4.2M", channel: "Ali Abdaal", gradient: "from-violet-600 to-indigo-600" },
-  { title: "Morning Routine for Success", views: "2.8M", channel: "Matt D'Avella", gradient: "from-rose-600 to-orange-500" },
-  { title: "The Science of Productivity", views: "3.1M", channel: "Veritasium", gradient: "from-cyan-500 to-blue-600" },
+  { title: "Why India is Growing So Fast", views: "12M", channel: "Dhruv Rathee", thumb: "https://img.youtube.com/vi/1gKVHJrPmQw/hqdefault.jpg" },
+  { title: "iPhone 15 Pro Max Review", views: "8.2M", channel: "Technical Guruji", thumb: "https://img.youtube.com/vi/MvZL3KxVdpI/hqdefault.jpg" },
+  { title: "India vs Pakistan T20", views: "15M", channel: "Tanmay Bhat", thumb: "https://img.youtube.com/vi/8pEYw9zWRHs/hqdefault.jpg" },
 ];
 
 const samplePatterns = [
