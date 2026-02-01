@@ -38,9 +38,17 @@ const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
+          <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
             <Badge className={`text-[9px] px-1.5 py-0 border-0 ${format.color}`}>
               {format.label}
+            </Badge>
+            {/* Channel type badge */}
+            <Badge className={`text-[9px] px-1.5 py-0 border-0 ${
+              brief.channel_type === 'creator' 
+                ? 'bg-purple-500/20 text-purple-400' 
+                : 'bg-emerald-500/20 text-emerald-400'
+            }`}>
+              {brief.channel_type === 'creator' ? 'Creator' : 'Brand'}
             </Badge>
             {isNew && <span className="text-[9px] text-emerald-400 font-medium">NEW</span>}
           </div>
