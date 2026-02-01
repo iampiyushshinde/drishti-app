@@ -106,6 +106,8 @@ class SignalMemory(BaseModel):
     top_videos: List[Dict[str, Any]] = []
     label: str = ""  # Human readable label like "30d • Long-form • 74 videos"
     user_email: str = ""  # Owner of this analysis
+    domain: str = "finance"  # finance, lifestyle, tech, etc.
+    channel_type: str = "brand"  # brand, creator
 
 # ============ SIGNAL ARCHITECTURE MODELS ============
 
