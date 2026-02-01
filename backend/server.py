@@ -5044,6 +5044,9 @@ Return ONLY valid JSON array."""
         doc = brief.model_dump()
         doc['created_at'] = doc['created_at'].isoformat()
         doc['user_email'] = x_user_email or ADMIN_EMAIL
+        # Add domain and channel_type from the source memory
+        doc['domain'] = latest_memory.get('domain', 'finance')
+        doc['channel_type'] = latest_memory.get('channel_type', 'brand')
         # Add signal-powered indicator
         if based_on_signal:
             doc['based_on_signal'] = based_on_signal
