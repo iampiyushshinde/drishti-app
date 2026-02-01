@@ -934,7 +934,62 @@ export default function SignalsPage() {
       )}
       
       {/* Simple Filter Tabs */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3">
+        {/* Domain/Channel-Type Universe Selector - Primary Filter */}
+        {(availableDomains.length > 0 || availableChannelTypes.length > 0) && (
+          <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-indigo-500/5 to-transparent border border-indigo-500/10 rounded-xl">
+            <div className="flex items-center gap-2">
+              <div className="p-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
+                <Target className="w-3.5 h-3.5 text-indigo-400" />
+              </div>
+              <span className="text-xs font-medium text-zinc-400">Signal Universe:</span>
+            </div>
+            
+            {/* Domain Filter */}
+            <Select value={filterDomain} onValueChange={setFilterDomain}>
+              <SelectTrigger className="w-36 h-8 bg-white/5 border-white/10 text-xs rounded-lg">
+                <SelectValue placeholder="All Domains" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Domains</SelectItem>
+                {availableDomains.map(d => (
+                  <SelectItem key={d} value={d} className="capitalize">{d}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            {/* Channel Type Filter */}
+            <Select value={filterChannelType} onValueChange={setFilterChannelType}>
+              <SelectTrigger className="w-36 h-8 bg-white/5 border-white/10 text-xs rounded-lg">
+                <SelectValue placeholder="All Types" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Brands & Creators</SelectItem>
+                <SelectItem value="brand">Brands Only</SelectItem>
+                <SelectItem value="creator">Creators Only</SelectItem>
+              </SelectContent>
+            </Select>
+            
+            {/* Current selection indicator */}
+            {(filterDomain !== "all" || filterChannelType !== "all") && (
+              <div className="flex items-center gap-2 ml-auto">
+                <span className="text-[10px] text-indigo-400 px-2 py-1 bg-indigo-500/10 rounded-full">
+                  {filterDomain !== "all" ? filterDomain : 'All'} • {filterChannelType !== "all" ? filterChannelType : 'All types'}
+                </span>
+                <button 
+                  onClick={() => { setFilterDomain("all"); setFilterChannelType("all"); }}
+                  className="text-zinc-500 hover:text-white p-1"
+                  title="Clear universe filter"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        
+        {/* Secondary Filters Row */}
+        <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           {/* Quick filter pills */}
           <button
