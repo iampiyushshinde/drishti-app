@@ -817,6 +817,11 @@ export default function SignalsPage() {
         <QuickStartGuide onDismiss={() => setShowGuide(false)} />
       )}
       
+      {/* Signal Lifecycle Section - Collapsible at top */}
+      {activeSignals.length > 0 && (
+        <SignalLifecycleSection />
+      )}
+      
       {/* Category Breakdown + Signal Evolution + Stats */}
       {activeSignals.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
