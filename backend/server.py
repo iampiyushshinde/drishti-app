@@ -5445,13 +5445,24 @@ Provide evidence-based analysis of why this worked. Be specific to THIS video.""
     except Exception as e:
         logger.error(f"Why analysis failed: {e}")
         why_analysis = {
-            "hook_analysis": "Analysis unavailable",
-            "format_fit": "Analysis unavailable",
-            "timing_factor": "Analysis unavailable",
-            "audience_signals": "Analysis unavailable",
+            "hook_analysis": ["Analysis unavailable - please try again"],
+            "format_fit": ["Analysis unavailable - please try again"],
+            "timing_factor": ["Analysis unavailable - please try again"],
+            "audience_signals": ["Analysis unavailable - please try again"],
             "key_success_factors": [],
             "replication_tips": []
         }
+    
+    # Ensure all fields are arrays (LLM might return strings)
+    for field in ['hook_analysis', 'format_fit', 'timing_factor', 'audience_signals']:
+        if field in why_analysis and not isinstance(why_analysis[field], list):
+            # Convert string to array by splitting on newlines or treating as single item
+            val = why_analysis[field]
+            if isinstance(val, str):
+                lines = [line.strip() for line in val.split('\n') if line.strip()]
+                why_analysis[field] = lines if lines else [val]
+            else:
+                why_analysis[field] = [str(val)]
     
     return {
         "video_id": request.video_id,
