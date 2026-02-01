@@ -173,7 +173,7 @@ export default function LandingPage() {
                     </div>
                     
                     {/* Bar Chart */}
-                    <div className="flex items-end gap-1.5 h-32 mb-2">
+                    <div className="flex items-end gap-3 h-44 mb-3">
                       {chartData.map((value, i) => (
                         <motion.div
                           key={i}
