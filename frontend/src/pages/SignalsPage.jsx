@@ -125,8 +125,8 @@ const CATEGORY_CONFIG = {
   },
 };
 
-// Main 5 categories for display
-const MAIN_CATEGORIES = ['content', 'format', 'hook', 'audience', 'opportunity'];
+// Main 4 categories for display (format was removed - absorbed into content)
+const MAIN_CATEGORIES = ['content', 'hook', 'audience', 'opportunity'];
 
 const PRIORITY_CONFIG = {
   high: { label: "Act Now", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20" },

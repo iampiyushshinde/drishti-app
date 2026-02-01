@@ -212,8 +212,7 @@ OVERLAP_CONFIG = {
 
 # Signal categories - simplified and non-redundant
 SIGNAL_CATEGORIES = [
-    "content",      # Topics, themes, content ideas
-    "format",       # Video style, length, production
+    "content",      # Topics, themes, content ideas, video style, length, production
     "hook",         # Titles, thumbnails, packaging
     "audience",     # Viewer preferences and pain points
     "opportunity"   # Gaps, underserved areas, blue ocean
@@ -1230,16 +1229,17 @@ A signal is a strategic pattern that:
 4. Is GROUNDED in the data provided (don't invent patterns not supported by evidence)
 
 Categories (use exactly these):
-- content: Topics, themes, and content ideas that resonate with the audience
-- format: Video style, length, and production approaches that work
+- content: Topics, themes, content ideas, AND video style/length/production approaches that work
 - hook: Title structures, thumbnail styles, and packaging that drives clicks
 - audience: Viewer preferences, pain points, and what they're seeking
 - opportunity: Gaps in the market, underserved areas, blue ocean content
 
+NOTE: There is NO "format" category. Video style, length, and production signals should be categorized as "content".
+
 Output JSON array of 5-10 signals:
 [
   {
-    "category": "content|format|hook|audience|opportunity",
+    "category": "content|hook|audience|opportunity",
     "statement": "Pattern-based insight without specific numbers (max 25 words)",
     "evidence_summary": "Why this pattern exists, what supports it (max 30 words)",
     "priority": "low|medium|high",
