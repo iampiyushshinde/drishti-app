@@ -435,12 +435,53 @@ export default function LandingPage() {
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {/* Patterns Output */}
+            {/* Run Analysis - Full Width with Thumbnails - TOP */}
             <motion.div
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
+              className="lg:col-span-2 bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
+            >
+              <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+                <span className="text-[11px] font-mono text-zinc-500">RUN ANALYSIS · COMPETITOR VIDEOS</span>
+                <span className="text-[10px] font-mono text-blue-400">6 channels · 156 videos</span>
+              </div>
+              <div className="p-6">
+                <div className="grid grid-cols-3 gap-4">
+                  {[
+                    { title: "Guess India's largest pharma", channel: "Groww", id: "EWOMRI5NR78" },
+                    { title: "How to get loan with low credit", channel: "Groww", id: "KIjbIarArkw" },
+                    { title: "3 Defence stocks down 30%", channel: "Groww", id: "N6WnIBr50Vg" },
+                    { title: "Why I Trust Small Finance Banks", channel: "Wint Wealth", id: "DmsYK5v1AUw" },
+                    { title: "FD Strategy Kept Returns High", channel: "Wint Wealth", id: "Q_3Exlkyw0Q" },
+                    { title: "Simple FD Strategy for ₹10Cr", channel: "Wint Wealth", id: "7Vd4f3hmj00" },
+                  ].map((video, i) => (
+                    <div key={i} className="rounded-xl overflow-hidden border border-white/5 bg-black">
+                      <div className="aspect-video relative overflow-hidden">
+                        <img 
+                          src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
+                          alt={video.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                        <div className="absolute bottom-3 left-3 right-3">
+                          <p className="text-sm text-white font-medium truncate">{video.title}</p>
+                          <p className="text-xs text-white/60">{video.channel}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Patterns Output */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, delay: 0.1 }}
               className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
             >
               <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
@@ -481,7 +522,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: 0.1 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
               className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
             >
               <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
@@ -507,47 +548,6 @@ export default function LandingPage() {
                     <p className="text-[10px] font-mono text-zinc-500 mb-1">WHY NOW</p>
                     <p className="text-sm text-zinc-300">High search intent, low quality supply in market</p>
                   </div>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Run Analysis - Full Width with Thumbnails */}
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7, delay: 0.2 }}
-              className="lg:col-span-2 bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden"
-            >
-              <div className="px-5 py-4 border-b border-white/5 flex items-center justify-between">
-                <span className="text-[11px] font-mono text-zinc-500">RUN ANALYSIS · COMPETITOR VIDEOS</span>
-                <span className="text-[10px] font-mono text-blue-400">6 channels · 156 videos</span>
-              </div>
-              <div className="p-6">
-                <div className="grid grid-cols-3 gap-4">
-                  {[
-                    { title: "Guess India's largest pharma", channel: "Groww", id: "EWOMRI5NR78" },
-                    { title: "How to get loan with low credit", channel: "Groww", id: "KIjbIarArkw" },
-                    { title: "3 Defence stocks down 30%", channel: "Groww", id: "N6WnIBr50Vg" },
-                    { title: "Why I Trust Small Finance Banks", channel: "Wint Wealth", id: "DmsYK5v1AUw" },
-                    { title: "FD Strategy Kept Returns High", channel: "Wint Wealth", id: "Q_3Exlkyw0Q" },
-                    { title: "Simple FD Strategy for ₹10Cr", channel: "Wint Wealth", id: "7Vd4f3hmj00" },
-                  ].map((video, i) => (
-                    <div key={i} className="rounded-xl overflow-hidden border border-white/5 bg-black">
-                      <div className="aspect-video relative overflow-hidden">
-                        <img 
-                          src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
-                          alt={video.title}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                        <div className="absolute bottom-3 left-3 right-3">
-                          <p className="text-sm text-white font-medium truncate">{video.title}</p>
-                          <p className="text-xs text-white/60">{video.channel}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
                 </div>
               </div>
             </motion.div>
