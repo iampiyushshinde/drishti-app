@@ -74,6 +74,10 @@ export default function BriefsPage() {
   const [showAllPrevious, setShowAllPrevious] = useState(false);
   const [config, setConfig] = useState({ category_focus: "", num_briefs: 3, format_preference: "both" });
   
+  // Domain/Channel-Type Filter State
+  const [filterChannelType, setFilterChannelType] = useState("all");
+  const [availableChannelTypes, setAvailableChannelTypes] = useState([]);
+  
   // Template & Script state
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [showScriptModal, setShowScriptModal] = useState(false);
