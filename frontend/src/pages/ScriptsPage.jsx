@@ -368,12 +368,20 @@ export default function ScriptsPage() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
                           <p className="font-medium text-sm text-white truncate">{script.brief_topic}</p>
-                          <div className="flex items-center gap-2 mt-1">
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
                             <Badge className="text-[10px] bg-white/10 text-zinc-400 border-0">
                               {script.format_name}
                             </Badge>
+                            {/* Channel type badge */}
+                            <Badge className={`text-[10px] border-0 ${
+                              script.channel_type === 'creator' 
+                                ? 'bg-purple-500/20 text-purple-400' 
+                                : 'bg-emerald-500/20 text-emerald-400'
+                            }`}>
+                              {script.channel_type === 'creator' ? 'Creator' : 'Brand'}
+                            </Badge>
                             {script.is_final && (
-                              <Badge className="text-[10px] bg-emerald-500/20 text-emerald-400 border-0">
+                              <Badge className="text-[10px] bg-blue-500/20 text-blue-400 border-0">
                                 Final
                               </Badge>
                             )}
