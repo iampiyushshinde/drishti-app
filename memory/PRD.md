@@ -1024,3 +1024,39 @@ Answer three questions:
   - `generate_brief_from_gap()` - Added user_email handling
   - `get_signal_lifecycle_data()` - Added domain/channel_type query parameters
   - Both callers of `match_and_compound_signals` updated to pass new parameters
+
+### Signal Universe Filters (UI Enhancement)
+
+**Problem:** Even though signals were stored with domain and channel_type, users couldn't filter/view them separately. All signals from different universes (e.g., fintech brands, fintech creators, lifestyle brands) were shown mixed together.
+
+**Solution:**
+Added "Signal Universe" filter to Signals page:
+- **Domain dropdown**: "All Domains", or specific domains (finance, lifestyle, tech, etc.)
+- **Channel Type dropdown**: "Brands & Creators", "Brands Only", "Creators Only"
+- Lifecycle section now also respects these filters
+- When user selects a specific domain/channel_type combo, only those signals are shown
+
+**Files Modified:**
+- `/app/frontend/src/pages/SignalsPage.jsx`:
+  - Added `filterDomain`, `filterChannelType` state
+  - Added `availableDomains`, `availableChannelTypes` state
+  - Updated `fetchSignals` to pass domain/channel_type query params
+  - Added "Signal Universe" filter UI section
+  - Updated lifecycle component to receive domain/channelType props
+- `/app/frontend/src/components/SignalLifecycle.jsx`:
+  - Added `domain`, `channelType` props
+  - Updated API call to include query params
+
+**User Flow:**
+1. User runs "Fintech Brands" analysis → Signals created with domain=finance, channel_type=brand
+2. User runs "Fintech Creators" analysis → Signals created with domain=finance, channel_type=creator  
+3. User runs "Lifestyle Brands" analysis → Signals created with domain=lifestyle, channel_type=brand
+4. On Signals page, user can now filter to see ONLY:
+   - Finance + Brands (fintech brand signals)
+   - Finance + Creators (fintech creator signals)
+   - Lifestyle + Brands (lifestyle brand signals)
+   - Or "All" to see everything mixed
+
+**Current State:**
+- All existing signals are `finance/brand` (fintech brands)
+- When user analyzes other domains/types, they will appear in the filter options
