@@ -385,12 +385,35 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
   const [copying, setCopying] = useState(false);
   const [generatingSeries, setGeneratingSeries] = useState(false);
   const [seriesIdeas, setSeriesIdeas] = useState(null);
+  const [confidenceHistory, setConfidenceHistory] = useState(null);
+  const [loadingHistory, setLoadingHistory] = useState(false);
   const category = CATEGORY_CONFIG[signal?.category] || CATEGORY_CONFIG.content;
   const status = STATUS_CONFIG[signal?.status] || STATUS_CONFIG.emerging;
   const CategoryIcon = category.icon;
   const isSaved = signal?.saved;
   const isDurable = signal?.status === 'durable';
   const isConfirmed = signal?.status === 'confirmed';
+  
+  // Fetch confidence history when modal opens
+  useEffect(() => {
+    if (signal?.id) {
+      const fetchHistory = async () => {
+        setLoadingHistory(true);
+        try {
+          const res = await axios.get(`${API}/signals/lifecycle/data`);
+          const signalData = res.data?.signals_with_history?.find(s => s.id === signal.id);
+          if (signalData?.confidence_history) {
+            setConfidenceHistory(signalData.confidence_history);
+          }
+        } catch (e) {
+          console.error("Failed to fetch confidence history:", e);
+        } finally {
+          setLoadingHistory(false);
+        }
+      };
+      fetchHistory();
+    }
+  }, [signal?.id]);
   
   if (!signal) return null;
 
