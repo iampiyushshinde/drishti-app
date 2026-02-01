@@ -1060,3 +1060,34 @@ Added "Signal Universe" filter to Signals page:
 **Current State:**
 - All existing signals are `finance/brand` (fintech brands)
 - When user analyzes other domains/types, they will appear in the filter options
+
+### Signal Memory Page - Channel Type Filter & Badges
+
+**Problem:** After switching channel configuration (e.g., from brands to creators), the Signal Memory page still showed all old analyses mixed together, causing confusion about which analyses were from which channel type.
+
+**Solution:**
+1. **Added channel_type filter** to Signal Memory page:
+   - Dropdown with "All Analyses", "Brands Only", "Creators Only" options
+   - Backend endpoint updated to accept `channel_type` query parameter
+2. **Added channel type badges** to each analysis card:
+   - Green "Brand" badge for brand analyses
+   - Purple "Creator" badge for creator analyses
+3. **Updated SignalMemory model** to include `domain` and `channel_type` fields
+
+**Files Modified:**
+- `/app/backend/server.py`:
+  - Added `domain` and `channel_type` fields to `SignalMemory` model
+  - Updated `get_signal_memories` endpoint to accept optional `domain` and `channel_type` filters
+  - Added defaults for older records without these fields
+- `/app/frontend/src/pages/SignalMemoryPage.jsx`:
+  - Added `filterChannelType` state
+  - Added filter dropdown with icons
+  - Added channel type badges (Brand/Creator) with different colors
+  - Updated `fetchData` to pass filter to API
+
+**User Flow:**
+1. User adds creator channels and runs analysis
+2. Analysis is saved with `channel_type: "creator"`
+3. On Signal Memory page, user sees "Creator" badge on that analysis
+4. User can filter to see only creator analyses or only brand analyses
+5. Clear visual distinction between different types of analyses
