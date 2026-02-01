@@ -260,7 +260,7 @@ export default function LandingPage() {
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
             
             {[
               { 
@@ -302,15 +302,15 @@ export default function LandingPage() {
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="relative"
               >
-                <div className={`p-8 bg-gradient-to-br ${step.gradient} border ${step.borderColor} rounded-2xl transition-all duration-300 h-full`}>
-                  <div className={`w-12 h-12 rounded-xl ${step.iconBg} flex items-center justify-center mb-6`}>
-                    <step.icon className={`w-6 h-6 ${step.iconColor}`} />
+                <div className={`p-6 bg-gradient-to-br ${step.gradient} border ${step.borderColor} rounded-2xl transition-all duration-300 h-full`}>
+                  <div className={`w-10 h-10 rounded-xl ${step.iconBg} flex items-center justify-center mb-5`}>
+                    <step.icon className={`w-5 h-5 ${step.iconColor}`} />
                   </div>
-                  <h3 className="text-xl font-semibold mb-3" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-400 leading-relaxed text-[15px] min-h-[72px]">{step.desc}</p>
-                  <p className="text-xs font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
+                  <h3 className="text-lg font-semibold mb-2" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
+                  <p className="text-zinc-400 leading-relaxed text-sm">{step.desc}</p>
+                  <p className="text-[11px] font-mono text-zinc-600 pt-4 mt-4 border-t border-white/5">{step.anchor}</p>
                 </div>
-                <div className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-[#030303] border border-white/20 flex items-center justify-center text-sm font-mono text-zinc-400">
+                <div className="absolute -top-3 -left-3 w-7 h-7 rounded-full bg-[#030303] border border-white/20 flex items-center justify-center text-xs font-mono text-zinc-400">
                   {i + 1}
                 </div>
               </motion.div>
