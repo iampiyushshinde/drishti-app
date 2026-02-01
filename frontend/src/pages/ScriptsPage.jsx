@@ -43,6 +43,10 @@ export default function ScriptsPage() {
   const [uploadingDoc, setUploadingDoc] = useState(false);
   const [regenerating, setRegenerating] = useState(null);
   
+  // Domain/Channel-Type Filter State
+  const [filterChannelType, setFilterChannelType] = useState("all");
+  const [availableChannelTypes, setAvailableChannelTypes] = useState([]);
+  
   // Upload modal state
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [uploadForm, setUploadForm] = useState({
@@ -54,14 +58,24 @@ export default function ScriptsPage() {
   useEffect(() => {
     fetchScripts();
     fetchBrandDocs();
-  }, []);
+  }, [filterChannelType]);
 
   const fetchScripts = async () => {
     try {
-      const res = await axios.get(`${API}/scripts`);
-      setScripts(res.data);
-      if (res.data.length > 0 && !selectedScript) {
-        setSelectedScript(res.data[0]);
+      let queryParams = "";
+      if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
+      const res = await axios.get(`${API}/scripts${queryParams}`);
+      const fetchedScripts = res.data;
+      setScripts(fetchedScripts);
+      
+      // Extract channel types for filter
+      if (filterChannelType === "all") {
+        const channelTypes = [...new Set(fetchedScripts.map(s => s.channel_type).filter(Boolean))];
+        setAvailableChannelTypes(channelTypes);
+      }
+      
+      if (fetchedScripts.length > 0 && !selectedScript) {
+        setSelectedScript(fetchedScripts[0]);
       }
     } catch (e) {
       console.error("Failed to fetch scripts");
