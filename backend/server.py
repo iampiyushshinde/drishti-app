@@ -3373,6 +3373,8 @@ Give me actionable insights. What should I create? What's working? What's overdo
                     result = await match_and_compound_signals(
                         extracted_signals, 
                         x_user_email,
+                        domain=dominant_domain,
+                        channel_type=dominant_channel_type,
                         new_video_ids=video_ids,
                         new_period_start=period_start.isoformat(),
                         new_period_end=period_end.isoformat()
