@@ -5121,16 +5121,41 @@ async def generate_brief_from_gap(request: GapBriefRequest, x_user_email: str = 
         # Check for India-specific indicators in the analysis
         summary = latest_memory.get('summary', '').lower()
         key_insights = ' '.join(latest_memory.get('key_insights', [])).lower()
+        channels_str = ' '.join(channels_analyzed).lower()
         
-        if any(ind in summary or ind in key_insights for ind in ['india', 'indian', 'rupee', '₹', 'inr', 'sensex', 'nifty', 'bse', 'nse']):
-            market_context = "TARGET MARKET: India (use ₹ for currency, Indian financial context, local examples)"
-        elif any(ind in summary or ind in key_insights for ind in ['us', 'america', 'dollar', '$', 'usd', 's&p', 'nasdaq', 'dow']):
-            market_context = "TARGET MARKET: United States (use $ for currency, US financial context)"
+        # Indian market indicators
+        india_indicators = ['india', 'indian', 'rupee', '₹', 'inr', 'sensex', 'nifty', 'bse', 'nse',
+                           'mutual fund', 'flexi-cap', 'small-cap', 'mid-cap', 'sip', 'demat',
+                           'zerodha', 'groww', 'upstox', 'paytm money', 'et money']
+        india_creators = ['akshat', 'pranjal', 'kamra', 'rachana', 'warikoo', 'ankur', 'sharan hegde',
+                         'labour law advisor', 'finance with sharan', 'ca rachana']
+        
+        # US market indicators
+        us_indicators = ['us', 'america', 'dollar', '$', 'usd', 's&p', 'nasdaq', 'dow', 
+                        'wall street', '401k', 'ira', 'roth']
+        
+        is_india = (any(ind in summary or ind in key_insights for ind in india_indicators) or
+                   any(creator in channels_str for creator in india_creators))
+        is_us = any(ind in summary or ind in key_insights for ind in us_indicators)
+        
+        if is_india and not is_us:
+            market_context = """TARGET MARKET: India
+- Use ₹ (Indian Rupees) for all currency references
+- Reference Indian financial instruments (Nifty, Sensex, mutual funds, SIPs, FDs)
+- Use Indian examples and context (Indian stock market, RBI, SEBI)
+- Target Indian investors and their specific concerns"""
+        elif is_us and not is_india:
+            market_context = """TARGET MARKET: United States
+- Use $ (US Dollars) for all currency references
+- Reference US financial instruments (S&P 500, Nasdaq, 401k, IRA)
+- Use American examples and context"""
         else:
-            # Infer from channel names if possible
-            channel_str = ' '.join(channels_analyzed).lower()
-            if any(ind in channel_str for ind in ['groww', 'zerodha', 'warikoo', 'pranjal', 'sharan', 'ca ', 'chartered']):
-                market_context = "TARGET MARKET: India (use ₹ for currency, Indian financial context, local examples)"
+            # Default based on channel type - if creator with Indian-sounding names
+            if any(creator in channels_str for creator in india_creators):
+                market_context = """TARGET MARKET: India
+- Use ₹ (Indian Rupees) for all currency references
+- Reference Indian financial instruments and context
+- Target Indian investors"""
         
         # Build analysis context from actual data
         analysis_context = f"""
