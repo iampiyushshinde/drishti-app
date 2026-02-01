@@ -3187,10 +3187,10 @@ Give me actionable insights. What should I create? What's working? What's overdo
                 existing_set = set(existing_video_ids)
                 current_set = set(video_ids)
                 
-                # If >80% overlap with a previous analysis today, skip signal extraction
+                # If >90% overlap with a previous analysis today, skip signal extraction
                 if existing_set and current_set:
                     overlap = len(existing_set & current_set) / max(len(existing_set), len(current_set))
-                    if overlap > 0.8:
+                    if overlap > 0.9:
                         skip_signal_extraction = True
                         logger.info(f"Skipping signal extraction - {overlap:.0%} video overlap with earlier analysis today")
             
