@@ -469,7 +469,21 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
       
     } catch (e) {
       console.error("Failed to create brief:", e);
-      toast.error(e.response?.data?.detail || "Failed to create brief", { id: "create-brief" });
+      console.error("Error details:", e.response?.data);
+      
+      // More detailed error message
+      let errorMsg = "Failed to create brief";
+      if (e.response?.data?.detail) {
+        errorMsg = e.response.data.detail;
+      } else if (e.code === 'ECONNABORTED') {
+        errorMsg = "Request timed out. The AI is taking too long. Please try again.";
+      } else if (!e.response) {
+        errorMsg = "Network error. Please check your connection and try again.";
+      } else if (e.response?.status === 500) {
+        errorMsg = "Server error. Please try again in a moment.";
+      }
+      
+      toast.error(errorMsg, { id: "create-brief", duration: 5000 });
       setCreatingBrief(false);
     }
   };
