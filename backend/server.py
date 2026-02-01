@@ -1799,6 +1799,14 @@ async def match_and_compound_signals(
             if not doc.get('observation_dates'):
                 doc['observation_dates'] = [today]
             
+            # CRITICAL: Initialize confidence_history with first tracked snapshot
+            doc['confidence_history'] = [create_confidence_snapshot(
+                confidence=doc.get('confidence', 0.5),
+                status=doc.get('status', 'emerging'),
+                date=today,
+                source="tracked"
+            )]
+            
             await db.signals.insert_one(doc)
             new_count += 1
             # Add to existing_signals list for subsequent matching in same batch
