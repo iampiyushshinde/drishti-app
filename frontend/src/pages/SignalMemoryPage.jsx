@@ -178,8 +178,10 @@ export default function SignalMemoryPage() {
           if (status === "completed" && result) {
             clearInterval(pollInterval);
             setPollIntervalRef(null);
-            // Refresh the full list to get accurate data
-            const memRes = await axios.get(`${API}/signal-memory`);
+            // Refresh the list maintaining current filter
+            let queryParams = "";
+            if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
+            const memRes = await axios.get(`${API}/signal-memory${queryParams}`);
             setMemories(memRes.data);
             setSelectedMemory(result);
             setAnalyzing(false);
