@@ -3737,6 +3737,289 @@ async def delete_signal(signal_id: str, x_user_email: str = Header(default="")):
     return {"message": "Signal archived"}
 
 
+@api_router.get("/signals/lifecycle/data")
+async def get_signal_lifecycle_data(x_user_email: str = Header(default="")):
+    """
+    Get signal lifecycle data for visualization.
+    
+    Returns:
+    - aggregate_flow: Status transitions for Sankey/flow diagram
+    - signals_with_history: Individual signal confidence histories for sparklines
+    - status_distribution: Current status counts
+    
+    Handles both tracked and synthesized (estimated) history data.
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get all non-archived signals
+    signals = await db.signals.find({
+        **user_filter,
+        "status": {"$nin": ["archived"]}
+    }, {"_id": 0}).to_list(1000)
+    
+    if not signals:
+        return {
+            "aggregate_flow": [],
+            "signals_with_history": [],
+            "status_distribution": {},
+            "summary": {
+                "total_signals": 0,
+                "with_tracked_history": 0,
+                "with_estimated_history": 0,
+                "no_history": 0
+            }
+        }
+    
+    # Process each signal - synthesize history if missing
+    signals_with_history = []
+    status_distribution = {"emerging": 0, "confirmed": 0, "durable": 0, "declining": 0}
+    with_tracked = 0
+    with_estimated = 0
+    no_history = 0
+    
+    for signal in signals:
+        status = signal.get('status', 'emerging')
+        if status in status_distribution:
+            status_distribution[status] += 1
+        
+        history = signal.get('confidence_history', [])
+        
+        # If no history, synthesize from observation_dates
+        if not history:
+            observation_dates = signal.get('observation_dates', [])
+            contributing_video_ids = signal.get('contributing_video_ids', [])
+            first_observed_str = signal.get('first_observed', '')
+            
+            if observation_dates:
+                # Parse first_observed
+                try:
+                    if isinstance(first_observed_str, str):
+                        first_observed = datetime.fromisoformat(first_observed_str.replace('Z', '+00:00'))
+                    else:
+                        first_observed = first_observed_str
+                except:
+                    first_observed = datetime.now(timezone.utc)
+                
+                # Synthesize history
+                history = synthesize_confidence_history(
+                    observation_dates=observation_dates,
+                    contributing_video_ids=contributing_video_ids,
+                    first_observed=first_observed,
+                    current_status=status
+                )
+                with_estimated += 1
+            else:
+                # No observation data - create single point from current state
+                history = [create_confidence_snapshot(
+                    confidence=signal.get('confidence', 0.5),
+                    status=status,
+                    date=signal.get('first_observed', '')[:10] if signal.get('first_observed') else datetime.now(timezone.utc).date().isoformat(),
+                    source="estimated"
+                )]
+                no_history += 1
+        else:
+            # Check if history has tracked data
+            has_tracked = any(h.get('source') == 'tracked' for h in history)
+            if has_tracked:
+                with_tracked += 1
+            else:
+                with_estimated += 1
+        
+        # Add processed signal with history
+        signals_with_history.append({
+            "id": signal.get('id'),
+            "statement": signal.get('statement', '')[:100],
+            "category": signal.get('category', 'content'),
+            "status": status,
+            "confidence": signal.get('confidence', 0.5),
+            "priority": signal.get('priority', 'medium'),
+            "unique_video_count": signal.get('unique_video_count', 0),
+            "evidence_count": signal.get('evidence_count', 1),
+            "first_observed": signal.get('first_observed'),
+            "last_confirmed": signal.get('last_confirmed'),
+            "confidence_history": history
+        })
+    
+    # Calculate aggregate flow data (status transitions over time)
+    # This shows how many signals moved between statuses
+    aggregate_flow = calculate_aggregate_status_flow(signals_with_history)
+    
+    return {
+        "aggregate_flow": aggregate_flow,
+        "signals_with_history": signals_with_history,
+        "status_distribution": status_distribution,
+        "summary": {
+            "total_signals": len(signals),
+            "with_tracked_history": with_tracked,
+            "with_estimated_history": with_estimated,
+            "no_history": no_history
+        }
+    }
+
+
+def calculate_aggregate_status_flow(signals_with_history: List[dict]) -> List[dict]:
+    """
+    Calculate aggregate status flow data for visualization.
+    
+    Returns data for a Sankey/flow diagram showing:
+    - How many signals are in each status
+    - The "flow" between statuses based on confidence trajectory
+    
+    For each signal, we look at its confidence_history to determine
+    if it's trending up (toward durable) or down (toward declining).
+    """
+    flow_data = {
+        "emerging_to_confirmed": 0,
+        "confirmed_to_durable": 0,
+        "confirmed_to_declining": 0,
+        "emerging_to_declining": 0,
+        "stable_emerging": 0,
+        "stable_confirmed": 0,
+        "stable_durable": 0,
+        "stable_declining": 0
+    }
+    
+    for signal in signals_with_history:
+        history = signal.get('confidence_history', [])
+        current_status = signal.get('status', 'emerging')
+        
+        if len(history) < 2:
+            # Not enough data to determine trend - mark as stable
+            flow_data[f"stable_{current_status}"] = flow_data.get(f"stable_{current_status}", 0) + 1
+            continue
+        
+        # Calculate trend from history
+        first_conf = history[0].get('confidence', 0.5)
+        last_conf = history[-1].get('confidence', 0.5)
+        first_status = history[0].get('status', 'emerging')
+        last_status = history[-1].get('status', current_status)
+        
+        # Determine flow direction
+        if first_status != last_status:
+            # Status changed - record the transition
+            transition_key = f"{first_status}_to_{last_status}"
+            flow_data[transition_key] = flow_data.get(transition_key, 0) + 1
+        elif last_conf > first_conf + 0.05:
+            # Confidence increasing but status same - trending toward next status
+            next_status = {
+                "emerging": "confirmed",
+                "confirmed": "durable",
+                "declining": "emerging"  # Recovery
+            }.get(current_status, current_status)
+            if next_status != current_status:
+                transition_key = f"{current_status}_to_{next_status}"
+                flow_data[transition_key] = flow_data.get(transition_key, 0) + 1
+            else:
+                flow_data[f"stable_{current_status}"] = flow_data.get(f"stable_{current_status}", 0) + 1
+        elif last_conf < first_conf - 0.05:
+            # Confidence decreasing - trending toward declining
+            if current_status != "declining":
+                transition_key = f"{current_status}_to_declining"
+                flow_data[transition_key] = flow_data.get(transition_key, 0) + 1
+            else:
+                flow_data["stable_declining"] = flow_data.get("stable_declining", 0) + 1
+        else:
+            # Stable
+            flow_data[f"stable_{current_status}"] = flow_data.get(f"stable_{current_status}", 0) + 1
+    
+    # Convert to list format for frontend
+    result = []
+    for key, count in flow_data.items():
+        if count > 0:
+            if "_to_" in key:
+                source, target = key.split("_to_")
+                result.append({
+                    "type": "transition",
+                    "source": source,
+                    "target": target,
+                    "count": count
+                })
+            else:
+                status = key.replace("stable_", "")
+                result.append({
+                    "type": "stable",
+                    "status": status,
+                    "count": count
+                })
+    
+    return result
+
+
+@api_router.post("/signals/lifecycle/backfill")
+async def backfill_confidence_history(x_user_email: str = Header(default="")):
+    """
+    Admin endpoint to backfill confidence_history for existing signals.
+    
+    This is a one-time operation to bootstrap the lifecycle feature.
+    All backfilled data is marked as source="estimated".
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    # Get signals without confidence_history
+    signals = await db.signals.find({
+        **user_filter,
+        "$or": [
+            {"confidence_history": {"$exists": False}},
+            {"confidence_history": []},
+            {"confidence_history": None}
+        ]
+    }, {"_id": 0}).to_list(1000)
+    
+    if not signals:
+        return {"message": "No signals need backfilling", "updated": 0}
+    
+    updated_count = 0
+    
+    for signal in signals:
+        try:
+            observation_dates = signal.get('observation_dates', [])
+            contributing_video_ids = signal.get('contributing_video_ids', [])
+            first_observed_str = signal.get('first_observed', '')
+            current_status = signal.get('status', 'emerging')
+            
+            # Parse first_observed
+            try:
+                if isinstance(first_observed_str, str):
+                    first_observed = datetime.fromisoformat(first_observed_str.replace('Z', '+00:00'))
+                else:
+                    first_observed = first_observed_str or datetime.now(timezone.utc)
+            except:
+                first_observed = datetime.now(timezone.utc)
+            
+            # Synthesize history
+            if observation_dates:
+                history = synthesize_confidence_history(
+                    observation_dates=observation_dates,
+                    contributing_video_ids=contributing_video_ids,
+                    first_observed=first_observed,
+                    current_status=current_status
+                )
+            else:
+                # Create single point from current state
+                history = [create_confidence_snapshot(
+                    confidence=signal.get('confidence', 0.5),
+                    status=current_status,
+                    date=first_observed.date().isoformat() if hasattr(first_observed, 'date') else str(first_observed)[:10],
+                    source="estimated"
+                )]
+            
+            # Update signal
+            await db.signals.update_one(
+                {"id": signal['id']},
+                {"$set": {"confidence_history": history}}
+            )
+            updated_count += 1
+            
+        except Exception as e:
+            logger.error(f"Failed to backfill signal {signal.get('id', 'unknown')}: {e}")
+    
+    return {
+        "message": f"Backfilled confidence history for {updated_count} signals",
+        "updated": updated_count,
+        "note": "All backfilled data is marked as source='estimated'"
+    }
+
+
 @api_router.post("/signals/{signal_id}/generate-series")
 async def generate_series_from_signal(signal_id: str, x_user_email: str = Header(default="")):
     """Generate content series ideas from a signal pattern"""
