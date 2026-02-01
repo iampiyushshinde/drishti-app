@@ -133,12 +133,16 @@ export default function BriefsPage() {
     reader.readAsText(file);
   };
 
-  useEffect(() => { fetchData(); }, []);
+  useEffect(() => { fetchData(); }, [filterChannelType]);
 
   const fetchData = async () => {
     try {
+      // Build query params for filtering
+      let briefsQueryParams = "";
+      if (filterChannelType !== "all") briefsQueryParams = `?channel_type=${filterChannelType}`;
+      
       const [briefsRes, memoriesRes, templatesRes, formatsRes, docsRes] = await Promise.all([
-        axios.get(`${API}/briefs`),
+        axios.get(`${API}/briefs${briefsQueryParams}`),
         axios.get(`${API}/signal-memory`),
         axios.get(`${API}/brief-templates`),
         axios.get(`${API}/script-formats`),
