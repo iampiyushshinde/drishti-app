@@ -341,7 +341,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="md:col-span-3 bg-gradient-to-br from-[#0f1a24] via-[#0d1620] to-[#030303] border border-blue-500/20 rounded-2xl p-8 min-h-[280px]"
+              className="md:col-span-3 p-8 bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 rounded-2xl min-h-[280px]"
             >
               <div className="flex items-center gap-3 mb-6">
                 <TrendingUp className="w-6 h-6 text-blue-400" />
