@@ -880,3 +880,99 @@ Briefs        → "What to make" (actionable video ideas)
   - Added insufficient data UI
   - Simplified code
 
+
+
+## Iteration 21 Updates (Feb 1, 2026)
+
+### Format Category Removal - COMPLETE ✅
+
+**Problem Identified:**
+User questioned the actionability of "Format" signal category - often redundant and a container for insights that belong in other categories like "Hook" or "Content".
+
+**Solution:**
+- Removed "Format" from backend `SIGNAL_CATEGORIES` (now 4 categories: content, hook, audience, opportunity)
+- Updated AI prompt to classify video style/production signals as "content" instead
+- Added explicit instruction: "NOTE: There is NO 'format' category"
+- Frontend filter dropdown updated - "Format" no longer appears
+- Backwards compatibility: Legacy "format" signals display with Content styling (green)
+- Legacy "timing" signals also remapped to Content
+
+**Files Modified:**
+- `/app/backend/server.py`: Removed "format" from categories, updated AI prompt
+- `/app/frontend/src/pages/SignalsPage.jsx`: Updated MAIN_CATEGORIES, remapped legacy styling
+
+---
+
+### Signal Confidence Lifecycle (Option C) - COMPLETE ✅
+
+**Feature Goal:**
+Visualize how signals progress from Emerging → Confirmed → Durable ← Declining → Archived.
+Answer three questions:
+1. Can I trust my intelligence?
+2. Where is momentum building or dying?
+3. What should I act on or deprioritize?
+
+**Implementation:**
+
+**1. Backend Changes (`/app/backend/server.py`):**
+- Added `confidence_history` field to Signal model
+  - Each entry: `{date, confidence, status, source: "tracked"|"estimated"}`
+- Added `create_confidence_snapshot()` helper function
+- Added `synthesize_confidence_history()` for bootstrapping existing signals
+- Modified `strengthen_signal()` to record confidence snapshots
+- Modified new signal creation to initialize confidence history
+- Created new endpoints:
+  - `GET /api/signals/lifecycle/data` - Returns aggregate flow + per-signal history
+  - `POST /api/signals/lifecycle/backfill` - Admin endpoint for backfilling
+
+**2. Frontend Changes:**
+- Created `/app/frontend/src/components/SignalLifecycle.jsx`:
+  - `SignalLifecycleSection` - Collapsible section at top of Signals page
+  - `SignalSparkline` - Mini confidence graph for signal cards
+  - `SignalConfidenceChart` - Expanded line chart in modal
+  - `AggregateFlowChart` - Status transitions visualization
+- Updated `/app/frontend/src/pages/SignalsPage.jsx`:
+  - Added SignalLifecycleSection to page layout
+  - Added SignalConfidenceChart to signal detail modal
+
+**Key Design Decisions (Per User Requirements):**
+- **Placement:** Signals page, prominent collapsible section at top
+- **Visualization:** Hybrid - aggregate lifecycle view + signal-level sparklines
+- **Data integrity:** Graph represents CONFIDENCE over time, not activity
+- **Synthesized vs Tracked:**
+  - All backfilled data marked as `source: "estimated"` (dashed line)
+  - New tracked data marked as `source: "tracked"` (solid line)
+  - Yellow banner indicates when estimated data is present
+- **Fading signals:** First-class citizens, equally visible as rising signals
+
+**Aggregate Flow Shows:**
+- Status buckets: Emerging → Confirmed → Durable → Declining
+- Flow indicators: "+X from emerging", "-X fading"
+- Summary: "X maturing • Y stable • Z fading"
+
+**Signal Detail Modal Shows:**
+- "Confidence Over Time" chart with Y-axis (0%, 50%, 100%)
+- Data points with tracked vs estimated distinction
+- Date labels for context
+
+---
+
+## Prioritized Backlog (Updated)
+
+### P0 (Critical)
+- ✅ Format category removal - DONE
+- ✅ Signal Confidence Lifecycle (Option C) - DONE
+- 🔴 Verify Video-Set Deduplication Fix - USER VERIFICATION PENDING
+
+### P1 (Important)
+- 🟡 Video Deep Dive modal formatting (recurring issue)
+
+### P2 (Nice to Have)
+- Export Reports to PDF
+- Thumbnail Visual Analysis
+
+### P3 (Future)
+- Backend refactoring (modularize server.py)
+- Content Calendar View
+- SaaS Mechanics (Stripe billing)
+- Configurable Signal Thresholds UI
