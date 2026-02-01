@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data - using reliable thumbnail URLs
+// Sample data with gradient fallback colors
 const sampleVideos = [
-  { title: "How I Built a $1M Business", views: "4.2M", channel: "Ali Abdaal", thumb: "https://img.youtube.com/vi/J9YKhYbJhgM/hqdefault.jpg" },
-  { title: "Morning Routine for Success", views: "2.8M", channel: "Matt D'Avella", thumb: "https://img.youtube.com/vi/NTsdhCm1xTU/hqdefault.jpg" },
-  { title: "The Science of Productivity", views: "3.1M", channel: "Veritasium", thumb: "https://img.youtube.com/vi/Qycij5GKX6g/hqdefault.jpg" },
+  { title: "How I Built a $1M Business", views: "4.2M", channel: "Ali Abdaal", gradient: "from-violet-600 to-indigo-600" },
+  { title: "Morning Routine for Success", views: "2.8M", channel: "Matt D'Avella", gradient: "from-rose-600 to-orange-500" },
+  { title: "The Science of Productivity", views: "3.1M", channel: "Veritasium", gradient: "from-cyan-500 to-blue-600" },
 ];
 
 const samplePatterns = [
