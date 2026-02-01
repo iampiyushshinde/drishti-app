@@ -429,7 +429,33 @@ export default function SignalMemoryPage() {
       ) : (
         <div className="grid grid-cols-12 gap-6">
           {/* Sidebar - Reports */}
-          <div className="col-span-3 space-y-2">
+          <div className="col-span-3 space-y-3">
+            {/* Channel Type Filter */}
+            <div className="flex items-center gap-2 p-2 bg-white/5 rounded-lg border border-white/10">
+              <Filter className="w-3 h-3 text-zinc-500" />
+              <Select value={filterChannelType} onValueChange={setFilterChannelType}>
+                <SelectTrigger className="flex-1 h-7 bg-transparent border-0 text-xs shadow-none focus:ring-0">
+                  <SelectValue placeholder="All Analyses" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Analyses</SelectItem>
+                  <SelectItem value="brand">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-3 h-3" />
+                      Brands Only
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="creator">
+                    <div className="flex items-center gap-2">
+                      <User className="w-3 h-3" />
+                      Creators Only
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            {/* Analysis List */}
             {memories.map((m, i) => (
               <button
                 key={m.id}
