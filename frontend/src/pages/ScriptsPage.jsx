@@ -55,12 +55,7 @@ export default function ScriptsPage() {
     content: ""
   });
 
-  useEffect(() => {
-    fetchScripts();
-    fetchBrandDocs();
-  }, [fetchScripts]);
-
-  const fetchScripts = useCallback(async () => {
+  const fetchScripts = async () => {
     try {
       let queryParams = "";
       if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
@@ -78,20 +73,25 @@ export default function ScriptsPage() {
         setSelectedScript(fetchedScripts[0]);
       }
     } catch (e) {
-      console.error("Failed to fetch scripts");
+      toast.error("Failed to load scripts");
     } finally {
       setLoading(false);
     }
-  }, [filterChannelType, selectedScript]);
+  };
 
   const fetchBrandDocs = async () => {
     try {
       const res = await axios.get(`${API}/brand-documents`);
       setBrandDocs(res.data);
     } catch (e) {
-      console.error("Failed to fetch brand documents");
+      console.error("Failed to load brand documents");
     }
   };
+
+  useEffect(() => {
+    fetchScripts();
+    fetchBrandDocs();
+  }, [filterChannelType]);
 
   const deleteScript = async (scriptId) => {
     try {
