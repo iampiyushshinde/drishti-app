@@ -212,14 +212,12 @@ export default function LandingPage() {
                   <div className="p-6">
                     <div className="grid grid-cols-3 gap-4">
                       {sampleVideos.map((video, i) => (
-                        <div key={i} className="group rounded-xl overflow-hidden bg-black/40 border border-white/[0.04]">
+                        <div key={i} className="group rounded-xl overflow-hidden border border-white/[0.06]">
                           <div className="aspect-video relative overflow-hidden">
-                            <img 
-                              src={video.thumb} 
-                              alt={video.title}
-                              className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                            <div className={`w-full h-full bg-gradient-to-br ${video.gradient} flex items-center justify-center`}>
+                              <Play className="w-10 h-10 text-white/40" />
+                            </div>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                             <div className="absolute bottom-3 left-3 right-3">
                               <p className="text-xs text-white font-semibold truncate mb-0.5">{video.title}</p>
                               <p className="text-[10px] text-white/60">{video.channel} · {video.views}</p>
