@@ -183,41 +183,209 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Hero Visual - The Pipeline - Linear Style */}
+          {/* Hero Visual - Linear Style Overlapping Cards */}
           <motion.div
-            initial={{ opacity: 0, y: 60 }}
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
             id="product"
-            className="relative"
+            className="relative mt-8 h-[600px] lg:h-[650px]"
           >
-            {/* Main container with glow */}
-            <div className="relative">
-              {/* Ambient glow behind */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-emerald-500/20 blur-3xl opacity-50" />
-              
-              <div className="relative bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.8)]">
+            {/* Ambient glow */}
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-emerald-500/10 blur-3xl opacity-60" />
+            
+            {/* Card 1: Run Analysis - Bottom Left */}
+            <motion.div
+              initial={{ opacity: 0, x: -40, y: 20 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.5 }}
+              className="absolute left-0 lg:left-[5%] top-[15%] w-[320px] lg:w-[380px] z-10"
+            >
+              <div className="bg-[#0C0C0C] border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
                 {/* Window chrome */}
-                <div className="px-6 py-4 border-b border-white/5 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/60" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
-                    <div className="w-3 h-3 rounded-full bg-green-500/60" />
-                  </div>
-                  <span className="text-[11px] font-mono text-zinc-500 tracking-wider">drishti — intelligence pipeline</span>
-                  <div className="w-16" />
+                <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                  <span className="ml-3 text-[10px] font-mono text-zinc-600">Run Analysis</span>
                 </div>
                 
-                {/* Three-column pipeline */}
-                <div className="grid grid-cols-1 lg:grid-cols-3">
+                <div className="p-5">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-9 h-9 rounded-xl bg-blue-500/15 flex items-center justify-center">
+                      <Play className="w-4 h-4 text-blue-400" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-blue-400 uppercase tracking-wider">Research</p>
+                      <p className="text-sm text-white font-medium">Competitor Videos</p>
+                    </div>
+                  </div>
                   
-                  {/* Column 1: Research - Stacked Thumbnails */}
-                  <div className="p-8 lg:p-10 border-b lg:border-b-0 lg:border-r border-white/5">
-                    <div className="flex items-center gap-3 mb-8">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 flex items-center justify-center border border-blue-500/20">
-                        <Play className="w-5 h-5 text-blue-400" />
+                  {/* Video list */}
+                  <div className="space-y-2.5">
+                    {sampleVideos.slice(0, 3).map((video, i) => (
+                      <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
+                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${video.color} flex items-center justify-center flex-shrink-0`}>
+                          <Play className="w-4 h-4 text-white/80" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs text-zinc-300 font-medium truncate">{video.title}</p>
+                          <p className="text-[10px] text-zinc-600">{video.channel} · {video.views}</p>
+                        </div>
                       </div>
-                      <div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-zinc-600">4 channels</span>
+                    <span className="text-[10px] font-mono text-blue-400">74 videos →</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Card 2: Patterns - Center Top */}
+            <motion.div
+              initial={{ opacity: 0, y: -30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.65 }}
+              className="absolute left-[50%] -translate-x-1/2 top-[5%] w-[340px] lg:w-[420px] z-20"
+            >
+              <div className="bg-[#0C0C0C] border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
+                {/* Window chrome */}
+                <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                  <span className="ml-3 text-[10px] font-mono text-zinc-600">Patterns</span>
+                </div>
+                
+                <div className="p-5">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-9 h-9 rounded-xl bg-purple-500/15 flex items-center justify-center">
+                      <Sparkles className="w-4 h-4 text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-purple-400 uppercase tracking-wider">Insights</p>
+                      <p className="text-sm text-white font-medium">Extracted Patterns</p>
+                    </div>
+                  </div>
+                  
+                  {/* Pattern cards */}
+                  <div className="space-y-2.5">
+                    {samplePatterns.map((pattern, i) => (
+                      <div key={i} className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <p className="text-[11px] text-zinc-400 leading-relaxed flex-1">{pattern.text}</p>
+                          <span className={`text-[8px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wide flex-shrink-0 ${
+                            pattern.status === 'confirmed' ? 'bg-emerald-500/20 text-emerald-400' :
+                            pattern.status === 'stable' ? 'bg-blue-500/20 text-blue-400' :
+                            'bg-amber-500/20 text-amber-400'
+                          }`}>
+                            {pattern.status}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1 bg-white/5 rounded-full overflow-hidden">
+                            <motion.div 
+                              className={`h-full rounded-full ${
+                                pattern.status === 'confirmed' ? 'bg-emerald-400' :
+                                pattern.status === 'stable' ? 'bg-blue-400' :
+                                'bg-amber-400'
+                              }`}
+                              initial={{ width: 0 }}
+                              animate={{ width: `${pattern.confidence}%` }}
+                              transition={{ duration: 1, delay: 1 + i * 0.15 }}
+                            />
+                          </div>
+                          <span className="text-[9px] font-mono text-zinc-500">{pattern.confidence}%</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+                    <span className="text-[10px] font-mono text-zinc-600">119 patterns</span>
+                    <span className="text-[10px] font-mono text-emerald-400">25 confirmed</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Card 3: Brief - Right */}
+            <motion.div
+              initial={{ opacity: 0, x: 40, y: 20 }}
+              animate={{ opacity: 1, x: 0, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.8 }}
+              className="absolute right-0 lg:right-[5%] top-[25%] w-[300px] lg:w-[360px] z-30"
+            >
+              <div className="bg-[#0C0C0C] border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
+                {/* Window chrome */}
+                <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-red-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-green-500/70" />
+                  <span className="ml-3 text-[10px] font-mono text-zinc-600">Creative Brief</span>
+                </div>
+                
+                <div className="p-5">
+                  <div className="flex items-center gap-3 mb-5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 flex items-center justify-center">
+                      <FileText className="w-4 h-4 text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono text-emerald-400 uppercase tracking-wider">Action</p>
+                      <p className="text-sm text-white font-medium">Generated Brief</p>
+                    </div>
+                  </div>
+                  
+                  {/* Brief content */}
+                  <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20">
+                    <p className="text-sm text-white font-medium mb-4 leading-snug">{sampleBrief.title}</p>
+                    
+                    <div className="space-y-3">
+                      <div className="flex gap-2">
+                        <div className="w-0.5 bg-emerald-500/50 rounded-full" />
+                        <div>
+                          <p className="text-[8px] font-mono text-emerald-400/70 uppercase tracking-wider mb-0.5">Hook</p>
+                          <p className="text-[10px] text-zinc-400 leading-relaxed">{sampleBrief.hook}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <div className="w-0.5 bg-emerald-500/50 rounded-full" />
+                        <div>
+                          <p className="text-[8px] font-mono text-emerald-400/70 uppercase tracking-wider mb-0.5">Format</p>
+                          <p className="text-[10px] text-zinc-400">{sampleBrief.format}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="mt-4 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-[10px] font-mono text-zinc-600">Ready</span>
+                    </div>
+                    <span className="text-[10px] font-mono text-emerald-400">→ Generate Script</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Decorative floating elements */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.4 }}
+              transition={{ delay: 1.2 }}
+              className="absolute left-[15%] bottom-[10%] w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500/20 to-transparent border border-blue-500/10 blur-sm"
+            />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.3 }}
+              transition={{ delay: 1.3 }}
+              className="absolute right-[20%] bottom-[5%] w-16 h-16 rounded-xl bg-gradient-to-br from-purple-500/20 to-transparent border border-purple-500/10 blur-sm"
+            />
+          </motion.div>
                         <p className="text-[10px] font-mono text-blue-400 uppercase tracking-wider mb-0.5">Research</p>
                         <p className="text-base text-white font-semibold">Run Analysis</p>
                       </div>
