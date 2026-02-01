@@ -440,6 +440,42 @@ export default function BriefsPage() {
           {/* Left Column - Two Separate Bentos */}
           <div className="col-span-4 space-y-4">
             
+            {/* Channel Type Filter */}
+            {availableChannelTypes.length > 0 && (
+              <div className="flex items-center gap-2 p-2 bg-white/5 rounded-lg border border-white/10">
+                <Filter className="w-3 h-3 text-zinc-500" />
+                <Select value={filterChannelType} onValueChange={setFilterChannelType}>
+                  <SelectTrigger className="flex-1 h-7 bg-transparent border-0 text-xs shadow-none focus:ring-0">
+                    <SelectValue placeholder="All Briefs" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Briefs</SelectItem>
+                    <SelectItem value="brand">
+                      <div className="flex items-center gap-2">
+                        <Building2 className="w-3 h-3" />
+                        Brand Briefs
+                      </div>
+                    </SelectItem>
+                    <SelectItem value="creator">
+                      <div className="flex items-center gap-2">
+                        <User className="w-3 h-3" />
+                        Creator Briefs
+                      </div>
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                {filterChannelType !== "all" && (
+                  <button 
+                    onClick={() => setFilterChannelType("all")}
+                    className="text-zinc-500 hover:text-white p-1"
+                    title="Clear filter"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+            )}
+            
             {/* BENTO 1: Just Created */}
             {justCreated.length > 0 && (
               <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20">
