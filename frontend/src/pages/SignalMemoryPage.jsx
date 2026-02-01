@@ -448,6 +448,14 @@ export default function SignalMemoryPage() {
           <span>{topicWarning}</span>
         </div>
       )}
+      
+      {/* Info banner when viewing all analyses */}
+      {filterChannelType === "all" && memories.length > 0 && availableChannelTypes.length > 1 && (
+        <div className="flex items-center gap-2 p-3 bg-zinc-800/50 border border-zinc-700/50 rounded-lg text-zinc-400 text-xs mb-4">
+          <Filter className="w-3.5 h-3.5 flex-shrink-0" />
+          <span>Showing analyses from all channel types. Use the filter to focus on Brands or Creators only.</span>
+        </div>
+      )}
 
       {memories.length === 0 ? (
         <div className="text-center py-20 text-zinc-500">
