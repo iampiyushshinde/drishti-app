@@ -146,7 +146,7 @@ export default function ContentGapsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Content Gaps</h1>
+          <h1 className="text-2xl font-bold text-white">White Space</h1>
           <p className="text-zinc-500 text-sm">Opportunities from your competitor analysis</p>
         </div>
         <div className="flex items-center gap-3">

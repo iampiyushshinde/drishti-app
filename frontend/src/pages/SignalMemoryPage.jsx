@@ -274,7 +274,7 @@ export default function SignalMemoryPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Signal Memory</h1>
+          <h1 className="text-2xl font-bold text-white">Run Analysis</h1>
           <p className="text-zinc-500 text-sm">Analyze competitor patterns over time</p>
         </div>
         <Button asChild variant="ghost" className="text-zinc-400 hover:text-white hover:bg-white/10">

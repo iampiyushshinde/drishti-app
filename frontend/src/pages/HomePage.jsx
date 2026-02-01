@@ -52,7 +52,7 @@ export default function HomePage() {
     <div data-testid="home-page" className="max-w-6xl">
       {/* Header */}
       <div className="mb-10">
-        <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
+        <h1 className="text-3xl font-bold text-white mb-2">Overview</h1>
         <p className="text-zinc-500">Competitive intelligence overview</p>
       </div>
 
