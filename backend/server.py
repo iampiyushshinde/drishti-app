@@ -5095,7 +5095,7 @@ class GapBriefRequest(BaseModel):
 
 @api_router.post("/briefs/generate-from-gap")
 async def generate_brief_from_gap(request: GapBriefRequest, x_user_email: str = Header(default="")):
-    """Generate a single creative brief from a content gap suggestion"""
+    """Generate a single creative brief from a content gap or signal suggestion"""
     
     user_filter = get_user_filter(x_user_email)
     
@@ -5106,6 +5106,71 @@ async def generate_brief_from_gap(request: GapBriefRequest, x_user_email: str = 
         sort=[("analysis_date", -1)]
     )
     
+    # === CRITICAL: Get actual context from analysis ===
+    # This ensures briefs are grounded in real competitive intelligence
+    analysis_context = ""
+    market_context = ""
+    
+    if latest_memory:
+        # Extract market/region context from channels analyzed
+        channels_analyzed = latest_memory.get('channels_analyzed', [])
+        domain = latest_memory.get('domain', 'finance')
+        channel_type = latest_memory.get('channel_type', 'brand')
+        
+        # Build market context hint (India vs US vs generic)
+        # Check for India-specific indicators in the analysis
+        summary = latest_memory.get('summary', '').lower()
+        key_insights = ' '.join(latest_memory.get('key_insights', [])).lower()
+        
+        if any(ind in summary or ind in key_insights for ind in ['india', 'indian', 'rupee', '₹', 'inr', 'sensex', 'nifty', 'bse', 'nse']):
+            market_context = "TARGET MARKET: India (use ₹ for currency, Indian financial context, local examples)"
+        elif any(ind in summary or ind in key_insights for ind in ['us', 'america', 'dollar', '$', 'usd', 's&p', 'nasdaq', 'dow']):
+            market_context = "TARGET MARKET: United States (use $ for currency, US financial context)"
+        else:
+            # Infer from channel names if possible
+            channel_str = ' '.join(channels_analyzed).lower()
+            if any(ind in channel_str for ind in ['groww', 'zerodha', 'warikoo', 'pranjal', 'sharan', 'ca ', 'chartered']):
+                market_context = "TARGET MARKET: India (use ₹ for currency, Indian financial context, local examples)"
+        
+        # Build analysis context from actual data
+        analysis_context = f"""
+COMPETITIVE INTELLIGENCE FROM RECENT ANALYSIS:
+- Domain: {domain}
+- Channel Type: {channel_type}
+- Channels Analyzed: {', '.join(channels_analyzed[:5])}
+
+KEY INSIGHTS FROM DATA:
+{chr(10).join(['- ' + i for i in latest_memory.get('key_insights', [])[:5]])}
+
+WHAT'S WORKING (from {latest_memory.get('raw_videos_count', 0)} videos analyzed):
+{chr(10).join(['- ' + w for w in latest_memory.get('performance_patterns', {}).get('whats_working', [])[:3]])}
+
+AUDIENCE SIGNALS:
+{chr(10).join(['- ' + a for a in latest_memory.get('audience_signals', {}).get('wants', [])[:3]])}
+"""
+    
+    # Also fetch the signal if this is signal-based
+    signal_context = ""
+    if request.gap_type == "signal_based" and request.topic:
+        # Try to find the matching signal for richer context
+        matching_signal = await db.signals.find_one({
+            **user_filter,
+            "$or": [
+                {"statement": {"$regex": request.topic[:30], "$options": "i"}},
+                {"recommendation": {"$regex": request.topic[:30], "$options": "i"}}
+            ]
+        }, {"_id": 0})
+        
+        if matching_signal:
+            signal_context = f"""
+SIGNAL DATA (validated pattern from analysis):
+- Pattern: {matching_signal.get('statement', '')}
+- Category: {matching_signal.get('category', '')}
+- Recommendation: {matching_signal.get('recommendation', '')}
+- Evidence: Seen in {matching_signal.get('unique_video_count', 0)} videos, {matching_signal.get('evidence_count', 1)} observations
+- Confidence: {int(matching_signal.get('confidence', 0.5) * 100)}%
+"""
+    
     # Map suggested format to format_type
     format_map = {
         'Short': 'short', 'Shorts': 'short',
@@ -5114,15 +5179,20 @@ async def generate_brief_from_gap(request: GapBriefRequest, x_user_email: str = 
     }
     format_type = format_map.get(request.suggested_format, 'long_form')
     
-    chat = await get_llm_chat(
-        session_id=f"gap-brief-{str(uuid.uuid4())[:8]}",
-        system_message="""You create YouTube video briefs. Be CONCISE and ACTIONABLE.
+    # Build system message with market awareness
+    system_msg = """You create YouTube video briefs based on ACTUAL competitive intelligence data. Be CONCISE and ACTIONABLE.
+
+CRITICAL RULES:
+1. Use the EXACT market context provided (India = ₹, US = $, etc.)
+2. Reference REAL patterns from the analysis, not generic advice
+3. Make briefs specific to the audience and channels analyzed
+4. If targeting India, use Indian financial instruments, examples, and cultural context
 
 Output a single JSON object:
 {
     "topic": "Clear video topic (max 10 words)",
     "target_audience": "Who watches this (max 8 words)",
-    "core_insight": "Why this works (1 sentence)",
+    "core_insight": "Why this works based on data (1 sentence)",
     "hook_suggestion": "Compelling title/hook",
     "narrative_approach": "Video structure in 1-2 sentences",
     "tone": "3-4 adjectives describing the feel",
@@ -5131,10 +5201,26 @@ Output a single JSON object:
     "why_now": "Timing reason (1 sentence)",
     "competitor_gap": "What's missing in the market (1 sentence)"
 }"""
+    
+    chat = await get_llm_chat(
+        session_id=f"gap-brief-{str(uuid.uuid4())[:8]}",
+        system_message=system_msg
     )
     
-    # Build context based on gap type
-    context_parts = [f"TOPIC: {request.topic}"]
+    # Build comprehensive prompt with all context
+    context_parts = []
+    
+    if market_context:
+        context_parts.append(market_context)
+    
+    if analysis_context:
+        context_parts.append(analysis_context)
+    
+    if signal_context:
+        context_parts.append(signal_context)
+    
+    context_parts.append(f"\nBRIEF REQUEST:")
+    context_parts.append(f"TOPIC: {request.topic}")
     if request.evidence:
         context_parts.append(f"EVIDENCE: {request.evidence}")
     if request.why_now:
@@ -5150,13 +5236,13 @@ Output a single JSON object:
         'long_form': 'Create a long-form brief (10+ minutes).'
     }.get(format_type, '')
     
-    prompt = f"""Create a video brief for this content gap opportunity:
+    prompt = f"""Create a video brief grounded in this competitive intelligence:
 
 {chr(10).join(context_parts)}
 
 {format_instruction}
 
-This is a gap competitors are missing. Make the brief compelling and actionable.
+IMPORTANT: This brief must be specific to the market and audience from the analysis. Do NOT use generic advice.
 Return ONLY valid JSON object (not array)."""
 
     try:
