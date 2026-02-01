@@ -27,16 +27,17 @@ const CATEGORY_CONFIG = {
     barColor: "bg-emerald-400"
   },
   format: { 
-    icon: Layers, 
-    label: "Format",
-    description: "Video style and production",
-    cardBg: "bg-blue-500/5",
-    cardBorder: "border-blue-500/10",
-    cardHover: "hover:border-blue-500/30",
-    iconBg: "bg-blue-500/10",
-    iconBorder: "border-blue-500/20",
-    text: "text-blue-400",
-    barColor: "bg-blue-400"
+    // Legacy: remap to content styling for backwards compatibility
+    icon: Target, 
+    label: "Content",
+    description: "Video style and production (legacy format)",
+    cardBg: "bg-emerald-500/5",
+    cardBorder: "border-emerald-500/10",
+    cardHover: "hover:border-emerald-500/30",
+    iconBg: "bg-emerald-500/10",
+    iconBorder: "border-emerald-500/20",
+    text: "text-emerald-400",
+    barColor: "bg-emerald-400"
   },
   hook: { 
     icon: Zap, 
@@ -112,16 +113,17 @@ const CATEGORY_CONFIG = {
     barColor: "bg-emerald-400"
   },
   timing: { 
+    // Legacy: remap to content styling
     icon: Clock, 
-    label: "Format",
-    description: "Posting patterns",
-    cardBg: "bg-blue-500/5",
-    cardBorder: "border-blue-500/10",
-    cardHover: "hover:border-blue-500/30",
-    iconBg: "bg-blue-500/10",
-    iconBorder: "border-blue-500/20",
-    text: "text-blue-400",
-    barColor: "bg-blue-400"
+    label: "Content",
+    description: "Posting patterns (legacy timing)",
+    cardBg: "bg-emerald-500/5",
+    cardBorder: "border-emerald-500/10",
+    cardHover: "hover:border-emerald-500/30",
+    iconBg: "bg-emerald-500/10",
+    iconBorder: "border-emerald-500/20",
+    text: "text-emerald-400",
+    barColor: "bg-emerald-400"
   },
 };
 
@@ -499,7 +501,7 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
               </h3>
             </div>
             
-            {/* Content, Format, Opportunity - Can generate series */}
+            {/* Content, Opportunity - Can generate series (format absorbed into content) */}
             {['content', 'format', 'opportunity'].includes(signal.category?.toLowerCase()) && (
               <>
                 {!seriesIdeas ? (
