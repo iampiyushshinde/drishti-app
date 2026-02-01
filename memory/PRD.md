@@ -1263,15 +1263,33 @@ ACTION
 - Thumbnails, patterns, and brief preview in one cohesive visual
 
 ### Hero Section
-- Centered headline "Intelligence that compounds."
+- **New headline**: "Insight before execution. Patterns before briefs."
 - Workflow pill: "Research → Insights → Action"
 - Tagline: "From competitor videos to production-ready briefs. One system. Tightly coupled."
 
 ### The Intelligence Pipeline Visual
 Three-column product showcase showing the tightly coupled system:
-1. **Research (Run Analysis)**: Real video thumbnails with titles, channels, view counts
-2. **Insights (Patterns)**: Pattern cards with status badges (Confirmed/Stable/Emerging) and confidence bars
-3. **Action (Brief)**: Brief preview with hook strategy, format, and angle
+1. **Research (Run Analysis)**: Real video thumbnails with hover animations (scale, ring highlight)
+2. **Insights (Patterns)**: Enhanced pattern cards with:
+   - Status-colored backgrounds (emerald/blue/amber)
+   - Bordered status badges with uppercase text
+   - Gradient confidence bars with animated fill
+   - Color-coded percentage indicators
+   - Pulsing dot for emerging patterns
+   - Hover micro-interactions (scale, lift)
+3. **Action (Brief)**: Brief preview with hover scale animation
+
+### Flow Connectors
+- Subtle chevron arrows between each section (desktop only)
+- Fade-in animation with stagger
+- Guides the eye naturally left to right
+
+### Micro-interactions (Stripe/Linear style)
+- Video thumbnails: Scale on hover, ring highlight
+- Pattern cards: Slight lift and scale on hover
+- Brief card: Scale on hover
+- "Generate script" link: Color transition on hover
+- All transitions are restrained and purposeful
 
 ### Approach Section
 Updated 3-step flow with new terminology:
