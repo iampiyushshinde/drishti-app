@@ -1247,8 +1247,45 @@ ACTION
 | Content Gaps | White Space | Explicit about absence-based demand |
 
 ### Files Modified
-- `/app/frontend/src/App.js` - New `navSections` structure with grouped items
+- `/app/frontend/src/App.js` - New `navSections` structure with grouped items, removed dark/light toggle
 - `/app/frontend/src/pages/HomePage.jsx` - Updated header and quick action cards
 - `/app/frontend/src/pages/SignalMemoryPage.jsx` - Header: "Run Analysis"
 - `/app/frontend/src/pages/SignalsPage.jsx` - Header: "Patterns"
 - `/app/frontend/src/pages/ContentGapsPage.jsx` - Header: "White Space", updated cross-references
+- `/app/frontend/src/pages/LandingPage.jsx` - Complete redesign with Option C hero visual
+
+## Landing Page Redesign (Feb 1, 2026)
+
+### Design Philosophy
+- Single hero visual showing the complete pipeline (Option C)
+- Stripe/Linear inspired: clean, modern, minimalist
+- Real-looking UI, not abstract mockups
+- Thumbnails, patterns, and brief preview in one cohesive visual
+
+### Hero Section
+- Centered headline "Intelligence that compounds."
+- Workflow pill: "Research → Insights → Action"
+- Tagline: "From competitor videos to production-ready briefs. One system. Tightly coupled."
+
+### The Intelligence Pipeline Visual
+Three-column product showcase showing the tightly coupled system:
+1. **Research (Run Analysis)**: Real video thumbnails with titles, channels, view counts
+2. **Insights (Patterns)**: Pattern cards with status badges (Confirmed/Stable/Emerging) and confidence bars
+3. **Action (Brief)**: Brief preview with hook strategy, format, and angle
+
+### Approach Section
+Updated 3-step flow with new terminology:
+1. Run Analysis
+2. Extract Patterns
+3. Generate Briefs
+
+### Capabilities Section
+Four capability cards:
+- Pattern Compounding
+- White Space Detection
+- Video Deep Dives
+- Brief to Script
+
+### Other Changes
+- Removed dark/light mode toggle from sidebar
+- Updated all terminology across homepage and product
