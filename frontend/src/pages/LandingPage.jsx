@@ -285,14 +285,14 @@ export default function LandingPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
               >
-                <div className="p-6 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl transition-all duration-300 h-full">
-                  <div className="flex items-center gap-3 mb-4">
+                <div className="p-8 bg-white/[0.02] border border-white/5 hover:border-white/10 rounded-2xl transition-all duration-300 h-full min-h-[220px] flex flex-col">
+                  <div className="flex items-center gap-3 mb-6">
                     <span className="text-xs font-mono text-zinc-600">0{i + 1}</span>
                     <div className="h-px flex-1 bg-white/5" />
                   </div>
-                  <h3 className="text-lg font-semibold mb-3 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
-                  <p className="text-zinc-500 leading-relaxed text-sm mb-4">{step.desc}</p>
-                  <p className="text-[11px] font-mono text-zinc-600">{step.anchor}</p>
+                  <h3 className="text-lg font-semibold mb-4 text-white" style={{ fontFamily: "Manrope, sans-serif" }}>{step.title}</h3>
+                  <p className="text-zinc-500 leading-relaxed text-sm mb-auto">{step.desc}</p>
+                  <p className="text-[11px] font-mono text-zinc-600 pt-6">{step.anchor}</p>
                 </div>
               </motion.div>
             ))}
