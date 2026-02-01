@@ -5307,8 +5307,12 @@ Return ONLY valid JSON object (not array)."""
                 response_text = response_text[4:]
         
         brief_data = json.loads(response_text)
+        logger.info(f"Gap brief generated successfully for user {x_user_email}")
+    except json.JSONDecodeError as e:
+        logger.error(f"Gap brief JSON parse error: {e}")
+        raise HTTPException(status_code=500, detail="AI returned invalid response. Please try again.")
     except Exception as e:
-        logger.error(f"Gap brief generation error: {e}")
+        logger.error(f"Gap brief generation error for user {x_user_email}: {e}")
         raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)}")
     
     # Create and save brief
@@ -5335,7 +5339,8 @@ Return ONLY valid JSON object (not array)."""
     doc['channel_type'] = latest_memory.get('channel_type', 'brand') if latest_memory else 'brand'
     await db.briefs.insert_one(doc)
     
-    return brief
+    # Return the doc without user_email and _id for the frontend
+    return {k: v for k, v in doc.items() if k != 'user_email' and k != '_id'}
 
 # ============ VIDEO DEEP DIVE ============
 
