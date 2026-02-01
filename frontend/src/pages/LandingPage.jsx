@@ -266,7 +266,7 @@ export default function LandingPage() {
             {[
               { 
                 icon: Layers, 
-                title: "Signals", 
+                title: "Run Analysis", 
                 desc: "Track competitor channels over custom time windows. Capture structured data on titles, hooks, formats, and engagement.",
                 anchor: "Any channel count · Up to 180 days",
                 gradient: "from-blue-500/10 to-transparent",
@@ -277,7 +277,7 @@ export default function LandingPage() {
               { 
                 icon: Lightbulb, 
                 title: "Patterns", 
-                desc: "Each analysis builds on the last. Signals that persist get stronger. Signals that fade get flagged.",
+                desc: "Each analysis builds on the last. Patterns that persist get stronger. Patterns that fade get flagged.",
                 anchor: "Cross-report tracking · Persistence scoring",
                 gradient: "from-purple-500/10 to-transparent",
                 iconBg: "bg-purple-500/15",
@@ -286,7 +286,7 @@ export default function LandingPage() {
               },
               { 
                 icon: Target, 
-                title: "Decisions", 
+                title: "Briefs", 
                 desc: "Convert accumulated intelligence into briefs: what to make, how to frame it, why now.",
                 anchor: "Topic · Hook · Format · Timing",
                 gradient: "from-emerald-500/10 to-transparent",
