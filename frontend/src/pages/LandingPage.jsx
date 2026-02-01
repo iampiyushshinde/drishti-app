@@ -30,24 +30,6 @@ export default function LandingPage() {
     setSubmitting(false);
   };
 
-  // Sample data for cards
-  const analysisData = [
-    { label: 'W1', value: 45 },
-    { label: 'W2', value: 52 },
-    { label: 'W3', value: 48 },
-    { label: 'W4', value: 61 },
-    { label: 'W5', value: 58 },
-    { label: 'W6', value: 72 },
-    { label: 'W7', value: 68 },
-    { label: 'W8', value: 85 },
-  ];
-
-  const patterns = [
-    { status: "emerging", title: '"Why [X] is wrong"', desc: "Contrarian hook pattern", meta: "3 channels · 2 weeks" },
-    { status: "fading", title: "Long-form commentary", desc: "Format losing velocity", meta: "Down 34% · 4 analyses" },
-    { status: "stable", title: "Mid-form explainers", desc: "Consistent performer", meta: "Top format · 6 analyses" },
-  ];
-
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white overflow-x-hidden">
       {/* Header */}
