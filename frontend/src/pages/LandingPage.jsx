@@ -349,7 +349,7 @@ export default function LandingPage() {
                   <TrendingUp className="w-8 h-8 text-blue-400" />
                   <span className="text-[10px] font-mono text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded tracking-wide">CORE CAPABILITY</span>
                 </div>
-                <h3 className="text-2xl md:text-3xl font-semibold mb-4" style={{ fontFamily: "Manrope, sans-serif" }}>Run Analysis</h3>
+                <h3 className="text-2xl md:text-3xl font-semibold mb-4" style={{ fontFamily: "Manrope, sans-serif" }}>Patterns</h3>
                 <p className="text-zinc-400 leading-relaxed text-lg mb-8">
                   Most tools show snapshots. Drishti remembers. Each analysis compounds into persistent intelligence about what works, what&apos;s changing, and what&apos;s next.
                 </p>
