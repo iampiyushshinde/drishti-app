@@ -376,7 +376,7 @@ export function SignalLifecycleSection({ domain = null, channelType = null }) {
     };
 
     fetchLifecycleData();
-  }, []);
+  }, [domain, channelType]);
 
   if (loading) {
     return (
