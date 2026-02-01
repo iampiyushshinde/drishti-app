@@ -21,9 +21,9 @@ const stagger = {
 
 // Sample data for the hero visual - Brand examples
 const sampleVideos = [
-  { title: "Zerodha Kite: Complete Tutorial", views: "1.2M", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/gfDE3sXhKYI/mqdefault.jpg" },
-  { title: "How Mutual Funds Work", views: "856K", channel: "Groww", thumb: "https://i.ytimg.com/vi/qMHdp2zqdsw/mqdefault.jpg" },
-  { title: "SIP vs Lumpsum: Which is Better?",  views: "524K", channel: "ET Money", thumb: "https://i.ytimg.com/vi/Sx5a2rLFY6Q/mqdefault.jpg" },
+  { title: "Zerodha Kite: Complete Tutorial", views: "1.2M", channel: "Zerodha", thumb: "https://i.ytimg.com/vi/qIgMsMC2xTk/hqdefault.jpg" },
+  { title: "How Mutual Funds Work", views: "856K", channel: "Groww", thumb: "https://i.ytimg.com/vi/XL1jMgT0yK4/hqdefault.jpg" },
+  { title: "SIP vs Lumpsum Explained", views: "524K", channel: "ET Money", thumb: "https://i.ytimg.com/vi/8KrA2F3J7qQ/hqdefault.jpg" },
 ];
 
 const samplePatterns = [
