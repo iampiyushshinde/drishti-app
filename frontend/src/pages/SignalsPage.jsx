@@ -203,7 +203,7 @@ function CategoryBreakdown({ signals }) {
         })}
       </div>
       <div className="mt-4 pt-3 border-t border-white/5 text-center">
-        <span className="text-[10px] text-zinc-500">Total: {totalSignals} signals across 5 categories</span>
+        <span className="text-[10px] text-zinc-500">Total: {totalSignals} signals across {MAIN_CATEGORIES.length} categories</span>
       </div>
     </div>
   );
