@@ -541,11 +541,23 @@ export default function BriefsPage() {
               {/* Header */}
               <div className="flex items-start justify-between">
                 <div>
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="flex items-center gap-2 mb-2 flex-wrap">
                     <Badge className={`border-0 ${getFormatDisplay(selectedBrief.format_type).color}`}>
                       {getFormatDisplay(selectedBrief.format_type).label === 'Short' ? 'Shorts (≤3m)' : 
                        getFormatDisplay(selectedBrief.format_type).label === 'Mid' ? 'Short-form (3-10m)' : 
                        'Long-form (10m+)'}
+                    </Badge>
+                    {/* Channel Type Badge */}
+                    <Badge className={`border-0 ${
+                      selectedBrief.channel_type === 'creator' 
+                        ? 'bg-purple-500/20 text-purple-400' 
+                        : 'bg-emerald-500/20 text-emerald-400'
+                    }`}>
+                      {selectedBrief.channel_type === 'creator' ? (
+                        <><User className="w-3 h-3 mr-1 inline" />Creator</>
+                      ) : (
+                        <><Building2 className="w-3 h-3 mr-1 inline" />Brand</>
+                      )}
                     </Badge>
                     {selectedBrief.template_applied && (
                       <Badge className="border-0 bg-emerald-500/20 text-emerald-400">Template Applied</Badge>
