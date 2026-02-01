@@ -524,7 +524,7 @@ export default function LandingPage() {
                 <span className="text-[10px] font-mono text-blue-400">6 channels · 156 videos</span>
               </div>
               <div className="p-6">
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                   {[
                     { title: "Guess India's largest pharma", channel: "Groww", id: "EWOMRI5NR78" },
                     { title: "How to get loan with low credit", channel: "Groww", id: "KIjbIarArkw" },
@@ -534,16 +534,16 @@ export default function LandingPage() {
                     { title: "Simple FD Strategy for ₹10Cr", channel: "Wint Wealth", id: "7Vd4f3hmj00" },
                   ].map((video, i) => (
                     <div key={i} className="rounded-xl overflow-hidden border border-white/5 bg-black">
-                      <div className="aspect-[16/10] relative overflow-hidden">
+                      <div className="aspect-video relative overflow-hidden">
                         <img 
-                          src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
+                          src={`https://img.youtube.com/vi/${video.id}/maxresdefault.jpg`}
                           alt={video.title}
                           className="w-full h-full object-cover"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-                        <div className="absolute bottom-2 left-2 right-2">
-                          <p className="text-[11px] text-white font-medium truncate">{video.title}</p>
-                          <p className="text-[10px] text-white/60">{video.channel}</p>
+                        <div className="absolute bottom-3 left-3 right-3">
+                          <p className="text-sm text-white font-medium truncate">{video.title}</p>
+                          <p className="text-xs text-white/60">{video.channel}</p>
                         </div>
                       </div>
                     </div>
