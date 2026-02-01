@@ -383,8 +383,10 @@ function SignalCard({ signal, onClick, onSave }) {
 }
 
 function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
+  const navigate = useNavigate();
   const [copying, setCopying] = useState(false);
   const [generatingSeries, setGeneratingSeries] = useState(false);
+  const [creatingBrief, setCreatingBrief] = useState(false);
   const [seriesIdeas, setSeriesIdeas] = useState(null);
   const [confidenceHistory, setConfidenceHistory] = useState(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
