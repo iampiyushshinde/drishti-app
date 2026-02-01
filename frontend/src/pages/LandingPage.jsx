@@ -19,11 +19,11 @@ const stagger = {
   animate: { transition: { staggerChildren: 0.1 } }
 };
 
-// Sample data - Indian YouTube thumbnails (verified working)
+// Sample data - Popular Indian YouTubers with gradient fallback
 const sampleVideos = [
-  { title: "Why India is Growing Fast", views: "12M", channel: "Dhruv Rathee", thumb: "https://i3.ytimg.com/vi/nJ3xT6lX7hU/hqdefault.jpg" },
-  { title: "Stock Market Basics", views: "8.5M", channel: "Pranjal Kamra", thumb: "https://i3.ytimg.com/vi/pmHljLX_2fM/hqdefault.jpg" },
-  { title: "Business Case Study", views: "6.2M", channel: "Think School", thumb: "https://i3.ytimg.com/vi/JD7P4Bmgmvw/hqdefault.jpg" },
+  { title: "Why India is Growing Fast", views: "12M", channel: "Dhruv Rathee", gradient: "from-red-600 to-rose-500" },
+  { title: "Stock Market Basics", views: "8.5M", channel: "Pranjal Kamra", gradient: "from-blue-600 to-cyan-500" },
+  { title: "Business Case Study", views: "6.2M", channel: "Think School", gradient: "from-orange-500 to-yellow-500" },
 ];
 
 const samplePatterns = [
