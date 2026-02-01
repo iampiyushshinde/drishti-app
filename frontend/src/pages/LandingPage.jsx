@@ -419,7 +419,7 @@ export default function LandingPage() {
       </section>
 
       {/* Sample Output */}
-      <section className="py-16 md:py-24">
+      <section className="py-20 md:py-32">
         <div className="max-w-7xl mx-auto px-6 md:px-8">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -432,7 +432,7 @@ export default function LandingPage() {
             <h2 className="text-3xl md:text-5xl font-semibold tracking-tight" style={{ fontFamily: "Manrope, sans-serif" }}>
               What Drishti surfaces
             </h2>
-            <p className="text-zinc-600 mt-4 text-sm">Illustrative example</p>
+            <p className="text-zinc-600 mt-4 text-sm">Illustrative example from real analysis</p>
           </motion.div>
 
           <motion.div
@@ -452,6 +452,30 @@ export default function LandingPage() {
             </div>
 
             <div className="p-6 md:p-8">
+              {/* Video Thumbnails Row */}
+              <div className="grid grid-cols-3 gap-3 mb-8">
+                {[
+                  { title: "Why West Bengal's SMALL Debt Is a BIG Problem!", channel: "Zerodha", views: "1.2M", thumbnail: "https://img.youtube.com/vi/Wj7td9tvj6o/maxresdefault.jpg" },
+                  { title: "The Reason I Trust Small Finance Banks", channel: "Wint Wealth", views: "890K", thumbnail: "https://img.youtube.com/vi/DmsYK5v1AUw/maxresdefault.jpg" },
+                  { title: "PhonePe User's Full Guide to Smart Payments", channel: "PhonePe", views: "2.1M", thumbnail: "https://img.youtube.com/vi/DRcNnwM-suk/maxresdefault.jpg" },
+                ].map((video, i) => (
+                  <div key={i} className="rounded-lg overflow-hidden border border-white/5 bg-black">
+                    <div className="aspect-video relative overflow-hidden">
+                      <img 
+                        src={video.thumbnail} 
+                        alt={video.title}
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                      <div className="absolute bottom-2 left-2 right-2">
+                        <p className="text-[11px] text-white font-medium truncate">{video.title}</p>
+                        <p className="text-[10px] text-white/60">{video.channel} · {video.views}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Observations - Blue accent */}
                 <div className="p-6 bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 rounded-xl">
