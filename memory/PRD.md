@@ -1137,3 +1137,76 @@ All entities now properly support domain/channel_type isolation:
 | Scripts | - | - | ✅ |
 
 Signal compounding is isolated by domain + channel_type to prevent cross-contamination.
+
+## Iteration 24 Updates (Feb 1, 2026)
+
+### Video Deep Dive Modal Formatting Fix (P0 - COMPLETE)
+
+**Problem:** The Video Deep Dive modal was displaying analytical points as a single text block instead of a properly formatted bulleted list. This was a recurring issue across 4+ sessions.
+
+**Root Cause:**
+1. **Backend**: Error fallback returned strings ("Analysis unavailable") instead of arrays
+2. **Backend**: LLM sometimes returned long paragraphs instead of arrays
+3. **Frontend**: `renderBullets` function didn't properly handle string content with newlines
+
+**Fixes Applied:**
+
+**1. Backend (`server.py`):**
+- Changed error fallback to return arrays: `["Analysis unavailable - please try again"]`
+- Added post-processing to ensure all `why_it_worked` fields are arrays:
+  - Converts strings to arrays by splitting on newlines
+  - Handles edge cases gracefully
+
+**2. Frontend (`VideoDeepDive.jsx`):**
+- Enhanced `renderBullets` function to:
+  - Split strings by newlines (`\n`, `\r`)
+  - Split by bullet patterns (`•`, `-`, `*`)
+  - Split by numbered list patterns (`1.`, `2)`, etc.)
+  - Filter out empty lines and placeholder text
+  - Render multiple items as a proper list
+
+### Performance Optimizations for Deployed Site
+
+**Problem:** User reported slow loading on deployed site.
+
+**Optimizations Applied:**
+
+**1. Database Indexes (`server.py`):**
+- Added compound indexes for faster filtered queries:
+  - `signals`: `(user_email, domain, channel_type, status)`
+  - `signal_memory`: `(user_email, domain, channel_type)`
+  - `briefs`: `(user_email, domain, channel_type)`
+  - `scripts`: `(user_email, domain, channel_type)`
+  - `alerts`: `(user_email, is_read)`
+
+**2. API Response Optimization:**
+- `/api/signals`: Now excludes large fields (`confidence_history`, `contributing_video_ids`, `analysis_periods`) from list view
+- `/api/signals/lifecycle/data`: Limited to 200 signals with projection for only needed fields
+
+**Result:** API response times verified at <120ms in preview environment.
+
+### Files Modified
+- `/app/backend/server.py` - Array conversion for deep dive, new indexes, optimized projections
+- `/app/frontend/src/components/VideoDeepDive.jsx` - Enhanced bullet rendering
+
+### Testing
+- API endpoints verified with curl: <120ms response times
+- Dashboard and Signal Memory pages verified working via screenshots
+
+## Current Prioritized Backlog
+
+### P0 (Critical) - NONE
+
+### P1 (Important)
+- Verify Video-Set Deduplication Fix (needs user to run same analysis twice)
+- Deployed site performance (user to verify after redeployment)
+
+### P2 (Nice to Have)
+- Export Reports to PDF (`jspdf` and `html2canvas` installed)
+- Thumbnail Visual Analysis with vision model API
+
+### P3 (Future)
+- Backend Refactoring: Break down monolithic `server.py` into `/routes`, `/models`, `/services`
+- Content Calendar View for competitor posting schedules
+- SaaS Mechanics with Stripe billing
+- Configurable signal thresholds from settings page
