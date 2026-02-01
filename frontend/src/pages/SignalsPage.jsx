@@ -439,14 +439,19 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
 
   const createBriefFromTopic = async (topic) => {
     try {
-      const res = await axios.post(`${API}/briefs/generate`, {
-        channel_id: "series",
-        topic: topic.title,
-        additional_context: `Based on signal: ${signal.statement}\n\nTopic hook: ${topic.hook}\nAngle: ${topic.angle}`
+      // Generate a single brief focused on this topic
+      const res = await axios.post(`${API}/briefs/generate-from-gap`, {
+        gap_title: topic.title,
+        gap_description: topic.hook || topic.angle || `Based on signal: ${signal?.statement || 'Pattern identified'}`,
+        suggested_angle: topic.angle || topic.hook || '',
+        confidence_score: signal?.confidence || 0.7
       });
       toast.success("Brief created! Check Briefs page.");
+      // Navigate to briefs page with the new brief highlighted
+      window.location.href = `/app/briefs?new=${res.data.id}`;
     } catch (e) {
-      toast.error("Failed to create brief");
+      console.error("Failed to create brief:", e);
+      toast.error(e.response?.data?.detail || "Failed to create brief");
     }
   };
 
