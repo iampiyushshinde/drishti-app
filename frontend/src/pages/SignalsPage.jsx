@@ -615,9 +615,14 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
                         <Button
                           size="sm"
                           onClick={() => createBriefFromTopic(topic)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-black text-xs h-7"
+                          disabled={creatingBrief}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity bg-white text-black text-xs h-7 disabled:opacity-50"
                         >
-                          Create Brief
+                          {creatingBrief ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            "Create Brief"
+                          )}
                         </Button>
                       </div>
                     ))}
