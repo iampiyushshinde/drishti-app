@@ -11,7 +11,7 @@ export default function VideoDeepDive({ video, onClose }) {
   const [analysis, setAnalysis] = useState(null);
 
   // Helper to render bullet points - handles both array and string formats
-  const renderBullets = (content, maxItems = 3) => {
+  const renderBullets = (content, maxItems = 5) => {
     if (!content) return <li className="flex items-start gap-2"><span className="text-blue-400 mt-0.5">•</span><span>N/A</span></li>;
     
     // If already an array, render directly
@@ -24,11 +24,38 @@ export default function VideoDeepDive({ video, onClose }) {
       ));
     }
     
-    // If string, just show as single item (don't split by periods to avoid broken sentences)
+    // If string, try to split by newlines or bullet patterns
+    if (typeof content === 'string') {
+      // Split by newlines, bullet points (•, -, *), or numbered lists
+      const lines = content
+        .split(/[\n\r]+|(?:^|\s)[•\-\*]\s|(?:^|\s)\d+[\.\)]\s/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0 && line !== 'N/A' && line !== 'Analysis unavailable');
+      
+      // If we got multiple lines, render as list
+      if (lines.length > 1) {
+        return lines.slice(0, maxItems).map((point, i) => (
+          <li key={i} className="flex items-start gap-2">
+            <span className="text-blue-400 mt-0.5">•</span>
+            <span>{point}</span>
+          </li>
+        ));
+      }
+      
+      // Single item or couldn't split
+      return (
+        <li className="flex items-start gap-2">
+          <span className="text-blue-400 mt-0.5">•</span>
+          <span>{content}</span>
+        </li>
+      );
+    }
+    
+    // Fallback
     return (
       <li className="flex items-start gap-2">
         <span className="text-blue-400 mt-0.5">•</span>
-        <span>{content}</span>
+        <span>N/A</span>
       </li>
     );
   };
