@@ -386,38 +386,10 @@ export default function LandingPage() {
               </div>
             </motion.div>
           </motion.div>
-                    </div>
-                  </div>
-                  
-                  {/* Video list */}
-                  <div className="space-y-2.5">
-                    {sampleVideos.slice(0, 3).map((video, i) => (
-                      <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg bg-white/[0.02] border border-white/5">
-                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${video.color} flex items-center justify-center flex-shrink-0`}>
-                          <Play className="w-4 h-4 text-white/80" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs text-zinc-300 font-medium truncate">{video.title}</p>
-                          <p className="text-[10px] text-zinc-600">{video.channel} · {video.views}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-zinc-600">4 channels</span>
-                    <span className="text-[10px] font-mono text-blue-400">74 videos →</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+        </div>
+      </section>
 
-            {/* Card 2: Patterns - Center Top */}
-            <motion.div
-              initial={{ opacity: 0, y: -30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.65 }}
-              className="absolute left-[50%] -translate-x-1/2 top-[5%] w-[340px] lg:w-[420px] z-20"
+      {/* Approach Section */}
             >
               <div className="bg-[#0C0C0C] border border-white/10 rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
                 {/* Window chrome */}
