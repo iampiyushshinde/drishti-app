@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import axios from "axios";
 import { API, LoadingSpinner } from "@/App";
 import { Card, CardContent } from "@/components/ui/card";
@@ -28,6 +28,10 @@ export default function SignalMemoryPage() {
   const [filterChannelType, setFilterChannelType] = useState("all");
   const [availableChannelTypes, setAvailableChannelTypes] = useState([]);
   
+  // Track if initial load is done to prevent duplicate fetches
+  const initialLoadDone = useRef(false);
+  const pollIntervalRef = useRef(null);
+  
   const [config, setConfig] = useState({
     content_scope: "both",
     time_window_days: 30,
@@ -46,6 +50,9 @@ export default function SignalMemoryPage() {
   const [showTrends, setShowTrends] = useState(true);
 
   useEffect(() => {
+    // Prevent double fetch in StrictMode
+    if (initialLoadDone.current) return;
+    initialLoadDone.current = true;
     fetchData(true); // Initial load - auto-detect channel type
   }, []); // Only on mount
   
