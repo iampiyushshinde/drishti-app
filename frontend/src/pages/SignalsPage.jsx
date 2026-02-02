@@ -340,8 +340,13 @@ function SignalCard({ signal, onClick, onSave }) {
       `}
       data-testid={`signal-card-${signal.id}`}
     >
-      {/* Badge only for Durable signals */}
-      {isDurable && (
+      {/* Badge for pattern type */}
+      {signal.pattern_type === 'observed' && (
+        <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          Data-Backed
+        </div>
+      )}
+      {isDurable && !signal.pattern_type && (
         <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/20 text-blue-400 border border-blue-500/30">
           Durable
         </div>
@@ -355,9 +360,16 @@ function SignalCard({ signal, onClick, onSave }) {
       </div>
       
       {/* Statement */}
-      <p className="text-[13px] text-zinc-200 leading-relaxed mb-3">
+      <p className="text-[13px] text-zinc-200 leading-relaxed mb-2">
         {signal.statement}
       </p>
+      
+      {/* Quantitative Evidence Preview */}
+      {signal.quantitative_evidence && (
+        <p className="text-[11px] text-emerald-400/80 mb-3">
+          {signal.quantitative_evidence}
+        </p>
+      )}
       
       {/* Bottom row: Video count + Observations + Save */}
       <div className="flex items-center justify-between pt-2 border-t border-white/5">
