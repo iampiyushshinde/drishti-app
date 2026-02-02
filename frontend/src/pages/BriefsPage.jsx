@@ -210,10 +210,15 @@ export default function BriefsPage() {
       toast.success(`${res.data.length} briefs created!`);
     } catch (e) { 
       const errorMsg = e.response?.data?.detail || "Failed to generate briefs";
-      if (errorMsg.includes("No Signal Memory")) {
-        toast.error("Please run a Signal Memory analysis first before generating briefs", { duration: 5000 });
+      const statusCode = e.response?.status;
+      
+      if (statusCode === 401 || errorMsg.includes("Session expired")) {
+        toast.error("Session expired. Please refresh and log in again.", { duration: 5000 });
+      } else if (errorMsg.includes("No Signal Memory")) {
+        const userEmail = sessionStorage.getItem("drishti_user_email");
+        toast.error(`No analysis found for ${userEmail || 'your account'}. Please run Signal Memory analysis first.`, { duration: 5000 });
       } else {
-        toast.error(errorMsg);
+        toast.error(errorMsg, { duration: 5000 });
       }
     }
     finally { setGenerating(false); }
