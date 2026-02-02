@@ -7395,10 +7395,23 @@ async def finalize_script(script_id: str):
 # Include the router in the main app
 app.include_router(api_router)
 
+# CORS configuration - explicitly allow all common origins
+CORS_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:8001",
+    "https://drishtihq.in",
+    "https://www.drishtihq.in",
+    "https://videorival-1.emergent.host",
+    "https://ytcompetitor.preview.emergentagent.com",
+]
+# Add any custom origins from env
+custom_origins = os.environ.get('CORS_ORIGINS', '').split(',')
+CORS_ORIGINS.extend([o.strip() for o in custom_origins if o.strip()])
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=CORS_ORIGINS,
     allow_methods=["*"],
     allow_headers=["*"],
 )
