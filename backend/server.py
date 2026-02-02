@@ -1448,13 +1448,12 @@ Output JSON array:
 def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
     """
     Step 2: Detect quantitative patterns from tagged videos.
-    Returns patterns with statistical backing.
     
-    TIGHTNESS MEASURES:
-    - Minimum sample size requirement
-    - Statistical significance thresholds
-    - No patterns from small samples
-    - Clear evidence requirements
+    TIGHTNESS MEASURES v2:
+    - Uses NORMALIZED performance (vs channel average), not raw views
+    - Separates Shorts vs Long-form analysis
+    - Requires patterns across multiple channels (not single-channel bias)
+    - Higher thresholds for significance
     """
     if not tagged_videos or len(tagged_videos) < MIN_SAMPLE_SIZE:
         logger.info(f"Skipping pattern detection: only {len(tagged_videos or [])} videos (need {MIN_SAMPLE_SIZE})")
@@ -1463,11 +1462,205 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
     patterns = []
     total_videos = len(tagged_videos)
     
-    # Sort by views to identify top performers
-    sorted_by_views = sorted(tagged_videos, key=lambda x: x.get('views', 0), reverse=True)
+    # Separate Shorts and Long-form for independent analysis
+    shorts = [v for v in tagged_videos if v.get('is_short', False)]
+    long_form = [v for v in tagged_videos if not v.get('is_short', False)]
     
-    # Use top third as "top performers" (tighter than top half)
-    top_third_count = max(3, len(sorted_by_views) // 3)
+    # Analyze each format separately
+    for format_name, format_videos in [("Shorts", shorts), ("Long-form", long_form)]:
+        if len(format_videos) < MIN_SAMPLE_SIZE:
+            continue
+            
+        # Sort by NORMALIZED performance (not raw views)
+        sorted_by_perf = sorted(format_videos, key=lambda x: x.get('normalized_perf', 1.0), reverse=True)
+        
+        # Top performers = videos performing 1.3x+ their channel average
+        top_performers = [v for v in format_videos if v.get('normalized_perf', 1.0) >= 1.3]
+        
+        # If not enough top performers, use top 25%
+        if len(top_performers) < MIN_PATTERN_OCCURRENCES:
+            top_quarter = max(MIN_PATTERN_OCCURRENCES, len(sorted_by_perf) // 4)
+            top_performers = sorted_by_perf[:top_quarter]
+        
+        if len(top_performers) < MIN_PATTERN_OCCURRENCES:
+            continue
+        
+        avg_perf = sum(v.get('normalized_perf', 1.0) for v in format_videos) / len(format_videos)
+        
+        # === HOOK PATTERNS ===
+        hook_counts = {}
+        hook_perf = {}
+        hook_videos = {}
+        hook_channels = {}  # Track which channels use each hook
+        
+        for v in format_videos:
+            hook = v.get('hook_type', 'other')
+            if hook != 'other':
+                hook_counts[hook] = hook_counts.get(hook, 0) + 1
+                hook_perf[hook] = hook_perf.get(hook, 0) + v.get('normalized_perf', 1.0)
+                if hook not in hook_videos:
+                    hook_videos[hook] = []
+                    hook_channels[hook] = set()
+                hook_videos[hook].append(v)
+                hook_channels[hook].add(v.get('channel', ''))
+        
+        # Find hooks in top performers
+        top_hooks = {}
+        for v in top_performers:
+            hook = v.get('hook_type', 'other')
+            if hook != 'other':
+                top_hooks[hook] = top_hooks.get(hook, 0) + 1
+        
+        for hook, count in top_hooks.items():
+            # TIGHTER: Need 3+ occurrences AND from 2+ channels
+            if count >= MIN_PATTERN_OCCURRENCES and len(hook_channels.get(hook, set())) >= 2:
+                total_with_hook = hook_counts.get(hook, 0)
+                pct_in_top = count / len(top_performers) * 100
+                avg_hook_perf = hook_perf.get(hook, 0) / total_with_hook if total_with_hook > 0 else 1
+                multiplier = avg_hook_perf / avg_perf if avg_perf > 0 else 1
+                
+                is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.3) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+                
+                if is_significant:
+                    supporting_titles = [v['title'] for v in hook_videos.get(hook, [])[:3]]
+                    channels_using = list(hook_channels.get(hook, set()))[:3]
+                    patterns.append({
+                        "category": "hook",
+                        "statement": f"{hook.title()} hooks win in {format_name.lower()}",
+                        "quantitative_evidence": f"{count}/{len(top_performers)} top performers ({pct_in_top:.0f}%), {multiplier:.1f}x avg, across {len(hook_channels.get(hook, set()))} channels",
+                        "supporting_video_titles": supporting_titles,
+                        "video_ids": [v['video_id'] for v in hook_videos.get(hook, [])],
+                        "priority": "high" if multiplier >= 1.6 else "medium",
+                        "recommendation": f"Use {hook} hooks in {format_name.lower()} titles"
+                    })
+        
+        # === CONTENT TYPE PATTERNS ===
+        content_counts = {}
+        content_perf = {}
+        content_videos = {}
+        content_channels = {}
+        
+        for v in format_videos:
+            ct = v.get('content_type', 'other')
+            if ct != 'other':
+                content_counts[ct] = content_counts.get(ct, 0) + 1
+                content_perf[ct] = content_perf.get(ct, 0) + v.get('normalized_perf', 1.0)
+                if ct not in content_videos:
+                    content_videos[ct] = []
+                    content_channels[ct] = set()
+                content_videos[ct].append(v)
+                content_channels[ct].add(v.get('channel', ''))
+        
+        top_content = {}
+        for v in top_performers:
+            ct = v.get('content_type', 'other')
+            if ct != 'other':
+                top_content[ct] = top_content.get(ct, 0) + 1
+        
+        for ct, count in top_content.items():
+            if count >= MIN_PATTERN_OCCURRENCES and len(content_channels.get(ct, set())) >= 2:
+                total_with_ct = content_counts.get(ct, 0)
+                pct_in_top = count / len(top_performers) * 100
+                avg_ct_perf = content_perf.get(ct, 0) / total_with_ct if total_with_ct > 0 else 1
+                multiplier = avg_ct_perf / avg_perf if avg_perf > 0 else 1
+                
+                is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.3) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+                
+                if is_significant:
+                    supporting_titles = [v['title'] for v in content_videos.get(ct, [])[:3]]
+                    ct_label = ct.replace('-', ' ').title()
+                    patterns.append({
+                        "category": "content",
+                        "statement": f"{ct_label} content wins in {format_name.lower()}",
+                        "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(content_channels.get(ct, set()))} channels",
+                        "supporting_video_titles": supporting_titles,
+                        "video_ids": [v['video_id'] for v in content_videos.get(ct, [])],
+                        "priority": "high" if multiplier >= 1.6 else "medium",
+                        "recommendation": f"Create {ct_label.lower()} {format_name.lower()}"
+                    })
+        
+        # === AUDIENCE NEED PATTERNS ===
+        need_counts = {}
+        need_perf = {}
+        need_videos = {}
+        need_channels = {}
+        
+        for v in format_videos:
+            need = v.get('audience_need', 'other')
+            if need != 'other':
+                need_counts[need] = need_counts.get(need, 0) + 1
+                need_perf[need] = need_perf.get(need, 0) + v.get('normalized_perf', 1.0)
+                if need not in need_videos:
+                    need_videos[need] = []
+                    need_channels[need] = set()
+                need_videos[need].append(v)
+                need_channels[need].add(v.get('channel', ''))
+        
+        top_needs = {}
+        for v in top_performers:
+            need = v.get('audience_need', 'other')
+            if need != 'other':
+                top_needs[need] = top_needs.get(need, 0) + 1
+        
+        for need, count in top_needs.items():
+            if count >= MIN_PATTERN_OCCURRENCES and len(need_channels.get(need, set())) >= 2:
+                total_with_need = need_counts.get(need, 0)
+                pct_in_top = count / len(top_performers) * 100
+                avg_need_perf = need_perf.get(need, 0) / total_with_need if total_with_need > 0 else 1
+                multiplier = avg_need_perf / avg_perf if avg_perf > 0 else 1
+                
+                is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.3) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+                
+                if is_significant:
+                    supporting_titles = [v['title'] for v in need_videos.get(need, [])[:3]]
+                    need_label = need.replace('-', ' ').title()
+                    patterns.append({
+                        "category": "audience",
+                        "statement": f"'{need_label}' need dominates {format_name.lower()}",
+                        "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(need_channels.get(need, set()))} channels",
+                        "supporting_video_titles": supporting_titles,
+                        "video_ids": [v['video_id'] for v in need_videos.get(need, [])],
+                        "priority": "high" if multiplier >= 1.6 else "medium",
+                        "recommendation": f"Address '{need_label.lower()}' in {format_name.lower()}"
+                    })
+    
+    # === CROSS-FORMAT OPPORTUNITY: Who's winning overall ===
+    # Only flag if one channel dominates BOTH formats or has clear differentiation
+    all_top_channels = {}
+    for v in tagged_videos:
+        if v.get('normalized_perf', 1.0) >= 1.3:
+            ch = v.get('channel', 'Unknown')
+            all_top_channels[ch] = all_top_channels.get(ch, 0) + 1
+    
+    total_top = sum(all_top_channels.values())
+    if total_top >= MIN_SAMPLE_SIZE:
+        dominant = [(ch, cnt) for ch, cnt in all_top_channels.items() if cnt >= 3]
+        if dominant:
+            top_ch, top_cnt = max(dominant, key=lambda x: x[1])
+            pct = top_cnt / total_top * 100 if total_top > 0 else 0
+            # TIGHTER: Need 40%+ to claim dominance (was 50%)
+            if pct >= 40:
+                # Find what hook this channel uses most
+                ch_hooks = {}
+                for v in tagged_videos:
+                    if v.get('channel') == top_ch and v.get('hook_type', 'other') != 'other':
+                        h = v.get('hook_type')
+                        ch_hooks[h] = ch_hooks.get(h, 0) + 1
+                
+                top_hook = max(ch_hooks.items(), key=lambda x: x[1])[0] if ch_hooks else "various"
+                
+                patterns.append({
+                    "category": "opportunity",
+                    "statement": f"{top_ch} leads with {top_hook} hooks",
+                    "quantitative_evidence": f"{top_cnt}/{total_top} outperformers ({pct:.0f}%), primary hook: {top_hook}",
+                    "supporting_video_titles": [v['title'] for v in tagged_videos if v.get('channel') == top_ch][:3],
+                    "video_ids": [v['video_id'] for v in tagged_videos if v.get('channel') == top_ch],
+                    "priority": "high",
+                    "recommendation": f"Counter {top_ch}'s {top_hook} approach with differentiation"
+                })
+    
+    logger.info(f"Pattern detection: {len(patterns)} patterns from {total_videos} videos (Shorts: {len(shorts)}, Long: {len(long_form)})")
+    return patterns
     top_performers = sorted_by_views[:top_third_count]
     
     avg_views = sum(v.get('views', 0) for v in tagged_videos) / total_videos if total_videos > 0 else 0
