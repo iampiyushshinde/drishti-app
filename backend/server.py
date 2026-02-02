@@ -5929,8 +5929,8 @@ Return ONLY valid JSON array."""
         logger.info(f"Generating {request.num_briefs} briefs for user {x_user_email}")
         response = await chat.send_message(UserMessage(text=prompt))
         
-        # Parse JSON response
-        response_text = response.strip()
+        # Parse JSON response - ensure it's a string
+        response_text = str(response).strip()
         if response_text.startswith("```"):
             response_text = response_text.split("```")[1]
             if response_text.startswith("json"):
@@ -5939,11 +5939,11 @@ Return ONLY valid JSON array."""
         briefs_data = json.loads(response_text)
         logger.info(f"Successfully generated {len(briefs_data)} briefs")
     except json.JSONDecodeError as e:
-        logger.error(f"JSON parse error: {e}, Response: {response[:500] if response else 'None'}")
+        logger.error(f"JSON parse error: {e}, Response: {str(response)[:500] if response else 'None'}")
         raise HTTPException(status_code=500, detail="AI returned invalid response. Please try again.")
     except Exception as e:
-        logger.error(f"Brief generation error for user {x_user_email}: {e}")
-        raise HTTPException(status_code=500, detail=f"Brief generation failed. Please try again.")
+        logger.error(f"Brief generation error for user {x_user_email}: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Brief generation failed: {str(e)[:100]}")
     
     # Create and save briefs
     created_briefs = []
