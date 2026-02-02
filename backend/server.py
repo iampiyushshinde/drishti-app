@@ -3819,6 +3819,9 @@ Give me actionable insights. What should I create? What's working? What's overdo
             video_set_hash = hash(frozenset(sorted(video_ids)))
             today = datetime.now(timezone.utc).date().isoformat()
             
+            # Get the force flag from config
+            force_extraction = config.force_signal_extraction if hasattr(config, 'force_signal_extraction') else False
+            
             # Check if this video set was already analyzed today by this user
             existing_analysis = await db.signal_memory.find_one({
                 "user_email": x_user_email,
@@ -3827,18 +3830,20 @@ Give me actionable insights. What should I create? What's working? What's overdo
             }, {"top_videos": 1})
             
             skip_signal_extraction = False
-            if existing_analysis:
+            if existing_analysis and not force_extraction:
                 existing_video_ids = [v.get('video_id', '') for v in existing_analysis.get('top_videos', []) if v.get('video_id')]
                 existing_set = set(existing_video_ids)
                 current_set = set(video_ids)
                 
                 # If >90% overlap with a previous analysis today, skip signal extraction
-                # UNLESS force_new_signals query param is set (for testing)
                 if existing_set and current_set:
                     overlap = len(existing_set & current_set) / max(len(existing_set), len(current_set))
                     if overlap > 0.9:
                         skip_signal_extraction = True
                         logger.info(f"Skipping signal extraction - {overlap:.0%} video overlap with earlier analysis today")
+            
+            if force_extraction:
+                logger.info("Force signal extraction enabled - bypassing dedup check")
             
             if skip_signal_extraction:
                 analysis_jobs[job_id]["message"] = "Analysis saved (signals already extracted from similar video set today)"
