@@ -1232,19 +1232,23 @@ MIN_PATTERN_OCCURRENCES = 3  # Need at least 3 videos with same attribute (was 2
 MIN_MULTIPLIER_THRESHOLD = 1.5  # Need 50%+ difference to be significant (was 1.4)
 MIN_TOP_PERCENTAGE = 40  # Need 40%+ of top videos (was 35%)
 MIN_VIDEOS_FOR_TAGGING = 15  # Minimum videos to tag for meaningful patterns
+MIN_TAGGING_CONFIDENCE = 0.5  # Minimum rule-LLM match rate to trust tags
 
-async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
+async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], float]:
     """
     Step 1: Tag each video with structured attributes.
     
-    TIGHTNESS MEASURES:
-    - Tags ALL videos (up to 50), not just top 30
+    IMPROVEMENTS:
+    - Tags ALL videos (up to 100), not just 50
+    - Returns tagging_confidence score (rule vs LLM match rate)
     - Calculates channel-normalized performance
     - Separates Shorts vs Long-form
     - Validates against allowed values
+    
+    Returns: (tagged_videos, tagging_confidence)
     """
     if not videos:
-        return []
+        return [], 0.0
     
     # Calculate channel averages for normalization
     channel_views = {}
@@ -1256,9 +1260,9 @@ async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
     
     channel_avg = {ch: channel_views[ch] / channel_counts[ch] for ch in channel_views}
     
-    # Build video list for tagging - tag up to 50 videos
+    # Build video list for tagging - tag ALL videos (up to 100)
     video_list = []
-    for i, v in enumerate(videos[:50]):
+    for i, v in enumerate(videos[:100]):
         duration = v.get('duration_seconds', 0)
         is_short = v.get('is_short', False) or duration < 65
         format_type = 'short' if is_short else ('mid' if duration < 600 else 'long')
