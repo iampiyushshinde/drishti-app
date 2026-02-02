@@ -1198,10 +1198,21 @@ async def get_rag_context(brief: Dict, format_name: str) -> str:
 VIDEO_HOOK_TYPES = ["question", "list", "how-to", "contrarian", "news", "story", "curiosity", "challenge", "comparison", "reveal"]
 VIDEO_FORMAT_TYPES = ["short", "mid", "long"]  # <60s, 1-10min, 10+min
 
+# Minimum thresholds for pattern validity
+MIN_SAMPLE_SIZE = 5  # Need at least 5 videos to detect patterns
+MIN_PATTERN_OCCURRENCES = 2  # Need at least 2 videos with same attribute
+MIN_MULTIPLIER_THRESHOLD = 1.4  # Need 40%+ difference to be significant (tighter than 1.3)
+MIN_TOP_PERCENTAGE = 35  # Need 35%+ of top videos (tighter than 30%)
+
 async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
     """
     Step 1: Tag each video with structured attributes using LLM.
     This creates a structured dataset for pattern detection.
+    
+    TIGHTNESS MEASURES:
+    - Validates hook_type against allowed list
+    - Falls back to rule-based tagging if LLM fails
+    - Logs tagging confidence
     """
     if not videos:
         return []
@@ -1221,24 +1232,52 @@ async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
             "channel": v.get('channel_name', '')
         })
     
+    # RULE-BASED PRE-TAGGING (as fallback and validation)
+    def rule_based_hook(title: str) -> str:
+        title_lower = title.lower()
+        if '?' in title or title_lower.startswith(('why ', 'what ', 'how ', 'when ', 'where ', 'who ')):
+            if title_lower.startswith('how to') or 'guide' in title_lower or 'tutorial' in title_lower:
+                return 'how-to'
+            return 'question'
+        if any(c.isdigit() for c in title[:15]):  # Number in first 15 chars
+            return 'list'
+        if any(w in title_lower for w in ['vs', 'versus', 'compared', 'better']):
+            return 'comparison'
+        if any(w in title_lower for w in ['wrong', 'truth', 'myth', 'actually', 'really']):
+            return 'contrarian'
+        if any(w in title_lower for w in ['secret', 'hidden', 'never', 'finally']):
+            return 'curiosity'
+        if any(w in title_lower for w in ['story', 'journey', 'experience', 'happened']):
+            return 'story'
+        return 'other'
+    
+    # Apply rule-based as baseline
+    for v in video_list:
+        v['rule_based_hook'] = rule_based_hook(v['title'])
+    
     chat = await get_llm_chat(
         session_id=f"video-tag-{str(uuid.uuid4())[:8]}",
-        system_message="""Tag each video with structured attributes. Be precise and consistent.
+        system_message="""Tag each video title with ONE hook type. Be STRICT and CONSISTENT.
 
-Hook types: question, list, how-to, contrarian, news, story, curiosity, challenge, comparison, reveal
-- question: Titles with ? or implied questions ("Why X fails", "What happens when")
-- list: Numbers in title ("5 ways", "Top 10", "3 mistakes")
-- how-to: Tutorial/guide ("How to", "Guide to", "Step by step")
-- contrarian: Against common belief ("Why X is wrong", "The truth about")
-- news: Current events, breaking news, updates
-- story: Personal narrative, case study
-- curiosity: Tease/mystery ("You won't believe", "Secret")
+ALLOWED HOOK TYPES (use EXACTLY these):
+- question: Has ? or starts with Why/What/How (NOT "How to")
+- list: Has number ("5 ways", "Top 10", "3 mistakes")
+- how-to: Tutorial/guide ("How to X", "Guide to", "Step by step")
+- contrarian: Against belief ("Why X is wrong", "The truth about")
+- news: Current events, updates, announcements
+- story: Personal narrative, case study, journey
+- curiosity: Tease/mystery ("You won't believe", "Secret", "Finally")
 - challenge: Tests, experiments, reactions
 - comparison: X vs Y, which is better
-- reveal: Exposé, behind scenes, "finally revealed"
+- reveal: Exposé, behind scenes
 
-Output JSON array with ONLY idx and hook_type for each video:
-[{"idx": 0, "hook_type": "list"}, {"idx": 1, "hook_type": "question"}, ...]"""
+Output ONLY valid JSON array:
+[{"idx": 0, "hook_type": "list"}, {"idx": 1, "hook_type": "question"}]
+
+RULES:
+- Each video gets EXACTLY ONE hook_type
+- Use ONLY the types listed above
+- If unclear, use the MOST DOMINANT characteristic"""
     )
     
     video_titles = "\n".join([f"{v['idx']}. \"{v['title']}\"" for v in video_list])
@@ -1252,18 +1291,38 @@ Output JSON array with ONLY idx and hook_type for each video:
                 response_text = response_text[4:]
         
         tags = json.loads(response_text)
-        tag_map = {t['idx']: t.get('hook_type', 'other') for t in tags if isinstance(t, dict)}
+        tag_map = {}
+        for t in tags:
+            if isinstance(t, dict) and 'idx' in t:
+                hook = t.get('hook_type', 'other')
+                # VALIDATE: Only accept known hook types
+                if hook not in VIDEO_HOOK_TYPES:
+                    hook = 'other'
+                tag_map[t['idx']] = hook
         
         # Merge tags back into videos
+        llm_match_count = 0
         for v in video_list:
-            v['hook_type'] = tag_map.get(v['idx'], 'other')
+            llm_hook = tag_map.get(v['idx'], 'other')
+            rule_hook = v.get('rule_based_hook', 'other')
+            
+            # Use LLM tag if valid, else fall back to rule-based
+            if llm_hook != 'other':
+                v['hook_type'] = llm_hook
+                if llm_hook == rule_hook:
+                    llm_match_count += 1
+            else:
+                v['hook_type'] = rule_hook
+        
+        match_rate = llm_match_count / len(video_list) * 100 if video_list else 0
+        logger.info(f"Video tagging: {len(video_list)} videos, LLM-Rule match rate: {match_rate:.0f}%")
         
         return video_list
     except Exception as e:
-        logger.error(f"Video tagging failed: {e}")
-        # Return videos with default 'other' hook type
+        logger.error(f"LLM video tagging failed: {e}, using rule-based fallback")
+        # Use rule-based tags as fallback
         for v in video_list:
-            v['hook_type'] = 'other'
+            v['hook_type'] = v.get('rule_based_hook', 'other')
         return video_list
 
 
@@ -1271,8 +1330,15 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
     """
     Step 2: Detect quantitative patterns from tagged videos.
     Returns patterns with statistical backing.
+    
+    TIGHTNESS MEASURES:
+    - Minimum sample size requirement
+    - Statistical significance thresholds
+    - No patterns from small samples
+    - Clear evidence requirements
     """
-    if not tagged_videos or len(tagged_videos) < 3:
+    if not tagged_videos or len(tagged_videos) < MIN_SAMPLE_SIZE:
+        logger.info(f"Skipping pattern detection: only {len(tagged_videos or [])} videos (need {MIN_SAMPLE_SIZE})")
         return []
     
     patterns = []
