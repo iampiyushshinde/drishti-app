@@ -1235,6 +1235,302 @@ MIN_TOP_PERCENTAGE = 40  # Need 40%+ of top videos (was 35%)
 MIN_VIDEOS_FOR_TAGGING = 15  # Minimum videos to tag for meaningful patterns
 MIN_TAGGING_CONFIDENCE = 0.5  # Minimum rule-LLM match rate to trust tags
 
+# ============ A+B+C+D ENSEMBLE TAGGING SYSTEM ============
+# A: Rule-based heuristics for all tag types
+# B: Few-shot examples for LLM consistency
+# C: Validation pass for disagreements
+# D: Ensemble with smart tie-breaking
+
+def rule_based_hook_type(title: str) -> tuple[str, float]:
+    """
+    Rule-based hook type detection with confidence score.
+    Returns (hook_type, confidence) where confidence is 0.0-1.0
+    """
+    title_lower = title.lower()
+    
+    # High confidence rules (0.9)
+    if '?' in title:
+        if title_lower.startswith(('how to ', 'how do ')):
+            return ('how-to', 0.9)
+        if title_lower.startswith(('why ', 'what ', 'how ', 'when ', 'where ', 'who ', 'which ', 'can ', 'do ', 'does ', 'is ', 'are ')):
+            return ('question', 0.9)
+        return ('question', 0.8)
+    
+    # List detection - number patterns
+    import re
+    list_patterns = [
+        r'^\d+\s',           # "5 ways..."
+        r'^top\s+\d+',       # "Top 10..."
+        r'^\d+\s*things',    # "7 things..."
+        r'^\d+\s*ways',      # "3 ways..."
+        r'^\d+\s*tips',      # "5 tips..."
+        r'^\d+\s*mistakes',  # "10 mistakes..."
+        r'^\d+\s*reasons',   # "5 reasons..."
+        r'^\d+\s*secrets',   # "7 secrets..."
+        r'^\d+\s*steps',     # "6 steps..."
+        r'best\s+\d+',       # "Best 5..."
+        r'worst\s+\d+',      # "Worst 3..."
+    ]
+    for pattern in list_patterns:
+        if re.search(pattern, title_lower):
+            return ('list', 0.9)
+    
+    # How-to detection (without question mark)
+    howto_patterns = ['how to ', 'guide to ', 'tutorial:', 'step by step', 'beginner', 'complete guide', 'ultimate guide', 'learn to ', 'master ']
+    for pattern in howto_patterns:
+        if pattern in title_lower:
+            return ('how-to', 0.85)
+    
+    # Comparison detection
+    comparison_patterns = [' vs ', ' vs. ', ' versus ', 'compared to', 'comparison', ' or ', 'which is better', 'battle', 'showdown']
+    for pattern in comparison_patterns:
+        if pattern in title_lower:
+            return ('comparison', 0.85)
+    
+    # Contrarian detection
+    contrarian_patterns = ['wrong', 'truth about', 'myth', 'actually', 'really', 'lie', 'not what you think', 'stop ', "don't ", 'never ', 'nobody', 'everyone is wrong']
+    for pattern in contrarian_patterns:
+        if pattern in title_lower:
+            return ('contrarian', 0.8)
+    
+    # Curiosity/mystery detection
+    curiosity_patterns = ['secret', 'hidden', 'finally', 'revealed', 'shocking', 'insane', 'crazy', 'unbelievable', "won't believe", 'mind-blowing', 'game changer']
+    for pattern in curiosity_patterns:
+        if pattern in title_lower:
+            return ('curiosity', 0.75)
+    
+    # Story detection
+    story_patterns = ['story', 'journey', 'experience', 'happened', 'day in', 'vlog', 'behind the scenes', 'my ', 'i tried', 'i spent', 'i tested']
+    for pattern in story_patterns:
+        if pattern in title_lower:
+            return ('story', 0.7)
+    
+    # Challenge detection
+    challenge_patterns = ['challenge', 'experiment', 'test', 'tried', 'attempted', 'reaction', 'reacts', 'watch', '24 hours', 'for a week', 'for a day']
+    for pattern in challenge_patterns:
+        if pattern in title_lower:
+            return ('challenge', 0.7)
+    
+    # News detection
+    news_patterns = ['breaking', 'update', 'news', 'announced', 'launching', 'just released', 'new ', '2024', '2025', '2026', 'latest']
+    for pattern in news_patterns:
+        if pattern in title_lower:
+            return ('news', 0.6)
+    
+    # Reveal detection
+    reveal_patterns = ['exposing', 'exposed', 'reveal', 'uncovered', 'inside', 'exclusive', 'leaked']
+    for pattern in reveal_patterns:
+        if pattern in title_lower:
+            return ('reveal', 0.7)
+    
+    return ('other', 0.3)  # Low confidence for 'other'
+
+
+def rule_based_content_type(title: str, description: str = "") -> tuple[str, float]:
+    """
+    Rule-based content type detection with confidence score.
+    """
+    text = (title + " " + description).lower()
+    
+    # Tutorial/How-to content
+    tutorial_patterns = ['tutorial', 'how to', 'guide', 'step by step', 'learn', 'beginner', 'masterclass', 'course', 'training']
+    for p in tutorial_patterns:
+        if p in text:
+            return ('tutorial', 0.85)
+    
+    # Explainer/Educational
+    explainer_patterns = ['explained', 'what is', 'understanding', 'introduction to', 'basics', 'fundamentals', 'deep dive', '101', 'breakdown']
+    for p in explainer_patterns:
+        if p in text:
+            return ('explainer', 0.8)
+    
+    # Review content
+    review_patterns = ['review', 'honest opinion', 'worth it', 'should you', 'pros and cons', 'unboxing', 'first impressions', 'hands on']
+    for p in review_patterns:
+        if p in text:
+            return ('review', 0.85)
+    
+    # Opinion/Commentary
+    opinion_patterns = ['i think', 'my thoughts', 'opinion', 'rant', 'unpopular opinion', 'hot take', 'controversial']
+    for p in opinion_patterns:
+        if p in text:
+            return ('opinion', 0.75)
+    
+    # Case study
+    case_study_patterns = ['case study', 'analysis', 'breakdown', 'how they', 'success story', 'example', 'real world']
+    for p in case_study_patterns:
+        if p in text:
+            return ('case-study', 0.8)
+    
+    # Comparison
+    comparison_patterns = [' vs ', 'versus', 'compared', 'comparison', 'which is better', 'showdown', 'battle']
+    for p in comparison_patterns:
+        if p in text:
+            return ('comparison', 0.85)
+    
+    # Listicle
+    import re
+    if re.search(r'(top|best|worst|\d+)\s*(things|ways|tips|mistakes|reasons|tools|apps|products)', text):
+        return ('listicle', 0.85)
+    
+    # Interview
+    interview_patterns = ['interview', 'conversation with', 'talking to', 'podcast', 'guest', 'q&a', 'ama']
+    for p in interview_patterns:
+        if p in text:
+            return ('interview', 0.9)
+    
+    # Entertainment
+    entertainment_patterns = ['funny', 'comedy', 'prank', 'fail', 'compilation', 'meme', 'parody', 'skit']
+    for p in entertainment_patterns:
+        if p in text:
+            return ('entertainment', 0.8)
+    
+    # Product demo
+    demo_patterns = ['demo', 'product tour', 'features', 'walkthrough', 'showcase', 'how it works', 'in action']
+    for p in demo_patterns:
+        if p in text:
+            return ('product-demo', 0.8)
+    
+    # Brand story
+    brand_patterns = ['our story', 'about us', 'who we are', 'our mission', 'company', 'founding', 'origin']
+    for p in brand_patterns:
+        if p in text:
+            return ('brand-story', 0.85)
+    
+    # Testimonial
+    testimonial_patterns = ['testimonial', 'customer story', 'success story', 'results', 'transformation', 'before and after']
+    for p in testimonial_patterns:
+        if p in text:
+            return ('testimonial', 0.8)
+    
+    # Thought leadership
+    thought_leader_patterns = ['industry', 'trends', 'future of', 'prediction', 'insights', 'perspective', 'state of']
+    for p in thought_leader_patterns:
+        if p in text:
+            return ('thought-leader', 0.7)
+    
+    # Announcement
+    announcement_patterns = ['announcing', 'launch', 'new release', 'update', 'introducing', 'coming soon', 'reveal']
+    for p in announcement_patterns:
+        if p in text:
+            return ('announcement', 0.8)
+    
+    return ('other', 0.3)
+
+
+def rule_based_audience_need(title: str, content_type: str = "") -> tuple[str, float]:
+    """
+    Rule-based audience need detection with confidence score.
+    """
+    title_lower = title.lower()
+    
+    # Learn skill - tied to tutorials and how-tos
+    if content_type in ['tutorial', 'how-to']:
+        return ('learn-skill', 0.85)
+    learn_patterns = ['learn', 'master', 'beginner', 'tutorial', 'course', 'training', 'how to', 'guide']
+    for p in learn_patterns:
+        if p in title_lower:
+            return ('learn-skill', 0.8)
+    
+    # Solve problem
+    problem_patterns = ['fix', 'solve', 'problem', 'issue', 'error', 'mistake', 'avoid', 'stop', 'solution', 'help']
+    for p in problem_patterns:
+        if p in title_lower:
+            return ('solve-problem', 0.8)
+    
+    # Stay informed
+    if content_type in ['news', 'announcement']:
+        return ('stay-informed', 0.85)
+    informed_patterns = ['news', 'update', 'latest', 'announced', 'breaking', '2024', '2025', '2026', 'trend']
+    for p in informed_patterns:
+        if p in title_lower:
+            return ('stay-informed', 0.75)
+    
+    # Make decision
+    if content_type in ['review', 'comparison']:
+        return ('make-decision', 0.85)
+    decision_patterns = ['review', 'vs', 'versus', 'comparison', 'which', 'best', 'worst', 'should you', 'worth it', 'buy']
+    for p in decision_patterns:
+        if p in title_lower:
+            return ('make-decision', 0.8)
+    
+    # Entertainment
+    if content_type == 'entertainment':
+        return ('entertainment', 0.9)
+    entertainment_patterns = ['funny', 'comedy', 'prank', 'reaction', 'challenge', 'fail', 'vlog', 'day in']
+    for p in entertainment_patterns:
+        if p in title_lower:
+            return ('entertainment', 0.75)
+    
+    # Inspiration
+    inspiration_patterns = ['inspiration', 'motivation', 'success', 'story', 'journey', 'transformation', 'mindset', 'achieve']
+    for p in inspiration_patterns:
+        if p in title_lower:
+            return ('inspiration', 0.7)
+    
+    # Trust brand
+    if content_type in ['testimonial', 'brand-story', 'product-demo']:
+        return ('trust-brand', 0.8)
+    trust_patterns = ['testimonial', 'customer', 'our', 'company', 'about us', 'results']
+    for p in trust_patterns:
+        if p in title_lower:
+            return ('trust-brand', 0.7)
+    
+    return ('other', 0.3)
+
+
+# Few-shot examples for LLM prompts (B)
+HOOK_TYPE_EXAMPLES = """
+EXAMPLES (follow these exactly):
+"5 Mistakes Beginners Make with Investing" → list
+"Why Your Portfolio is Losing Money" → question  
+"How to Build a Stock Portfolio from Scratch" → how-to
+"The Truth About Index Funds Nobody Tells You" → contrarian
+"Breaking: Fed Announces Rate Decision" → news
+"My Journey from $0 to $100K" → story
+"This Hidden Strategy Changed Everything" → curiosity
+"I Tried Day Trading for 30 Days" → challenge
+"Stocks vs Real Estate: Which is Better?" → comparison
+"Inside the Hedge Fund Nobody Knows About" → reveal
+"What is Dollar Cost Averaging?" → question
+"Top 10 ETFs for 2025" → list
+"Stop Making These Tax Mistakes" → contrarian
+"The Secret to Compound Interest" → curiosity
+"How I Lost $50K (And What I Learned)" → story
+"""
+
+CONTENT_TYPE_EXAMPLES = """
+EXAMPLES (follow these exactly):
+"How to Open a Brokerage Account Step by Step" → tutorial
+"What is the S&P 500? Everything You Need to Know" → explainer
+"Robinhood vs Fidelity: Honest Review" → review
+"Why I Think the Market Will Crash" → opinion
+"How This Company 10x'd Their Revenue" → case-study
+"iPhone vs Android: Which Should You Buy?" → comparison
+"Top 7 Books Every Investor Should Read" → listicle
+"Talking Finance with Warren Buffett" → interview
+"Stock Market Memes Explained" → entertainment
+"See Our New Product in Action" → product-demo
+"The Story Behind Our Company" → brand-story
+"How Sarah Made $1M with Our System" → testimonial
+"The Future of AI in Finance" → thought-leader
+"Announcing Our New Feature" → announcement
+"""
+
+AUDIENCE_NEED_EXAMPLES = """
+EXAMPLES (follow these exactly):
+"Complete Python Tutorial for Beginners" → learn-skill
+"How to Fix Your Credit Score Fast" → solve-problem
+"Latest Crypto News: What You Need to Know" → stay-informed
+"Best Budget Laptop 2025: Complete Buying Guide" → make-decision
+"Funny Stock Market Fails Compilation" → entertainment
+"From Broke to Millionaire: My Story" → inspiration
+"Why 10,000 Customers Trust Our Platform" → trust-brand
+"Master Excel in 30 Minutes" → learn-skill
+"Stop Losing Money to These Fees" → solve-problem
+"Should You Buy Tesla Stock Now?" → make-decision
+"""
+
 async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], float]:
     """
     Step 1: Tag each video with structured attributes.
