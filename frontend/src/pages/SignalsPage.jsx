@@ -563,10 +563,22 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
             )}
           </div>
           
+          {/* Tagging Confidence - Data Quality Indicator */}
+          {signal.tagging_confidence && signal.tagging_confidence < 1 && (
+            <div className={`mt-2 text-[10px] px-2 py-1 rounded inline-block
+              ${signal.tagging_confidence >= 0.7 ? 'bg-emerald-500/10 text-emerald-400' : 
+                signal.tagging_confidence >= 0.5 ? 'bg-amber-500/10 text-amber-400' : 
+                'bg-red-500/10 text-red-400'}`}
+            >
+              Tagging quality: {Math.round(signal.tagging_confidence * 100)}%
+              {signal.tagging_confidence < 0.5 && ' (verify manually)'}
+            </div>
+          )}
+          
           {/* Supporting Video Titles - Verifiable Evidence */}
           {signal.supporting_video_titles && signal.supporting_video_titles.length > 0 && (
             <div className="mt-3 p-3 bg-white/[0.02] rounded-lg border border-white/5">
-              <div className="text-[10px] text-zinc-500 uppercase tracking-wide mb-2">Supporting Videos</div>
+              <div className="text-[10px] text-zinc-500 uppercase tracking-wide mb-2">Supporting Videos (Verify These)</div>
               <div className="space-y-1">
                 {signal.supporting_video_titles.slice(0, 3).map((title, idx) => (
                   <div key={idx} className="text-xs text-zinc-400 truncate">• {title}</div>
