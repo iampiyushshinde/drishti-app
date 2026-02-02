@@ -1225,11 +1225,12 @@ VIDEO_AUDIENCE_NEEDS = [
     "trust-brand",    # Evaluate/trust a company
 ]
 
-# Minimum thresholds for pattern validity
-MIN_SAMPLE_SIZE = 5  # Need at least 5 videos to detect patterns
-MIN_PATTERN_OCCURRENCES = 2  # Need at least 2 videos with same attribute
-MIN_MULTIPLIER_THRESHOLD = 1.4  # Need 40%+ difference to be significant (tighter than 1.3)
-MIN_TOP_PERCENTAGE = 35  # Need 35%+ of top videos (tighter than 30%)
+# Minimum thresholds for pattern validity - TIGHTENED
+MIN_SAMPLE_SIZE = 8  # Need at least 8 videos to detect patterns (was 5)
+MIN_PATTERN_OCCURRENCES = 3  # Need at least 3 videos with same attribute (was 2)
+MIN_MULTIPLIER_THRESHOLD = 1.5  # Need 50%+ difference to be significant (was 1.4)
+MIN_TOP_PERCENTAGE = 40  # Need 40%+ of top videos (was 35%)
+MIN_VIDEOS_FOR_TAGGING = 15  # Minimum videos to tag for meaningful patterns
 
 async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
     """
