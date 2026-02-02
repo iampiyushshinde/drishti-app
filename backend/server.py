@@ -1317,15 +1317,76 @@ RULES:
                 v['hook_type'] = rule_hook
         
         match_rate = llm_match_count / len(video_list) * 100 if video_list else 0
-        logger.info(f"Video tagging: {len(video_list)} videos, LLM-Rule match rate: {match_rate:.0f}%")
+        logger.info(f"Hook tagging: {len(video_list)} videos, LLM-Rule match rate: {match_rate:.0f}%")
         
-        return video_list
     except Exception as e:
-        logger.error(f"LLM video tagging failed: {e}, using rule-based fallback")
-        # Use rule-based tags as fallback
+        logger.error(f"LLM hook tagging failed: {e}, using rule-based fallback")
         for v in video_list:
             v['hook_type'] = v.get('rule_based_hook', 'other')
-        return video_list
+    
+    # === STEP 2: Tag content_type and audience_need ===
+    try:
+        chat2 = await get_llm_chat(
+            session_id=f"video-content-tag-{str(uuid.uuid4())[:8]}",
+            system_message="""Tag each video with content_type and audience_need. Be precise.
+
+CONTENT TYPES (pick ONE):
+- tutorial: How to do something step-by-step
+- review: Product/service evaluation
+- news: Current events, updates, announcements
+- entertainment: Fun, engaging, not educational
+- opinion: Personal take, commentary
+- case-study: Real example analysis
+- explainer: Concept breakdown, education
+- comparison: X vs Y analysis
+- listicle: Top N, best/worst lists
+- interview: Conversation with someone
+
+AUDIENCE NEEDS (pick ONE - what viewer wants):
+- learn-skill: Acquire new ability
+- solve-problem: Fix specific issue
+- stay-informed: Know what's happening
+- make-decision: Help choose between options
+- entertainment: Be entertained/engaged
+- inspiration: Get motivated
+
+Output JSON array:
+[{"idx": 0, "content_type": "tutorial", "audience_need": "learn-skill"}, ...]"""
+        )
+        
+        response2 = await chat2.send_message(UserMessage(text=f"Tag these videos:\n{video_titles}"))
+        response_text2 = str(response2).strip()
+        if response_text2.startswith("```"):
+            response_text2 = response_text2.split("```")[1]
+            if response_text2.startswith("json"):
+                response_text2 = response_text2[4:]
+        
+        content_tags = json.loads(response_text2)
+        content_map = {}
+        for t in content_tags:
+            if isinstance(t, dict) and 'idx' in t:
+                content_type = t.get('content_type', 'other')
+                audience_need = t.get('audience_need', 'other')
+                if content_type not in VIDEO_CONTENT_TYPES:
+                    content_type = 'other'
+                if audience_need not in VIDEO_AUDIENCE_NEEDS:
+                    audience_need = 'other'
+                content_map[t['idx']] = {'content_type': content_type, 'audience_need': audience_need}
+        
+        for v in video_list:
+            tags = content_map.get(v['idx'], {})
+            v['content_type'] = tags.get('content_type', 'other')
+            v['audience_need'] = tags.get('audience_need', 'other')
+        
+        logger.info(f"Content/audience tagging complete")
+        
+    except Exception as e:
+        logger.error(f"Content tagging failed: {e}")
+        for v in video_list:
+            v['content_type'] = 'other'
+            v['audience_need'] = 'other'
+    
+    return video_list
 
 
 def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
