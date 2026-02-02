@@ -1518,26 +1518,33 @@ async def extract_signals_from_analysis(
         )
         extracted_signals.append(signal)
     
-    # === STEP 3: Extract LLM-inferred signals (clearly marked) ===
-    # These supplement the quantitative patterns with audience insights
+    # === STEP 3: Extract LLM-inferred signals (ONLY if we have audience data) ===
+    # These are SUPPLEMENTARY - only when we have clear audience signals
     key_insights = analysis_data.get('key_insights', [])
     audience_wants = analysis_data.get('audience_signals', {}).get('wants', [])
     opportunities = analysis_data.get('performance_patterns', {}).get('opportunities', [])
     
-    if audience_wants or opportunities:
+    # TIGHTER: Only extract inferred signals if we have substantial audience data
+    has_audience_data = len(audience_wants) >= 2 or len(opportunities) >= 2
+    
+    if has_audience_data and num_videos >= MIN_SAMPLE_SIZE:
         chat = await get_llm_chat(
             session_id=f"signal-infer-{str(uuid.uuid4())[:8]}",
-            system_message="""Extract 2-3 SHARP audience/opportunity signals. Be concise.
+            system_message="""Extract 1-2 SHARP audience signals. Be EXTREMELY selective.
 
-Rules:
-- Statement: Max 12 words. No fluff.
-- Evidence: Reference specific data point that supports this.
-- Recommendation: Max 10 words. Actionable.
+STRICT RULES:
+- Statement: Max 10 words. No fluff. No generic insights.
+- Evidence: Quote the SPECIFIC data point that proves this.
+- ONLY include if you can cite specific evidence.
+- Skip if uncertain. Empty array [] is valid.
 
 Output JSON array:
-[{"category": "audience|opportunity", "statement": "...", "evidence": "Based on: [specific data]", "recommendation": "..."}]
+[{"category": "audience|opportunity", "statement": "...", "evidence": "From: '[exact quote]'", "recommendation": "..."}]
 
-ONLY include signals clearly supported by the data. When uncertain, skip."""
+BAD (too generic): "Audience wants practical content"
+GOOD (specific): "Viewers seek step-by-step tax calculations"
+
+When in doubt, return []."""
         )
         
         context = f"""Audience signals: {audience_wants[:3] if audience_wants else 'None'}
