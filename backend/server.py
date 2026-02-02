@@ -1516,7 +1516,6 @@ Top video titles: {[v.get('title', '')[:50] for v in top_videos[:5]]}"""
     
     logger.info(f"Extracted {len(extracted_signals)} signals ({len(quantitative_patterns)} observed, {len(extracted_signals) - len(quantitative_patterns)} inferred)")
     return extracted_signals
-        return []
 
 
 def calculate_confidence(
