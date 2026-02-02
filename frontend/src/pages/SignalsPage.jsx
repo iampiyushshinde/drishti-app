@@ -827,6 +827,7 @@ export default function SignalsPage() {
   const [filterPriority, setFilterPriority] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [showSavedOnly, setShowSavedOnly] = useState(false);
+  const [showDataBackedOnly, setShowDataBackedOnly] = useState(true);  // NEW: Default to data-backed only
   
   // Domain/Channel-Type Filters (signal universe selection)
   const [filterDomain, setFilterDomain] = useState("all");
