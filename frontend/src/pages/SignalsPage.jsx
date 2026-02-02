@@ -491,9 +491,15 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
         errorMsg = "Request timed out. The AI is taking too long. Please try again.";
       } else if (!e.response) {
         errorMsg = "Network error. Please check your connection and try again.";
+      } else if (e.response?.status === 401) {
+        errorMsg = "Session expired. Please refresh the page and log in again.";
       } else if (e.response?.status === 500) {
         errorMsg = "Server error. Please try again in a moment.";
       }
+      
+      // Log the user email for debugging
+      const userEmail = sessionStorage.getItem("drishti_user_email");
+      console.log("Brief creation failed for user:", userEmail);
       
       toast.error(errorMsg, { id: "create-brief", duration: 5000 });
       setCreatingBrief(false);
