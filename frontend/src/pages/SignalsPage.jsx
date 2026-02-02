@@ -918,6 +918,11 @@ export default function SignalsPage() {
   // Apply filters
   let filteredSignals = signals.filter(s => s.status !== 'archived');
   
+  // NEW: Filter for data-backed signals only (hide legacy and inferred)
+  if (showDataBackedOnly) {
+    filteredSignals = filteredSignals.filter(s => s.pattern_type === 'observed');
+  }
+  
   if (filterCategory !== "all") {
     filteredSignals = filteredSignals.filter(s => {
       const normalized = normalizeCategory(s.category);
@@ -936,6 +941,11 @@ export default function SignalsPage() {
   if (showSavedOnly) {
     filteredSignals = filteredSignals.filter(s => s.saved === true);
   }
+
+  // Count different signal types
+  const dataBackedCount = signals.filter(s => s.pattern_type === 'observed').length;
+  const inferredCount = signals.filter(s => s.pattern_type === 'inferred').length;
+  const legacyCount = signals.filter(s => !s.pattern_type).length;
 
   // Group by priority for display
   const highPriority = filteredSignals.filter(s => s.priority === 'high');
