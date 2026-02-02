@@ -6,27 +6,53 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 ## Core Features
 
 ### Implemented ✅
-- **Evidence-Anchored Signal Architecture** (NEW Feb 2, 2026):
-  - Video-level tagging with structured attributes (hook_type, format)
-  - Quantitative pattern detection ("4/6 top videos use X")
-  - Two-tier signals: "observed" (data-backed) vs "inferred" (LLM interpretation)
-  - Supporting video titles displayed for verification
-  - Sharp, concise signal statements (max 12 words)
-- **Signal Architecture**: Extract, track, and compound insights over time with confidence scoring
-- **Multi-domain & Multi-channel Analysis**: Nuanced analysis across different content domains
-- **Video Deep Dive**: Detailed analysis of individual videos
-- **Brief-to-Script Generation**: Convert insights to production-ready scripts
-- **White Space Detection**: Find content gaps competitors aren't addressing
-- **Pattern Compounding**: Patterns strengthen with repeated observation
-- **Multi-user Dashboard**: Role-based access with session isolation
-- **Landing Page**: Clean, modern design with:
-  - Approach section with colorful gradient cards
-  - Capabilities section with Patterns hero card
-  - Consistent styling throughout
+
+#### Evidence-Anchored Signal System (Feb 2, 2026) - PRODUCTION READY
+The signal system is now **tight and robust**:
+
+**Video-Level Tagging:**
+- `hook_type`: question, list, how-to, contrarian, news, story, curiosity, challenge, comparison, reveal
+- `format`: short (<65s), mid (1-10min), long (10+min)
+- `content_type`: tutorial, explainer, review, opinion, case-study, comparison, listicle, interview, entertainment, product-demo, brand-story, testimonial, thought-leader, announcement
+- `audience_need`: learn-skill, solve-problem, stay-informed, make-decision, entertainment, inspiration, trust-brand
+
+**Tightened Thresholds:**
+| Metric | Value |
+|--------|-------|
+| Min sample | 8 videos |
+| Min occurrences | 3 videos |
+| Multiplier threshold | 1.5x |
+| Top percentage | 40% |
+| Must span channels | 2+ |
+
+**Key Features:**
+- **Channel-normalized performance**: Compares to channel average, not raw views
+- **Shorts vs Long-form separation**: Patterns detected independently
+- **Multi-channel validation**: Patterns must appear across 2+ channels
+- **Two-tier signals**: "Data-Backed" (observed) vs "Inferred" (LLM)
+- **Supporting video titles**: Verifiable evidence shown
+- **Sample size display**: Shows analysis scope
+
+**Example Signal:**
+```
+🟢 DATA-BACKED
+[opportunity] warikoo leads with question hooks
+Evidence: 4/9 outperformers (44%), primary hook: question
+Videos: ['4 Options - Aapne KAUNSA Choose kiya?!...']
+Confidence: 70% | Sample: 70
+```
+
+#### Other Features
+- Multi-domain & Multi-channel Analysis
+- Video Deep Dive
+- Brief-to-Script Generation
+- White Space Detection
+- Multi-user Dashboard with session isolation
+- Landing Page with Approach & Capabilities sections
 
 ### Navigation Structure
-- **Research**: Run Analysis (formerly Signal Memory)
-- **Insights**: Patterns (formerly Signals), White Space (formerly Content Gaps)
+- **Research**: Run Analysis
+- **Insights**: Patterns, White Space
 - **Action**: Briefs, Scripts
 
 ## Technical Stack
@@ -35,41 +61,23 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 - **Database**: MongoDB
 - **Integrations**: YouTube Data API v3, OpenAI/Gemini (via Emergent LLM Key)
 
-## Completed This Session (Feb 2, 2026)
-- ✅ **Evidence-Anchored Signal System**: Rebuilt signal extraction to be data-driven
-  - Videos tagged with hook_type (question, list, how-to, contrarian, etc.)
-  - Quantitative patterns detected: "5/8 top videos use list hooks (1.5x views)"
-  - Signals clearly marked as "Data-Backed" or "Inferred"
-  - Supporting video titles shown for manual verification
-- ✅ **Landing Page Capabilities Section**: Fixed gradient styling on Patterns card
-- ✅ **Brief Creation Flow**: Verified working with improved error handling
-- ✅ **Enhanced Error Messages**: Frontend shows specific errors (timeout, network, server)
-
-## Signal Architecture Details
-### Pattern Detection Flow
-1. **Tag Videos**: Each video tagged with hook_type, format_length
-2. **Aggregate Metrics**: Calculate performance by attribute
-3. **Detect Patterns**: Find statistically significant correlations
-4. **Generate Signals**: Create evidence-backed signals with quantitative_evidence field
-5. **Supplement with LLM**: Add audience/opportunity insights (marked as "inferred")
-
-### Signal Fields
-- `pattern_type`: "observed" (data-backed) or "inferred" (LLM interpretation)
-- `quantitative_evidence`: "4/6 (67%) top videos, 1.5x avg views"
-- `supporting_video_titles`: Actual titles for verification
-- `sample_size`: Number of videos in analysis
+## Testing
+- `force_signal_extraction: true` flag available for testing new signal logic
+- Same-day dedup safeguard prevents signal inflation
+- 50 videos tagged per analysis for robust pattern detection
 
 ## Pending Verification
 - Video Deep Dive modal formatting fix
 - Video-Set Deduplication safeguard
 
 ## Upcoming Tasks (P2)
-- Export Reports to PDF (jspdf, html2canvas)
-- Thumbnail Visual Analysis (vision model)
+- Export Reports to PDF
+- Thumbnail Visual Analysis
 
 ## Future/Backlog (P3)
-- Backend refactoring (modularize server.py into /routes, /models, /services)
+- Backend refactoring (modularize server.py)
 - Content Calendar View
+- SaaS/Billing (Stripe)
 - SaaS Mechanics (Stripe billing)
 - Configurable signal thresholds
 
