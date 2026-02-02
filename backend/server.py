@@ -6003,6 +6003,15 @@ class GapBriefRequest(BaseModel):
 async def generate_brief_from_gap(request: GapBriefRequest, x_user_email: str = Header(default="")):
     """Generate a single creative brief from a content gap or signal suggestion"""
     
+    # Log the request for debugging
+    logger.info(f"Gap brief generation requested by: '{x_user_email}' (empty={not x_user_email})")
+    
+    if not x_user_email or not x_user_email.strip():
+        raise HTTPException(
+            status_code=401, 
+            detail="Session expired. Please refresh the page and log in again. (No user email in request)"
+        )
+    
     user_filter = get_user_filter(x_user_email)
     
     # Get latest signal memory for context (filtered by user)
