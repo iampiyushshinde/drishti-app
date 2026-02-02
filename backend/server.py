@@ -1356,24 +1356,32 @@ RULES:
             system_message="""Tag each video with content_type and audience_need. Be precise.
 
 CONTENT TYPES (pick ONE):
-- tutorial: How to do something step-by-step
+Creator-focused:
+- tutorial: Step-by-step how-to guide
+- explainer: Concept breakdown, educational
 - review: Product/service evaluation
-- news: Current events, updates, announcements
-- entertainment: Fun, engaging, not educational
 - opinion: Personal take, commentary
 - case-study: Real example analysis
-- explainer: Concept breakdown, education
 - comparison: X vs Y analysis
 - listicle: Top N, best/worst lists
-- interview: Conversation with someone
+- interview: Conversation format
+- entertainment: Fun, engaging content
+
+Brand-focused:
+- product-demo: Product showcase, features demo
+- brand-story: About company, values, mission
+- testimonial: Customer success, social proof
+- thought-leader: Industry insights, expertise
+- announcement: News, updates, launches
 
 AUDIENCE NEEDS (pick ONE - what viewer wants):
 - learn-skill: Acquire new ability
 - solve-problem: Fix specific issue
 - stay-informed: Know what's happening
 - make-decision: Help choose between options
-- entertainment: Be entertained/engaged
+- entertainment: Be entertained
 - inspiration: Get motivated
+- trust-brand: Evaluate/trust a company
 
 Output JSON array:
 [{"idx": 0, "content_type": "tutorial", "audience_need": "learn-skill"}, ...]"""
