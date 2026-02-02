@@ -1194,175 +1194,328 @@ async def get_rag_context(brief: Dict, format_name: str) -> str:
 
 # ============ SIGNAL EXTRACTION ============
 
-async def extract_signals_from_analysis(
-    analysis_id: str,
-    analysis_data: dict,
-    domain: str,
-    channel_type: str,
-    user_email: str,
-    video_ids: List[str] = None,  # NEW: Video IDs for deduplication
-    period_start: str = None,      # NEW: Analysis period start
-    period_end: str = None         # NEW: Analysis period end
-) -> List[Signal]:
+# Video attribute tags for structured extraction
+VIDEO_HOOK_TYPES = ["question", "list", "how-to", "contrarian", "news", "story", "curiosity", "challenge", "comparison", "reveal"]
+VIDEO_FORMAT_TYPES = ["short", "mid", "long"]  # <60s, 1-10min, 10+min
+
+async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
     """
-    Extract actionable signals from a completed Signal Memory analysis.
-    Uses LLM to identify specific, measurable patterns that can be tracked over time.
-    
-    PRODUCTION SAFEGUARDS:
-    - Tracks video_ids for deduplication
-    - Tracks analysis periods for overlap detection
-    - Validates signal grounding in actual data
+    Step 1: Tag each video with structured attributes using LLM.
+    This creates a structured dataset for pattern detection.
     """
+    if not videos:
+        return []
     
-    # Build context from the analysis
-    key_insights = analysis_data.get('key_insights', [])
-    whats_working = analysis_data.get('performance_patterns', {}).get('whats_working', [])
-    opportunities = analysis_data.get('performance_patterns', {}).get('opportunities', [])
-    hooks_to_use = analysis_data.get('hook_evolution', {}).get('use', [])
-    hooks_to_avoid = analysis_data.get('hook_evolution', {}).get('avoid', [])
-    audience_wants = analysis_data.get('audience_signals', {}).get('wants', [])
-    summary = analysis_data.get('summary', '')
-    top_videos = analysis_data.get('top_videos', [])[:10]  # Top 10 for context
-    
-    # Extract video IDs if not provided
-    if not video_ids:
-        video_ids = [v.get('video_id', '') for v in analysis_data.get('top_videos', []) if v.get('video_id')]
-    
-    # Build video performance context
-    video_context = []
-    for v in top_videos:
-        video_context.append(f"- \"{v.get('title', '')}\" ({v.get('view_count', 0):,} views, {v.get('video_format', 'unknown')} format)")
+    # Build video list for tagging
+    video_list = []
+    for i, v in enumerate(videos[:30]):  # Limit to 30 videos
+        duration = v.get('duration_seconds', 0)
+        format_type = 'short' if duration < 60 else ('mid' if duration < 600 else 'long')
+        video_list.append({
+            "idx": i,
+            "video_id": v.get('video_id', ''),
+            "title": v.get('title', '')[:100],
+            "views": v.get('view_count', 0),
+            "format": format_type,
+            "duration": duration,
+            "channel": v.get('channel_name', '')
+        })
     
     chat = await get_llm_chat(
-        session_id=f"signal-extract-{str(uuid.uuid4())[:8]}",
-        system_message="""You are a strategic content analyst. Extract PATTERN-BASED signals from YouTube competitive analysis.
+        session_id=f"video-tag-{str(uuid.uuid4())[:8]}",
+        system_message="""Tag each video with structured attributes. Be precise and consistent.
 
-A signal is a strategic pattern that:
-1. Describes WHAT WORKS (not specific metrics)
-2. Is ACTIONABLE (tells you what to do)
-3. Is TIMELESS (pattern, not data point)
-4. Is GROUNDED in the data provided (don't invent patterns not supported by evidence)
+Hook types: question, list, how-to, contrarian, news, story, curiosity, challenge, comparison, reveal
+- question: Titles with ? or implied questions ("Why X fails", "What happens when")
+- list: Numbers in title ("5 ways", "Top 10", "3 mistakes")
+- how-to: Tutorial/guide ("How to", "Guide to", "Step by step")
+- contrarian: Against common belief ("Why X is wrong", "The truth about")
+- news: Current events, breaking news, updates
+- story: Personal narrative, case study
+- curiosity: Tease/mystery ("You won't believe", "Secret")
+- challenge: Tests, experiments, reactions
+- comparison: X vs Y, which is better
+- reveal: Exposé, behind scenes, "finally revealed"
 
-Categories (use exactly these):
-- content: Topics, themes, content ideas, AND video style/length/production approaches that work
-- hook: Title structures, thumbnail styles, and packaging that drives clicks
-- audience: Viewer preferences, pain points, and what they're seeking
-- opportunity: Gaps in the market, underserved areas, blue ocean content
-
-NOTE: There is NO "format" category. Video style, length, and production signals should be categorized as "content".
-
-Output JSON array of 5-10 signals:
-[
-  {
-    "category": "content|hook|audience|opportunity",
-    "statement": "Pattern-based insight without specific numbers (max 25 words)",
-    "evidence_summary": "Why this pattern exists, what supports it (max 30 words)",
-    "priority": "low|medium|high",
-    "recommendation": "Specific action to take (max 20 words)",
-    "grounding": "Which specific insight or video title supports this (for validation)"
-  }
-]
-
-CRITICAL RULES:
-- NO specific view counts, subscriber numbers, or metrics in statements
-- ONLY extract patterns that are CLEARLY supported by the data
-- If you're unsure about a pattern, DON'T include it
-- Each signal must have clear grounding in the provided insights
-- Focus on PATTERNS: "Practical how-to content outperforms theoretical explanations" NOT "Video X got 50K views"
-- Focus on RELATIVE comparisons: "significantly outperforms", "resonates strongly", "underserved"
-- Each signal must be ACTIONABLE - what should they CREATE or CHANGE?
-- Prioritize signals that suggest content OPPORTUNITIES"""
+Output JSON array with ONLY idx and hook_type for each video:
+[{"idx": 0, "hook_type": "list"}, {"idx": 1, "hook_type": "question"}, ...]"""
     )
     
-    extraction_prompt = f"""Extract strategic signals from this YouTube competitive analysis:
-
-DOMAIN: {domain}
-CHANNEL TYPE: {channel_type}
-
-KEY INSIGHTS:
-{chr(10).join(f'• {i}' for i in key_insights) if key_insights else 'None'}
-
-WHAT'S WORKING:
-{chr(10).join(f'• {w}' for w in whats_working) if whats_working else 'None'}
-
-CONTENT OPPORTUNITIES:
-{chr(10).join(f'• {o}' for o in opportunities) if opportunities else 'None'}
-
-HOOKS THAT WORK:
-{chr(10).join(f'• {h}' for h in hooks_to_use) if hooks_to_use else 'None'}
-
-HOOKS TO AVOID:
-{chr(10).join(f'• {h}' for h in hooks_to_avoid) if hooks_to_avoid else 'None'}
-
-AUDIENCE WANTS:
-{chr(10).join(f'• {a}' for a in audience_wants) if audience_wants else 'None'}
-
-TOP PERFORMING VIDEOS:
-{chr(10).join(video_context) if video_context else 'None'}
-
-SUMMARY:
-{summary}
-
-Extract 5-10 specific, trackable signals from this data. Each signal should be a concrete pattern that can be validated or invalidated over time."""
-
+    video_titles = "\n".join([f"{v['idx']}. \"{v['title']}\"" for v in video_list])
+    
     try:
-        response = await chat.send_message(UserMessage(text=extraction_prompt))
-        
-        # Parse JSON response
+        response = await chat.send_message(UserMessage(text=f"Tag these videos:\n{video_titles}"))
         response_text = str(response).strip()
         if response_text.startswith("```"):
             response_text = response_text.split("```")[1]
             if response_text.startswith("json"):
                 response_text = response_text[4:]
         
-        raw_signals = json.loads(response_text)
+        tags = json.loads(response_text)
+        tag_map = {t['idx']: t.get('hook_type', 'other') for t in tags if isinstance(t, dict)}
         
-        # Convert to Signal objects with full tracking
-        extracted_signals = []
-        for raw in raw_signals:
-            if not isinstance(raw, dict):
-                continue
-            
-            category = raw.get('category', 'topic')
-            if category not in SIGNAL_CATEGORIES:
-                category = 'content'  # Default fallback (changed from 'topic')
-            
-            # Calculate initial confidence based on sample size
-            num_videos = len(video_ids) if video_ids else 0
-            initial_confidence = calculate_confidence(
-                unique_video_count=num_videos,
-                last_confirmed=datetime.now(timezone.utc)
-            )
-            
-            signal = Signal(
-                domain=domain,
-                channel_type=channel_type,
-                category=category,
-                statement=raw.get('statement', '')[:200],  # Limit length
-                evidence_summary=raw.get('evidence_summary', '')[:250],
-                confidence=initial_confidence,
-                evidence_count=1,
-                supporting_analyses=[analysis_id],
-                # NEW: Video-level tracking
-                contributing_video_ids=video_ids or [],
-                unique_video_count=num_videos,
-                # NEW: Period tracking
-                analysis_periods=[{"start": period_start, "end": period_end}] if period_start and period_end else [],
-                status="emerging",
-                priority=raw.get('priority', 'medium'),
-                recommendation=raw.get('recommendation', '')[:150] if raw.get('recommendation') else None,
-                user_email=user_email
-            )
-            extracted_signals.append(signal)
+        # Merge tags back into videos
+        for v in video_list:
+            v['hook_type'] = tag_map.get(v['idx'], 'other')
         
-        logger.info(f"Extracted {len(extracted_signals)} signals from analysis {analysis_id} ({len(video_ids or [])} videos)")
-        return extracted_signals
-        
-    except json.JSONDecodeError as e:
-        logger.error(f"Failed to parse signal extraction response: {e}")
-        return []
+        return video_list
     except Exception as e:
-        logger.error(f"Signal extraction failed: {e}")
+        logger.error(f"Video tagging failed: {e}")
+        # Return videos with default 'other' hook type
+        for v in video_list:
+            v['hook_type'] = 'other'
+        return video_list
+
+
+def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
+    """
+    Step 2: Detect quantitative patterns from tagged videos.
+    Returns patterns with statistical backing.
+    """
+    if not tagged_videos or len(tagged_videos) < 3:
+        return []
+    
+    patterns = []
+    total_videos = len(tagged_videos)
+    
+    # Sort by views to identify top performers
+    sorted_by_views = sorted(tagged_videos, key=lambda x: x.get('views', 0), reverse=True)
+    top_half = sorted_by_views[:len(sorted_by_views)//2] if len(sorted_by_views) >= 4 else sorted_by_views[:2]
+    bottom_half = sorted_by_views[len(sorted_by_views)//2:] if len(sorted_by_views) >= 4 else []
+    
+    avg_views = sum(v.get('views', 0) for v in tagged_videos) / total_videos if total_videos > 0 else 0
+    top_avg = sum(v.get('views', 0) for v in top_half) / len(top_half) if top_half else 0
+    
+    # Pattern 1: Hook type performance
+    hook_counts = {}
+    hook_views = {}
+    hook_videos = {}
+    for v in tagged_videos:
+        hook = v.get('hook_type', 'other')
+        hook_counts[hook] = hook_counts.get(hook, 0) + 1
+        hook_views[hook] = hook_views.get(hook, 0) + v.get('views', 0)
+        if hook not in hook_videos:
+            hook_videos[hook] = []
+        hook_videos[hook].append(v)
+    
+    # Find hooks that appear in top performers
+    top_hooks = {}
+    for v in top_half:
+        hook = v.get('hook_type', 'other')
+        top_hooks[hook] = top_hooks.get(hook, 0) + 1
+    
+    for hook, count in top_hooks.items():
+        if count >= 2 and hook != 'other':  # At least 2 in top half
+            total_with_hook = hook_counts.get(hook, 0)
+            pct_in_top = count / len(top_half) * 100
+            avg_hook_views = hook_views.get(hook, 0) / total_with_hook if total_with_hook > 0 else 0
+            multiplier = avg_hook_views / avg_views if avg_views > 0 else 1
+            
+            if pct_in_top >= 30 or multiplier >= 1.3:  # Significant pattern
+                supporting_titles = [v['title'] for v in hook_videos.get(hook, [])[:3]]
+                patterns.append({
+                    "category": "hook",
+                    "statement": f"{hook.title()}-style hooks dominate top performers",
+                    "quantitative_evidence": f"{count}/{len(top_half)} top videos ({pct_in_top:.0f}%), {multiplier:.1f}x avg views",
+                    "supporting_video_titles": supporting_titles,
+                    "video_ids": [v['video_id'] for v in hook_videos.get(hook, [])],
+                    "priority": "high" if multiplier >= 1.5 else "medium",
+                    "recommendation": f"Use {hook} hooks in titles"
+                })
+    
+    # Pattern 2: Format performance
+    format_counts = {}
+    format_views = {}
+    format_videos = {}
+    for v in tagged_videos:
+        fmt = v.get('format', 'mid')
+        format_counts[fmt] = format_counts.get(fmt, 0) + 1
+        format_views[fmt] = format_views.get(fmt, 0) + v.get('views', 0)
+        if fmt not in format_videos:
+            format_videos[fmt] = []
+        format_videos[fmt].append(v)
+    
+    # Find format patterns
+    for fmt in ['short', 'mid', 'long']:
+        if format_counts.get(fmt, 0) >= 2:
+            fmt_avg = format_views.get(fmt, 0) / format_counts.get(fmt, 1)
+            multiplier = fmt_avg / avg_views if avg_views > 0 else 1
+            
+            if multiplier >= 1.3 or multiplier <= 0.7:  # Significant difference
+                direction = "outperforms" if multiplier >= 1.3 else "underperforms"
+                supporting_titles = [v['title'] for v in format_videos.get(fmt, [])[:3]]
+                patterns.append({
+                    "category": "content",
+                    "statement": f"{fmt.title()}-form content {direction} in this niche",
+                    "quantitative_evidence": f"{format_counts[fmt]} videos, {multiplier:.1f}x avg views",
+                    "supporting_video_titles": supporting_titles,
+                    "video_ids": [v['video_id'] for v in format_videos.get(fmt, [])],
+                    "priority": "high" if abs(multiplier - 1) >= 0.5 else "medium",
+                    "recommendation": f"{'Prioritize' if multiplier >= 1.3 else 'Reconsider'} {fmt}-form content"
+                })
+    
+    # Pattern 3: Channel concentration (who's winning)
+    channel_counts = {}
+    channel_views = {}
+    for v in top_half:
+        ch = v.get('channel', 'Unknown')
+        channel_counts[ch] = channel_counts.get(ch, 0) + 1
+        channel_views[ch] = channel_views.get(ch, 0) + v.get('views', 0)
+    
+    dominant_channels = [(ch, cnt) for ch, cnt in channel_counts.items() if cnt >= 2]
+    if dominant_channels:
+        top_channel, top_count = max(dominant_channels, key=lambda x: x[1])
+        pct = top_count / len(top_half) * 100
+        if pct >= 40:  # One channel dominates
+            patterns.append({
+                "category": "opportunity",
+                "statement": f"Market concentrated around few players",
+                "quantitative_evidence": f"{top_channel} has {top_count}/{len(top_half)} top videos ({pct:.0f}%)",
+                "supporting_video_titles": [v['title'] for v in top_half if v.get('channel') == top_channel][:3],
+                "video_ids": [v['video_id'] for v in top_half if v.get('channel') == top_channel],
+                "priority": "high",
+                "recommendation": f"Study {top_channel}'s approach, find differentiation angle"
+            })
+    
+    return patterns
+
+
+async def extract_signals_from_analysis(
+    analysis_id: str,
+    analysis_data: dict,
+    domain: str,
+    channel_type: str,
+    user_email: str,
+    video_ids: List[str] = None,
+    period_start: str = None,
+    period_end: str = None
+) -> List[Signal]:
+    """
+    Extract EVIDENCE-ANCHORED signals from analysis.
+    
+    NEW APPROACH:
+    1. Tag videos with structured attributes (hook type, format)
+    2. Detect quantitative patterns ("4/6 top videos use X")
+    3. Generate signals with direct video evidence
+    4. Supplement with LLM insights (clearly marked as inferred)
+    """
+    
+    top_videos = analysis_data.get('top_videos', [])
+    
+    # Extract video IDs if not provided
+    if not video_ids:
+        video_ids = [v.get('video_id', '') for v in top_videos if v.get('video_id')]
+    
+    num_videos = len(video_ids)
+    extracted_signals = []
+    
+    # === STEP 1: Tag videos with structured attributes ===
+    logger.info(f"Tagging {len(top_videos)} videos for analysis {analysis_id}")
+    tagged_videos = await tag_videos_with_attributes(top_videos)
+    
+    # === STEP 2: Detect quantitative patterns ===
+    logger.info(f"Detecting patterns from tagged videos")
+    quantitative_patterns = detect_patterns_from_tagged_videos(tagged_videos)
+    
+    # Convert quantitative patterns to signals
+    for pattern in quantitative_patterns:
+        initial_confidence = min(0.7, 0.3 + (len(pattern.get('video_ids', [])) * 0.05))
+        
+        signal = Signal(
+            domain=domain,
+            channel_type=channel_type,
+            category=pattern.get('category', 'content'),
+            statement=pattern.get('statement', '')[:100],
+            evidence_summary=pattern.get('quantitative_evidence', ''),
+            quantitative_evidence=pattern.get('quantitative_evidence', ''),
+            supporting_video_titles=pattern.get('supporting_video_titles', [])[:5],
+            pattern_type="observed",  # This is DATA-DRIVEN
+            sample_size=num_videos,
+            confidence=initial_confidence,
+            evidence_count=1,
+            supporting_analyses=[analysis_id],
+            contributing_video_ids=pattern.get('video_ids', []),
+            unique_video_count=len(pattern.get('video_ids', [])),
+            analysis_periods=[{"start": period_start, "end": period_end}] if period_start and period_end else [],
+            status="emerging",
+            priority=pattern.get('priority', 'medium'),
+            recommendation=pattern.get('recommendation', ''),
+            user_email=user_email
+        )
+        extracted_signals.append(signal)
+    
+    # === STEP 3: Extract LLM-inferred signals (clearly marked) ===
+    # These supplement the quantitative patterns with audience insights
+    key_insights = analysis_data.get('key_insights', [])
+    audience_wants = analysis_data.get('audience_signals', {}).get('wants', [])
+    opportunities = analysis_data.get('performance_patterns', {}).get('opportunities', [])
+    
+    if audience_wants or opportunities:
+        chat = await get_llm_chat(
+            session_id=f"signal-infer-{str(uuid.uuid4())[:8]}",
+            system_message="""Extract 2-3 SHARP audience/opportunity signals. Be concise.
+
+Rules:
+- Statement: Max 12 words. No fluff.
+- Evidence: Reference specific data point that supports this.
+- Recommendation: Max 10 words. Actionable.
+
+Output JSON array:
+[{"category": "audience|opportunity", "statement": "...", "evidence": "Based on: [specific data]", "recommendation": "..."}]
+
+ONLY include signals clearly supported by the data. When uncertain, skip."""
+        )
+        
+        context = f"""Audience signals: {audience_wants[:3] if audience_wants else 'None'}
+Opportunities: {opportunities[:3] if opportunities else 'None'}
+Top video titles: {[v.get('title', '')[:50] for v in top_videos[:5]]}"""
+        
+        try:
+            response = await chat.send_message(UserMessage(text=f"Extract signals:\n{context}"))
+            response_text = str(response).strip()
+            if response_text.startswith("```"):
+                response_text = response_text.split("```")[1]
+                if response_text.startswith("json"):
+                    response_text = response_text[4:]
+            
+            inferred_signals = json.loads(response_text)
+            
+            for raw in inferred_signals[:3]:  # Max 3 inferred signals
+                if not isinstance(raw, dict):
+                    continue
+                
+                category = raw.get('category', 'audience')
+                if category not in ['audience', 'opportunity']:
+                    category = 'audience'
+                
+                signal = Signal(
+                    domain=domain,
+                    channel_type=channel_type,
+                    category=category,
+                    statement=raw.get('statement', '')[:80],
+                    evidence_summary=raw.get('evidence', '')[:150],
+                    quantitative_evidence=None,  # No quantitative backing
+                    supporting_video_titles=[],
+                    pattern_type="inferred",  # CLEARLY MARKED as LLM interpretation
+                    sample_size=num_videos,
+                    confidence=0.4,  # Lower confidence for inferred
+                    evidence_count=1,
+                    supporting_analyses=[analysis_id],
+                    contributing_video_ids=video_ids,
+                    unique_video_count=num_videos,
+                    analysis_periods=[{"start": period_start, "end": period_end}] if period_start and period_end else [],
+                    status="emerging",
+                    priority=raw.get('priority', 'medium'),
+                    recommendation=raw.get('recommendation', '')[:80] if raw.get('recommendation') else None,
+                    user_email=user_email
+                )
+                extracted_signals.append(signal)
+                
+        except Exception as e:
+            logger.error(f"LLM signal inference failed: {e}")
+    
+    logger.info(f"Extracted {len(extracted_signals)} signals ({len(quantitative_patterns)} observed, {len(extracted_signals) - len(quantitative_patterns)} inferred)")
+    return extracted_signals
         return []
 
 
