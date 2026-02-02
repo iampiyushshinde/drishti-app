@@ -74,6 +74,7 @@ class AnalysisConfig(BaseModel):
     channel_ids: Optional[List[str]] = None  # None = all channels, or list of specific channel IDs
     topic_filters: Optional[List[str]] = None  # Domain-level topic labels (e.g., "mutual_funds", "stocks")
     keywords: Optional[str] = None  # Comma-separated keywords for filtering
+    force_signal_extraction: bool = False  # Bypass same-day dedup for testing
 
 class VideoData(BaseModel):
     video_id: str
