@@ -1722,9 +1722,14 @@ RULES:
     
     # ============ STEP 3: ENSEMBLE RESOLUTION (C+D) ============
     # Compare rule vs LLM, validate disagreements with tie-breaker
+    # 
+    # KEY LOGIC:
+    # - STRONG AGREEMENT: Both rule and LLM agree on same non-other value → 0.95 confidence
+    # - RULE DEFERS: Rule says 'other', LLM has specific value → 0.8 confidence (trust LLM)
+    # - LLM UNCERTAIN: LLM says 'other', rule has value → 0.75 confidence (trust rule)
+    # - DISAGREEMENT: Both have different specific values → needs validation → 0.5 then 0.85 after
     
-    disagreements = []  # Videos where rule != LLM
-    agreement_count = 0
+    disagreements = []  # Videos where rule != LLM (true conflicts)
     
     for v in video_list:
         rule_hook = v.get('rule_hook', 'other')
@@ -1733,51 +1738,80 @@ RULES:
         llm_content = v.get('llm_content', 'other')
         rule_need = v.get('rule_need', 'other')
         llm_need = v.get('llm_need', 'other')
+        rule_hook_conf = v.get('rule_hook_conf', 0.3)
+        rule_content_conf = v.get('rule_content_conf', 0.3)
+        rule_need_conf = v.get('rule_need_conf', 0.3)
         
-        # Count agreements (for confidence calculation)
-        hook_agree = (rule_hook == llm_hook) or (rule_hook == 'other') or (llm_hook == 'other')
-        content_agree = (rule_content == llm_content) or (rule_content == 'other') or (llm_content == 'other')
-        need_agree = (rule_need == llm_need) or (rule_need == 'other') or (llm_need == 'other')
-        
-        # Track for disagreement resolution
-        v['hook_agree'] = rule_hook == llm_hook
-        v['content_agree'] = rule_content == llm_content
-        v['need_agree'] = rule_need == llm_need
-        
-        # If both agree or one is 'other', use the non-other value
-        if v['hook_agree']:
-            v['hook_type'] = llm_hook if llm_hook != 'other' else rule_hook
-            v['hook_confidence'] = 0.95 if rule_hook == llm_hook and rule_hook != 'other' else 0.7
-            agreement_count += 1
+        # === HOOK TYPE RESOLUTION ===
+        if rule_hook == llm_hook:
+            # Strong agreement
+            v['hook_type'] = rule_hook
+            v['hook_confidence'] = 0.95 if rule_hook != 'other' else 0.5
+            v['hook_agree'] = True
+        elif rule_hook == 'other' and llm_hook != 'other':
+            # Rule uncertain, trust LLM
+            v['hook_type'] = llm_hook
+            v['hook_confidence'] = 0.80
+            v['hook_agree'] = True  # Not a true conflict
+        elif llm_hook == 'other' and rule_hook != 'other':
+            # LLM uncertain, trust rule (with its confidence)
+            v['hook_type'] = rule_hook
+            v['hook_confidence'] = max(0.70, rule_hook_conf)
+            v['hook_agree'] = True  # Not a true conflict
         else:
-            # Disagreement - will need validation
+            # TRUE DISAGREEMENT: Both have specific but different values
+            v['hook_agree'] = False
             disagreements.append({
                 'idx': v['idx'],
                 'title': v['title'],
                 'rule_hook': rule_hook,
                 'llm_hook': llm_hook,
-                'rule_conf': v.get('rule_hook_conf', 0.5),
+                'rule_conf': rule_hook_conf,
                 'type': 'hook'
             })
-            # Temporarily use LLM (will be validated)
-            v['hook_type'] = llm_hook if llm_hook != 'other' else rule_hook
-            v['hook_confidence'] = 0.5  # Low until validated
+            # Use higher-confidence rule if available, else LLM
+            if rule_hook_conf >= 0.8:
+                v['hook_type'] = rule_hook
+                v['hook_confidence'] = 0.6  # Moderate until validated
+            else:
+                v['hook_type'] = llm_hook
+                v['hook_confidence'] = 0.5  # Low until validated
         
-        # Content type resolution
-        if v['content_agree']:
-            v['content_type'] = llm_content if llm_content != 'other' else rule_content
-            v['content_confidence'] = 0.9 if rule_content == llm_content and rule_content != 'other' else 0.7
+        # === CONTENT TYPE RESOLUTION ===
+        if rule_content == llm_content:
+            v['content_type'] = rule_content
+            v['content_confidence'] = 0.95 if rule_content != 'other' else 0.5
+            v['content_agree'] = True
+        elif rule_content == 'other' and llm_content != 'other':
+            v['content_type'] = llm_content
+            v['content_confidence'] = 0.80
+            v['content_agree'] = True
+        elif llm_content == 'other' and rule_content != 'other':
+            v['content_type'] = rule_content
+            v['content_confidence'] = max(0.70, rule_content_conf)
+            v['content_agree'] = True
         else:
-            v['content_type'] = llm_content if llm_content != 'other' else rule_content
-            v['content_confidence'] = 0.5
+            v['content_type'] = llm_content  # Prefer LLM for content
+            v['content_confidence'] = 0.60
+            v['content_agree'] = False
         
-        # Audience need resolution
-        if v['need_agree']:
-            v['audience_need'] = llm_need if llm_need != 'other' else rule_need
-            v['need_confidence'] = 0.9 if rule_need == llm_need and rule_need != 'other' else 0.7
+        # === AUDIENCE NEED RESOLUTION ===
+        if rule_need == llm_need:
+            v['audience_need'] = rule_need
+            v['need_confidence'] = 0.95 if rule_need != 'other' else 0.5
+            v['need_agree'] = True
+        elif rule_need == 'other' and llm_need != 'other':
+            v['audience_need'] = llm_need
+            v['need_confidence'] = 0.80
+            v['need_agree'] = True
+        elif llm_need == 'other' and rule_need != 'other':
+            v['audience_need'] = rule_need
+            v['need_confidence'] = max(0.70, rule_need_conf)
+            v['need_agree'] = True
         else:
-            v['audience_need'] = llm_need if llm_need != 'other' else rule_need
-            v['need_confidence'] = 0.5
+            v['audience_need'] = llm_need  # Prefer LLM for needs
+            v['need_confidence'] = 0.60
+            v['need_agree'] = False
     
     # ============ STEP 4: VALIDATION PASS FOR DISAGREEMENTS (C) ============
     # Only run validation LLM call if there are significant disagreements
