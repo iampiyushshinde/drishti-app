@@ -215,7 +215,6 @@ export default function SignalMemoryPage() {
         if (pollIntervalRef.current === pollInterval) {
           clearInterval(pollInterval);
           pollIntervalRef.current = null;
-          setPollIntervalRef(null);
         }
         // Silently refresh if still analyzing
         if (analyzing) {
