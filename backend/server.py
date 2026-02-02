@@ -3832,6 +3832,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
                 current_set = set(video_ids)
                 
                 # If >90% overlap with a previous analysis today, skip signal extraction
+                # UNLESS force_new_signals query param is set (for testing)
                 if existing_set and current_set:
                     overlap = len(existing_set & current_set) / max(len(existing_set), len(current_set))
                     if overlap > 0.9:
@@ -3848,7 +3849,7 @@ Give me actionable insights. What should I create? What's working? What's overdo
                     'hook_evolution': {"use": analysis.get('hooks_to_use', []), "avoid": analysis.get('hooks_to_avoid', [])},
                     'audience_signals': {"wants": analysis.get('audience_wants', [])},
                     'summary': analysis.get('summary', ''),
-                    'top_videos': all_videos_data[:10]
+                    'top_videos': all_videos_data[:50]  # Pass more videos for robust pattern detection
                 }
                 
                 extracted_signals = await extract_signals_from_analysis(
