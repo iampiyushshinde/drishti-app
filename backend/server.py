@@ -1661,93 +1661,9 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
     
     logger.info(f"Pattern detection: {len(patterns)} patterns from {total_videos} videos (Shorts: {len(shorts)}, Long: {len(long_form)})")
     return patterns
-    top_performers = sorted_by_views[:top_third_count]
-    
-    avg_views = sum(v.get('views', 0) for v in tagged_videos) / total_videos if total_videos > 0 else 0
-    top_avg = sum(v.get('views', 0) for v in top_performers) / len(top_performers) if top_performers else 0
-    
-    # Pattern 1: Hook type performance
-    hook_counts = {}
-    hook_views = {}
-    hook_videos = {}
-    for v in tagged_videos:
-        hook = v.get('hook_type', 'other')
-        hook_counts[hook] = hook_counts.get(hook, 0) + 1
-        hook_views[hook] = hook_views.get(hook, 0) + v.get('views', 0)
-        if hook not in hook_videos:
-            hook_videos[hook] = []
-        hook_videos[hook].append(v)
-    
-    # Find hooks that appear in top performers
-    top_hooks = {}
-    for v in top_performers:
-        hook = v.get('hook_type', 'other')
-        top_hooks[hook] = top_hooks.get(hook, 0) + 1
-    
-    for hook, count in top_hooks.items():
-        if count >= MIN_PATTERN_OCCURRENCES and hook != 'other':
-            total_with_hook = hook_counts.get(hook, 0)
-            pct_in_top = count / len(top_performers) * 100
-            avg_hook_views = hook_views.get(hook, 0) / total_with_hook if total_with_hook > 0 else 0
-            multiplier = avg_hook_views / avg_views if avg_views > 0 else 1
-            
-            # TIGHTER: Require BOTH significant percentage AND multiplier
-            is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.2) or multiplier >= MIN_MULTIPLIER_THRESHOLD
-            
-            if is_significant:
-                supporting_titles = [v['title'] for v in hook_videos.get(hook, [])[:3]]
-                patterns.append({
-                    "category": "hook",
-                    "statement": f"{hook.title()} hooks lead in top performers",
-                    "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x views",
-                    "supporting_video_titles": supporting_titles,
-                    "video_ids": [v['video_id'] for v in hook_videos.get(hook, [])],
-                    "priority": "high" if multiplier >= 1.6 else "medium",
-                    "recommendation": f"Use {hook} hooks"
-                })
-    
-    # Pattern 2: Format performance (only if clear signal)
-    format_counts = {}
-    format_views = {}
-    format_videos = {}
-    for v in tagged_videos:
-        fmt = v.get('format', 'mid')
-        format_counts[fmt] = format_counts.get(fmt, 0) + 1
-        format_views[fmt] = format_views.get(fmt, 0) + v.get('views', 0)
-        if fmt not in format_videos:
-            format_videos[fmt] = []
-        format_videos[fmt].append(v)
-    
-    # Find format patterns - TIGHTER thresholds
-    for fmt in ['short', 'mid', 'long']:
-        if format_counts.get(fmt, 0) >= MIN_PATTERN_OCCURRENCES:
-            fmt_avg = format_views.get(fmt, 0) / format_counts.get(fmt, 1)
-            multiplier = fmt_avg / avg_views if avg_views > 0 else 1
-            
-            # TIGHTER: Need 50%+ difference for format signals (was 30%)
-            if multiplier >= 1.5 or multiplier <= 0.6:
-                direction = "outperforms" if multiplier >= 1.5 else "underperforms"
-                supporting_titles = [v['title'] for v in format_videos.get(fmt, [])[:3]]
-                patterns.append({
-                    "category": "content",
-                    "statement": f"{fmt.title()}-form {direction} here",
-                    "quantitative_evidence": f"{format_counts[fmt]} videos, {multiplier:.1f}x avg",
-                    "supporting_video_titles": supporting_titles,
-                    "video_ids": [v['video_id'] for v in format_videos.get(fmt, [])],
-                    "priority": "high" if abs(multiplier - 1) >= 0.6 else "medium",
-                    "recommendation": f"{'Focus on' if multiplier >= 1.5 else 'Avoid'} {fmt}-form"
-                })
-    
-    # Pattern 3: Channel concentration (who's winning) - TIGHTER threshold
-    channel_counts = {}
-    channel_views = {}
-    for v in top_performers:
-        ch = v.get('channel', 'Unknown')
-        channel_counts[ch] = channel_counts.get(ch, 0) + 1
-        channel_views[ch] = channel_views.get(ch, 0) + v.get('views', 0)
-    
-    dominant_channels = [(ch, cnt) for ch, cnt in channel_counts.items() if cnt >= MIN_PATTERN_OCCURRENCES]
-    if dominant_channels:
+
+
+async def extract_signals_from_analysis(
         top_channel, top_count = max(dominant_channels, key=lambda x: x[1])
         pct = top_count / len(top_performers) * 100
         # TIGHTER: Need 50% dominance (was 40%)
