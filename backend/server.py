@@ -1197,6 +1197,8 @@ async def get_rag_context(brief: Dict, format_name: str) -> str:
 # Video attribute tags for structured extraction
 VIDEO_HOOK_TYPES = ["question", "list", "how-to", "contrarian", "news", "story", "curiosity", "challenge", "comparison", "reveal"]
 VIDEO_FORMAT_TYPES = ["short", "mid", "long"]  # <60s, 1-10min, 10+min
+VIDEO_CONTENT_TYPES = ["tutorial", "review", "news", "entertainment", "opinion", "case-study", "explainer", "comparison", "listicle", "interview"]
+VIDEO_AUDIENCE_NEEDS = ["learn-skill", "solve-problem", "stay-informed", "make-decision", "entertainment", "inspiration"]
 
 # Minimum thresholds for pattern validity
 MIN_SAMPLE_SIZE = 5  # Need at least 5 videos to detect patterns
