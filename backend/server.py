@@ -1706,17 +1706,19 @@ async def extract_signals_from_analysis(
     num_videos = len(video_ids)
     extracted_signals = []
     
-    # === STEP 1: Tag videos with structured attributes ===
+    # === STEP 1: Tag ALL videos with structured attributes ===
     logger.info(f"Tagging {len(top_videos)} videos for analysis {analysis_id}")
-    tagged_videos = await tag_videos_with_attributes(top_videos)
+    tagged_videos, tagging_confidence = await tag_videos_with_attributes(top_videos)
     
     # === STEP 2: Detect quantitative patterns ===
-    logger.info(f"Detecting patterns from tagged videos")
-    quantitative_patterns = detect_patterns_from_tagged_videos(tagged_videos)
+    logger.info(f"Detecting patterns from {len(tagged_videos)} tagged videos (tagging confidence: {tagging_confidence:.0%})")
+    quantitative_patterns = detect_patterns_from_tagged_videos(tagged_videos, tagging_confidence)
     
     # Convert quantitative patterns to signals
     for pattern in quantitative_patterns:
-        initial_confidence = min(0.7, 0.3 + (len(pattern.get('video_ids', [])) * 0.05))
+        # Confidence = base confidence * tagging confidence
+        base_confidence = min(0.7, 0.3 + (len(pattern.get('video_ids', [])) * 0.05))
+        adjusted_confidence = base_confidence * max(tagging_confidence, 0.5)  # Floor at 50% of base
         
         signal = Signal(
             domain=domain,
@@ -1728,7 +1730,8 @@ async def extract_signals_from_analysis(
             supporting_video_titles=pattern.get('supporting_video_titles', [])[:5],
             pattern_type="observed",  # This is DATA-DRIVEN
             sample_size=num_videos,
-            confidence=initial_confidence,
+            tagging_confidence=tagging_confidence,
+            confidence=adjusted_confidence,
             evidence_count=1,
             supporting_analyses=[analysis_id],
             contributing_video_ids=pattern.get('video_ids', []),
@@ -1740,6 +1743,18 @@ async def extract_signals_from_analysis(
             user_email=user_email
         )
         extracted_signals.append(signal)
+    
+    # === STEP 3: REMOVED INFERRED SIGNALS ===
+    # Previously we extracted LLM-inferred signals here, but they have high hallucination risk
+    # Now we ONLY return data-backed signals from pattern detection
+    # 
+    # If you need audience insights, they should come from:
+    # 1. Comment analysis (when implemented)
+    # 2. Engagement patterns (likes/comments ratio)
+    # 3. NOT from LLM interpretation of summaries
+    
+    logger.info(f"Extracted {len(extracted_signals)} DATA-BACKED signals (no inferred signals)")
+    return extracted_signals
     
     # === STEP 3: Extract LLM-inferred signals (ONLY if we have audience data) ===
     # These are SUPPLEMENTARY - only when we have clear audience signals
