@@ -140,16 +140,16 @@ export default function SignalMemoryPage() {
   const [analysisJob, setAnalysisJob] = useState(null);
   const [analysisProgress, setAnalysisProgress] = useState(0);
   const [analysisMessage, setAnalysisMessage] = useState("");
-  const [pollIntervalRef, setPollIntervalRef] = useState(null);
 
-  // Cleanup polling on unmount
+  // Cleanup polling on unmount - use the ref defined at top
   useEffect(() => {
     return () => {
-      if (pollIntervalRef) {
-        clearInterval(pollIntervalRef);
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
       }
     };
-  }, [pollIntervalRef]);
+  }, []);
 
   const runAnalysis = async () => {
     // Prevent multiple concurrent analyses
