@@ -502,6 +502,16 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
             <div className="flex items-center gap-2">
               <CategoryIcon className={`w-4 h-4 ${category.text}`} />
               <span className={`text-xs ${category.text}`}>{category.label}</span>
+              {signal.pattern_type === 'observed' && (
+                <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-400">
+                  Data-Backed
+                </span>
+              )}
+              {signal.pattern_type === 'inferred' && (
+                <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-400">
+                  Inferred
+                </span>
+              )}
               {(isDurable || isConfirmed) && (
                 <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium
                   ${isDurable ? 'bg-blue-500/20 text-blue-400' : 'bg-emerald-500/20 text-emerald-400'}
@@ -519,13 +529,42 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
             {signal.statement}
           </h2>
           
+          {/* Quantitative Evidence - THE KEY VALIDATION */}
+          {signal.quantitative_evidence && (
+            <div className="mt-3 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+              <div className="text-xs text-emerald-400 font-medium">Evidence</div>
+              <div className="text-sm text-emerald-300 mt-1">{signal.quantitative_evidence}</div>
+            </div>
+          )}
+          
           <div className="flex items-center gap-4 mt-3 text-xs text-zinc-500">
             <span>{signal.unique_video_count || signal.evidence_count || 1} videos</span>
             <span>•</span>
             <span className="text-blue-400">{(signal.observation_dates || []).length || 1} observations</span>
             <span>•</span>
             <span>{Math.round((signal.confidence || 0.5) * 100)}% confidence</span>
+            {signal.sample_size > 0 && (
+              <>
+                <span>•</span>
+                <span>Sample: {signal.sample_size}</span>
+              </>
+            )}
           </div>
+          
+          {/* Supporting Video Titles - Verifiable Evidence */}
+          {signal.supporting_video_titles && signal.supporting_video_titles.length > 0 && (
+            <div className="mt-3 p-3 bg-white/[0.02] rounded-lg border border-white/5">
+              <div className="text-[10px] text-zinc-500 uppercase tracking-wide mb-2">Supporting Videos</div>
+              <div className="space-y-1">
+                {signal.supporting_video_titles.slice(0, 3).map((title, idx) => (
+                  <div key={idx} className="text-xs text-zinc-400 truncate">• {title}</div>
+                ))}
+                {signal.supporting_video_titles.length > 3 && (
+                  <div className="text-[10px] text-zinc-600">+{signal.supporting_video_titles.length - 3} more</div>
+                )}
+              </div>
+            </div>
+          )}
           
           {/* Observation dates detail */}
           {signal.observation_dates && signal.observation_dates.length > 0 && (
