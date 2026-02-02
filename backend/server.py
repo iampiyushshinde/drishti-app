@@ -1860,34 +1860,36 @@ Be decisive. Pick the one that BEST fits the title."""
             # Keep the LLM tags with low confidence
     
     # ============ STEP 5: CALCULATE FINAL CONFIDENCE ============
-    # Overall confidence based on agreement rate and validation success
+    # Confidence is now based on per-tag confidence scores, not just agreement rates
+    # This properly accounts for cases where rule defers to LLM
     
-    total_tags = len(video_list) * 3  # hook, content, need per video
-    agreed_tags = sum(1 for v in video_list if v.get('hook_agree', False))
-    agreed_tags += sum(1 for v in video_list if v.get('content_agree', False))
-    agreed_tags += sum(1 for v in video_list if v.get('need_agree', False))
-    validated_tags = sum(1 for v in video_list if v.get('validated', False))
+    # Calculate weighted average of individual tag confidences
+    total_hook_conf = sum(v.get('hook_confidence', 0.5) for v in video_list)
+    total_content_conf = sum(v.get('content_confidence', 0.5) for v in video_list)
+    total_need_conf = sum(v.get('need_confidence', 0.5) for v in video_list)
     
-    # Agreement contributes to confidence
-    agreement_rate = agreed_tags / total_tags if total_tags > 0 else 0.5
+    avg_hook_conf = total_hook_conf / len(video_list) if video_list else 0.5
+    avg_content_conf = total_content_conf / len(video_list) if video_list else 0.5
+    avg_need_conf = total_need_conf / len(video_list) if video_list else 0.5
     
-    # Validated disagreements also count positively
-    validation_bonus = (validated_tags * 0.1) / len(video_list) if video_list else 0
+    # Weight hook_type more heavily (it's the most impactful for signals)
+    tagging_confidence = (avg_hook_conf * 0.5 + avg_content_conf * 0.25 + avg_need_conf * 0.25)
     
-    # Final confidence: base agreement + validation bonus, capped at 0.95
-    tagging_confidence = min(0.95, agreement_rate + validation_bonus)
+    # Count true conflicts (different specific values from both systems)
+    true_conflicts = sum(1 for v in video_list if not v.get('hook_agree', True))
+    validated_count = sum(1 for v in video_list if v.get('validated', False))
     
-    # Log detailed stats
-    hook_agreement = sum(1 for v in video_list if v.get('hook_agree', False)) / len(video_list) * 100
-    content_agreement = sum(1 for v in video_list if v.get('content_agree', False)) / len(video_list) * 100
-    need_agreement = sum(1 for v in video_list if v.get('need_agree', False)) / len(video_list) * 100
+    # Log detailed stats - now showing resolved vs conflict counts
+    hook_resolved = sum(1 for v in video_list if v.get('hook_agree', False))
+    content_resolved = sum(1 for v in video_list if v.get('content_agree', False))
+    need_resolved = sum(1 for v in video_list if v.get('need_agree', False))
     
     logger.info(f"A+B+C+D Ensemble Tagging Complete:")
-    logger.info(f"  - Hook agreement: {hook_agreement:.0f}%")
-    logger.info(f"  - Content agreement: {content_agreement:.0f}%")
-    logger.info(f"  - Need agreement: {need_agreement:.0f}%")
-    logger.info(f"  - Validations run: {validated_tags}")
-    logger.info(f"  - Final confidence: {tagging_confidence:.0%}")
+    logger.info(f"  - Hook: {hook_resolved}/{len(video_list)} resolved without conflict (avg conf: {avg_hook_conf:.0%})")
+    logger.info(f"  - Content: {content_resolved}/{len(video_list)} resolved (avg conf: {avg_content_conf:.0%})")
+    logger.info(f"  - Need: {need_resolved}/{len(video_list)} resolved (avg conf: {avg_need_conf:.0%})")
+    logger.info(f"  - True conflicts validated: {validated_count}/{true_conflicts}")
+    logger.info(f"  - FINAL TAGGING CONFIDENCE: {tagging_confidence:.0%}")
     
     return video_list, tagging_confidence
 
