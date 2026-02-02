@@ -169,8 +169,9 @@ export default function SignalMemoryPage() {
       setAnalysisJob(jobId);
       
       // Clear any existing poll interval
-      if (pollIntervalRef) {
-        clearInterval(pollIntervalRef);
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
       }
       
       // Poll for completion
@@ -184,7 +185,7 @@ export default function SignalMemoryPage() {
           
           if (status === "completed" && result) {
             clearInterval(pollInterval);
-            setPollIntervalRef(null);
+            pollIntervalRef.current = null;
             // Refresh the list maintaining current filter
             let queryParams = "";
             if (filterChannelType !== "all") queryParams = `?channel_type=${filterChannelType}`;
@@ -196,7 +197,7 @@ export default function SignalMemoryPage() {
             toast.success("Analysis complete!");
           } else if (status === "failed") {
             clearInterval(pollInterval);
-            setPollIntervalRef(null);
+            pollIntervalRef.current = null;
             setAnalyzing(false);
             setAnalysisJob(null);
             toast.error(error || "Analysis failed");
@@ -205,14 +206,15 @@ export default function SignalMemoryPage() {
           console.error("Poll error:", pollError);
           // Don't spam errors - just log
         }
-      }, 2500); // Poll every 2.5 seconds (slightly slower to reduce load)
+      }, 3000); // Poll every 3 seconds
       
-      setPollIntervalRef(pollInterval);
+      pollIntervalRef.current = pollInterval;
       
       // Safety timeout after 5 minutes
       setTimeout(() => {
-        if (pollInterval) {
+        if (pollIntervalRef.current === pollInterval) {
           clearInterval(pollInterval);
+          pollIntervalRef.current = null;
           setPollIntervalRef(null);
         }
         // Silently refresh if still analyzing
