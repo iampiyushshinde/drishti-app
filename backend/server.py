@@ -2080,8 +2080,11 @@ async def match_and_compound_signals(
 
 async def find_matching_signal(new_signal: Signal, existing_signals: list) -> dict | None:
     """
-    Find if a similar signal already exists using LLM for semantic matching.
-    Returns the matching signal dict or None.
+    Find if a similar signal already exists using HYBRID matching:
+    1. Rule-based pre-filter (fast, deterministic)
+    2. LLM semantic matching (for edge cases)
+    
+    TIGHTNESS: Prefers false negatives over false positives.
     """
     if not existing_signals:
         return None
@@ -2092,45 +2095,67 @@ async def find_matching_signal(new_signal: Signal, existing_signals: list) -> di
     if not same_category:
         return None
     
+    new_statement = new_signal.statement.lower().strip()
+    
+    # === RULE-BASED PRE-FILTER ===
+    # Check for near-exact matches first (fast, deterministic)
+    for existing in same_category:
+        existing_statement = existing.get('statement', '').lower().strip()
+        
+        # Exact match
+        if new_statement == existing_statement:
+            logger.info(f"Exact match found for signal")
+            return existing
+        
+        # Very high similarity (>90% word overlap)
+        new_words = set(new_statement.split())
+        existing_words = set(existing_statement.split())
+        if len(new_words) >= 3 and len(existing_words) >= 3:
+            overlap = len(new_words & existing_words) / max(len(new_words), len(existing_words))
+            if overlap >= 0.85:
+                logger.info(f"High-similarity match ({overlap:.0%})")
+                return existing
+    
+    # === LLM SEMANTIC MATCHING ===
+    # Only for remaining cases where rule-based didn't match
     # Build comparison prompt
     existing_statements = "\n".join([
         f"{i+1}. [{s['id'][:8]}] {s['statement']}" 
-        for i, s in enumerate(same_category[:20])  # Limit to 20 for context
+        for i, s in enumerate(same_category[:15])  # Limit to 15 for tighter context
     ])
     
     try:
         chat = await get_llm_chat(
             session_id=f"signal-match-{str(uuid.uuid4())[:8]}",
-            system_message="""You are a STRICT pattern matching expert. Only match signals that describe the EXACT SAME underlying pattern.
+            system_message="""You are an EXTREMELY STRICT pattern matcher. Your job is to find EXACT semantic duplicates, not similar patterns.
 
-MATCH only if:
-- Same specific tactic (e.g., "calculator Shorts" = "EMI calculator Shorts")
-- Same audience behavior (e.g., "viewers want actionable tips" = "audience prefers practical content")
-- Same hook technique (e.g., "numeric headlines" = "lead with numbers")
+MATCH ONLY IF the two signals describe the IDENTICAL underlying insight:
+- "List hooks work best" = "Numbered titles perform well" (same tactic)
+- "Long-form outperforms" = "10+ min videos get more views" (same observation)
 
 DO NOT MATCH if:
-- Different topics (EMI ≠ credit score ≠ loan approval)
-- Different formats (Shorts ≠ long-form)
-- General vs specific (generic "content works" ≠ specific "calculator Shorts work")
-- Vaguely similar but different tactics
+- Different specificity level (general ≠ specific)
+- Different topics, even if same category
+- Similar but distinct tactics
+- Related but not identical insights
 
-When in doubt, respond "NONE". False positives are worse than false negatives.
+DEFAULT TO "NONE". Only match if you are 95%+ confident they are duplicates.
 
-Respond with ONLY the number of the matching signal, or "NONE" if no exact match."""
+Respond with ONLY the number or "NONE"."""
         )
         
         prompt = f"""New signal: "{new_signal.statement}"
 
-Existing signals in [{new_signal.category}] category:
+Existing signals:
 {existing_statements}
 
-Which existing signal (if any) describes the SAME pattern as the new signal?
-Reply with just the number (1, 2, 3...) or "NONE"."""
+Which existing signal (if any) is a SEMANTIC DUPLICATE of the new signal?
+Reply with ONLY the number (1, 2, 3...) or "NONE"."""
 
         response = await chat.send_message(UserMessage(text=prompt))
         response_text = str(response).strip().upper()
         
-        if response_text == "NONE" or not response_text:
+        if response_text == "NONE" or not response_text or "NONE" in response_text:
             return None
         
         # Extract number from response
@@ -2139,6 +2164,7 @@ Reply with just the number (1, 2, 3...) or "NONE"."""
         if match:
             idx = int(match.group()) - 1  # Convert to 0-indexed
             if 0 <= idx < len(same_category):
+                logger.info(f"LLM matched signal to existing {same_category[idx]['id'][:8]}")
                 return same_category[idx]
         
         return None
