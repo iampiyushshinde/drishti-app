@@ -5817,6 +5817,15 @@ async def get_brief(brief_id: str, x_user_email: str = Header(default="")):
 async def generate_briefs(request: BriefGenerationRequest, x_user_email: str = Header(default="")):
     """Generate creative briefs based on Signal Memory intelligence"""
     
+    # Log the request for debugging
+    logger.info(f"Brief generation requested by: '{x_user_email}' (empty={not x_user_email})")
+    
+    if not x_user_email or not x_user_email.strip():
+        raise HTTPException(
+            status_code=401, 
+            detail="Session expired. Please refresh the page and log in again. (No user email in request)"
+        )
+    
     user_filter = get_user_filter(x_user_email)
     # Get latest signal memory for this user
     latest_memory = await db.signal_memory.find_one(
@@ -5826,7 +5835,11 @@ async def generate_briefs(request: BriefGenerationRequest, x_user_email: str = H
     )
     
     if not latest_memory:
-        raise HTTPException(status_code=400, detail="No Signal Memory available. Please run Signal Memory analysis first.")
+        # More helpful error message
+        raise HTTPException(
+            status_code=400, 
+            detail=f"No Signal Memory found for {x_user_email}. Please run Signal Memory analysis first from the Research page."
+        )
     
     # === SIGNAL-POWERED BRIEFS (Phase 4) ===
     # Fetch strongest signals to inform brief generation
