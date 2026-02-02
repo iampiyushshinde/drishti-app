@@ -1234,30 +1234,52 @@ MIN_VIDEOS_FOR_TAGGING = 15  # Minimum videos to tag for meaningful patterns
 
 async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
     """
-    Step 1: Tag each video with structured attributes using LLM.
-    This creates a structured dataset for pattern detection.
+    Step 1: Tag each video with structured attributes.
     
     TIGHTNESS MEASURES:
-    - Validates hook_type against allowed list
-    - Falls back to rule-based tagging if LLM fails
-    - Logs tagging confidence
+    - Tags ALL videos (up to 50), not just top 30
+    - Calculates channel-normalized performance
+    - Separates Shorts vs Long-form
+    - Validates against allowed values
     """
     if not videos:
         return []
     
-    # Build video list for tagging
+    # Calculate channel averages for normalization
+    channel_views = {}
+    channel_counts = {}
+    for v in videos:
+        ch = v.get('channel_name', 'Unknown')
+        channel_views[ch] = channel_views.get(ch, 0) + v.get('view_count', 0)
+        channel_counts[ch] = channel_counts.get(ch, 0) + 1
+    
+    channel_avg = {ch: channel_views[ch] / channel_counts[ch] for ch in channel_views}
+    
+    # Build video list for tagging - tag up to 50 videos
     video_list = []
-    for i, v in enumerate(videos[:30]):  # Limit to 30 videos
+    for i, v in enumerate(videos[:50]):
         duration = v.get('duration_seconds', 0)
-        format_type = 'short' if duration < 60 else ('mid' if duration < 600 else 'long')
+        is_short = v.get('is_short', False) or duration < 65
+        format_type = 'short' if is_short else ('mid' if duration < 600 else 'long')
+        
+        ch = v.get('channel_name', 'Unknown')
+        views = v.get('view_count', 0)
+        ch_avg = channel_avg.get(ch, views)
+        
+        # Normalized performance: how much better/worse than channel average
+        normalized_perf = views / ch_avg if ch_avg > 0 else 1.0
+        
         video_list.append({
             "idx": i,
             "video_id": v.get('video_id', ''),
             "title": v.get('title', '')[:100],
-            "views": v.get('view_count', 0),
+            "views": views,
+            "normalized_perf": normalized_perf,  # NEW: Channel-normalized
             "format": format_type,
+            "is_short": is_short,
             "duration": duration,
-            "channel": v.get('channel_name', '')
+            "channel": ch
+        })
         })
     
     # RULE-BASED PRE-TAGGING (as fallback and validation)
