@@ -209,17 +209,33 @@ export default function BriefsPage() {
       setSelectedBrief(res.data[0]);
       toast.success(`${res.data.length} briefs created!`);
     } catch (e) { 
-      const errorMsg = e.response?.data?.detail || "Failed to generate briefs";
-      const statusCode = e.response?.status;
+      // Enhanced error logging
+      console.error("Brief generation failed:", e);
+      console.error("Response:", e.response);
+      console.error("Response data:", e.response?.data);
       
-      if (statusCode === 401 || errorMsg.includes("Session expired")) {
-        toast.error("Session expired. Please refresh and log in again.", { duration: 5000 });
-      } else if (errorMsg.includes("No Signal Memory")) {
-        const userEmail = sessionStorage.getItem("drishti_user_email");
-        toast.error(`No analysis found for ${userEmail || 'your account'}. Please run Signal Memory analysis first.`, { duration: 5000 });
-      } else {
-        toast.error(errorMsg, { duration: 5000 });
+      const statusCode = e.response?.status;
+      const errorDetail = e.response?.data?.detail;
+      const userEmail = sessionStorage.getItem("drishti_user_email");
+      
+      let errorMsg = "Failed to generate briefs";
+      
+      if (!e.response) {
+        // Network error - no response at all
+        errorMsg = "Network error. Please check your connection and try again.";
+      } else if (e.code === 'ECONNABORTED') {
+        errorMsg = "Request timed out. The server is taking too long.";
+      } else if (statusCode === 401) {
+        errorMsg = "Session expired. Please refresh the page and log in again.";
+      } else if (statusCode === 400 && errorDetail?.includes("No Signal Memory")) {
+        errorMsg = `No analysis found for ${userEmail || 'your account'}. Please run Signal Memory analysis first.`;
+      } else if (statusCode === 500) {
+        errorMsg = `Server error: ${errorDetail || 'Unknown error'}. Please try again.`;
+      } else if (errorDetail) {
+        errorMsg = errorDetail;
       }
+      
+      toast.error(errorMsg, { duration: 6000 });
     }
     finally { setGenerating(false); }
   };
