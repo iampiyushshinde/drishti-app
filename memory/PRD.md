@@ -6,6 +6,12 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 ## Core Features
 
 ### Implemented ✅
+- **Evidence-Anchored Signal Architecture** (NEW Feb 2, 2026):
+  - Video-level tagging with structured attributes (hook_type, format)
+  - Quantitative pattern detection ("4/6 top videos use X")
+  - Two-tier signals: "observed" (data-backed) vs "inferred" (LLM interpretation)
+  - Supporting video titles displayed for verification
+  - Sharp, concise signal statements (max 12 words)
 - **Signal Architecture**: Extract, track, and compound insights over time with confidence scoring
 - **Multi-domain & Multi-channel Analysis**: Nuanced analysis across different content domains
 - **Video Deep Dive**: Detailed analysis of individual videos
@@ -13,11 +19,10 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 - **White Space Detection**: Find content gaps competitors aren't addressing
 - **Pattern Compounding**: Patterns strengthen with repeated observation
 - **Multi-user Dashboard**: Role-based access with session isolation
-- **Landing Page**: Clean, modern, Linear-style design with:
-  - Centered headline and CTAs
-  - Three vertically stacked cards (Run Analysis → Patterns → Briefs)
-  - Real YouTube thumbnails from actual analyses
-  - Consistent styling without window dots
+- **Landing Page**: Clean, modern design with:
+  - Approach section with colorful gradient cards
+  - Capabilities section with Patterns hero card
+  - Consistent styling throughout
 
 ### Navigation Structure
 - **Research**: Run Analysis (formerly Signal Memory)
@@ -30,12 +35,29 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 - **Database**: MongoDB
 - **Integrations**: YouTube Data API v3, OpenAI/Gemini (via Emergent LLM Key)
 
-## Completed This Session (Feb 1, 2026)
-- ✅ Landing page redesign - Linear-style aesthetic
-- ✅ Vertically stacked hero cards (Run Analysis → Patterns → Briefs)
-- ✅ Removed window dots, consistent fonts
-- ✅ Real YouTube thumbnails integration
-- ✅ Preserved Approach, Capabilities, CTA sections
+## Completed This Session (Feb 2, 2026)
+- ✅ **Evidence-Anchored Signal System**: Rebuilt signal extraction to be data-driven
+  - Videos tagged with hook_type (question, list, how-to, contrarian, etc.)
+  - Quantitative patterns detected: "5/8 top videos use list hooks (1.5x views)"
+  - Signals clearly marked as "Data-Backed" or "Inferred"
+  - Supporting video titles shown for manual verification
+- ✅ **Landing Page Capabilities Section**: Fixed gradient styling on Patterns card
+- ✅ **Brief Creation Flow**: Verified working with improved error handling
+- ✅ **Enhanced Error Messages**: Frontend shows specific errors (timeout, network, server)
+
+## Signal Architecture Details
+### Pattern Detection Flow
+1. **Tag Videos**: Each video tagged with hook_type, format_length
+2. **Aggregate Metrics**: Calculate performance by attribute
+3. **Detect Patterns**: Find statistically significant correlations
+4. **Generate Signals**: Create evidence-backed signals with quantitative_evidence field
+5. **Supplement with LLM**: Add audience/opportunity insights (marked as "inferred")
+
+### Signal Fields
+- `pattern_type`: "observed" (data-backed) or "inferred" (LLM interpretation)
+- `quantitative_evidence`: "4/6 (67%) top videos, 1.5x avg views"
+- `supporting_video_titles`: Actual titles for verification
+- `sample_size`: Number of videos in analysis
 
 ## Pending Verification
 - Video Deep Dive modal formatting fix
