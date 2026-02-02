@@ -83,6 +83,10 @@ Confidence: 70% | Sample: 70
 ## Pending Verification
 - Video Deep Dive modal formatting fix
 - Video-Set Deduplication safeguard
+- Brief Creation on deployed site (works in preview)
+
+## Completed (Feb 2, 2026)
+- A+B+C+D Ensemble Tagging System (85% confidence achieved)
 
 ## Upcoming Tasks (P2)
 - Export Reports to PDF
