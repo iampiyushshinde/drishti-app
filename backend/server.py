@@ -1533,14 +1533,19 @@ EXAMPLES (follow these exactly):
 
 async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], float]:
     """
-    Step 1: Tag each video with structured attributes.
+    A+B+C+D ENSEMBLE TAGGING SYSTEM
     
-    IMPROVEMENTS:
-    - Tags ALL videos (up to 100), not just 50
-    - Returns tagging_confidence score (rule vs LLM match rate)
-    - Calculates channel-normalized performance
-    - Separates Shorts vs Long-form
-    - Validates against allowed values
+    A: Strong rule-based heuristics for all tag types
+    B: Few-shot examples in LLM prompts  
+    C: Validation pass for disagreements (LLM tie-breaker)
+    D: Ensemble approach - accept on agreement, validate on disagreement
+    
+    Flow:
+    1. Run rule-based tagging (with confidence scores)
+    2. Run LLM tagging (with few-shot examples)
+    3. If they AGREE → High confidence, accept immediately
+    4. If they DISAGREE → Run validation LLM call to decide
+    5. Final confidence = weighted average of all validations
     
     Returns: (tagged_videos, tagging_confidence)
     """
@@ -1576,39 +1581,43 @@ async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], fl
             "video_id": v.get('video_id', ''),
             "title": v.get('title', '')[:100],
             "views": views,
-            "normalized_perf": normalized_perf,  # NEW: Channel-normalized
+            "normalized_perf": normalized_perf,
             "format": format_type,
             "is_short": is_short,
             "duration": duration,
             "channel": ch
         })
     
-    # RULE-BASED PRE-TAGGING (as fallback and validation)
-    def rule_based_hook(title: str) -> str:
-        title_lower = title.lower()
-        if '?' in title or title_lower.startswith(('why ', 'what ', 'how ', 'when ', 'where ', 'who ')):
-            if title_lower.startswith('how to') or 'guide' in title_lower or 'tutorial' in title_lower:
-                return 'how-to'
-            return 'question'
-        if any(c.isdigit() for c in title[:15]):  # Number in first 15 chars
-            return 'list'
-        if any(w in title_lower for w in ['vs', 'versus', 'compared', 'better']):
-            return 'comparison'
-        if any(w in title_lower for w in ['wrong', 'truth', 'myth', 'actually', 'really']):
-            return 'contrarian'
-        if any(w in title_lower for w in ['secret', 'hidden', 'never', 'finally']):
-            return 'curiosity'
-        if any(w in title_lower for w in ['story', 'journey', 'experience', 'happened']):
-            return 'story'
-        return 'other'
-    
-    # Apply rule-based as baseline
+    # ============ STEP 1: RULE-BASED TAGGING (A) ============
+    # Apply all three rule-based taggers with confidence scores
     for v in video_list:
-        v['rule_based_hook'] = rule_based_hook(v['title'])
+        title = v['title']
+        
+        # Hook type - using improved rule-based function
+        hook, hook_conf = rule_based_hook_type(title)
+        v['rule_hook'] = hook
+        v['rule_hook_conf'] = hook_conf
+        
+        # Content type
+        content, content_conf = rule_based_content_type(title)
+        v['rule_content'] = content
+        v['rule_content_conf'] = content_conf
+        
+        # Audience need (depends on content type for better inference)
+        need, need_conf = rule_based_audience_need(title, content)
+        v['rule_need'] = need
+        v['rule_need_conf'] = need_conf
     
-    chat = await get_llm_chat(
-        session_id=f"video-tag-{str(uuid.uuid4())[:8]}",
-        system_message="""Tag each video title with ONE hook type. Be STRICT and CONSISTENT.
+    logger.info(f"Rule-based tagging complete for {len(video_list)} videos")
+    
+    # ============ STEP 2: LLM TAGGING WITH FEW-SHOT EXAMPLES (B) ============
+    video_titles = "\n".join([f"{v['idx']}. \"{v['title']}\"" for v in video_list])
+    
+    # 2a: Hook type LLM tagging with examples
+    try:
+        chat_hook = await get_llm_chat(
+            session_id=f"video-hook-{str(uuid.uuid4())[:8]}",
+            system_message=f"""Tag each video title with ONE hook type. Be STRICT and CONSISTENT.
 
 ALLOWED HOOK TYPES (use EXACTLY these):
 - question: Has ? or starts with Why/What/How (NOT "How to")
@@ -1622,96 +1631,67 @@ ALLOWED HOOK TYPES (use EXACTLY these):
 - comparison: X vs Y, which is better
 - reveal: Exposé, behind scenes
 
+{HOOK_TYPE_EXAMPLES}
+
 Output ONLY valid JSON array:
-[{"idx": 0, "hook_type": "list"}, {"idx": 1, "hook_type": "question"}]
+[{{"idx": 0, "hook_type": "list"}}, {{"idx": 1, "hook_type": "question"}}]
 
 RULES:
-- Each video gets EXACTLY ONE hook_type
-- Use ONLY the types listed above
-- If unclear, use the MOST DOMINANT characteristic"""
-    )
-    
-    video_titles = "\n".join([f"{v['idx']}. \"{v['title']}\"" for v in video_list])
-    
-    try:
-        response = await chat.send_message(UserMessage(text=f"Tag these videos:\n{video_titles}"))
+- Each video gets EXACTLY ONE hook_type from the list above
+- Follow the examples closely
+- If unclear, choose the MOST DOMINANT characteristic"""
+        )
+        
+        response = await chat_hook.send_message(UserMessage(text=f"Tag these videos:\n{video_titles}"))
         response_text = str(response).strip()
         if response_text.startswith("```"):
             response_text = response_text.split("```")[1]
             if response_text.startswith("json"):
                 response_text = response_text[4:]
         
-        tags = json.loads(response_text)
-        tag_map = {}
-        for t in tags:
+        hook_tags = json.loads(response_text)
+        for t in hook_tags:
             if isinstance(t, dict) and 'idx' in t:
+                idx = t['idx']
                 hook = t.get('hook_type', 'other')
-                # VALIDATE: Only accept known hook types
                 if hook not in VIDEO_HOOK_TYPES:
                     hook = 'other'
-                tag_map[t['idx']] = hook
+                if idx < len(video_list):
+                    video_list[idx]['llm_hook'] = hook
         
-        # Merge tags back into videos
-        llm_match_count = 0
-        for v in video_list:
-            llm_hook = tag_map.get(v['idx'], 'other')
-            rule_hook = v.get('rule_based_hook', 'other')
-            
-            # Use LLM tag if valid, else fall back to rule-based
-            if llm_hook != 'other':
-                v['hook_type'] = llm_hook
-                if llm_hook == rule_hook:
-                    llm_match_count += 1
-            else:
-                v['hook_type'] = rule_hook
-        
-        match_rate = llm_match_count / len(video_list) * 100 if video_list else 0
-        logger.info(f"Hook tagging: {len(video_list)} videos, LLM-Rule match rate: {match_rate:.0f}%")
+        logger.info(f"LLM hook tagging complete")
         
     except Exception as e:
-        logger.error(f"LLM hook tagging failed: {e}, using rule-based fallback")
+        logger.error(f"LLM hook tagging failed: {e}")
         for v in video_list:
-            v['hook_type'] = v.get('rule_based_hook', 'other')
+            v['llm_hook'] = 'other'
     
-    # === STEP 2: Tag content_type and audience_need ===
+    # 2b: Content type and audience need LLM tagging with examples
     try:
-        chat2 = await get_llm_chat(
-            session_id=f"video-content-tag-{str(uuid.uuid4())[:8]}",
-            system_message="""Tag each video with content_type and audience_need. Be precise.
+        chat_content = await get_llm_chat(
+            session_id=f"video-content-{str(uuid.uuid4())[:8]}",
+            system_message=f"""Tag each video with content_type and audience_need. Be precise and consistent.
 
 CONTENT TYPES (pick ONE):
-Creator-focused:
-- tutorial: Step-by-step how-to guide
-- explainer: Concept breakdown, educational
-- review: Product/service evaluation
-- opinion: Personal take, commentary
-- case-study: Real example analysis
-- comparison: X vs Y analysis
-- listicle: Top N, best/worst lists
-- interview: Conversation format
-- entertainment: Fun, engaging content
+Creator-focused: tutorial, explainer, review, opinion, case-study, comparison, listicle, interview, entertainment
+Brand-focused: product-demo, brand-story, testimonial, thought-leader, announcement
 
-Brand-focused:
-- product-demo: Product showcase, features demo
-- brand-story: About company, values, mission
-- testimonial: Customer success, social proof
-- thought-leader: Industry insights, expertise
-- announcement: News, updates, launches
+{CONTENT_TYPE_EXAMPLES}
 
 AUDIENCE NEEDS (pick ONE - what viewer wants):
-- learn-skill: Acquire new ability
-- solve-problem: Fix specific issue
-- stay-informed: Know what's happening
-- make-decision: Help choose between options
-- entertainment: Be entertained
-- inspiration: Get motivated
-- trust-brand: Evaluate/trust a company
+learn-skill, solve-problem, stay-informed, make-decision, entertainment, inspiration, trust-brand
+
+{AUDIENCE_NEED_EXAMPLES}
 
 Output JSON array:
-[{"idx": 0, "content_type": "tutorial", "audience_need": "learn-skill"}, ...]"""
+[{{"idx": 0, "content_type": "tutorial", "audience_need": "learn-skill"}}, ...]
+
+RULES:
+- Follow the examples closely
+- Pick the MOST specific type that fits"""
         )
         
-        response2 = await chat2.send_message(UserMessage(text=f"Tag these videos:\n{video_titles}"))
+        response2 = await chat_content.send_message(UserMessage(text=f"Tag these videos:\n{video_titles}"))
         response_text2 = str(response2).strip()
         if response_text2.startswith("```"):
             response_text2 = response_text2.split("```")[1]
@@ -1719,33 +1699,161 @@ Output JSON array:
                 response_text2 = response_text2[4:]
         
         content_tags = json.loads(response_text2)
-        content_map = {}
         for t in content_tags:
             if isinstance(t, dict) and 'idx' in t:
+                idx = t['idx']
                 content_type = t.get('content_type', 'other')
                 audience_need = t.get('audience_need', 'other')
                 if content_type not in VIDEO_CONTENT_TYPES:
                     content_type = 'other'
                 if audience_need not in VIDEO_AUDIENCE_NEEDS:
                     audience_need = 'other'
-                content_map[t['idx']] = {'content_type': content_type, 'audience_need': audience_need}
+                if idx < len(video_list):
+                    video_list[idx]['llm_content'] = content_type
+                    video_list[idx]['llm_need'] = audience_need
         
-        for v in video_list:
-            tags = content_map.get(v['idx'], {})
-            v['content_type'] = tags.get('content_type', 'other')
-            v['audience_need'] = tags.get('audience_need', 'other')
-        
-        logger.info(f"Content/audience tagging complete")
+        logger.info(f"LLM content/need tagging complete")
         
     except Exception as e:
-        logger.error(f"Content tagging failed: {e}")
+        logger.error(f"LLM content tagging failed: {e}")
         for v in video_list:
-            v['content_type'] = 'other'
-            v['audience_need'] = 'other'
+            v['llm_content'] = 'other'
+            v['llm_need'] = 'other'
     
-    # Calculate tagging confidence (rule vs LLM agreement)
-    tagging_confidence = match_rate / 100 if 'match_rate' in dir() else 0.5
-    logger.info(f"Tagging complete: {len(video_list)} videos, confidence: {tagging_confidence:.0%}")
+    # ============ STEP 3: ENSEMBLE RESOLUTION (C+D) ============
+    # Compare rule vs LLM, validate disagreements with tie-breaker
+    
+    disagreements = []  # Videos where rule != LLM
+    agreement_count = 0
+    
+    for v in video_list:
+        rule_hook = v.get('rule_hook', 'other')
+        llm_hook = v.get('llm_hook', 'other')
+        rule_content = v.get('rule_content', 'other')
+        llm_content = v.get('llm_content', 'other')
+        rule_need = v.get('rule_need', 'other')
+        llm_need = v.get('llm_need', 'other')
+        
+        # Count agreements (for confidence calculation)
+        hook_agree = (rule_hook == llm_hook) or (rule_hook == 'other') or (llm_hook == 'other')
+        content_agree = (rule_content == llm_content) or (rule_content == 'other') or (llm_content == 'other')
+        need_agree = (rule_need == llm_need) or (rule_need == 'other') or (llm_need == 'other')
+        
+        # Track for disagreement resolution
+        v['hook_agree'] = rule_hook == llm_hook
+        v['content_agree'] = rule_content == llm_content
+        v['need_agree'] = rule_need == llm_need
+        
+        # If both agree or one is 'other', use the non-other value
+        if v['hook_agree']:
+            v['hook_type'] = llm_hook if llm_hook != 'other' else rule_hook
+            v['hook_confidence'] = 0.95 if rule_hook == llm_hook and rule_hook != 'other' else 0.7
+            agreement_count += 1
+        else:
+            # Disagreement - will need validation
+            disagreements.append({
+                'idx': v['idx'],
+                'title': v['title'],
+                'rule_hook': rule_hook,
+                'llm_hook': llm_hook,
+                'rule_conf': v.get('rule_hook_conf', 0.5),
+                'type': 'hook'
+            })
+            # Temporarily use LLM (will be validated)
+            v['hook_type'] = llm_hook if llm_hook != 'other' else rule_hook
+            v['hook_confidence'] = 0.5  # Low until validated
+        
+        # Content type resolution
+        if v['content_agree']:
+            v['content_type'] = llm_content if llm_content != 'other' else rule_content
+            v['content_confidence'] = 0.9 if rule_content == llm_content and rule_content != 'other' else 0.7
+        else:
+            v['content_type'] = llm_content if llm_content != 'other' else rule_content
+            v['content_confidence'] = 0.5
+        
+        # Audience need resolution
+        if v['need_agree']:
+            v['audience_need'] = llm_need if llm_need != 'other' else rule_need
+            v['need_confidence'] = 0.9 if rule_need == llm_need and rule_need != 'other' else 0.7
+        else:
+            v['audience_need'] = llm_need if llm_need != 'other' else rule_need
+            v['need_confidence'] = 0.5
+    
+    # ============ STEP 4: VALIDATION PASS FOR DISAGREEMENTS (C) ============
+    # Only run validation LLM call if there are significant disagreements
+    hook_disagreements = [d for d in disagreements if d['type'] == 'hook']
+    
+    if len(hook_disagreements) > 3:  # Only validate if >3 disagreements
+        logger.info(f"Running validation pass for {len(hook_disagreements)} hook disagreements")
+        
+        try:
+            chat_validate = await get_llm_chat(
+                session_id=f"video-validate-{str(uuid.uuid4())[:8]}",
+                system_message="""You are a tie-breaker for video classification disagreements.
+For each video, two systems disagreed on the hook type. Pick the CORRECT one.
+
+Output JSON array with your decision:
+[{"idx": 0, "correct": "list"}, {"idx": 1, "correct": "question"}]
+
+Be decisive. Pick the one that BEST fits the title."""
+            )
+            
+            validation_prompt = "For each video, pick the correct hook type:\n\n"
+            for d in hook_disagreements[:30]:  # Limit to 30 for API constraints
+                validation_prompt += f"{d['idx']}. \"{d['title']}\"\n   Option A: {d['rule_hook']} (rule-based)\n   Option B: {d['llm_hook']} (LLM)\n\n"
+            
+            val_response = await chat_validate.send_message(UserMessage(text=validation_prompt))
+            val_text = str(val_response).strip()
+            if val_text.startswith("```"):
+                val_text = val_text.split("```")[1]
+                if val_text.startswith("json"):
+                    val_text = val_text[4:]
+            
+            validations = json.loads(val_text)
+            for val in validations:
+                if isinstance(val, dict) and 'idx' in val:
+                    idx = val['idx']
+                    correct = val.get('correct', '')
+                    if idx < len(video_list) and correct in VIDEO_HOOK_TYPES:
+                        video_list[idx]['hook_type'] = correct
+                        video_list[idx]['hook_confidence'] = 0.85  # Validated
+                        video_list[idx]['validated'] = True
+            
+            logger.info(f"Validation pass resolved {len(validations)} disagreements")
+            
+        except Exception as e:
+            logger.error(f"Validation pass failed: {e}")
+            # Keep the LLM tags with low confidence
+    
+    # ============ STEP 5: CALCULATE FINAL CONFIDENCE ============
+    # Overall confidence based on agreement rate and validation success
+    
+    total_tags = len(video_list) * 3  # hook, content, need per video
+    agreed_tags = sum(1 for v in video_list if v.get('hook_agree', False))
+    agreed_tags += sum(1 for v in video_list if v.get('content_agree', False))
+    agreed_tags += sum(1 for v in video_list if v.get('need_agree', False))
+    validated_tags = sum(1 for v in video_list if v.get('validated', False))
+    
+    # Agreement contributes to confidence
+    agreement_rate = agreed_tags / total_tags if total_tags > 0 else 0.5
+    
+    # Validated disagreements also count positively
+    validation_bonus = (validated_tags * 0.1) / len(video_list) if video_list else 0
+    
+    # Final confidence: base agreement + validation bonus, capped at 0.95
+    tagging_confidence = min(0.95, agreement_rate + validation_bonus)
+    
+    # Log detailed stats
+    hook_agreement = sum(1 for v in video_list if v.get('hook_agree', False)) / len(video_list) * 100
+    content_agreement = sum(1 for v in video_list if v.get('content_agree', False)) / len(video_list) * 100
+    need_agreement = sum(1 for v in video_list if v.get('need_agree', False)) / len(video_list) * 100
+    
+    logger.info(f"A+B+C+D Ensemble Tagging Complete:")
+    logger.info(f"  - Hook agreement: {hook_agreement:.0f}%")
+    logger.info(f"  - Content agreement: {content_agreement:.0f}%")
+    logger.info(f"  - Need agreement: {need_agreement:.0f}%")
+    logger.info(f"  - Validations run: {validated_tags}")
+    logger.info(f"  - Final confidence: {tagging_confidence:.0%}")
     
     return video_list, tagging_confidence
 
