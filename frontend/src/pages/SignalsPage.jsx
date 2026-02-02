@@ -1109,6 +1109,40 @@ export default function SignalsPage() {
           </div>
         )}
         
+        {/* Data Quality Toggle */}
+        <div className="flex items-center justify-between py-2 px-1 mb-2 bg-zinc-900/50 rounded-lg">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setShowDataBackedOnly(true)}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-2
+                ${showDataBackedOnly
+                  ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/30' 
+                  : 'bg-white/5 text-zinc-400 hover:bg-white/10'
+                }`}
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+              Data-Backed Only ({dataBackedCount})
+            </button>
+            <button
+              onClick={() => setShowDataBackedOnly(false)}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all
+                ${!showDataBackedOnly
+                  ? 'bg-zinc-500/20 text-zinc-300 ring-1 ring-zinc-500/30' 
+                  : 'bg-white/5 text-zinc-500 hover:bg-white/10'
+                }`}
+            >
+              All Signals ({signals.length})
+            </button>
+          </div>
+          {(inferredCount > 0 || legacyCount > 0) && (
+            <div className="text-[10px] text-zinc-500">
+              {inferredCount > 0 && <span className="text-amber-400">{inferredCount} inferred</span>}
+              {inferredCount > 0 && legacyCount > 0 && <span> · </span>}
+              {legacyCount > 0 && <span className="text-zinc-500">{legacyCount} legacy</span>}
+            </div>
+          )}
+        </div>
+        
         {/* Secondary Filters Row */}
         <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -1121,7 +1155,7 @@ export default function SignalsPage() {
                 : 'bg-white/5 text-zinc-400 hover:bg-white/10'
               }`}
           >
-            All ({activeSignals.length})
+            All ({filteredSignals.length})
           </button>
           
           <button
