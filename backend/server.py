@@ -1513,6 +1513,89 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
                 "recommendation": f"Study {top_channel}, find gap"
             })
     
+    # Pattern 4: Content type performance (EVIDENCE-BASED)
+    content_counts = {}
+    content_views = {}
+    content_videos = {}
+    for v in tagged_videos:
+        ct = v.get('content_type', 'other')
+        if ct != 'other':
+            content_counts[ct] = content_counts.get(ct, 0) + 1
+            content_views[ct] = content_views.get(ct, 0) + v.get('views', 0)
+            if ct not in content_videos:
+                content_videos[ct] = []
+            content_videos[ct].append(v)
+    
+    # Find content type in top performers
+    top_content = {}
+    for v in top_performers:
+        ct = v.get('content_type', 'other')
+        if ct != 'other':
+            top_content[ct] = top_content.get(ct, 0) + 1
+    
+    for ct, count in top_content.items():
+        if count >= MIN_PATTERN_OCCURRENCES:
+            total_with_ct = content_counts.get(ct, 0)
+            pct_in_top = count / len(top_performers) * 100
+            avg_ct_views = content_views.get(ct, 0) / total_with_ct if total_with_ct > 0 else 0
+            multiplier = avg_ct_views / avg_views if avg_views > 0 else 1
+            
+            is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.2) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+            
+            if is_significant:
+                supporting_titles = [v['title'] for v in content_videos.get(ct, [])[:3]]
+                patterns.append({
+                    "category": "content",
+                    "statement": f"{ct.title().replace('-', ' ')} content leads",
+                    "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x views",
+                    "supporting_video_titles": supporting_titles,
+                    "video_ids": [v['video_id'] for v in content_videos.get(ct, [])],
+                    "priority": "high" if multiplier >= 1.6 else "medium",
+                    "recommendation": f"Create more {ct.replace('-', ' ')} content"
+                })
+    
+    # Pattern 5: Audience need performance (EVIDENCE-BASED)
+    need_counts = {}
+    need_views = {}
+    need_videos = {}
+    for v in tagged_videos:
+        need = v.get('audience_need', 'other')
+        if need != 'other':
+            need_counts[need] = need_counts.get(need, 0) + 1
+            need_views[need] = need_views.get(need, 0) + v.get('views', 0)
+            if need not in need_videos:
+                need_videos[need] = []
+            need_videos[need].append(v)
+    
+    # Find audience needs in top performers
+    top_needs = {}
+    for v in top_performers:
+        need = v.get('audience_need', 'other')
+        if need != 'other':
+            top_needs[need] = top_needs.get(need, 0) + 1
+    
+    for need, count in top_needs.items():
+        if count >= MIN_PATTERN_OCCURRENCES:
+            total_with_need = need_counts.get(need, 0)
+            pct_in_top = count / len(top_performers) * 100
+            avg_need_views = need_views.get(need, 0) / total_with_need if total_with_need > 0 else 0
+            multiplier = avg_need_views / avg_views if avg_views > 0 else 1
+            
+            is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.2) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+            
+            if is_significant:
+                supporting_titles = [v['title'] for v in need_videos.get(need, [])[:3]]
+                need_label = need.replace('-', ' ').title()
+                patterns.append({
+                    "category": "audience",
+                    "statement": f"Viewers seeking '{need_label}' drive views",
+                    "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x views",
+                    "supporting_video_titles": supporting_titles,
+                    "video_ids": [v['video_id'] for v in need_videos.get(need, [])],
+                    "priority": "high" if multiplier >= 1.6 else "medium",
+                    "recommendation": f"Address '{need_label}' need directly"
+                })
+    
     logger.info(f"Pattern detection: {len(patterns)} patterns from {total_videos} videos")
     return patterns
 
