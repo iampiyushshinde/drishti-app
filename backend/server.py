@@ -125,14 +125,15 @@ class Signal(BaseModel):
     statement: str  # Sharp, concise insight (max 15 words)
     evidence_summary: str  # Quantitative backing: "4/6 top videos use this"
     
-    # === EVIDENCE-ANCHORED FIELDS (NEW) ===
+    # === EVIDENCE-ANCHORED FIELDS ===
     quantitative_evidence: Optional[str] = None  # "4/6 (67%) top videos", "2.3x avg views"
     supporting_video_titles: List[str] = []  # Actual titles that prove this pattern
     pattern_type: str = "observed"  # observed (from data) vs inferred (LLM interpretation)
     sample_size: int = 0  # How many videos were in the analysis set
+    tagging_confidence: float = 1.0  # How reliable the video tagging was (rule vs LLM match)
     
     # Confidence & Evidence
-    confidence: float = 0.5  # 0.0 to 1.0 - NOW based on quantitative evidence
+    confidence: float = 0.5  # 0.0 to 1.0 - NOW based on quantitative evidence * tagging confidence
     evidence_count: int = 1  # How many times observed across analyses
     supporting_analyses: List[str] = []  # Analysis IDs that support this
     contradicting_analyses: List[str] = []  # Analysis IDs that contradict this
