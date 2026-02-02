@@ -120,30 +120,33 @@ class Signal(BaseModel):
     topic_cluster: Optional[str] = None  # WEALTH_GROWTH, TAX, etc. (optional)
     
     # The Signal itself
-    category: str  # format, topic, hook, timing, audience, competitive, gap
-    statement: str  # The specific, measurable insight
-    evidence_summary: str  # Brief explanation of supporting evidence
+    category: str  # content, hook, audience, opportunity
+    statement: str  # Sharp, concise insight (max 15 words)
+    evidence_summary: str  # Quantitative backing: "4/6 top videos use this"
+    
+    # === EVIDENCE-ANCHORED FIELDS (NEW) ===
+    quantitative_evidence: Optional[str] = None  # "4/6 (67%) top videos", "2.3x avg views"
+    supporting_video_titles: List[str] = []  # Actual titles that prove this pattern
+    pattern_type: str = "observed"  # observed (from data) vs inferred (LLM interpretation)
+    sample_size: int = 0  # How many videos were in the analysis set
     
     # Confidence & Evidence
-    confidence: float = 0.5  # 0.0 to 1.0
-    evidence_count: int = 1  # How many times observed
+    confidence: float = 0.5  # 0.0 to 1.0 - NOW based on quantitative evidence
+    evidence_count: int = 1  # How many times observed across analyses
     supporting_analyses: List[str] = []  # Analysis IDs that support this
     contradicting_analyses: List[str] = []  # Analysis IDs that contradict this
     
-    # === NEW: Video-level deduplication ===
+    # === Video-level deduplication ===
     contributing_video_ids: List[str] = []  # Video IDs that contributed to this signal
     unique_video_count: int = 0  # Count of unique videos (true sample size)
     
-    # === NEW: Time period tracking for overlap detection ===
+    # === Time period tracking for overlap detection ===
     analysis_periods: List[Dict[str, str]] = []  # [{start: "2026-01-01", end: "2026-01-15"}, ...]
     
-    # === NEW: Observation dates for time-spread validation ===
+    # === Observation dates for time-spread validation ===
     observation_dates: List[str] = []  # ISO date strings when signal was observed
     
-    # === NEW: Confidence history for lifecycle tracking ===
-    # Each entry: {date: "2026-01-15", confidence: 0.45, status: "emerging", source: "tracked"|"estimated"}
-    # - "tracked": Real-time recorded snapshot
-    # - "estimated": Synthesized from observation_dates (bootstrapping only)
+    # === Confidence history for lifecycle tracking ===
     confidence_history: List[Dict[str, Any]] = []
     
     # Temporal
@@ -153,7 +156,7 @@ class Signal(BaseModel):
     status: str = "emerging"  # emerging, confirmed, durable, declining, archived
     
     # Actionable output
-    recommendation: Optional[str] = None  # What to do with this signal
+    recommendation: Optional[str] = None  # What to do with this signal (max 12 words)
     priority: str = "medium"  # low, medium, high
     
     # Ownership
