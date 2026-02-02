@@ -1446,22 +1446,31 @@ Output JSON array:
             v['content_type'] = 'other'
             v['audience_need'] = 'other'
     
-    return video_list
+    # Calculate tagging confidence (rule vs LLM agreement)
+    tagging_confidence = match_rate / 100 if 'match_rate' in dir() else 0.5
+    logger.info(f"Tagging complete: {len(video_list)} videos, confidence: {tagging_confidence:.0%}")
+    
+    return video_list, tagging_confidence
 
 
-def detect_patterns_from_tagged_videos(tagged_videos: List[dict]) -> List[dict]:
+def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confidence: float = 1.0) -> List[dict]:
     """
     Step 2: Detect quantitative patterns from tagged videos.
     
-    TIGHTNESS MEASURES v2:
+    IMPROVEMENTS:
     - Uses NORMALIZED performance (vs channel average), not raw views
     - Separates Shorts vs Long-form analysis
     - Requires patterns across multiple channels (not single-channel bias)
     - Higher thresholds for significance
+    - Adjusts confidence based on tagging_confidence
     """
     if not tagged_videos or len(tagged_videos) < MIN_SAMPLE_SIZE:
         logger.info(f"Skipping pattern detection: only {len(tagged_videos or [])} videos (need {MIN_SAMPLE_SIZE})")
         return []
+    
+    # If tagging confidence is too low, warn but continue
+    if tagging_confidence < MIN_TAGGING_CONFIDENCE:
+        logger.warning(f"Low tagging confidence ({tagging_confidence:.0%}) - patterns may be less reliable")
     
     patterns = []
     total_videos = len(tagged_videos)
