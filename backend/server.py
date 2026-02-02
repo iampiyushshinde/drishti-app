@@ -1197,8 +1197,33 @@ async def get_rag_context(brief: Dict, format_name: str) -> str:
 # Video attribute tags for structured extraction
 VIDEO_HOOK_TYPES = ["question", "list", "how-to", "contrarian", "news", "story", "curiosity", "challenge", "comparison", "reveal"]
 VIDEO_FORMAT_TYPES = ["short", "mid", "long"]  # <60s, 1-10min, 10+min
-VIDEO_CONTENT_TYPES = ["tutorial", "review", "news", "entertainment", "opinion", "case-study", "explainer", "comparison", "listicle", "interview"]
-VIDEO_AUDIENCE_NEEDS = ["learn-skill", "solve-problem", "stay-informed", "make-decision", "entertainment", "inspiration"]
+VIDEO_CONTENT_TYPES = [
+    # Creator-focused
+    "tutorial",      # Step-by-step how-to
+    "explainer",     # Concept breakdown, education
+    "review",        # Product/service evaluation
+    "opinion",       # Personal take, commentary
+    "case-study",    # Real example analysis
+    "comparison",    # X vs Y analysis
+    "listicle",      # Top N, best/worst lists
+    "interview",     # Conversation format
+    "entertainment", # Fun, engaging content
+    # Brand-focused
+    "product-demo",  # Product showcase, features
+    "brand-story",   # About us, values, mission
+    "testimonial",   # Customer success, social proof
+    "thought-leader",# Industry insights, expertise
+    "announcement",  # News, updates, launches
+]
+VIDEO_AUDIENCE_NEEDS = [
+    "learn-skill",    # Acquire new ability
+    "solve-problem",  # Fix specific issue
+    "stay-informed",  # Know what's happening
+    "make-decision",  # Help choose between options
+    "entertainment",  # Be entertained
+    "inspiration",    # Get motivated
+    "trust-brand",    # Evaluate/trust a company
+]
 
 # Minimum thresholds for pattern validity
 MIN_SAMPLE_SIZE = 5  # Need at least 5 videos to detect patterns
