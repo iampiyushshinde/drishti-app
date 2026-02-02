@@ -1280,7 +1280,6 @@ async def tag_videos_with_attributes(videos: List[dict]) -> List[dict]:
             "duration": duration,
             "channel": ch
         })
-        })
     
     # RULE-BASED PRE-TAGGING (as fallback and validation)
     def rule_based_hook(title: str) -> str:
