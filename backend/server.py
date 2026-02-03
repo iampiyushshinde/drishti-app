@@ -7181,8 +7181,16 @@ BRAND GUIDELINES AND REFERENCE MATERIAL:
 Use the above guidelines to inform the script's tone, style, and compliance requirements.
 """
     
-    system_prompt = f"""You are an expert video script writer. Generate a complete, production-ready script.
+    system_prompt = f"""You are an expert video script writer for the INDIAN MARKET. Generate a complete, production-ready script.
     
+CRITICAL: The script MUST be tailored for INDIAN audiences:
+- Use Indian examples (Nifty, Sensex, SIP, PPF, EPF, CIBIL, Aadhaar, UPI, etc.)
+- Reference Indian financial products (mutual funds in India, FDs, RDs, NPS, etc.)
+- Use Indian cultural context and relatable scenarios
+- Currency in INR (₹), not dollars
+- Indian regulations (SEBI, RBI, Income Tax) where relevant
+- Hindi words can be mixed naturally for engagement
+
 Follow the exact format specified. Be specific, actionable, and creative.
 {rag_section}"""
     
