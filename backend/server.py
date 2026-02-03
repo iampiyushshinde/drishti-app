@@ -1998,21 +1998,35 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_hook_perf = hook_perf.get(hook, 0) / total_with_hook if total_with_hook > 0 else 1
                 multiplier = avg_hook_perf / avg_perf if avg_perf > 0 else 1
                 
-                is_significant = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
+                # UPDATED: Include prevalence-based signals (>=50% is significant even with multiplier=1.0)
+                is_prevalence_signal = pct_in_top >= 50  # High prevalence = valuable insight
+                is_performance_signal = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
+                is_significant = is_prevalence_signal or is_performance_signal
                 
-                logger.info(f"Hook '{hook}': pct={pct_in_top:.0f}%, mult={multiplier:.2f}, significant={is_significant}")
+                logger.info(f"Hook '{hook}': pct={pct_in_top:.0f}%, mult={multiplier:.2f}, prevalence={is_prevalence_signal}, perf={is_performance_signal}, significant={is_significant}")
                 
                 if is_significant:
                     supporting_titles = [v['title'] for v in hook_videos.get(hook, [])[:3]]
                     channels_using = list(hook_channels.get(hook, set()))[:3]
+                    
+                    # Adjust statement based on signal type
+                    if is_prevalence_signal and not is_performance_signal:
+                        statement = f"{hook.title()} hooks dominate {format_name.lower()} ({pct_in_top:.0f}% prevalence)"
+                        recommendation = f"{hook.title()} is the standard approach - consider for consistency or differentiate"
+                        priority = "medium"
+                    else:
+                        statement = f"{hook.title()} hooks outperform in {format_name.lower()}"
+                        recommendation = f"Use {hook} hooks in {format_name.lower()} titles"
+                        priority = "high" if multiplier >= 1.6 else "medium"
+                    
                     patterns.append({
                         "category": "hook",
-                        "statement": f"{hook.title()} hooks win in {format_name.lower()}",
+                        "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top performers ({pct_in_top:.0f}%), {multiplier:.1f}x avg, across {len(hook_channels.get(hook, set()))} channels",
                         "supporting_video_titles": supporting_titles,
                         "video_ids": [v['video_id'] for v in hook_videos.get(hook, [])],
-                        "priority": "high" if multiplier >= 1.6 else "medium",
-                        "recommendation": f"Use {hook} hooks in {format_name.lower()} titles"
+                        "priority": priority,
+                        "recommendation": recommendation
                     })
         
         # === CONTENT TYPE PATTERNS ===
