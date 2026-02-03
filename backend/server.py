@@ -1901,20 +1901,29 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
     IMPROVEMENTS:
     - Uses NORMALIZED performance (vs channel average), not raw views
     - Separates Shorts vs Long-form analysis
-    - Requires patterns across multiple channels (not single-channel bias)
-    - Higher thresholds for significance
+    - Flexible channel requirements based on dataset size
+    - Balanced thresholds for new users while maintaining quality
     - Adjusts confidence based on tagging_confidence
     """
     if not tagged_videos or len(tagged_videos) < MIN_SAMPLE_SIZE:
         logger.info(f"Skipping pattern detection: only {len(tagged_videos or [])} videos (need {MIN_SAMPLE_SIZE})")
         return []
     
-    # If tagging confidence is too low, warn but continue
+    # If tagging confidence is too low, warn but continue (don't skip)
     if tagging_confidence < MIN_TAGGING_CONFIDENCE:
         logger.warning(f"Low tagging confidence ({tagging_confidence:.0%}) - patterns may be less reliable")
     
     patterns = []
     total_videos = len(tagged_videos)
+    
+    # Count unique channels - adjust requirements based on this
+    unique_channels = set(v.get('channel', '') for v in tagged_videos)
+    num_channels = len(unique_channels)
+    
+    # FLEXIBLE: Require 2+ channels only if user has 3+ channels
+    # Single/dual channel users can still get insights from their data
+    min_channels_required = 2 if num_channels >= 3 else 1
+    logger.info(f"Pattern detection: {total_videos} videos across {num_channels} channels (min channels req: {min_channels_required})")
     
     # Separate Shorts and Long-form for independent analysis
     shorts = [v for v in tagged_videos if v.get('is_short', False)]
