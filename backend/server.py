@@ -2060,19 +2060,32 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_ct_perf = content_perf.get(ct, 0) / total_with_ct if total_with_ct > 0 else 1
                 multiplier = avg_ct_perf / avg_perf if avg_perf > 0 else 1
                 
-                is_significant = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
+                # UPDATED: Include prevalence-based signals
+                is_prevalence_signal = pct_in_top >= 50
+                is_performance_signal = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
+                is_significant = is_prevalence_signal or is_performance_signal
                 
                 if is_significant:
                     supporting_titles = [v['title'] for v in content_videos.get(ct, [])[:3]]
                     ct_label = ct.replace('-', ' ').title()
+                    
+                    if is_prevalence_signal and not is_performance_signal:
+                        statement = f"{ct_label} content dominates {format_name.lower()} ({pct_in_top:.0f}% prevalence)"
+                        recommendation = f"{ct_label} is the niche standard - match or differentiate"
+                        priority = "medium"
+                    else:
+                        statement = f"{ct_label} content outperforms in {format_name.lower()}"
+                        recommendation = f"Create {ct_label.lower()} {format_name.lower()}"
+                        priority = "high" if multiplier >= 1.6 else "medium"
+                    
                     patterns.append({
                         "category": "content",
-                        "statement": f"{ct_label} content wins in {format_name.lower()}",
+                        "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(content_channels.get(ct, set()))} channels",
                         "supporting_video_titles": supporting_titles,
                         "video_ids": [v['video_id'] for v in content_videos.get(ct, [])],
-                        "priority": "high" if multiplier >= 1.6 else "medium",
-                        "recommendation": f"Create {ct_label.lower()} {format_name.lower()}"
+                        "priority": priority,
+                        "recommendation": recommendation
                     })
         
         # === AUDIENCE NEED PATTERNS ===
