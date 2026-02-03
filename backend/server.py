@@ -1998,7 +1998,7 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_hook_perf = hook_perf.get(hook, 0) / total_with_hook if total_with_hook > 0 else 1
                 multiplier = avg_hook_perf / avg_perf if avg_perf > 0 else 1
                 
-                is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.3) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+                is_significant = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
                 
                 logger.info(f"Hook '{hook}': pct={pct_in_top:.0f}%, mult={multiplier:.2f}, significant={is_significant}")
                 
