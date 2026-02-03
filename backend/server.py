@@ -1932,20 +1932,30 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
     # Analyze each format separately
     for format_name, format_videos in [("Shorts", shorts), ("Long-form", long_form)]:
         if len(format_videos) < MIN_SAMPLE_SIZE:
+            logger.info(f"Skipping {format_name}: only {len(format_videos)} videos (need {MIN_SAMPLE_SIZE})")
             continue
+        
+        # ADAPTIVE thresholds based on sample size
+        # Smaller samples need lower thresholds to detect any patterns
+        sample_multiplier = 1.0 if len(format_videos) >= 30 else (0.8 if len(format_videos) >= 15 else 0.6)
+        local_min_top_pct = MIN_TOP_PERCENTAGE * sample_multiplier
+        local_min_multiplier = 1.2 if len(format_videos) < 20 else MIN_MULTIPLIER_THRESHOLD
+        
+        logger.info(f"{format_name}: {len(format_videos)} videos, adaptive thresholds: min_top_pct={local_min_top_pct:.0f}%, min_mult={local_min_multiplier:.1f}")
             
         # Sort by NORMALIZED performance (not raw views)
         sorted_by_perf = sorted(format_videos, key=lambda x: x.get('normalized_perf', 1.0), reverse=True)
         
-        # Top performers = videos performing 1.3x+ their channel average
-        top_performers = [v for v in format_videos if v.get('normalized_perf', 1.0) >= 1.3]
+        # Top performers = videos performing 1.2x+ their channel average (lowered from 1.3)
+        top_performers = [v for v in format_videos if v.get('normalized_perf', 1.0) >= 1.2]
         
-        # If not enough top performers, use top 25%
+        # If not enough top performers, use top 33% (was 25%)
         if len(top_performers) < MIN_PATTERN_OCCURRENCES:
-            top_quarter = max(MIN_PATTERN_OCCURRENCES, len(sorted_by_perf) // 4)
-            top_performers = sorted_by_perf[:top_quarter]
+            top_third = max(MIN_PATTERN_OCCURRENCES, len(sorted_by_perf) // 3)
+            top_performers = sorted_by_perf[:top_third]
         
         if len(top_performers) < MIN_PATTERN_OCCURRENCES:
+            logger.info(f"Skipping {format_name}: only {len(top_performers)} top performers (need {MIN_PATTERN_OCCURRENCES})")
             continue
         
         avg_perf = sum(v.get('normalized_perf', 1.0) for v in format_videos) / len(format_videos)
