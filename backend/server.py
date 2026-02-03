@@ -2598,25 +2598,30 @@ async def match_and_compound_signals(
                 logger.info(f"Skipped signal {match['id'][:8]}... (analysis already counted)")
                 continue
             
-            # SAFEGUARD 2 (NEW): 24-hour observation window deduplication
-            # If signal was already observed TODAY, skip strengthening observation count
-            # This prevents filters from inflating confidence
+            # SAFEGUARD 2 (IMPROVED): 24-hour observation window with video check
+            # If signal was already observed TODAY with >70% same videos, skip
+            # This allows different filters/video sets to strengthen signals on same day
             existing_observation_dates = match.get('observation_dates', [])
-            if today in existing_observation_dates:
-                # Signal already observed today - add videos but DON'T count as new observation
+            existing_video_ids = match.get('contributing_video_ids', [])
+            video_overlap = calculate_video_overlap(existing_video_ids, current_video_ids)
+            
+            if today in existing_observation_dates and video_overlap > 0.7:
+                # Same day AND >70% same videos = truly duplicate, skip
                 skipped_count += 1
                 skipped_reasons["same_observation_window"] += 1
-                logger.info(f"Skipped signal {match['id'][:8]}... (already observed in this 24h window)")
+                logger.info(f"Skipped signal {match['id'][:8]}... (same day + {video_overlap:.0%} video overlap)")
                 
-                # Still add new videos to expand sample size, but don't increment observation
-                await add_videos_without_observation(
-                    match,
-                    new_video_ids=current_video_ids,
-                    new_analysis_id=current_analysis_id
-                )
+                # Still add any NEW videos to expand sample size
+                new_videos = [v for v in current_video_ids if v not in existing_video_ids]
+                if new_videos:
+                    await add_videos_without_observation(
+                        match,
+                        new_video_ids=new_videos,
+                        new_analysis_id=current_analysis_id
+                    )
                 continue
             
-            # SAFEGUARD 3: Check video overlap
+            # SAFEGUARD 3: Check video overlap (for different days)
             existing_video_ids = match.get('contributing_video_ids', [])
             video_overlap = calculate_video_overlap(existing_video_ids, current_video_ids)
             if video_overlap > OVERLAP_CONFIG["max_overlap_percentage"]:
