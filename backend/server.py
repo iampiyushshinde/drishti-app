@@ -2119,19 +2119,32 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_need_perf = need_perf.get(need, 0) / total_with_need if total_with_need > 0 else 1
                 multiplier = avg_need_perf / avg_perf if avg_perf > 0 else 1
                 
-                is_significant = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
+                # UPDATED: Include prevalence-based signals
+                is_prevalence_signal = pct_in_top >= 50
+                is_performance_signal = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
+                is_significant = is_prevalence_signal or is_performance_signal
                 
                 if is_significant:
                     supporting_titles = [v['title'] for v in need_videos.get(need, [])[:3]]
                     need_label = need.replace('-', ' ').title()
+                    
+                    if is_prevalence_signal and not is_performance_signal:
+                        statement = f"'{need_label}' is the dominant audience need ({pct_in_top:.0f}%)"
+                        recommendation = f"Audience primarily seeks '{need_label.lower()}' content"
+                        priority = "medium"
+                    else:
+                        statement = f"'{need_label}' content outperforms in {format_name.lower()}"
+                        recommendation = f"Address '{need_label.lower()}' in {format_name.lower()}"
+                        priority = "high" if multiplier >= 1.6 else "medium"
+                    
                     patterns.append({
                         "category": "audience",
-                        "statement": f"'{need_label}' need dominates {format_name.lower()}",
+                        "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(need_channels.get(need, set()))} channels",
                         "supporting_video_titles": supporting_titles,
                         "video_ids": [v['video_id'] for v in need_videos.get(need, [])],
-                        "priority": "high" if multiplier >= 1.6 else "medium",
-                        "recommendation": f"Address '{need_label.lower()}' in {format_name.lower()}"
+                        "priority": priority,
+                        "recommendation": recommendation
                     })
     
     # === CROSS-FORMAT OPPORTUNITY: Who's winning overall ===
