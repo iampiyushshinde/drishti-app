@@ -1227,13 +1227,13 @@ VIDEO_AUDIENCE_NEEDS = [
     "trust-brand",    # Evaluate/trust a company
 ]
 
-# Minimum thresholds for pattern validity - TIGHTENED
-MIN_SAMPLE_SIZE = 8  # Need at least 8 videos to detect patterns (was 5)
-MIN_PATTERN_OCCURRENCES = 3  # Need at least 3 videos with same attribute (was 2)
-MIN_MULTIPLIER_THRESHOLD = 1.5  # Need 50%+ difference to be significant (was 1.4)
-MIN_TOP_PERCENTAGE = 40  # Need 40%+ of top videos (was 35%)
-MIN_VIDEOS_FOR_TAGGING = 15  # Minimum videos to tag for meaningful patterns
-MIN_TAGGING_CONFIDENCE = 0.5  # Minimum rule-LLM match rate to trust tags
+# Minimum thresholds for pattern validity - BALANCED for new users
+MIN_SAMPLE_SIZE = 5  # Need at least 5 videos to detect patterns (lowered from 8)
+MIN_PATTERN_OCCURRENCES = 2  # Need at least 2 videos with same attribute (lowered from 3)
+MIN_MULTIPLIER_THRESHOLD = 1.4  # Need 40%+ difference to be significant (lowered from 1.5)
+MIN_TOP_PERCENTAGE = 30  # Need 30%+ of top videos (lowered from 40%)
+MIN_VIDEOS_FOR_TAGGING = 10  # Minimum videos to tag for meaningful patterns (lowered from 15)
+MIN_TAGGING_CONFIDENCE = 0.4  # Minimum rule-LLM match rate to trust tags (lowered from 0.5)
 
 # ============ A+B+C+D ENSEMBLE TAGGING SYSTEM ============
 # A: Rule-based heuristics for all tag types
