@@ -1975,8 +1975,8 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 top_hooks[hook] = top_hooks.get(hook, 0) + 1
         
         for hook, count in top_hooks.items():
-            # TIGHTER: Need 3+ occurrences AND from 2+ channels
-            if count >= MIN_PATTERN_OCCURRENCES and len(hook_channels.get(hook, set())) >= 2:
+            # FLEXIBLE: Require min_channels_required (1 or 2 based on dataset)
+            if count >= MIN_PATTERN_OCCURRENCES and len(hook_channels.get(hook, set())) >= min_channels_required:
                 total_with_hook = hook_counts.get(hook, 0)
                 pct_in_top = count / len(top_performers) * 100
                 avg_hook_perf = hook_perf.get(hook, 0) / total_with_hook if total_with_hook > 0 else 1
