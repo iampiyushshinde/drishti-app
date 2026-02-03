@@ -1976,13 +1976,21 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
         
         for hook, count in top_hooks.items():
             # FLEXIBLE: Require min_channels_required (1 or 2 based on dataset)
-            if count >= MIN_PATTERN_OCCURRENCES and len(hook_channels.get(hook, set())) >= min_channels_required:
+            channels_with_hook = len(hook_channels.get(hook, set()))
+            meets_occurrence = count >= MIN_PATTERN_OCCURRENCES
+            meets_channels = channels_with_hook >= min_channels_required
+            
+            logger.debug(f"Hook '{hook}': count={count}, channels={channels_with_hook}, meets_occ={meets_occurrence}, meets_ch={meets_channels}")
+            
+            if meets_occurrence and meets_channels:
                 total_with_hook = hook_counts.get(hook, 0)
                 pct_in_top = count / len(top_performers) * 100
                 avg_hook_perf = hook_perf.get(hook, 0) / total_with_hook if total_with_hook > 0 else 1
                 multiplier = avg_hook_perf / avg_perf if avg_perf > 0 else 1
                 
                 is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.3) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+                
+                logger.info(f"Hook '{hook}': pct={pct_in_top:.0f}%, mult={multiplier:.2f}, significant={is_significant}")
                 
                 if is_significant:
                     supporting_titles = [v['title'] for v in hook_videos.get(hook, [])[:3]]
