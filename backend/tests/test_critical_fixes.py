@@ -132,19 +132,21 @@ class TestSignalStrengthening:
         strengthened = [s for s in signals if s.get('evidence_count', 1) > 1]
         print(f"Signals with evidence_count > 1: {len(strengthened)}")
         
-        # Check signal structure
+        # Check signal structure - note: contributing_video_ids is excluded from list view for performance
         if signals:
             sample = signals[0]
             assert 'evidence_count' in sample, "Signal should have evidence_count field"
-            assert 'contributing_video_ids' in sample, "Signal should have contributing_video_ids field"
+            # contributing_video_ids is intentionally excluded from list view (line 4426 in server.py)
+            # It's available in detail view and for internal processing
             assert 'observation_dates' in sample, "Signal should have observation_dates field"
+            assert 'unique_video_count' in sample, "Signal should have unique_video_count field"
             print(f"Sample signal evidence_count: {sample.get('evidence_count')}")
             print(f"Sample signal unique_video_count: {sample.get('unique_video_count')}")
         
         return signals
     
     def test_signal_has_video_tracking_fields(self):
-        """Verify signals have the new video-level deduplication fields"""
+        """Verify signals have the video tracking fields in list view"""
         response = requests.get(
             f"{BASE_URL}/api/signals",
             headers={"x-user-email": ADMIN_EMAIL}
@@ -154,11 +156,12 @@ class TestSignalStrengthening:
         
         if signals:
             sample = signals[0]
-            # Check for video-level dedup fields
-            assert 'contributing_video_ids' in sample, "Missing contributing_video_ids"
+            # Check for video-level dedup fields that ARE returned in list view
+            # Note: contributing_video_ids is excluded from list view for performance
             assert 'unique_video_count' in sample, "Missing unique_video_count"
             assert 'observation_dates' in sample, "Missing observation_dates"
-            print(f"Signal has all video tracking fields ✓")
+            assert 'evidence_count' in sample, "Missing evidence_count"
+            print(f"Signal has video tracking fields (unique_video_count, observation_dates, evidence_count) ✓")
 
 
 class TestCORS:
