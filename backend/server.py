@@ -2067,7 +2067,8 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 top_needs[need] = top_needs.get(need, 0) + 1
         
         for need, count in top_needs.items():
-            if count >= MIN_PATTERN_OCCURRENCES and len(need_channels.get(need, set())) >= 2:
+            # FLEXIBLE: Require min_channels_required based on dataset
+            if count >= MIN_PATTERN_OCCURRENCES and len(need_channels.get(need, set())) >= min_channels_required:
                 total_with_need = need_counts.get(need, 0)
                 pct_in_top = count / len(top_performers) * 100
                 avg_need_perf = need_perf.get(need, 0) / total_with_need if total_with_need > 0 else 1
