@@ -2046,7 +2046,7 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_ct_perf = content_perf.get(ct, 0) / total_with_ct if total_with_ct > 0 else 1
                 multiplier = avg_ct_perf / avg_perf if avg_perf > 0 else 1
                 
-                is_significant = (pct_in_top >= MIN_TOP_PERCENTAGE and multiplier >= 1.3) or multiplier >= MIN_MULTIPLIER_THRESHOLD
+                is_significant = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
                 
                 if is_significant:
                     supporting_titles = [v['title'] for v in content_videos.get(ct, [])[:3]]
