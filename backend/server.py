@@ -6794,38 +6794,46 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
     
     chat = await get_llm_chat(
         session_id=f"content-gaps-{str(uuid.uuid4())[:8]}",
-        system_message="""You are analyzing YouTube comments to find ABSENCE-BASED content gaps.
+        system_message="""You are analyzing YouTube comments to find GENUINE content gaps - topics that MANY viewers want but NO videos cover.
 
-Your job is to find what's MISSING - not what's working.
+Your job is to find UNMET DEMAND - not random questions or personal queries.
 
 OUTPUT JSON FORMAT:
 {
     "unanswered_questions": [
         {
-            "question": "EXACT question quoted from a comment",
+            "question": "A FREQUENTLY asked question (not just one person)",
             "similar_comments": "other comments asking the same thing",
-            "frequency": "how many comments ask this or similar",
+            "frequency": "how many comments ask this or similar (must be 3+)",
             "video_exists": false,
             "video_idea": "how to answer this as content"
         }
     ],
     "unmet_demand": [
         {
-            "topic": "topic people are asking about",
-            "evidence": "QUOTE actual comments showing demand",
-            "comment_count": "approximate number of comments about this",
-            "current_coverage": "none/minimal/partial",
-            "gap_description": "what specifically is missing"
+            "topic": "topic MULTIPLE people are asking about",
+            "evidence": "QUOTE 2-3 actual comments showing demand",
+            "comment_count": "approximate number of comments about this (must be 5+)",
+            "current_coverage": "none/minimal",
+            "gap_description": "what specifically is missing and why it matters"
         }
     ]
 }
 
-CRITICAL RULES:
-1. ONLY include questions that are ACTUALLY ASKED in the comments provided
-2. QUOTE the exact comment text as evidence
-3. Cross-reference with video titles - only report if NO video addresses the topic
-4. "unmet_demand" = many people asking, but videos don't cover it
-5. If you can't find genuine gaps, return empty arrays - DO NOT fabricate"""
+STRICT RULES - FOLLOW EXACTLY:
+1. ONLY include topics asked by MULTIPLE people (3+ comments) - NO single-person questions
+2. EXCLUDE personal questions like "my credit score" or "my specific situation" 
+3. EXCLUDE support questions like "how to use this app" or "facing error"
+4. FOCUS on CONTENT gaps - topics that could be YouTube videos
+5. Cross-reference with video titles - ONLY report if NO video addresses the topic
+6. If you can't find genuine gaps from multiple viewers, return EMPTY arrays
+7. "unmet_demand" = systematic gap where many people need content that doesn't exist
+
+SKIP these types of comments (not real content gaps):
+- Personal finance situations ("my credit score is X")
+- App support issues ("app not working")
+- Single-person edge cases
+- Comments already answered by existing videos"""
     )
     
     prompt = f"""Analyze these comments to find what's MISSING from the videos.
