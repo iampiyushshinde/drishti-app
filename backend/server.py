@@ -5906,7 +5906,16 @@ Output JSON array:
 ]"""
     )
     
-    format_instruction = {"shorts": "Shorts only.", "long_form": "Long-form only.", "both": "Mix of formats."}[request.format_preference or "both"]
+    format_instruction = {
+        "shorts": "Shorts only (under 60 seconds).", 
+        "short": "Shorts only (under 60 seconds).",
+        "short_form": "Mid-form only (3-10 minutes).",
+        "mid": "Mid-form only (3-10 minutes).",
+        "long_form": "Long-form only (10+ minutes).",
+        "long": "Long-form only (10+ minutes).",
+        "both": "Mix of formats.",
+        "all": "Mix of formats."
+    }.get(request.format_preference or "both", "Mix of formats.")
     category_instruction = f"Category: {request.category_focus}." if request.category_focus else ""
     
     prompt = f"""Create {request.num_briefs} video briefs based on this intelligence:
