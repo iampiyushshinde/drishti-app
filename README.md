@@ -67,7 +67,7 @@ Drishti does not optimize for keywords or hashtags. It identifies structural pat
 ## End-to-End Workflow
 
 ```
-Channels → Analysis → Signals → White Space → Briefs → Scripts
+Channels → Analysis → Signals → Briefs → Scripts
 ```
 
 ### 1. Channels
