@@ -1330,12 +1330,21 @@ def calculate_channel_diversity_factor(unique_channels: int) -> float:
     # v2.1 PATCH: Add floor of 0.6 to preserve early signal discovery
     return max(0.6, min(1.0, math.log(unique_channels + 1) / math.log(5)))
 
-def calculate_structural_strength(unique_video_count: int, evidence_count: int, unique_channel_count: int) -> float:
+def calculate_structural_strength(
+    unique_video_count: int, 
+    evidence_count: int, 
+    unique_channel_count: int,
+    days_since_confirmed: int = 0
+) -> float:
     """
-    Calculate structural strength (independent of time).
-    Used for lifecycle transitions.
+    Calculate structural strength (used for lifecycle transitions).
+    
+    v2.1 PATCH: Added structural decay for stale signals.
+    After stale_threshold_days (60 days), structural_strength decays slowly.
+    This prevents stale signals from permanently blocking new similar signals.
     """
     config = CONFIDENCE_CONFIG
+    decay_config = TIME_DECAY_CONFIG
     
     # Base from videos
     video_contribution = min(
@@ -1350,7 +1359,18 @@ def calculate_structural_strength(unique_video_count: int, evidence_count: int, 
     diversity_factor = calculate_channel_diversity_factor(unique_channel_count)
     
     base = config["base_confidence"] + video_contribution + evidence_contribution
-    return min(base * diversity_factor, 0.95)
+    strength = min(base * diversity_factor, 0.95)
+    
+    # v2.1 PATCH: Structural decay for stale signals
+    # After stale threshold, reduce structural strength slowly (0.1% per day)
+    stale_threshold = decay_config.get("stale_threshold_days", 60)
+    if days_since_confirmed > stale_threshold:
+        decay_days = days_since_confirmed - stale_threshold
+        structural_decay_rate = 0.001  # 0.1% per day after stale threshold
+        decay_amount = decay_days * structural_decay_rate
+        strength = max(strength - decay_amount, 0.15)  # Floor at 15% for stale signals
+    
+    return strength
 
 def calculate_freshness_score(days_since_confirmed: int) -> float:
     """Calculate freshness bonus based on recency."""
