@@ -5,12 +5,23 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ## Core Features
 
-### Implemented ✅
+### Implemented
+
+#### v2.1 Stability Patch (Feb 12, 2026) - COMPLETED
+Fine-tuned v2 hardening to improve signal stability and early discovery:
+
+| Fix | Description | Impact |
+|-----|-------------|--------|
+| Channel Diversity Floor | Floor at 0.6 for single-channel insights | Prevents over-suppression of early signals |
+| Signal Key Guard | Returns existing key without re-inference | Prevents key regeneration bugs |
+| Structural Decay | Slow decay (0.1%/day) after 60 days | Allows new signals to emerge for stale patterns |
+
+Test file: `/app/backend/tests/test_stability_patch.py`
 
 #### Evidence-Anchored Signal System (Feb 2, 2026) - PRODUCTION READY
 The signal system is now **tight and robust**:
 
-**A+B+C+D Ensemble Tagging System (NEW):**
+**A+B+C+D Ensemble Tagging System:**
 | Before | After | Improvement |
 |--------|-------|-------------|
 | 56% Hook Conf | **88%** | +57% |
@@ -47,15 +58,6 @@ How it works:
 - **Supporting video titles**: Verifiable evidence shown
 - **Sample size display**: Shows analysis scope
 
-**Example Signal:**
-```
-🟢 DATA-BACKED
-[opportunity] warikoo leads with question hooks
-Evidence: 4/9 outperformers (44%), primary hook: question
-Videos: ['4 Options - Aapne KAUNSA Choose kiya?!...']
-Confidence: 70% | Sample: 70
-```
-
 #### Other Features
 - Multi-domain & Multi-channel Analysis
 - Video Deep Dive
@@ -79,14 +81,15 @@ Confidence: 70% | Sample: 70
 - `force_signal_extraction: true` flag available for testing new signal logic
 - Same-day dedup safeguard prevents signal inflation
 - 50 videos tagged per analysis for robust pattern detection
+- v2.1 Stability Patch tests: `/app/backend/tests/test_stability_patch.py`
 
 ## Pending Verification
 - Video Deep Dive modal formatting fix
 - Video-Set Deduplication safeguard
 - Brief Creation on deployed site (works in preview)
 
-## Completed (Feb 2, 2026)
-- A+B+C+D Ensemble Tagging System (85% confidence achieved)
+## Upcoming Tasks (P1)
+- LinkedIn Demo Storyboard (15-20 screenshots with script)
 
 ## Upcoming Tasks (P2)
 - Export Reports to PDF
@@ -106,8 +109,11 @@ Confidence: 70% | Sample: 70
   - piyushshinde6@gmail.com
   - piyushshinde79@yahoo.com
   - mansipanwar42@gmail.com
+  - batra.sunpreet803@gmail.com
 
 ## Key Files
 - `/app/frontend/src/pages/LandingPage.jsx` - Public landing page
 - `/app/frontend/src/App.js` - Main app with navigation
 - `/app/backend/server.py` - Backend API (monolithic, needs refactoring)
+- `/app/LOGIC_REFERENCE.md` - Complete logic and rules documentation (v2.1)
+- `/app/backend/tests/test_stability_patch.py` - v2.1 patch tests
