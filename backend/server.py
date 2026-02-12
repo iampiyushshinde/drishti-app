@@ -1394,7 +1394,14 @@ def infer_signal_key_from_existing(signal: dict) -> dict:
     """
     Migration: Infer signal_key from existing signal metadata.
     For backward compatibility with signals created before v2.
+    
+    v2.1 PATCH: Guard to prevent re-generation if signal_key already exists.
     """
+    # Guard: If signal_key already exists and is valid, return it directly
+    existing_key = signal.get("signal_key")
+    if existing_key and isinstance(existing_key, dict) and existing_key.get("category"):
+        return existing_key
+    
     category = signal.get("category", "")
     statement = signal.get("statement", "").lower()
     domain = signal.get("domain", "")
