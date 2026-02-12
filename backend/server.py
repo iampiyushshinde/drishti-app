@@ -2346,8 +2346,21 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_ct_perf = content_perf.get(ct, 0) / total_with_ct if total_with_ct > 0 else 1
                 multiplier = avg_ct_perf / avg_perf if avg_perf > 0 else 1
                 
-                # UPDATED: Include prevalence-based signals
-                is_prevalence_signal = pct_in_top >= 50
+                # v2 HARDENING: Background behavior filter
+                catalog_prevalence = total_with_ct / len(format_videos) if format_videos else 0
+                if is_background_behavior(catalog_prevalence, multiplier):
+                    logger.info(f"Content '{ct}': FILTERED as background behavior")
+                    continue
+                
+                # v2 HARDENING: Absolute delta check
+                avg_ct_views = sum(v.get('views', 0) for v in content_videos.get(ct, [])) / total_with_ct if total_with_ct > 0 else 0
+                overall_avg_views = sum(v.get('views', 0) for v in format_videos) / len(format_videos) if format_videos else 1
+                if not check_absolute_delta(avg_ct_views, overall_avg_views) and multiplier < 1.3:
+                    logger.info(f"Content '{ct}': FILTERED - absolute delta too small")
+                    continue
+                
+                # v2 HARDENING: Prevalence safety guard
+                is_prevalence_signal = pct_in_top >= 50 and multiplier >= HARDENING_CONFIG["prevalence_min_multiplier"]
                 is_performance_signal = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
                 is_significant = is_prevalence_signal or is_performance_signal
                 
@@ -2364,12 +2377,20 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                         recommendation = f"Create {ct_label.lower()} {format_name.lower()}"
                         priority = "high" if multiplier >= 1.6 else "medium"
                     
+                    # v2: Add signal_key
+                    signal_key = generate_signal_key("content", ct, format_name.lower().replace("-form", ""), "", "")
+                    
                     patterns.append({
                         "category": "content",
+                        "attribute": ct,
+                        "format_type": format_name.lower().replace("-form", ""),
+                        "signal_key": signal_key,
                         "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(content_channels.get(ct, set()))} channels",
                         "supporting_video_titles": supporting_titles,
                         "video_ids": [v['video_id'] for v in content_videos.get(ct, [])],
+                        "contributing_channels": list(content_channels.get(ct, set())),
+                        "unique_channel_count": len(content_channels.get(ct, set())),
                         "priority": priority,
                         "recommendation": recommendation
                     })
