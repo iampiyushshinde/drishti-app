@@ -224,12 +224,43 @@ TIME_DECAY_CONFIG = {
     "decay_rate_per_day": 0.005,      # Lose 0.5% confidence per day
     "min_confidence_floor": 0.2,      # Never go below 20%
     "stale_threshold_days": 60,       # Mark as "declining" after 60 days
+    "archive_threshold_days": 180,    # Archive after 180 days (v2)
+    "archive_confidence_threshold": 0.3,  # Archive if confidence < 0.3 (v2)
 }
 
 # Overlap detection
 OVERLAP_CONFIG = {
     "max_overlap_percentage": 0.5,    # If >50% videos overlap, skip strengthening
     "max_period_overlap_days": 7,     # If periods overlap by >7 days, be cautious
+}
+
+# === HARDENING CONFIG (v2) ===
+HARDENING_CONFIG = {
+    # Background behavior filter
+    "background_prevalence_threshold": 0.7,  # If >= 70% of catalog has this
+    "background_multiplier_min": 0.9,        # And multiplier between 0.9-1.1
+    "background_multiplier_max": 1.1,
+    
+    # Prevalence signal safety
+    "prevalence_min_multiplier": 1.05,       # Prevalence signals need at least 5% performance edge
+    
+    # Absolute delta check
+    "min_absolute_delta": 0.05,              # Minimum 5% absolute performance difference
+    
+    # Small sample safety
+    "small_sample_threshold": 12,            # Below this, signals stay "emerging"
+    
+    # Tagging hardening
+    "secondary_tag_confidence_gap": 0.05,    # Max gap for secondary tag
+    "validation_confidence_penalty": 0.15,   # Reduce confidence by 15% if Layer C used
+    
+    # Revival rules
+    "revival_min_observations": 2,           # Observations needed to revive declining signal
+    
+    # White space hardening
+    "whitespace_min_commenters": 3,          # Minimum unique commenters
+    "whitespace_min_cross_video": 2,         # Minimum videos with similar comment
+    "whitespace_max_similarity": 0.7,        # Max similarity (detect spam/duplicates)
 }
 
 # Signal categories - simplified and non-redundant
