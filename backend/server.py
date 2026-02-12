@@ -2131,6 +2131,17 @@ Be decisive. Pick the one that BEST fits the title."""
     true_conflicts = sum(1 for v in video_list if not v.get('hook_agree', True))
     validated_count = sum(1 for v in video_list if v.get('validated', False))
     
+    # v2 HARDENING: Apply validation penalty if Layer C was used
+    if validated_count > 0:
+        penalty = HARDENING_CONFIG["validation_confidence_penalty"]
+        tagging_confidence = tagging_confidence * (1 - penalty)
+        logger.info(f"Applied {penalty:.0%} validation penalty (Layer C used for {validated_count} videos)")
+    
+    # v2 HARDENING: Cap confidence if sample too small
+    if len(video_list) < MIN_VIDEOS_FOR_TAGGING:
+        tagging_confidence = min(tagging_confidence, 0.5)
+        logger.info(f"Capped tagging confidence at 0.5 (only {len(video_list)} videos, need {MIN_VIDEOS_FOR_TAGGING})")
+    
     # Log detailed stats - now showing resolved vs conflict counts
     hook_resolved = sum(1 for v in video_list if v.get('hook_agree', False))
     content_resolved = sum(1 for v in video_list if v.get('content_agree', False))
