@@ -1275,6 +1275,214 @@ MIN_TOP_PERCENTAGE = 30  # Need 30%+ of top videos (lowered from 40%)
 MIN_VIDEOS_FOR_TAGGING = 10  # Minimum videos to tag for meaningful patterns (lowered from 15)
 MIN_TAGGING_CONFIDENCE = 0.4  # Minimum rule-LLM match rate to trust tags (lowered from 0.5)
 
+# ============ HARDENING HELPER FUNCTIONS (v2) ============
+
+def generate_signal_key(category: str, attribute: str, format_type: str, domain: str, channel_type: str) -> dict:
+    """Generate deterministic signal_key for matching."""
+    return {
+        "category": category,
+        "attribute": attribute,
+        "format_type": format_type,
+        "domain": domain,
+        "channel_type": channel_type
+    }
+
+def signal_keys_match(key1: dict, key2: dict) -> bool:
+    """Check if two signal_keys match exactly."""
+    if not key1 or not key2:
+        return False
+    return (
+        key1.get("category") == key2.get("category") and
+        key1.get("attribute") == key2.get("attribute") and
+        key1.get("format_type") == key2.get("format_type") and
+        key1.get("domain") == key2.get("domain") and
+        key1.get("channel_type") == key2.get("channel_type")
+    )
+
+def is_background_behavior(catalog_prevalence: float, multiplier: float) -> bool:
+    """
+    Check if pattern is just baseline channel behavior (not a real signal).
+    Returns True if pattern should be filtered out.
+    """
+    config = HARDENING_CONFIG
+    if catalog_prevalence >= config["background_prevalence_threshold"]:
+        if config["background_multiplier_min"] <= multiplier <= config["background_multiplier_max"]:
+            return True
+    return False
+
+def calculate_median_baseline(video_views: list) -> float:
+    """Calculate median of last 20 videos for normalization."""
+    if not video_views:
+        return 1.0
+    sorted_views = sorted(video_views)[-20:]  # Last 20
+    n = len(sorted_views)
+    if n == 0:
+        return 1.0
+    if n % 2 == 0:
+        return (sorted_views[n//2 - 1] + sorted_views[n//2]) / 2
+    return sorted_views[n//2]
+
+def calculate_channel_diversity_factor(unique_channels: int) -> float:
+    """Calculate diversity factor based on channel spread."""
+    import math
+    if unique_channels <= 0:
+        return 0.5
+    return min(1.0, math.log(unique_channels + 1) / math.log(5))
+
+def calculate_structural_strength(unique_video_count: int, evidence_count: int, unique_channel_count: int) -> float:
+    """
+    Calculate structural strength (independent of time).
+    Used for lifecycle transitions.
+    """
+    config = CONFIDENCE_CONFIG
+    
+    # Base from videos
+    video_contribution = min(
+        unique_video_count * config["per_unique_video"],
+        config["max_video_contribution"]
+    )
+    
+    # Evidence contribution
+    evidence_contribution = min(evidence_count * 0.05, 0.25)  # +5% per evidence, max 25%
+    
+    # Channel diversity factor
+    diversity_factor = calculate_channel_diversity_factor(unique_channel_count)
+    
+    base = config["base_confidence"] + video_contribution + evidence_contribution
+    return min(base * diversity_factor, 0.95)
+
+def calculate_freshness_score(days_since_confirmed: int) -> float:
+    """Calculate freshness bonus based on recency."""
+    config = CONFIDENCE_CONFIG
+    if days_since_confirmed <= config["recency_decay_days"]:
+        recency_factor = 1 - (days_since_confirmed / config["recency_decay_days"])
+        return config["recency_weight"] * recency_factor
+    return 0.0
+
+def calculate_display_confidence(structural_strength: float, freshness_score: float, days_since_confirmed: int) -> float:
+    """
+    Calculate display confidence with time decay.
+    This is what users see.
+    """
+    base = structural_strength + freshness_score
+    
+    # Apply time decay
+    decay_config = TIME_DECAY_CONFIG
+    if days_since_confirmed > decay_config["decay_start_days"]:
+        decay_days = days_since_confirmed - decay_config["decay_start_days"]
+        decay_amount = decay_days * decay_config["decay_rate_per_day"]
+        base = max(base - decay_amount, decay_config["min_confidence_floor"])
+    
+    return min(base, 0.95)
+
+def check_absolute_delta(avg_views_attribute: float, channel_avg_views: float) -> bool:
+    """Check if absolute performance delta meets threshold."""
+    if channel_avg_views <= 0:
+        return False
+    absolute_delta = abs(avg_views_attribute - channel_avg_views) / channel_avg_views
+    return absolute_delta >= HARDENING_CONFIG["min_absolute_delta"]
+
+def should_block_promotion(total_videos: int, current_status: str, target_status: str) -> bool:
+    """Check if promotion should be blocked due to small sample."""
+    if total_videos < HARDENING_CONFIG["small_sample_threshold"]:
+        if target_status in ["confirmed", "durable"]:
+            return True
+    return False
+
+def infer_signal_key_from_existing(signal: dict) -> dict:
+    """
+    Migration: Infer signal_key from existing signal metadata.
+    For backward compatibility with signals created before v2.
+    """
+    category = signal.get("category", "")
+    statement = signal.get("statement", "").lower()
+    domain = signal.get("domain", "")
+    channel_type = signal.get("channel_type", "creator")
+    
+    # Infer attribute from statement
+    attribute = "unknown"
+    
+    # Hook patterns
+    for hook in VIDEO_HOOK_TYPES:
+        if hook in statement:
+            attribute = hook
+            break
+    
+    # Content type patterns
+    if attribute == "unknown":
+        for ct in VIDEO_CONTENT_TYPES:
+            if ct.replace("-", " ") in statement or ct.replace("-", "") in statement:
+                attribute = ct
+                break
+    
+    # Audience need patterns
+    if attribute == "unknown":
+        for need in VIDEO_AUDIENCE_NEEDS:
+            if need.replace("-", " ") in statement:
+                attribute = need
+                break
+    
+    # Infer format from statement
+    format_type = "all"
+    if "short" in statement and "long" not in statement:
+        format_type = "short"
+    elif "long" in statement and "short" not in statement:
+        format_type = "long"
+    elif "mid" in statement:
+        format_type = "mid"
+    
+    return generate_signal_key(category, attribute, format_type, domain, channel_type)
+
+def determine_signal_status_v2(
+    unique_video_count: int, 
+    valid_observations: int, 
+    time_spread: int,
+    days_since_confirmed: int,
+    structural_strength: float,
+    total_sample_size: int,
+    current_status: str = "emerging"
+) -> str:
+    """
+    Enhanced status determination with hardening rules.
+    Uses structural_strength (not display_confidence) for transitions.
+    """
+    thresholds = SIGNAL_STATUS_THRESHOLDS
+    decay_config = TIME_DECAY_CONFIG
+    hardening = HARDENING_CONFIG
+    
+    # Check for archive (180 days + low confidence)
+    if (days_since_confirmed > decay_config.get("archive_threshold_days", 180) and 
+        structural_strength < decay_config.get("archive_confidence_threshold", 0.3)):
+        return "archived"
+    
+    # Check for revival (declining signal gets new observations)
+    if current_status == "declining":
+        if valid_observations >= hardening["revival_min_observations"]:
+            return "revived"
+    
+    # Check for stale/declining
+    if days_since_confirmed > decay_config["stale_threshold_days"]:
+        return "declining"
+    
+    # Small sample safety: block promotion
+    if total_sample_size < hardening["small_sample_threshold"]:
+        return "emerging"
+    
+    # Check for durable (use structural_strength threshold)
+    if (unique_video_count >= thresholds["durable"]["min_videos"] and 
+        valid_observations >= thresholds["durable"]["min_observations"] and
+        time_spread >= thresholds["durable"]["min_time_spread_days"]):
+        return "durable"
+    
+    # Check for confirmed
+    if (unique_video_count >= thresholds["confirmed"]["min_videos"] and 
+        valid_observations >= thresholds["confirmed"]["min_observations"] and
+        time_spread >= thresholds["confirmed"]["min_time_spread_days"]):
+        return "confirmed"
+    
+    # Default
+    return "emerging"
+
 # ============ A+B+C+D ENSEMBLE TAGGING SYSTEM ============
 # A: Rule-based heuristics for all tag types
 # B: Few-shot examples for LLM consistency
