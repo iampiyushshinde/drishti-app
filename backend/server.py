@@ -7841,7 +7841,7 @@ CORS_ORIGINS = [
     "https://drishtihq.in",
     "https://www.drishtihq.in",
     "https://videorival-1.emergent.host",
-    "https://ytcompetitor.preview.emergentagent.com",
+    "https://drishti-research.preview.emergentagent.com",
 ]
 # Add any custom origins from env
 custom_origins = os.environ.get('CORS_ORIGINS', '').split(',')
