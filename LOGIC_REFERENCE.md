@@ -2,6 +2,9 @@
 
 This document contains ALL logic, rules, thresholds, and business logic used in the Drishti system.
 
+**Version: 2.0 (Hardened)**
+**Last Updated: February 2026**
+
 ---
 
 ## Table of Contents
@@ -15,6 +18,164 @@ This document contains ALL logic, rules, thresholds, and business logic used in 
 7. [Brief Generation Logic](#7-brief-generation-logic)
 8. [Script Generation Logic](#8-script-generation-logic)
 9. [Data Isolation Rules](#9-data-isolation-rules)
+10. [v2 Hardening Rules](#10-v2-hardening-rules)
+
+---
+
+## 10. v2 Hardening Rules
+
+### 10.1 Structured Signal Identity
+
+Signals now use deterministic `signal_key` for matching:
+
+```python
+signal_key = {
+    "category": "hook",        # hook | content | audience
+    "attribute": "question",   # specific attribute value
+    "format_type": "long",     # short | mid | long | all
+    "domain": "finance",
+    "channel_type": "creator"
+}
+```
+
+**Rules:**
+- Signals merge ONLY when signal_key matches exactly
+- Statement text is presentation layer only
+- Legacy signals: signal_key inferred from metadata for backward compatibility
+
+### 10.2 Background Behavior Filter
+
+**Filters out baseline channel behavior before signal creation:**
+
+```python
+IF catalog_prevalence >= 0.7 AND 0.9 <= multiplier <= 1.1:
+    FILTER OUT (mark as "background_behavior")
+```
+
+| Parameter | Value |
+|-----------|-------|
+| background_prevalence_threshold | 0.7 (70%) |
+| background_multiplier_min | 0.9 |
+| background_multiplier_max | 1.1 |
+
+### 10.3 Prevalence Signal Safety Guard
+
+**Prevalence signals now require minimum performance edge:**
+
+```python
+# OLD
+is_prevalence_signal = pct_in_top >= 50
+
+# NEW (v2)
+is_prevalence_signal = pct_in_top >= 50 AND multiplier >= 1.05
+```
+
+### 10.4 Absolute Performance Delta Check
+
+**Prevents tiny statistical differences from triggering signals:**
+
+```python
+absolute_delta = abs(avg_views_attribute - channel_avg) / channel_avg
+REQUIRE: absolute_delta >= 0.05 (5%)
+```
+
+### 10.5 Median Performance Normalization
+
+**Changed from mean to median for robustness:**
+
+```python
+# OLD
+channel_avg = mean(all_channel_videos)
+
+# NEW (v2)
+channel_baseline = median(last_20_video_views)
+normalized_perf = video_views / channel_baseline
+```
+
+### 10.6 Channel Diversity Weight
+
+**Confidence now weighted by channel diversity:**
+
+```python
+diversity_factor = log(unique_channels + 1) / log(5)
+final_confidence = base_confidence * diversity_factor
+```
+
+| Unique Channels | Diversity Factor |
+|-----------------|------------------|
+| 1 | 0.43 |
+| 2 | 0.68 |
+| 3 | 0.86 |
+| 4 | 1.00 |
+
+### 10.7 Small Sample Safety
+
+**Blocks promotion for small datasets:**
+
+```python
+IF total_videos < 12:
+    status MUST remain "emerging"
+    CANNOT promote to confirmed/durable
+```
+
+### 10.8 Tagging Hardening
+
+**A) Validation Penalty:**
+```python
+IF Layer C validation was required:
+    tagging_confidence *= 0.85  # 15% penalty
+```
+
+**B) Small Sample Cap:**
+```python
+IF video_count < MIN_VIDEOS_FOR_TAGGING (10):
+    tagging_confidence = min(tagging_confidence, 0.5)
+```
+
+### 10.9 Signal Lifecycle Enhancements
+
+**A) Revival State:**
+```python
+IF status == "declining" AND new_valid_observations >= 2:
+    status = "revived"
+    # Regains recency bonus
+```
+
+**B) Archive Rule:**
+```python
+IF days_since_confirmed > 180 AND confidence < 0.3:
+    status = "archived"
+    # Excluded from brief generation
+    # Retained for historical context
+```
+
+### 10.10 Confidence Refactor
+
+**Split into structural vs display:**
+
+```python
+structural_strength = f(unique_video_count, evidence_count, channel_diversity)
+freshness_score = f(days_since_confirmed)
+display_confidence = apply_time_decay(structural_strength) + freshness_score
+
+# CRITICAL: Lifecycle transitions use structural_strength, NOT display_confidence
+```
+
+---
+
+## Summary of v2 Hardening Parameters
+
+| Parameter | Value | Purpose |
+|-----------|-------|---------|
+| background_prevalence_threshold | 70% | Filter baseline behavior |
+| background_multiplier_range | 0.9-1.1 | Neutral performance range |
+| prevalence_min_multiplier | 1.05 | Require 5% edge for prevalence |
+| min_absolute_delta | 5% | Prevent tiny differences |
+| small_sample_threshold | 12 | Block promotion for small data |
+| validation_confidence_penalty | 15% | Penalize Layer C use |
+| revival_min_observations | 2 | Observations to revive |
+| archive_threshold_days | 180 | Days before archive |
+| archive_confidence_threshold | 0.3 | Min confidence to avoid archive |
 
 ---
 
