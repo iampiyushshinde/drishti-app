@@ -1327,7 +1327,8 @@ def calculate_channel_diversity_factor(unique_channels: int) -> float:
     import math
     if unique_channels <= 0:
         return 0.5
-    return min(1.0, math.log(unique_channels + 1) / math.log(5))
+    # v2.1 PATCH: Add floor of 0.6 to preserve early signal discovery
+    return max(0.6, min(1.0, math.log(unique_channels + 1) / math.log(5)))
 
 def calculate_structural_strength(unique_video_count: int, evidence_count: int, unique_channel_count: int) -> float:
     """
