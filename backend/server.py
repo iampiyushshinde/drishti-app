@@ -2261,8 +2261,23 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                 avg_hook_perf = hook_perf.get(hook, 0) / total_with_hook if total_with_hook > 0 else 1
                 multiplier = avg_hook_perf / avg_perf if avg_perf > 0 else 1
                 
-                # UPDATED: Include prevalence-based signals (>=50% is significant even with multiplier=1.0)
-                is_prevalence_signal = pct_in_top >= 50  # High prevalence = valuable insight
+                # Calculate catalog prevalence (for background behavior filter)
+                catalog_prevalence = total_with_hook / len(format_videos) if format_videos else 0
+                
+                # v2 HARDENING: Background behavior filter
+                if is_background_behavior(catalog_prevalence, multiplier):
+                    logger.info(f"Hook '{hook}': FILTERED as background behavior (prevalence={catalog_prevalence:.0%}, mult={multiplier:.2f})")
+                    continue
+                
+                # v2 HARDENING: Absolute delta check
+                avg_hook_views = sum(v.get('views', 0) for v in hook_videos.get(hook, [])) / total_with_hook if total_with_hook > 0 else 0
+                overall_avg_views = sum(v.get('views', 0) for v in format_videos) / len(format_videos) if format_videos else 1
+                if not check_absolute_delta(avg_hook_views, overall_avg_views) and multiplier < 1.3:
+                    logger.info(f"Hook '{hook}': FILTERED - absolute delta too small")
+                    continue
+                
+                # v2 HARDENING: Prevalence safety guard (require multiplier >= 1.05)
+                is_prevalence_signal = pct_in_top >= 50 and multiplier >= HARDENING_CONFIG["prevalence_min_multiplier"]
                 is_performance_signal = (pct_in_top >= local_min_top_pct and multiplier >= 1.2) or multiplier >= local_min_multiplier
                 is_significant = is_prevalence_signal or is_performance_signal
                 
@@ -2282,12 +2297,20 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                         recommendation = f"Use {hook} hooks in {format_name.lower()} titles"
                         priority = "high" if multiplier >= 1.6 else "medium"
                     
+                    # v2: Add signal_key for deterministic matching
+                    signal_key = generate_signal_key("hook", hook, format_name.lower().replace("-form", ""), "", "")
+                    
                     patterns.append({
                         "category": "hook",
+                        "attribute": hook,  # v2: explicit attribute
+                        "format_type": format_name.lower().replace("-form", ""),
+                        "signal_key": signal_key,  # v2: deterministic key
                         "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top performers ({pct_in_top:.0f}%), {multiplier:.1f}x avg, across {len(hook_channels.get(hook, set()))} channels",
                         "supporting_video_titles": supporting_titles,
                         "video_ids": [v['video_id'] for v in hook_videos.get(hook, [])],
+                        "contributing_channels": list(hook_channels.get(hook, set())),
+                        "unique_channel_count": len(hook_channels.get(hook, set())),
                         "priority": priority,
                         "recommendation": recommendation
                     })
