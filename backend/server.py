@@ -1800,15 +1800,18 @@ async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], fl
     if not videos:
         return [], 0.0
     
-    # Calculate channel averages for normalization
-    channel_views = {}
-    channel_counts = {}
+    # Calculate channel baselines using MEDIAN (v2 hardening)
+    channel_video_views = {}  # {channel: [view1, view2, ...]}
     for v in videos:
         ch = v.get('channel_name', 'Unknown')
-        channel_views[ch] = channel_views.get(ch, 0) + v.get('view_count', 0)
-        channel_counts[ch] = channel_counts.get(ch, 0) + 1
+        if ch not in channel_video_views:
+            channel_video_views[ch] = []
+        channel_video_views[ch].append(v.get('view_count', 0))
     
-    channel_avg = {ch: channel_views[ch] / channel_counts[ch] for ch in channel_views}
+    # Use median of last 20 videos per channel (v2)
+    channel_baseline = {}
+    for ch, views_list in channel_video_views.items():
+        channel_baseline[ch] = calculate_median_baseline(views_list)
     
     # Build video list for tagging - tag ALL videos (up to 100)
     video_list = []
@@ -1819,10 +1822,10 @@ async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], fl
         
         ch = v.get('channel_name', 'Unknown')
         views = v.get('view_count', 0)
-        ch_avg = channel_avg.get(ch, views)
+        ch_median = channel_baseline.get(ch, views if views > 0 else 1)
         
-        # Normalized performance: how much better/worse than channel average
-        normalized_perf = views / ch_avg if ch_avg > 0 else 1.0
+        # Normalized performance: vs MEDIAN baseline (v2)
+        normalized_perf = views / ch_median if ch_median > 0 else 1.0
         
         video_list.append({
             "idx": i,
@@ -1833,7 +1836,8 @@ async def tag_videos_with_attributes(videos: List[dict]) -> tuple[List[dict], fl
             "format": format_type,
             "is_short": is_short,
             "duration": duration,
-            "channel": ch
+            "channel": ch,
+            "channel_baseline": ch_median  # Store for delta checks
         })
     
     # ============ STEP 1: RULE-BASED TAGGING (A) ============
