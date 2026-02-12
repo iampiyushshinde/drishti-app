@@ -2,7 +2,7 @@
 
 This document contains ALL logic, rules, thresholds, and business logic used in the Drishti system.
 
-**Version: 2.0 (Hardened)**
+**Version: 2.1 (Hardened + Stability Patch)**
 **Last Updated: February 2026**
 
 ---
@@ -19,6 +19,71 @@ This document contains ALL logic, rules, thresholds, and business logic used in 
 8. [Script Generation Logic](#8-script-generation-logic)
 9. [Data Isolation Rules](#9-data-isolation-rules)
 10. [v2 Hardening Rules](#10-v2-hardening-rules)
+11. [v2.1 Stability Patch](#11-v21-stability-patch)
+
+---
+
+## 11. v2.1 Stability Patch
+
+**Purpose:** Fine-tune v2 hardening to prevent suppression of valid early signals and improve long-term stability.
+
+### 11.1 Channel Diversity Floor
+
+**Problem:** Single-channel insights were being suppressed too aggressively, preventing early signal discovery.
+
+**Solution:** Added minimum floor to diversity factor:
+
+```python
+# v2.1: Diversity factor with floor of 0.6
+diversity_factor = max(0.6, min(1.0, log(unique_channels + 1) / log(5)))
+```
+
+| Unique Channels | v2.0 Factor | v2.1 Factor |
+|-----------------|-------------|-------------|
+| 0 | 0.50 | 0.50 |
+| 1 | 0.43 | **0.60** |
+| 2 | 0.68 | 0.68 |
+| 3 | 0.86 | 0.86 |
+| 4+ | 1.00 | 1.00 |
+
+### 11.2 Signal Key Guard
+
+**Problem:** `infer_signal_key_from_existing()` was re-generating signal keys even when valid keys existed.
+
+**Solution:** Added guard clause:
+
+```python
+def infer_signal_key_from_existing(signal: dict) -> dict:
+    # Guard: If signal_key already exists and is valid, return it
+    existing_key = signal.get("signal_key")
+    if existing_key and isinstance(existing_key, dict) and existing_key.get("category"):
+        return existing_key  # No re-inference
+    
+    # ... inference logic for legacy signals ...
+```
+
+### 11.3 Structural Decay for Stale Signals
+
+**Problem:** Old signals with high structural_strength could permanently block similar new signals.
+
+**Solution:** Added slow decay after stale threshold:
+
+```python
+# v2.1: Structural decay after 60 days
+stale_threshold = 60  # days
+structural_decay_rate = 0.001  # 0.1% per day
+
+if days_since_confirmed > stale_threshold:
+    decay_days = days_since_confirmed - stale_threshold
+    structural_strength = max(strength - (decay_days * structural_decay_rate), 0.15)
+```
+
+| Days Since Confirmed | Decay Applied | Minimum Floor |
+|---------------------|---------------|---------------|
+| 0-60 | None | N/A |
+| 61-120 | 0-6% | 15% |
+| 121-180 | 6-12% | 15% |
+| 180+ | 12%+ | 15% |
 
 ---
 
