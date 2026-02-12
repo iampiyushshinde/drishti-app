@@ -3080,9 +3080,10 @@ async def match_and_compound_signals(
 
 async def find_matching_signal(new_signal: Signal, existing_signals: list) -> dict | None:
     """
-    Find if a similar signal already exists using HYBRID matching:
-    1. Rule-based pre-filter (fast, deterministic)
-    2. LLM semantic matching (for edge cases)
+    v2 HARDENED: Find if a similar signal already exists using:
+    1. signal_key matching (deterministic, primary)
+    2. Rule-based fallback (for legacy signals)
+    3. LLM semantic matching (last resort)
     
     TIGHTNESS: Prefers false negatives over false positives.
     """
@@ -3095,9 +3096,19 @@ async def find_matching_signal(new_signal: Signal, existing_signals: list) -> di
     if not same_category:
         return None
     
+    # === v2: SIGNAL_KEY MATCHING (PRIMARY) ===
+    # Deterministic matching using structured key
+    new_signal_key = getattr(new_signal, 'signal_key', None)
+    if new_signal_key:
+        for existing in same_category:
+            existing_key = existing.get('signal_key')
+            if existing_key and signal_keys_match(new_signal_key, existing_key):
+                logger.info(f"Signal key match found: {new_signal_key.get('attribute', '?')}")
+                return existing
+    
     new_statement = new_signal.statement.lower().strip()
     
-    # === RULE-BASED PRE-FILTER ===
+    # === RULE-BASED FALLBACK (for legacy signals without signal_key) ===
     # Check for near-exact matches first (fast, deterministic)
     for existing in same_category:
         existing_statement = existing.get('statement', '').lower().strip()
@@ -3116,7 +3127,7 @@ async def find_matching_signal(new_signal: Signal, existing_signals: list) -> di
                 logger.info(f"High-similarity match ({overlap:.0%})")
                 return existing
     
-    # === LLM SEMANTIC MATCHING ===
+    # === LLM SEMANTIC MATCHING (last resort) ===
     # Only for remaining cases where rule-based didn't match
     # Build comparison prompt
     existing_statements = "\n".join([
