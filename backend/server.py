@@ -1770,18 +1770,24 @@ def determine_signal_status_v2(
     days_since_confirmed: int,
     structural_strength: float,
     total_sample_size: int,
-    current_status: str = "emerging"
+    current_status: str = "emerging",
+    domain: str = "default"  # v2.2: Domain for archive threshold
 ) -> str:
     """
     Enhanced status determination with hardening rules.
     Uses structural_strength (not display_confidence) for transitions.
+    
+    v2.2: Uses domain-specific archive thresholds.
     """
     thresholds = SIGNAL_STATUS_THRESHOLDS
     decay_config = TIME_DECAY_CONFIG
     hardening = HARDENING_CONFIG
     
-    # Check for archive (180 days + low confidence)
-    if (days_since_confirmed > decay_config.get("archive_threshold_days", 180) and 
+    # v2.2: Get domain-specific archive threshold
+    archive_threshold = get_archive_threshold_for_domain(domain)
+    
+    # Check for archive (domain-specific days + low confidence)
+    if (days_since_confirmed > archive_threshold and 
         structural_strength < decay_config.get("archive_confidence_threshold", 0.3)):
         return "archived"
     
