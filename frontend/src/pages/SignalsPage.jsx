@@ -132,14 +132,6 @@ function StrategyClusterCard({ cluster, onGenerateBrief, rank = 0 }) {
               </div>
             </div>
           )}
-              ) : cluster.velocity_label === 'cooling' ? (
-                <><ArrowDown className="w-3 h-3 text-orange-400" /><span className="text-orange-400">Fading</span></>
-              ) : (
-                <><ArrowRight className="w-3 h-3" /><span>Stable</span></>
-              )}
-              <span className="text-zinc-600 ml-1">({cluster.total_observations} obs)</span>
-            </div>
-          )}
         </div>
         
         {/* Lifecycle explanation */}
