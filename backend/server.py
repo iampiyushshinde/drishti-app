@@ -1417,13 +1417,15 @@ def calculate_structural_strength(
     evidence_count: int, 
     unique_channel_count: int,
     days_since_confirmed: int = 0,
-    video_freshness_weight: float = 1.0  # v2.2: Video recency weight
+    video_freshness_weight: float = 1.0,  # v2.2: Video recency weight
+    burst_spread_penalty: float = 1.0     # v2.3: Burst clustering penalty
 ) -> float:
     """
     Calculate structural strength (used for lifecycle transitions).
     
     v2.1 PATCH: Added structural decay for stale signals.
     v2.2: Added video_freshness_weight multiplier.
+    v2.3: Added burst_spread_penalty for clustering prevention.
     """
     config = CONFIDENCE_CONFIG
     decay_config = TIME_DECAY_CONFIG
@@ -1444,11 +1446,13 @@ def calculate_structural_strength(
     strength = min(base * diversity_factor, 0.95)
     
     # v2.2: Apply video freshness weight to structural_strength
-    # This weights signals with newer evidence higher
     strength *= video_freshness_weight
     
+    # v2.3: Apply burst spread penalty
+    # Signals with videos clustered in short time windows are penalized
+    strength *= burst_spread_penalty
+    
     # v2.1 PATCH: Structural decay for stale signals
-    # After stale threshold, reduce structural strength slowly (0.1% per day)
     stale_threshold = decay_config.get("stale_threshold_days", 60)
     if days_since_confirmed > stale_threshold:
         decay_days = days_since_confirmed - stale_threshold
