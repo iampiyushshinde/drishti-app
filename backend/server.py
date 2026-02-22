@@ -286,6 +286,48 @@ SIGNAL_CATEGORIES = [
     "content",      # Topics, themes, content ideas, video style, length, production
     "hook",         # Titles, thumbnails, packaging
     "audience",     # Viewer preferences and pain points
+    "opportunity",  # Gaps, underserved areas, blue ocean
+    "gap"           # v2.2: Competitive gap signals
+]
+
+# === v2.2 ENHANCEMENTS CONFIG ===
+
+# 1. Velocity Layer Config
+VELOCITY_CONFIG = {
+    "lookback_days": 14,          # Period for velocity calculation
+    "trending_threshold": 0.15,    # velocity_score > 0.15 = "trending"
+    "cooling_threshold": -0.05,    # velocity_score < -0.05 = "cooling"
+}
+
+# 2. Video Recency Weight Config
+VIDEO_FRESHNESS_CONFIG = {
+    "decay_constant": 90,          # Days for exp decay (90 days = ~37% weight)
+    "min_weight": 0.1,             # Floor for very old videos
+}
+
+# 3. Competitive Gap Signal Config
+GAP_SIGNAL_CONFIG = {
+    "competitor_prevalence_min": 0.4,   # Competitor must use attribute >= 40%
+    "user_prevalence_max": 0.1,         # User must use attribute <= 10%
+    "min_multiplier": 1.1,              # Attribute must perform >= 1.1x average
+}
+
+# 4. Domain-Specific Archive Windows (replaces global archive_threshold_days)
+ARCHIVE_THRESHOLD_BY_DOMAIN = {
+    "finance": 90,
+    "ai": 60,
+    "tech": 60,
+    "education": 180,
+    "evergreen": 365,
+    "lifestyle": 120,
+    "entertainment": 90,
+    "news": 30,
+    "default": 180,
+}
+
+# 5. Tag Correction Memory (stored in DB, injected into Layer B)
+# Collection: tag_feedback_examples
+# Schema: {user_email, video_title, original_tag, corrected_tag, tag_type, created_at}
     "opportunity"   # Gaps, underserved areas, blue ocean
 ]
 
