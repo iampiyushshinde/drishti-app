@@ -7,6 +7,25 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ### Implemented
 
+#### v3.0 Strategy Clusters UX (Feb 22, 2026) - COMPLETED
+Major UX redesign from signal inventory to decision-first creator interface:
+
+| Change | Before | After |
+|--------|--------|-------|
+| **View Structure** | Flat signal grid | Strategy Clusters (merged signals) |
+| **Language** | Multiplier: 1.3x | +30% above average |
+| **Priority Labels** | Act Now / Consider | 🔥 Highest ROI / 🧪 Worth Testing / ⚠ Weak |
+| **Categories** | Hook / Content / Audience | Angle / Format Style / Viewer Intent |
+| **Meta Summary** | None | 3-sentence interpretation at top |
+
+New APIs:
+- `GET /api/signals/clusters` - Strategy clusters with meta summary
+- `GET /api/signals/summary` - Interpretation summary only
+
+Files changed:
+- `/app/frontend/src/pages/SignalsPage.jsx` - Complete rewrite
+- `/app/backend/server.py` - Added clustering functions + endpoints
+
 #### v2.3.1 Edge Case Tightening (Feb 22, 2026) - COMPLETED
 Stability and output quality improvements:
 
