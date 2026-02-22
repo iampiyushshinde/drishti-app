@@ -6555,6 +6555,48 @@ async def delete_signal(signal_id: str, x_user_email: str = Header(default="")):
     return {"message": "Signal archived"}
 
 
+@api_router.delete("/signals")
+async def clear_all_signals(
+    x_user_email: str = Header(default=""),
+    hard_delete: bool = False
+):
+    """
+    Clear all signals for the current user.
+    
+    Args:
+        hard_delete: If True, permanently deletes signals. If False, archives them.
+    """
+    if not x_user_email:
+        raise HTTPException(status_code=401, detail="User email required")
+    
+    user_filter = get_user_filter(x_user_email)
+    
+    # Count signals before deletion
+    count_before = await db.signals.count_documents(user_filter)
+    
+    if count_before == 0:
+        return {"message": "No signals to clear", "deleted_count": 0}
+    
+    if hard_delete:
+        # Permanent deletion
+        result = await db.signals.delete_many(user_filter)
+        deleted_count = result.deleted_count
+        logger.info(f"Hard deleted {deleted_count} signals for user {x_user_email}")
+    else:
+        # Soft delete by archiving
+        result = await db.signals.update_many(
+            user_filter,
+            {"$set": {"status": "archived", "last_updated": datetime.now(timezone.utc).isoformat()}}
+        )
+        deleted_count = result.modified_count
+        logger.info(f"Archived {deleted_count} signals for user {x_user_email}")
+    
+    return {
+        "message": f"Successfully {'deleted' if hard_delete else 'archived'} all patterns",
+        "deleted_count": deleted_count
+    }
+
+
 # v2.2: External trend endpoint (needs {signal_id}, placed after specific routes)
 @api_router.post("/signals/{signal_id}/external-trend")
 async def add_external_trend(
