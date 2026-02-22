@@ -3825,7 +3825,12 @@ async def extract_signals_from_analysis(
             status="emerging",
             priority=pattern.get('priority', 'medium'),
             recommendation=pattern.get('recommendation', ''),
-            user_email=user_email
+            user_email=user_email,
+            # v3.0: Critical fields for Strategy Clusters UX
+            signal_key=pattern.get('signal_key'),  # Structured identity
+            multiplier=pattern.get('multiplier', 1.0),  # Performance multiplier
+            contributing_channels=pattern.get('contributing_channels', []),
+            unique_channel_count=pattern.get('unique_channel_count', 0)
         )
         extracted_signals.append(signal)
     
