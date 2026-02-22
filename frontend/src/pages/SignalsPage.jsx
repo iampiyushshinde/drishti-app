@@ -286,10 +286,9 @@ function StrategyClusterCard({ cluster, onExpand, onGenerateBrief, onGenerateIde
                 </Button>
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
-    </motion.div>
+    </div>
   );
 }
 
