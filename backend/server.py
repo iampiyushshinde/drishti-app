@@ -5905,11 +5905,17 @@ Give me actionable insights. What should I create? What's working? What's overdo
                 current_set = set(video_ids)
                 
                 # If >90% overlap with a previous analysis today, skip signal extraction
+                # BUT only if signals actually exist for this user (they might have been cleared)
                 if existing_set and current_set:
                     overlap = len(existing_set & current_set) / max(len(existing_set), len(current_set))
                     if overlap > 0.9:
-                        skip_signal_extraction = True
-                        logger.info(f"Skipping signal extraction - {overlap:.0%} video overlap with earlier analysis today")
+                        # Check if user has any signals - if not, don't skip extraction
+                        user_signal_count = await db.signals.count_documents({"user_email": x_user_email, "status": {"$ne": "archived"}})
+                        if user_signal_count > 0:
+                            skip_signal_extraction = True
+                            logger.info(f"Skipping signal extraction - {overlap:.0%} video overlap with earlier analysis today (user has {user_signal_count} signals)")
+                        else:
+                            logger.info(f"Overlap detected ({overlap:.0%}) but user has 0 signals - proceeding with extraction")
             
             if force_extraction:
                 logger.info("Force signal extraction enabled - bypassing dedup check")
