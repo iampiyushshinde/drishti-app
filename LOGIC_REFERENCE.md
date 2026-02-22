@@ -2,7 +2,7 @@
 
 This document contains ALL logic, rules, thresholds, and business logic used in the Drishti system.
 
-**Version: 2.3.1 (Edge Case Tightening)**
+**Version: 3.0 (Strategy Clusters UX)**
 **Last Updated: February 2026**
 
 ---
@@ -22,6 +22,49 @@ This document contains ALL logic, rules, thresholds, and business logic used in 
 11. [v2.1 Stability Patch](#11-v21-stability-patch)
 12. [v2.2 Signal Engine Enhancements](#12-v22-signal-engine-enhancements)
 13. [v2.3 Signal Engine Tightening](#13-v23-signal-engine-tightening)
+14. [v3.0 Strategy Clusters UX](#14-v30-strategy-clusters-ux)
+
+---
+
+## 14. v3.0 Strategy Clusters UX
+
+**Purpose:** Transform from signal inventory UI to decision-first creator interface.
+
+### 14.1 Core Changes
+
+| Old | New |
+|-----|-----|
+| Flat signal cards | Strategy Clusters (merged signals) |
+| Multiplier: 1.3x | +30% above average |
+| Act Now / Consider | 🔥 Highest ROI / 🧪 Worth Testing / ⚠ Weak |
+| Hook / Content / Audience | Angle / Format Style / Viewer Intent |
+
+### 14.2 Clustering Logic
+
+Signals merged when:
+- Video overlap ≥ 70%
+- Same format context
+
+### 14.3 New Priority System
+
+| Label | Criteria |
+|-------|----------|
+| 🔥 Highest ROI Now | lift ≥30% + ≥3 obs + trending |
+| 🧪 Worth Testing | emerging or moderate |
+| ⚠ Weak / Saturated | sub-1x multiplier |
+
+### 14.4 Observation Hierarchy
+
+| Obs | State | Display |
+|-----|-------|---------|
+| 1 | Watching | Muted |
+| 2 | Emerging | Normal |
+| 3+ | Confirmed | Full |
+
+### 14.5 New API
+
+- `GET /api/signals/clusters` - Strategy clusters
+- `GET /api/signals/summary` - Meta summary
 
 ---
 
