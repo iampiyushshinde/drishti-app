@@ -2442,6 +2442,7 @@ def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
     v3.0: Build a Strategy Cluster from merged signals.
     
     Extracts hooks, content types, audiences from all merged signals.
+    v3.0.1: Also handles legacy signals by using signal_key.category.
     """
     cluster_id = str(uuid.uuid4())
     
@@ -2456,25 +2457,43 @@ def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
     total_video_count = 0
     velocity_labels = []
     categories = set()
+    primary_statement = ""  # Best statement for fallback title
     
     for s in signals:
-        categories.add(s.get("category", "content"))
+        signal_category = s.get("category", "content")
+        categories.add(signal_category)
         
-        # Extract attribute from signal_key or statement
+        # Extract attribute from signal_key
         signal_key = s.get("signal_key", {}) or {}
         attr = signal_key.get("attribute", "") or ""
-        cat = s.get("category", "")
+        key_category = signal_key.get("category", signal_category)  # Use signal_key.category if available
         
-        if cat == "hook" and attr:
+        # Map attribute to the right set based on signal_key.category (not just top-level category)
+        if key_category == "hook" and attr:
             hooks.add(attr)
-        elif cat == "content" and attr:
+        elif key_category == "content" and attr:
             content_types.add(attr)
-        elif cat == "audience" and attr:
+        elif key_category == "audience" and attr:
             audiences.add(attr)
+        elif attr:
+            # For legacy categories (opportunity, format, topic, gap, etc.)
+            # Try to classify based on attribute content
+            hook_types = {"question", "list", "how-to", "contrarian", "news", "story", "curiosity", "challenge", "comparison", "reveal"}
+            content_vals = {"tutorial", "explainer", "review", "opinion", "case-study", "listicle", "interview", "entertainment", "announcement"}
+            audience_vals = {"learn-skill", "solve-problem", "stay-informed", "make-decision", "inspiration", "trust-brand"}
+            
+            if attr in hook_types:
+                hooks.add(attr)
+            elif attr in content_vals:
+                content_types.add(attr)
+            elif attr in audience_vals:
+                audiences.add(attr)
         
         # Aggregate stats
         mult = s.get("multiplier", 1.0) or 1.0
-        max_mult = max(max_mult, mult)
+        if mult > max_mult:
+            max_mult = mult
+            primary_statement = s.get("statement", "")  # Keep statement from highest performing signal
         min_mult = min(min_mult, mult)
         total_obs += len(s.get("observation_dates", [])) or 1
         total_video_count += s.get("unique_video_count", 0) or 0
@@ -2498,7 +2517,8 @@ def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
         "hooks": list(hooks),
         "content_types": list(content_types),
         "audiences": list(audiences),
-        "max_multiplier": max_mult
+        "max_multiplier": max_mult,
+        "primary_statement": primary_statement  # For fallback title
     }
     
     # Generate display elements
