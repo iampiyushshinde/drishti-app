@@ -541,11 +541,13 @@ class GenerateScriptRequest(BaseModel):
     brief_id: str
     format_id: str
     use_rag: bool = True
+    script_language: str = "english"  # "english", "hindi", "hinglish"
 
 class RegenerateScriptRequest(BaseModel):
     script_id: str
     section_index: Optional[int] = None  # None = regenerate all
     instructions: Optional[str] = None  # Additional instructions for regeneration
+    script_language: str = "english"  # "english", "hindi", "hinglish"
 
 class UploadDocumentRequest(BaseModel):
     name: str
