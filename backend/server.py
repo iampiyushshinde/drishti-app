@@ -2226,54 +2226,61 @@ def get_decision_label(multiplier: float, observation_count: int, velocity_label
 
 def generate_cluster_title(cluster_data: dict) -> str:
     """
-    v3.0: Generate action-first, creator-native title.
+    v3.1: Generate ACTION-LED, creator-native titles.
     
-    Format: "[Format]: [What works] are working"
+    RULE: Title MUST start with an action verb:
+    - Make, Lean into, Test, Reduce, Avoid, Try, Double down on
     
-    NEVER use:
-    - "Average above average"
-    - "Angle driving performance"
-    - "Format style driving performance"
+    Format: "[Action verb] [what to do]. [Why]"
+    
+    NEVER use analytical phrasing like:
+    - "X are working"
+    - "X is dominant"
+    - "X outperform"
     """
     format_ctx = cluster_data.get("format_context", "").lower()
     hooks = cluster_data.get("hooks", [])
     content_types = cluster_data.get("content_types", [])
     audiences = cluster_data.get("audiences", [])
+    max_mult = cluster_data.get("max_multiplier", 1.0) or 1.0
     primary_statement = cluster_data.get("primary_statement", "")
     
-    # Determine format prefix
-    if format_ctx == "shorts":
-        format_prefix = "Shorts"
-    elif format_ctx == "long-form":
-        format_prefix = "Long-form"
-    elif format_ctx == "mid":
-        format_prefix = "Mid-length"
+    # Calculate performance description
+    lift_pct = round((max_mult - 1) * 100)
+    if lift_pct >= 50:
+        perf_reason = "They're crushing it"
+    elif lift_pct >= 30:
+        perf_reason = "They're beating your average"
+    elif lift_pct >= 20:
+        perf_reason = "They're outperforming"
     else:
-        format_prefix = ""
+        perf_reason = "Worth testing"
     
-    # Build what's working description
-    working_elements = []
+    # Determine format word
+    if format_ctx == "shorts":
+        format_word = "short-form"
+    elif format_ctx == "long-form" or format_ctx == "long":
+        format_word = "long-form"
+    elif format_ctx == "mid":
+        format_word = "mid-length"
+    else:
+        format_word = ""
     
-    # Hooks -> angles
-    hook_descriptions = {
+    # Map hooks to readable action
+    hook_actions = {
         "question": "question-led",
         "curiosity": "curiosity-driven",
-        "list": "list-format",
-        "how-to": "how-to",
+        "list": "list-based",
+        "how-to": "how-to style",
         "contrarian": "contrarian",
         "news": "news-driven",
         "story": "story-based",
-        "challenge": "challenge-based",
         "comparison": "comparison",
         "reveal": "reveal-style"
     }
     
-    for h in hooks[:2]:
-        if h in hook_descriptions:
-            working_elements.append(hook_descriptions[h])
-    
-    # Content types -> format style
-    content_descriptions = {
+    # Map content types to readable format
+    content_names = {
         "tutorial": "tutorials",
         "explainer": "explainers",
         "review": "reviews",
@@ -2281,33 +2288,52 @@ def generate_cluster_title(cluster_data: dict) -> str:
         "case-study": "case studies",
         "listicle": "listicles",
         "interview": "interviews",
-        "entertainment": "entertainment",
+        "entertainment": "entertainment content",
         "announcement": "announcements"
     }
     
-    for c in content_types[:1]:
-        if c in content_descriptions:
-            working_elements.append(content_descriptions[c])
+    # Map audience needs to intent
+    audience_names = {
+        "learn-skill": "skill-building",
+        "solve-problem": "problem-solving",
+        "stay-informed": "stay-informed",
+        "make-decision": "decision-making",
+        "entertainment": "entertainment",
+        "inspiration": "inspirational",
+        "trust-brand": "brand trust"
+    }
     
-    if working_elements:
-        what_works = " ".join(working_elements[:2])
-        if format_prefix:
-            return f"{format_prefix}: {what_works.capitalize()} are working"
-        return f"{what_works.capitalize()} are working"
+    # Build the action title
+    hook_desc = hook_actions.get(hooks[0], "") if hooks else ""
+    content_desc = content_names.get(content_types[0], "") if content_types else ""
+    audience_desc = audience_names.get(audiences[0], "") if audiences else ""
     
-    # Fallback: Use the primary statement (cleaned up)
+    # Priority: Content type > Hook > Audience for main element
+    if content_desc:
+        main_element = f"{format_word} {content_desc}".strip() if format_word else content_desc
+        modifier = hook_desc or audience_desc
+        
+        if modifier:
+            return f"Make more {modifier} {main_element}. {perf_reason}."
+        return f"Double down on {main_element}. {perf_reason}."
+    
+    if hook_desc:
+        if format_word:
+            return f"Use {hook_desc} hooks in {format_word}. {perf_reason}."
+        return f"Lean into {hook_desc} content. {perf_reason}."
+    
+    if audience_desc:
+        if format_word:
+            return f"Make {format_word} {audience_desc} content. {perf_reason}."
+        return f"Target {audience_desc} viewers. {perf_reason}."
+    
+    # Fallback: Use primary statement but make it action-led
     if primary_statement:
-        # Truncate and clean the statement
-        clean_statement = primary_statement[:60]
-        if len(primary_statement) > 60:
-            clean_statement = clean_statement.rsplit(' ', 1)[0] + "..."
-        if format_prefix:
-            return f"{format_prefix}: {clean_statement}"
-        return clean_statement
+        # Extract key noun from statement
+        clean = primary_statement[:50].strip()
+        return f"Test this pattern: {clean}..."
     
-    if format_prefix:
-        return f"{format_prefix}: Pattern detected"
-    return "Pattern detected"
+    return f"Test this emerging pattern. {perf_reason}."
 
 
 def generate_cluster_subtitle(cluster_data: dict) -> str:
