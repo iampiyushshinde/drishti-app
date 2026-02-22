@@ -12,8 +12,36 @@ import {
   Sparkles, TrendingUp, Target, Lightbulb, 
   Users, Zap, ChevronDown, ChevronUp,
   RefreshCw, X, Layers, Filter,
-  FileText, Play, Eye, BarChart3, Trash2, AlertTriangle, ArrowUp, ArrowRight, ArrowDown
+  FileText, Play, Eye, BarChart3, Trash2, AlertTriangle, ArrowUp, ArrowRight, ArrowDown, Activity
 } from "lucide-react";
+
+// ==================== MINI TREND CHART ====================
+// Simple sparkline showing signal observation trend over last 5 data points
+function MiniTrendChart({ data, height = 24 }) {
+  if (!data || data.length === 0) return null;
+  
+  // Normalize data to fit within height
+  const max = Math.max(...data, 1);
+  const min = Math.min(...data, 0);
+  const range = max - min || 1;
+  
+  return (
+    <div className="flex items-end gap-0.5" style={{ height }}>
+      {data.slice(-5).map((val, i) => {
+        const normalized = ((val - min) / range);
+        const barHeight = Math.max(4, normalized * height);
+        const isLast = i === data.slice(-5).length - 1;
+        return (
+          <div
+            key={i}
+            className={`w-1.5 rounded-sm transition-all ${isLast ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+            style={{ height: barHeight }}
+          />
+        );
+      })}
+    </div>
+  );
+}
 
 // ==================== STRATEGY CLUSTER CARD ====================
 function StrategyClusterCard({ cluster, onGenerateBrief, rank = 0 }) {
