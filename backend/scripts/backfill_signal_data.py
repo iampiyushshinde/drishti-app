@@ -172,12 +172,20 @@ async def backfill_signals():
             {"multiplier": 0}
         ]
     })
+    missing_format = await db.signals.count_documents({
+        "$or": [
+            {"format_context": None},
+            {"format_context": {"$exists": False}},
+            {"format_context": ""}
+        ]
+    })
     
     print(f"\nTotal signals: {total_signals}")
     print(f"Missing signal_key: {missing_key}")
     print(f"Missing multiplier: {missing_multiplier}")
+    print(f"Missing format_context: {missing_format}")
     
-    if missing_key == 0 and missing_multiplier == 0:
+    if missing_key == 0 and missing_multiplier == 0 and missing_format == 0:
         print("\n✓ All signals already have complete data!")
         return
     
@@ -189,10 +197,13 @@ async def backfill_signals():
             {"signal_key.attribute": {"$in": [None, ""]}},
             {"multiplier": None},
             {"multiplier": {"$exists": False}},
-            {"multiplier": 0}
+            {"multiplier": 0},
+            {"format_context": None},
+            {"format_context": {"$exists": False}},
+            {"format_context": ""}
         ]
     }, {"_id": 1, "id": 1, "statement": 1, "category": 1, "domain": 1, 
-        "channel_type": 1, "quantitative_evidence": 1, "signal_key": 1, "multiplier": 1}).to_list(1000)
+        "channel_type": 1, "quantitative_evidence": 1, "signal_key": 1, "multiplier": 1, "format_context": 1}).to_list(1000)
     
     print(f"\nProcessing {len(signals)} signals...")
     
@@ -225,6 +236,20 @@ async def backfill_signals():
                 parsed_mult = parse_multiplier_from_evidence(evidence)
                 if parsed_mult != 1.0 or current_mult is None:
                     updates['multiplier'] = parsed_mult
+            
+            # Backfill format_context if missing
+            current_format = signal.get('format_context')
+            if not current_format:
+                statement = signal.get('statement', '')
+                format_ctx = infer_format_from_statement(statement)
+                if format_ctx != "all":
+                    updates['format_context'] = format_ctx
+                else:
+                    # Check signal_key for format_type
+                    existing_key = signal.get('signal_key') or {}
+                    key_format = existing_key.get('format_type', '')
+                    if key_format and key_format != 'all':
+                        updates['format_context'] = key_format
             
             # Apply updates
             if updates:
@@ -259,10 +284,18 @@ async def backfill_signals():
             {"multiplier": {"$exists": False}}
         ]
     })
+    still_missing_format = await db.signals.count_documents({
+        "$or": [
+            {"format_context": None},
+            {"format_context": {"$exists": False}},
+            {"format_context": ""}
+        ]
+    })
     
     print(f"\nPost-backfill stats:")
     print(f"  Still missing signal_key: {still_missing_key}")
     print(f"  Still missing multiplier: {still_missing_mult}")
+    print(f"  Still missing format_context: {still_missing_format}")
 
 
 if __name__ == "__main__":
