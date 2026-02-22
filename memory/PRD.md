@@ -23,14 +23,16 @@ Major UX redesign from signal inventory to decision-first creator interface:
 - Created migration script: `/app/backend/scripts/backfill_signal_data.py`
 - Backfilled 136 existing signals with `signal_key` and `multiplier` data
 - Cluster titles now use creator-native language from signal statements
+- **Bug Fix**: Signal extraction now runs even if same video set was analyzed before, but user has 0 signals (e.g., after clearing)
 
 New APIs:
 - `GET /api/signals/clusters` - Strategy clusters with meta summary
 - `GET /api/signals/summary` - Interpretation summary only
+- `DELETE /api/signals` - Clear all patterns for user (with confirmation)
 
 Files changed:
-- `/app/frontend/src/pages/SignalsPage.jsx` - Complete rewrite
-- `/app/backend/server.py` - Added clustering functions + endpoints + fixed pattern extraction
+- `/app/frontend/src/pages/SignalsPage.jsx` - Complete rewrite + Clear All button
+- `/app/backend/server.py` - Added clustering functions + endpoints + fixed pattern extraction + signal overlap fix
 - `/app/backend/scripts/backfill_signal_data.py` - NEW: Data migration script
 
 Test file: `/app/backend/tests/test_strategy_clusters_v3.py`
