@@ -446,19 +446,23 @@ export default function SignalsPage() {
   
   const handleGenerateBrief = (cluster, mode = 'single') => {
     // Pass full context for auto-generation
+    const numBriefs = mode === 'series' ? 5 : 1;  // Series = 5 ideas, single = 1 brief
+    
     navigate('/app/briefs', { 
       state: { 
         cluster,
         mode,
         fromSignals: true,
-        autoGenerate: true,  // Signal to auto-start
+        autoGenerate: true,
+        numBriefs,  // How many to generate
         briefContext: {
-          topic: cluster.title,
+          topic: cluster.title,  // Use the action-led title
           hooks: cluster.hooks || [],
           content_types: cluster.content_types || [],
           audiences: cluster.audiences || [],
           recommendation: cluster.recommendation,
-          format_context: cluster.format_context
+          format_context: cluster.format_context,
+          performance: cluster.performance  // Include performance context
         }
       } 
     });
