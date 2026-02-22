@@ -230,8 +230,11 @@ export default function BriefsPage() {
   const generateFromSignal = async (context) => {
     setGenerating(true);
     try {
+      const isSeries = generationMode === 'series';
+      const numToGenerate = isSeries ? numBriefsFromSignal : 1;
+      
       const res = await axios.post(`${API}/briefs/generate`, {
-        num_briefs: 1,
+        num_briefs: numToGenerate,
         format_preference: context.format_context === "shorts" ? "short" : 
                          context.format_context === "long-form" ? "long" : null,
         category_focus: context.content_types?.[0] || context.hooks?.[0] || null,
@@ -240,7 +243,9 @@ export default function BriefsPage() {
           recommendation: context.recommendation,
           hooks: context.hooks,
           content_types: context.content_types,
-          audiences: context.audiences
+          audiences: context.audiences,
+          performance: context.performance,  // Include performance for relevance
+          is_series: isSeries
         }
       });
       
@@ -248,7 +253,11 @@ export default function BriefsPage() {
       setNewBriefIds(newIds);
       setBriefs([...res.data, ...briefs]);
       setSelectedBrief(res.data[0]);
-      toast.success(`Brief created from signal!`);
+      
+      const message = isSeries 
+        ? `${res.data.length} series ideas generated from signal!`
+        : `Brief created from signal!`;
+      toast.success(message);
       
       // Clear the navigation state
       window.history.replaceState({}, document.title);
