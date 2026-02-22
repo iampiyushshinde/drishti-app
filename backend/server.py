@@ -5651,6 +5651,8 @@ async def run_analysis_background(job_id: str, config: AnalysisConfig, x_user_em
         period_start = period_end - timedelta(days=config.time_window_days)
         published_after = period_start.isoformat()
         
+        logger.info(f"Analysis config: time_window={config.time_window_days}d, period_start={period_start.date()}, max_per_channel={config.max_videos_per_channel}")
+        
         # Fetch videos
         analysis_jobs[job_id]["progress"] = 20
         analysis_jobs[job_id]["message"] = f"Fetching videos from {len(channels)} channels..."
