@@ -422,6 +422,54 @@ export default function SignalsPage() {
           </TabsList>
           
           <TabsContent value="clusters">
+            {/* PRIMARY STRATEGY CARD - One synthesized recommendation */}
+            {primary_strategy && (
+              <div className="mb-8">
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="bg-gradient-to-br from-indigo-500/20 via-purple-500/10 to-pink-500/10 border border-indigo-500/30 rounded-2xl p-6"
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <Target className="w-5 h-5 text-indigo-400" />
+                        <span className="text-xs font-medium text-indigo-400 uppercase tracking-wide">Primary Strategy Right Now</span>
+                      </div>
+                      <h2 className="text-xl font-semibold text-white leading-tight">
+                        {primary_strategy.strategy}
+                      </h2>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-emerald-400">+{primary_strategy.lift_percentage}%</div>
+                      <div className="text-xs text-zinc-500">above average</div>
+                    </div>
+                  </div>
+                  
+                  {primary_strategy.supporting_signals?.length > 0 && (
+                    <div className="mb-4">
+                      <div className="text-xs text-zinc-500 uppercase mb-2">Supporting signals</div>
+                      <div className="flex flex-wrap gap-2">
+                        {primary_strategy.supporting_signals.map((sig, i) => (
+                          <span key={i} className="px-2 py-1 bg-white/5 rounded-full text-xs text-zinc-300">
+                            {sig}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <Button 
+                    onClick={() => handleGenerateBrief({ id: primary_strategy.cluster_id }, 'single')}
+                    className="w-full bg-indigo-500 hover:bg-indigo-600"
+                  >
+                    <FileText className="w-4 h-4 mr-2" />
+                    Generate Video Brief
+                  </Button>
+                </motion.div>
+              </div>
+            )}
+            
             {/* Highest ROI */}
             <ClusterSection 
               title="Highest ROI Now"
