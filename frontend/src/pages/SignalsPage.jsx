@@ -17,24 +17,34 @@ import {
 
 // ==================== MINI TREND CHART ====================
 // Simple sparkline showing signal observation trend over last 5 data points
-function MiniTrendChart({ data, height = 24 }) {
-  if (!data || data.length === 0) return null;
+function MiniTrendChart({ data, height = 20, color = 'zinc' }) {
+  // If no data, show placeholder bars
+  const displayData = data && data.length > 0 ? data : [1, 1, 2, 2, 3];
   
   // Normalize data to fit within height
-  const max = Math.max(...data, 1);
-  const min = Math.min(...data, 0);
+  const max = Math.max(...displayData, 1);
+  const min = 0;
   const range = max - min || 1;
+  
+  const colorMap = {
+    emerald: { active: 'bg-emerald-400', inactive: 'bg-emerald-400/30' },
+    orange: { active: 'bg-orange-400', inactive: 'bg-orange-400/30' },
+    zinc: { active: 'bg-zinc-400', inactive: 'bg-zinc-600' },
+    amber: { active: 'bg-amber-400', inactive: 'bg-amber-400/30' }
+  };
+  
+  const colors = colorMap[color] || colorMap.zinc;
   
   return (
     <div className="flex items-end gap-0.5" style={{ height }}>
-      {data.slice(-5).map((val, i) => {
+      {displayData.slice(-5).map((val, i) => {
         const normalized = ((val - min) / range);
-        const barHeight = Math.max(4, normalized * height);
-        const isLast = i === data.slice(-5).length - 1;
+        const barHeight = Math.max(3, normalized * height);
+        const isLast = i === displayData.slice(-5).length - 1;
         return (
           <div
             key={i}
-            className={`w-1.5 rounded-sm transition-all ${isLast ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+            className={`w-1 rounded-sm transition-all ${isLast ? colors.active : colors.inactive}`}
             style={{ height: barHeight }}
           />
         );
