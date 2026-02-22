@@ -847,6 +847,36 @@ export default function BriefsPage() {
               </Select>
             </div>
             
+            {/* Language Selection */}
+            <div>
+              <label className="text-xs text-zinc-500 uppercase tracking-wider mb-2 block">Script Language</label>
+              <Select value={scriptLanguage} onValueChange={setScriptLanguage}>
+                <SelectTrigger className="bg-white/5 border-white/10 text-white">
+                  <SelectValue placeholder="Select language" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0A0A0A] border-white/10">
+                  <SelectItem value="english">
+                    <div className="flex items-center gap-2">
+                      <span>English Only</span>
+                      <span className="text-zinc-500 text-xs">No Hindi words</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="hinglish">
+                    <div className="flex items-center gap-2">
+                      <span>Hinglish</span>
+                      <span className="text-zinc-500 text-xs">Mix of Hindi + English</span>
+                    </div>
+                  </SelectItem>
+                  <SelectItem value="hindi">
+                    <div className="flex items-center gap-2">
+                      <span>Hindi</span>
+                      <span className="text-zinc-500 text-xs">Devanagari script</span>
+                    </div>
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
             {/* Brand Documents Section */}
             <div className="p-4 rounded-xl bg-white/5 border border-white/10">
               <div className="flex items-center justify-between mb-3">
