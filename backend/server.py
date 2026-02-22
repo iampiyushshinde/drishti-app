@@ -366,7 +366,7 @@ class AnalysisJob(BaseModel):
 analysis_jobs: Dict[str, Dict] = {}
 
 # Dashboard access password (can be changed in .env)
-DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'drishti2026')
+DASHBOARD_PASSWORD = os.environ.get('DASHBOARD_PASSWORD', 'Drishti4445!')
 
 # Admin email - has access to all data
 ADMIN_EMAIL = "piyushshinde6@gmail.com"
