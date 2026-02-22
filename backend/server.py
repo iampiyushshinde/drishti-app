@@ -317,7 +317,7 @@ VIDEO_FRESHNESS_CONFIG = {
 GAP_SIGNAL_CONFIG = {
     "competitor_prevalence_min": 0.4,   # Competitor must use attribute >= 40%
     "user_prevalence_max": 0.1,         # User must use attribute <= 10%
-    "min_multiplier": 1.1,              # Attribute must perform >= 1.1x average
+    "min_multiplier": 1.2,              # v2.3.1: Aligned to 1.2x (was 1.1x)
 }
 
 # 4. Domain-Specific Archive Windows (replaces global archive_threshold_days)
