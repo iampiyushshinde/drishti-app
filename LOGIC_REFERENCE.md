@@ -2,7 +2,7 @@
 
 This document contains ALL logic, rules, thresholds, and business logic used in the Drishti system.
 
-**Version: 2.1 (Hardened + Stability Patch)**
+**Version: 2.2 (Signal Engine Enhancements)**
 **Last Updated: February 2026**
 
 ---
@@ -20,6 +20,141 @@ This document contains ALL logic, rules, thresholds, and business logic used in 
 9. [Data Isolation Rules](#9-data-isolation-rules)
 10. [v2 Hardening Rules](#10-v2-hardening-rules)
 11. [v2.1 Stability Patch](#11-v21-stability-patch)
+12. [v2.2 Signal Engine Enhancements](#12-v22-signal-engine-enhancements)
+
+---
+
+## 12. v2.2 Signal Engine Enhancements
+
+**Purpose:** Extend signal intelligence without breaking existing v2.1 architecture.
+
+### 12.1 Signal Velocity Layer (Metadata Only)
+
+Detects signal acceleration/deceleration over time. **Does NOT affect lifecycle or confidence.**
+
+```python
+velocity_score = change_in_pct_top_performers over last 14 days
+
+Labels:
+- velocity_score > +0.15 → "trending"
+- -0.05 <= score <= +0.15 → "stable"
+- velocity_score < -0.05 → "cooling"
+```
+
+| Signal Field | Type | Description |
+|--------------|------|-------------|
+| velocity_score | float | Raw change value |
+| velocity_label | string | "trending", "stable", "cooling" |
+| velocity_history | array | Historical [{date, pct_top, velocity_score}] |
+
+**API:** `GET /api/signals/velocity` - Returns signals grouped by velocity label
+
+### 12.2 Video Recency Weight
+
+Signals with newer evidence are weighted higher in structural_strength.
+
+```python
+video_freshness_weight = avg(exp(-video_age_days / 90))
+structural_strength *= video_freshness_weight
+```
+
+| Video Age | Weight |
+|-----------|--------|
+| 1 day | ~0.99 |
+| 30 days | ~0.72 |
+| 90 days | ~0.37 |
+| 180 days | ~0.14 |
+| 270+ days | 0.10 (floor) |
+
+**Note:** Only affects structural_strength, NOT display_confidence.
+
+### 12.3 Competitive Gap Signals
+
+New signal category: `"gap"` - identifies attributes competitors use that the user doesn't.
+
+**Criteria (ALL must be true):**
+| Condition | Threshold |
+|-----------|-----------|
+| competitor_prevalence | >= 40% |
+| user_prevalence | <= 10% |
+| multiplier | >= 1.1x |
+
+**Signal Fields:**
+| Field | Description |
+|-------|-------------|
+| is_gap_signal | boolean |
+| competitor_prevalence | float (0-1) |
+| user_prevalence | float (0-1) |
+| signal_key.category | "gap" |
+
+**API:** `GET /api/signals/gaps` - Returns competitive gap signals
+
+### 12.4 Domain-Specific Archive Windows
+
+Replaces global `archive_threshold_days` with domain-aware thresholds:
+
+```python
+ARCHIVE_THRESHOLD_BY_DOMAIN = {
+    "finance": 90,
+    "ai": 60,
+    "tech": 60,
+    "education": 180,
+    "evergreen": 365,
+    "lifestyle": 120,
+    "entertainment": 90,
+    "news": 30,
+    "default": 180
+}
+```
+
+**API:** `GET /api/config/archive-thresholds`
+
+### 12.5 Tag Correction Memory (Safe Mode)
+
+Users can submit tag corrections that are stored and injected into Layer B prompts.
+
+**Does NOT modify:**
+- Deterministic tagging rules (Layer A)
+- Ensemble logic
+
+**Storage:** `tag_feedback_examples` collection
+```json
+{
+  "user_email": "...",
+  "video_title": "...",
+  "original_tag": "tutorial",
+  "corrected_tag": "explainer",
+  "tag_type": "content",
+  "created_at": "..."
+}
+```
+
+**API:**
+- `POST /api/signals/tag-feedback` - Submit correction
+- `GET /api/signals/tag-feedback` - Get feedback history
+
+### 12.6 White Space Augmentation
+
+Optional external trend evidence that AUGMENTS existing signals (does not create new ones).
+
+```python
+signal.supporting_evidence = {
+    "external_trend": True,
+    "trend_source": "google_trends",
+    "trend_added_at": "..."
+}
+```
+
+**API:** `POST /api/signals/{signal_id}/external-trend`
+
+### 12.7 Backward Compatibility
+
+| Existing Component | v2.2 Impact |
+|-------------------|-------------|
+| Lifecycle thresholds | UNCHANGED |
+| Observation deduplication | UNCHANGED |
+| Confidence calculation | UNCHANGED (velocity is metadata only) |
+| Existing signals | Compatible (new fields default to neutral values) |
 
 ---
 
