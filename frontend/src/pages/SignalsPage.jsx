@@ -54,8 +54,8 @@ function StrategyClusterCard({ cluster, onGenerateBrief }) {
           </div>
         </div>
         
-        {/* Performance + Lifecycle Row */}
-        <div className="flex items-center gap-4 mb-4">
+        {/* Performance + Lifecycle + Evolution Row */}
+        <div className="flex items-center gap-4 mb-4 flex-wrap">
           {/* Performance in plain English */}
           <div className={`text-sm font-medium ${isWeak ? 'text-orange-400' : 'text-emerald-400'}`}>
             {cluster.performance}
@@ -66,6 +66,20 @@ function StrategyClusterCard({ cluster, onGenerateBrief }) {
             <span className="text-base">{lifecycle.icon}</span>
             <span>{lifecycle.label}</span>
           </div>
+          
+          {/* Evolution indicator - shows observation trend */}
+          {cluster.total_observations > 1 && (
+            <div className="flex items-center gap-1 text-xs text-zinc-500">
+              {cluster.velocity_label === 'trending' ? (
+                <><ArrowUp className="w-3 h-3 text-emerald-400" /><span className="text-emerald-400">Growing</span></>
+              ) : cluster.velocity_label === 'cooling' ? (
+                <><ArrowDown className="w-3 h-3 text-orange-400" /><span className="text-orange-400">Fading</span></>
+              ) : (
+                <><ArrowRight className="w-3 h-3" /><span>Stable</span></>
+              )}
+              <span className="text-zinc-600 ml-1">({cluster.total_observations} obs)</span>
+            </div>
+          )}
         </div>
         
         {/* Lifecycle explanation */}
