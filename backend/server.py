@@ -7998,9 +7998,26 @@ Output JSON array:
     }.get(request.format_preference or "both", "Mix of formats.")
     category_instruction = f"Category: {request.category_focus}." if request.category_focus else ""
     
+    # Use signal_context from request if provided (from cluster/signal navigation)
+    explicit_signal_context = ""
+    if request.signal_context:
+        sc = request.signal_context
+        explicit_signal_context = f"""
+GENERATE BRIEFS SPECIFICALLY FOR THIS SIGNAL/PATTERN:
+- Strategy: {sc.get('topic', '')}
+- Performance: {sc.get('performance', '')}
+- Recommendation: {sc.get('recommendation', '')}
+- Hook Types: {', '.join(sc.get('hooks', []))}
+- Content Types: {', '.join(sc.get('content_types', []))}
+- Audience: {', '.join(sc.get('audiences', []))}
+
+IMPORTANT: All {request.num_briefs} briefs MUST be related to this specific pattern.
+{"Generate a SERIES of related video ideas that explore different angles of this pattern." if sc.get('is_series') else ""}
+"""
+    
     prompt = f"""Create {request.num_briefs} video briefs based on this intelligence:
 
-{signal_context if signal_context else ""}
+{explicit_signal_context if explicit_signal_context else signal_context if signal_context else ""}
 
 KEY INSIGHTS: {context.get('key_insights', [])}
 WHAT'S WORKING: {context.get('whats_working', [])}
