@@ -7,6 +7,18 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ### Implemented
 
+#### v2.3 Signal Engine Tightening (Feb 22, 2026) - COMPLETED
+Bias reduction and variance-aware improvements without UI changes:
+
+| Tightening | Description | Impact |
+|------------|-------------|--------|
+| **Layer Weight Adjustment** | Layer A is hypothesis only, B/C/D weighted | Reduces rule-based bias |
+| **Dynamic Multiplier** | 1.2 + (variance * 0.3), clamped 1.2-1.6 | High-variance channels need stronger evidence |
+| **Burst Clustering Penalty** | spread_penalty = unique_days / 14 | Prevents burst video inflation |
+| **Archive Rule Refinement** | Requires display_conf < 0.3 AND structural < 0.4 AND days > threshold | No single-condition archiving |
+
+Test file: `/app/backend/tests/test_v23_tightening.py`
+
 #### v2.2 Signal Engine Enhancements (Feb 22, 2026) - COMPLETED
 Extended signal intelligence without breaking existing architecture:
 
