@@ -7,6 +7,26 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ### Implemented
 
+#### v2.2 Signal Engine Enhancements (Feb 22, 2026) - COMPLETED
+Extended signal intelligence without breaking existing architecture:
+
+| Enhancement | Description | Impact |
+|-------------|-------------|--------|
+| **Signal Velocity Layer** | Tracks acceleration (trending/stable/cooling) | Metadata only, UI shows labels |
+| **Video Recency Weight** | Fresh evidence weighted higher | Structural strength affected |
+| **Competitive Gap Signals** | Detects gaps vs competitors | New "gap" category |
+| **Domain Archive Windows** | AI=60d, Finance=90d, Education=180d | Smarter archival |
+| **Tag Correction Memory** | User feedback improves tagging | Layer B injection |
+| **White Space Augmentation** | External trend evidence | Augments existing signals |
+
+New APIs:
+- `GET /api/signals/velocity` - Signals by velocity
+- `GET /api/signals/gaps` - Competitive gap signals
+- `POST /api/signals/tag-feedback` - Submit tag corrections
+- `GET /api/config/archive-thresholds` - Domain thresholds
+
+Test file: `/app/backend/tests/test_v22_enhancements.py`
+
 #### v2.1 Stability Patch (Feb 12, 2026) - COMPLETED
 Fine-tuned v2 hardening to improve signal stability and early discovery:
 
