@@ -2235,6 +2235,7 @@ def generate_cluster_title(cluster_data: dict) -> str:
     hooks = cluster_data.get("hooks", [])
     content_types = cluster_data.get("content_types", [])
     audiences = cluster_data.get("audiences", [])
+    primary_statement = cluster_data.get("primary_statement", "")
     
     # Determine format prefix
     if format_ctx == "shorts":
@@ -2242,9 +2243,9 @@ def generate_cluster_title(cluster_data: dict) -> str:
     elif format_ctx == "long-form":
         format_prefix = "Long-form"
     elif format_ctx == "mid":
-        format_prefix = "Mid-length videos"
+        format_prefix = "Mid-length"
     else:
-        format_prefix = "Videos"
+        format_prefix = ""
     
     # Build what's working description
     working_elements = []
@@ -2263,7 +2264,7 @@ def generate_cluster_title(cluster_data: dict) -> str:
         "reveal": "reveal-style"
     }
     
-    for h in hooks[:2]:  # Max 2 hooks
+    for h in hooks[:2]:
         if h in hook_descriptions:
             working_elements.append(hook_descriptions[h])
     
@@ -2280,15 +2281,29 @@ def generate_cluster_title(cluster_data: dict) -> str:
         "announcement": "announcements"
     }
     
-    for c in content_types[:1]:  # Max 1 content type
+    for c in content_types[:1]:
         if c in content_descriptions:
             working_elements.append(content_descriptions[c])
     
     if working_elements:
         what_works = " ".join(working_elements[:2])
-        return f"{format_prefix}: {what_works.capitalize()} are working"
+        if format_prefix:
+            return f"{format_prefix}: {what_works.capitalize()} are working"
+        return f"{what_works.capitalize()} are working"
     
-    return f"{format_prefix}: This approach is working"
+    # Fallback: Use the primary statement (cleaned up)
+    if primary_statement:
+        # Truncate and clean the statement
+        clean_statement = primary_statement[:60]
+        if len(primary_statement) > 60:
+            clean_statement = clean_statement.rsplit(' ', 1)[0] + "..."
+        if format_prefix:
+            return f"{format_prefix}: {clean_statement}"
+        return clean_statement
+    
+    if format_prefix:
+        return f"{format_prefix}: Pattern detected"
+    return "Pattern detected"
 
 
 def generate_cluster_subtitle(cluster_data: dict) -> str:
