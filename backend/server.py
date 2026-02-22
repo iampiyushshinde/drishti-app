@@ -171,6 +171,10 @@ class Signal(BaseModel):
     recommendation: Optional[str] = None  # What to do with this signal (max 12 words)
     priority: str = "medium"  # low, medium, high
     
+    # === v3.0 STRATEGY CLUSTERS ===
+    # Multiplier - performance vs channel average (1.3 = 30% better)
+    multiplier: float = 1.0  # Performance multiplier for UX display
+    
     # === v2.2 ENHANCEMENTS ===
     # Velocity Layer (metadata only - does NOT affect lifecycle or confidence)
     velocity_score: float = 0.0  # Change in pct_top_performers over 14 days
