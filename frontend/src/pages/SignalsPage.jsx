@@ -383,7 +383,7 @@ export default function SignalsPage() {
     );
   }
   
-  const { meta_summary, primary_strategy, clusters_by_decision, stats } = data || {};
+  const { meta_summary, clusters_by_decision, stats } = data || {};
   const highestROI = clusters_by_decision?.highest_roi || [];
   const worthTesting = clusters_by_decision?.worth_testing || [];
   const weak = clusters_by_decision?.weak || [];
@@ -401,6 +401,21 @@ export default function SignalsPage() {
           </div>
           
           <div className="flex items-center gap-2">
+            {/* Domain Filter */}
+            {availableDomains.length > 1 && (
+              <Select value={domainFilter} onValueChange={setDomainFilter}>
+                <SelectTrigger className="w-32 h-8 text-xs bg-transparent border-white/10 text-zinc-300">
+                  <SelectValue placeholder="All domains" />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0A0A0A] border-white/10">
+                  <SelectItem value="all">All domains</SelectItem>
+                  {availableDomains.map(d => (
+                    <SelectItem key={d} value={d}>{d.charAt(0).toUpperCase() + d.slice(1)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            
             {stats?.total_signals > 0 && (
               <Button 
                 variant="outline" 
@@ -416,7 +431,7 @@ export default function SignalsPage() {
             <Button 
               variant="outline" 
               size="sm"
-              onClick={() => { setRefreshing(true); fetchData(); }}
+              onClick={() => { setRefreshing(true); fetchData(domainFilter); }}
               disabled={refreshing}
               className="bg-white/5 border-white/10"
             >
