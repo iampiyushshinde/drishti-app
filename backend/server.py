@@ -5680,6 +5680,12 @@ async def run_analysis_background(job_id: str, config: AnalysisConfig, x_user_em
         if not all_videos:
             raise Exception("No videos found in the specified time window")
         
+        # Log video count analysis
+        expected_max = len(channels) * config.max_videos_per_channel
+        logger.info(f"Fetched {len(all_videos)} videos from {len(channels)} channels (max possible: {expected_max})")
+        if len(all_videos) < expected_max * 0.8:
+            logger.info(f"Note: Channels may not have enough videos in the last {config.time_window_days} days")
+        
         # Apply topic filters if specified
         analysis_jobs[job_id]["progress"] = 45
         analysis_jobs[job_id]["message"] = f"Processing {len(all_videos)} videos..."
