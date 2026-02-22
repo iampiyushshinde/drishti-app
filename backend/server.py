@@ -2090,6 +2090,390 @@ def count_valid_observations_with_overlap(
 
 # ============ END v2.3.1 EDGE CASE TIGHTENING FUNCTIONS ============
 
+# ============ v3.0 STRATEGY CLUSTERS FUNCTIONS ============
+
+def calculate_video_overlap(video_ids_a: List[str], video_ids_b: List[str]) -> float:
+    """Calculate overlap percentage between two video ID lists."""
+    if not video_ids_a or not video_ids_b:
+        return 0.0
+    
+    set_a = set(video_ids_a)
+    set_b = set(video_ids_b)
+    
+    intersection = len(set_a & set_b)
+    union = len(set_a | set_b)
+    
+    return intersection / union if union > 0 else 0.0
+
+
+def multiplier_to_lift(multiplier: float) -> str:
+    """
+    v3.0: Convert multiplier to creator-friendly lift language.
+    
+    1.3x -> "+30%"
+    1.5x -> "+50%"
+    0.8x -> "-20%"
+    """
+    if multiplier is None or multiplier == 0:
+        return "No data"
+    
+    lift_pct = round((multiplier - 1.0) * 100)
+    
+    if lift_pct > 0:
+        return f"+{lift_pct}%"
+    elif lift_pct < 0:
+        return f"{lift_pct}%"
+    else:
+        return "Average"
+
+
+def get_velocity_icon(velocity_label: str) -> str:
+    """v3.0: Get velocity emoji/icon for display."""
+    icons = {
+        "trending": "⬆",
+        "stable": "→",
+        "cooling": "⬇",
+        "new": "🆕"
+    }
+    return icons.get(velocity_label, "→")
+
+
+def get_priority_label_v3(
+    lift: float,
+    observation_count: int,
+    velocity_label: str,
+    multiplier: float
+) -> dict:
+    """
+    v3.0: New priority labeling system.
+    
+    🔥 Highest ROI Now = high lift + ≥3 observations + recent velocity
+    🧪 Worth Testing = emerging or moderate lift
+    ⚠ Weak / Saturated = sub-1x patterns
+    """
+    # Anti-signal (sub-1x)
+    if multiplier is not None and multiplier < 1.0:
+        return {
+            "label": "Weak / Saturated",
+            "icon": "⚠",
+            "color": "text-orange-400",
+            "bg": "bg-orange-500/10",
+            "border": "border-orange-500/20"
+        }
+    
+    # Highest ROI - high lift + confirmed + accelerating
+    if (lift >= 30 and 
+        observation_count >= 3 and 
+        velocity_label in ["trending", "stable"]):
+        return {
+            "label": "Highest ROI Now",
+            "icon": "🔥",
+            "color": "text-red-400",
+            "bg": "bg-red-500/10",
+            "border": "border-red-500/20"
+        }
+    
+    # Worth Testing - emerging or moderate
+    return {
+        "label": "Worth Testing",
+        "icon": "🧪",
+        "color": "text-blue-400",
+        "bg": "bg-blue-500/10",
+        "border": "border-blue-500/20"
+    }
+
+
+def get_observation_state(observation_count: int) -> dict:
+    """
+    v3.0: Observation state visual hierarchy.
+    
+    1 obs = Watching (muted)
+    2 obs = Emerging
+    3+ obs = Confirmed
+    """
+    if observation_count >= 3:
+        return {"state": "confirmed", "label": "Confirmed", "muted": False}
+    elif observation_count == 2:
+        return {"state": "emerging", "label": "Emerging", "muted": False}
+    else:
+        return {"state": "watching", "label": "Watching", "muted": True}
+
+
+def generate_outcome_title(signal: dict) -> str:
+    """
+    v3.0: Generate outcome-led title from signal.
+    
+    Bad: "Listicle content dominates long-form (60%)"
+    Good: "Long-form listicles are common but underperform — consider reducing."
+    """
+    statement = signal.get("statement", "")
+    multiplier = signal.get("multiplier", 1.0) or 1.0
+    category = signal.get("category", "content")
+    
+    # If sub-1x, it's an anti-signal
+    if multiplier < 1.0:
+        lift_pct = abs(round((1 - multiplier) * 100))
+        return f"This approach underperforms by {lift_pct}% — consider pivoting"
+    
+    # If it's a gap/opportunity
+    if signal.get("is_gap_signal") or category == "gap":
+        return f"Competitors use this {int(signal.get('competitor_prevalence', 0) * 100)}% more — opportunity to differentiate"
+    
+    # Default: keep original statement but make it action-oriented
+    return statement
+
+
+def generate_recommendation(signal: dict, cluster: dict = None) -> str:
+    """
+    v3.0: Generate one-line actionable recommendation.
+    """
+    category = signal.get("category", "content")
+    multiplier = signal.get("multiplier", 1.0) or 1.0
+    
+    # Map category to new language
+    category_action = {
+        "hook": "angle",
+        "content": "format style", 
+        "audience": "viewer intent",
+        "opportunity": "strategy",
+        "gap": "strategy"
+    }
+    
+    action_type = category_action.get(category, "approach")
+    
+    if multiplier < 1.0:
+        return f"→ Reduce this {action_type} — underperforming"
+    elif multiplier >= 1.3:
+        return f"→ Double down on this {action_type}"
+    else:
+        return f"→ Test variations of this {action_type}"
+
+
+def cluster_signals(signals: List[dict], overlap_threshold: float = 0.7) -> List[dict]:
+    """
+    v3.0: Cluster co-occurring signals into Strategy Clusters.
+    
+    Merges signals when:
+    - Supporting video overlap ≥ 70%
+    - Same format context (Shorts, Long-form)
+    
+    Returns list of clusters, each containing merged signals.
+    """
+    if not signals:
+        return []
+    
+    # Group by format context first
+    format_groups = {}
+    for s in signals:
+        format_ctx = s.get("format_context", "all") or "all"
+        if format_ctx not in format_groups:
+            format_groups[format_ctx] = []
+        format_groups[format_ctx].append(s)
+    
+    clusters = []
+    
+    for format_ctx, format_signals in format_groups.items():
+        # Track which signals have been clustered
+        clustered = set()
+        
+        for i, signal_a in enumerate(format_signals):
+            if signal_a.get("id") in clustered:
+                continue
+            
+            # Start a new cluster with this signal
+            cluster = {
+                "id": str(uuid.uuid4()),
+                "primary_signal": signal_a,
+                "member_signals": [signal_a],
+                "format_context": format_ctx,
+                "categories_included": {signal_a.get("category", "content")},
+                "total_video_count": signal_a.get("unique_video_count", 0) or 0,
+                "max_multiplier": signal_a.get("multiplier", 1.0) or 1.0,
+                "min_multiplier": signal_a.get("multiplier", 1.0) or 1.0,
+                "total_observations": len(signal_a.get("observation_dates", [])) or 1,
+                "combined_video_ids": set(signal_a.get("supporting_video_titles", []))
+            }
+            clustered.add(signal_a.get("id"))
+            
+            # Find overlapping signals
+            video_ids_a = signal_a.get("supporting_video_titles", []) or []
+            
+            for j, signal_b in enumerate(format_signals):
+                if i == j or signal_b.get("id") in clustered:
+                    continue
+                
+                video_ids_b = signal_b.get("supporting_video_titles", []) or []
+                
+                # Calculate overlap
+                overlap = calculate_video_overlap(video_ids_a, video_ids_b)
+                
+                if overlap >= overlap_threshold:
+                    # Merge into cluster
+                    cluster["member_signals"].append(signal_b)
+                    cluster["categories_included"].add(signal_b.get("category", "content"))
+                    cluster["total_video_count"] += signal_b.get("unique_video_count", 0) or 0
+                    
+                    mult_b = signal_b.get("multiplier", 1.0) or 1.0
+                    cluster["max_multiplier"] = max(cluster["max_multiplier"], mult_b)
+                    cluster["min_multiplier"] = min(cluster["min_multiplier"], mult_b)
+                    
+                    cluster["total_observations"] += len(signal_b.get("observation_dates", [])) or 1
+                    cluster["combined_video_ids"].update(signal_b.get("supporting_video_titles", []))
+                    clustered.add(signal_b.get("id"))
+            
+            # Convert set to list for JSON serialization
+            cluster["categories_included"] = list(cluster["categories_included"])
+            cluster["combined_video_ids"] = list(cluster["combined_video_ids"])
+            
+            # Generate cluster title and metadata
+            cluster = enrich_cluster(cluster)
+            clusters.append(cluster)
+    
+    # Sort clusters by max_multiplier descending
+    clusters.sort(key=lambda c: c.get("max_multiplier", 0), reverse=True)
+    
+    return clusters
+
+
+def enrich_cluster(cluster: dict) -> dict:
+    """
+    v3.0: Enrich a cluster with display metadata.
+    """
+    format_ctx = cluster.get("format_context", "all")
+    categories = cluster.get("categories_included", [])
+    member_count = len(cluster.get("member_signals", []))
+    primary = cluster.get("primary_signal", {})
+    
+    # Generate title
+    format_label = format_ctx.upper() if format_ctx != "all" else ""
+    
+    # Determine strategy type
+    if "hook" in categories and "content" in categories:
+        strategy_type = "EDUCATIONAL STRATEGY"
+    elif "hook" in categories:
+        strategy_type = "HOOK STRATEGY"
+    elif "audience" in categories:
+        strategy_type = "AUDIENCE STRATEGY"
+    elif "opportunity" in categories or "gap" in categories:
+        strategy_type = "OPPORTUNITY"
+    else:
+        strategy_type = "CONTENT STRATEGY"
+    
+    cluster["title"] = f"{format_label} {strategy_type}".strip()
+    
+    # Generate subtitle from categories
+    category_labels = {
+        "hook": "Angle",
+        "content": "Format Style",
+        "audience": "Viewer Intent",
+        "opportunity": "Strategy",
+        "gap": "Gap"
+    }
+    
+    cat_descriptions = [category_labels.get(c, c.title()) for c in categories[:2]]
+    cluster["subtitle"] = " + ".join(cat_descriptions) + " driving performance"
+    
+    # Calculate lift range
+    min_mult = cluster.get("min_multiplier", 1.0)
+    max_mult = cluster.get("max_multiplier", 1.0)
+    
+    if min_mult == max_mult:
+        cluster["lift_display"] = multiplier_to_lift(max_mult) + " above average"
+    else:
+        min_lift = round((min_mult - 1) * 100)
+        max_lift = round((max_mult - 1) * 100)
+        if min_lift > 0 and max_lift > 0:
+            cluster["lift_display"] = f"+{min_lift}–{max_lift}% above average"
+        else:
+            cluster["lift_display"] = f"{multiplier_to_lift(min_mult)} to {multiplier_to_lift(max_mult)}"
+    
+    # Velocity from primary signal
+    velocity_label = primary.get("velocity_label", "stable")
+    cluster["velocity_label"] = velocity_label
+    cluster["velocity_icon"] = get_velocity_icon(velocity_label)
+    
+    # Observation count (total across cluster)
+    obs_count = cluster.get("total_observations", 1)
+    cluster["observation_state"] = get_observation_state(obs_count)
+    
+    # Priority label
+    avg_lift = round((max_mult - 1) * 100)
+    cluster["priority"] = get_priority_label_v3(avg_lift, obs_count, velocity_label, max_mult)
+    
+    # Never allow "Highest ROI" on 1-obs signals
+    if obs_count < 2 and cluster["priority"]["label"] == "Highest ROI Now":
+        cluster["priority"] = get_priority_label_v3(avg_lift, obs_count, velocity_label, 0.9)
+    
+    # Generate recommendation
+    cluster["recommendation"] = generate_recommendation(primary, cluster)
+    
+    # Is this an anti-signal cluster?
+    cluster["is_anti_signal"] = max_mult < 1.0
+    
+    return cluster
+
+
+def generate_meta_summary(clusters: List[dict], signals: List[dict]) -> str:
+    """
+    v3.0: Generate 3-sentence interpretation summary.
+    
+    Example:
+    "Shorts is your strongest format right now — 3 signals agree.
+    News + Question hooks are driving lift.
+    Long-form listicles are overused but underperforming."
+    """
+    if not clusters and not signals:
+        return "No signals detected yet. Run an analysis to discover patterns."
+    
+    sentences = []
+    
+    # 1. Strongest format
+    format_performance = {}
+    for c in clusters:
+        fmt = c.get("format_context", "all")
+        if fmt not in format_performance:
+            format_performance[fmt] = {"count": 0, "max_lift": 0}
+        format_performance[fmt]["count"] += 1
+        format_performance[fmt]["max_lift"] = max(
+            format_performance[fmt]["max_lift"],
+            c.get("max_multiplier", 1.0)
+        )
+    
+    if format_performance:
+        best_format = max(format_performance.items(), key=lambda x: x[1]["max_lift"])
+        if best_format[1]["max_lift"] > 1.1:
+            sentences.append(
+                f"{best_format[0].title()} is your strongest format right now — {best_format[1]['count']} signals agree."
+            )
+    
+    # 2. Top performing angles/hooks
+    hook_signals = [s for s in signals if s.get("category") == "hook" and (s.get("multiplier", 1) or 1) > 1.2]
+    if hook_signals:
+        top_hooks = [s.get("statement", "")[:30] for s in hook_signals[:2]]
+        if top_hooks:
+            sentences.append(f"Top angles: {', '.join(top_hooks)}...")
+    
+    # 3. Anti-signals
+    anti_signals = [c for c in clusters if c.get("is_anti_signal")]
+    if anti_signals:
+        sentences.append(
+            f"{len(anti_signals)} pattern(s) are underperforming — consider reducing."
+        )
+    
+    # Fallback
+    if not sentences:
+        total_signals = len(signals)
+        emerging_pct = len([s for s in signals if s.get("status") == "emerging"]) / max(total_signals, 1) * 100
+        if emerging_pct >= 80:
+            sentences.append("Most signals are early-stage. Expect confirmation within 2–4 weeks.")
+        else:
+            sentences.append(f"{total_signals} active patterns detected across your competitive set.")
+    
+    return " ".join(sentences[:3])
+
+
+# ============ END v3.0 STRATEGY CLUSTERS FUNCTIONS ============
+
 def check_absolute_delta(avg_views_attribute: float, channel_avg_views: float) -> bool:
     """Check if absolute performance delta meets threshold."""
     if channel_avg_views <= 0:
