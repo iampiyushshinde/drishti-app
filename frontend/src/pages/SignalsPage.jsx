@@ -373,16 +373,30 @@ export default function SignalsPage() {
             </p>
           </div>
           
-          <Button 
-            variant="outline" 
-            size="sm"
-            onClick={() => { setRefreshing(true); fetchData(); }}
-            disabled={refreshing}
-            className="bg-white/5 border-white/10"
-          >
-            <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
-            Refresh
-          </Button>
+          <div className="flex items-center gap-2">
+            {stats?.total_signals > 0 && (
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setShowClearConfirm(true)}
+                className="bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                data-testid="clear-patterns-btn"
+              >
+                <Trash2 className="w-4 h-4 mr-2" />
+                Clear All
+              </Button>
+            )}
+            <Button 
+              variant="outline" 
+              size="sm"
+              onClick={() => { setRefreshing(true); fetchData(); }}
+              disabled={refreshing}
+              className="bg-white/5 border-white/10"
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
+          </div>
         </div>
         
         {/* Meta Summary */}
