@@ -2591,7 +2591,10 @@ def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
             max_mult = mult
             primary_statement = s.get("statement", "")  # Keep statement from highest performing signal
         min_mult = min(min_mult, mult)
-        total_obs += len(s.get("observation_dates", [])) or 1
+        
+        # Count observations from observation_dates
+        obs_dates = s.get("observation_dates", []) or []
+        total_obs += len(obs_dates) if obs_dates else 1
         total_video_count += s.get("unique_video_count", 0) or 0
         
         if s.get("velocity_label"):
