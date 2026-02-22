@@ -347,7 +347,8 @@ export default function BriefsPage() {
       const res = await axios.post(`${API}/scripts/generate`, {
         brief_id: selectedBrief.id,
         format_id: selectedFormatId,
-        use_rag: true
+        use_rag: true,
+        script_language: scriptLanguage
       });
       
       setShowScriptModal(false);
