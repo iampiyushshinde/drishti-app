@@ -2,7 +2,7 @@
 
 This document contains ALL logic, rules, thresholds, and business logic used in the Drishti system.
 
-**Version: 2.3 (Signal Engine Tightening)**
+**Version: 2.3.1 (Edge Case Tightening)**
 **Last Updated: February 2026**
 
 ---
