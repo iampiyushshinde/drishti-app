@@ -8104,7 +8104,19 @@ async def analyze_content_gaps(config: ContentGapConfig, x_user_email: str = Hea
     
     # Build video topics list for cross-referencing
     video_topics_text = "\n".join([f"• {v.get('title', '')}" for v in all_videos[:30]])
-    comments_text = "\n".join([f"• {c[:200]}" for c in all_comments[:100]])
+    
+    # v2.3.1: Filter comments by quality score BEFORE LLM analysis
+    quality_filtered_comments = []
+    for c in all_comments:
+        comment_text = c if isinstance(c, str) else c.get('text', '')
+        quality = calculate_comment_quality_score(comment_text)
+        if quality > 0:
+            quality_filtered_comments.append(comment_text)
+    
+    logger.info(f"v2.3.1 Comment Quality Filter: {len(all_comments)} -> {len(quality_filtered_comments)} quality comments")
+    
+    # Use quality filtered comments
+    comments_text = "\n".join([f"• {c[:200]}" for c in quality_filtered_comments[:100]])
     
     chat = await get_llm_chat(
         session_id=f"content-gaps-{str(uuid.uuid4())[:8]}",
