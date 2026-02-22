@@ -6,12 +6,13 @@ import { API, LoadingSpinner } from "@/App";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { 
   Sparkles, TrendingUp, Target, Lightbulb, 
   Users, Zap, ChevronDown, ChevronUp,
   RefreshCw, X, Layers, Filter,
-  FileText, Play, Eye, BarChart3, Trash2, AlertTriangle
+  FileText, Play, Eye, BarChart3, Trash2, AlertTriangle, ArrowUp, ArrowRight, ArrowDown
 } from "lucide-react";
 
 // ==================== STRATEGY CLUSTER CARD ====================
