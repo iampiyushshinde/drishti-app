@@ -186,15 +186,9 @@ function StrategyClusterCard({ cluster, onExpand, onGenerateBrief, onGenerateIde
       </div>
       
       {/* Expanded View */}
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="border-t border-white/5"
-          >
-            <div className="p-5 space-y-4">
+      {isExpanded && (
+        <div className="border-t border-white/5">
+          <div className="p-5 space-y-4">
               {/* Stats Row */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="text-center p-3 bg-white/5 rounded-xl">
