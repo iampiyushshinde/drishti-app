@@ -323,13 +323,22 @@ const STATUS_CONFIG = {
   declining: { label: "Declining", color: "text-red-400", dot: "bg-red-400" },
 };
 
+// v2.2: Velocity label configuration
+const VELOCITY_CONFIG = {
+  trending: { label: "Trending", icon: TrendingUp, color: "text-green-400", bg: "bg-green-500/10" },
+  stable: { label: "Stable", icon: null, color: "text-zinc-500", bg: "bg-zinc-500/10" },
+  cooling: { label: "Cooling", icon: null, color: "text-orange-400", bg: "bg-orange-500/10" },
+};
+
 function SignalCard({ signal, onClick, onSave }) {
   const category = CATEGORY_CONFIG[signal.category] || CATEGORY_CONFIG.content;
   const priority = PRIORITY_CONFIG[signal.priority] || PRIORITY_CONFIG.medium;
   const status = STATUS_CONFIG[signal.status] || STATUS_CONFIG.emerging;
+  const velocity = VELOCITY_CONFIG[signal.velocity_label] || VELOCITY_CONFIG.stable;
   const CategoryIcon = category.icon;
   const isSaved = signal.saved;
   const isDurable = signal.status === 'durable';
+  const isGap = signal.category === 'gap' || signal.is_gap_signal;
 
   return (
     <motion.div 
@@ -337,6 +346,7 @@ function SignalCard({ signal, onClick, onSave }) {
       onClick={() => onClick(signal)}
       className={`group relative p-4 bg-zinc-900/50 hover:bg-zinc-900 rounded-xl border border-white/5 hover:border-white/10 transition-all cursor-pointer
         ${isDurable ? 'ring-1 ring-blue-500/30' : ''}
+        ${isGap ? 'ring-1 ring-cyan-500/20' : ''}
       `}
       data-testid={`signal-card-${signal.id}`}
     >
@@ -351,11 +361,23 @@ function SignalCard({ signal, onClick, onSave }) {
           Durable
         </div>
       )}
+      {isGap && (
+        <div className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+          Gap
+        </div>
+      )}
       
-      {/* Top row: Category + Priority */}
+      {/* Top row: Category + Priority + Velocity */}
       <div className="flex items-center gap-2 mb-3">
         <CategoryIcon className={`w-3.5 h-3.5 ${category.text}`} />
         <span className={`text-[11px] ${category.text}`}>{category.label}</span>
+        {/* v2.2: Velocity label */}
+        {signal.velocity_label && signal.velocity_label !== 'stable' && (
+          <span className={`text-[10px] px-1.5 py-0.5 rounded ${velocity.bg} ${velocity.color}`}>
+            {velocity.label === 'Trending' && <TrendingUp className="w-3 h-3 inline mr-0.5" />}
+            {velocity.label}
+          </span>
+        )}
         <span className="ml-auto text-[10px] text-zinc-600">{priority.label}</span>
       </div>
       
@@ -368,6 +390,13 @@ function SignalCard({ signal, onClick, onSave }) {
       {signal.quantitative_evidence && (
         <p className="text-[11px] text-emerald-400/80 mb-3">
           {signal.quantitative_evidence}
+        </p>
+      )}
+      
+      {/* Gap Signal specifics */}
+      {isGap && signal.competitor_prevalence > 0 && (
+        <p className="text-[11px] text-cyan-400/80 mb-3">
+          Competitors: {Math.round(signal.competitor_prevalence * 100)}% • You: {Math.round((signal.user_prevalence || 0) * 100)}%
         </p>
       )}
       
