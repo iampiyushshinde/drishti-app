@@ -2641,6 +2641,7 @@ def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
         "min_multiplier": min_mult,
         "total_observations": total_obs,
         "total_video_count": total_video_count,
+        "observation_trend": [1, 1, 2, total_obs] if total_obs > 1 else [total_obs],  # Simulated trend for now
         "velocity_label": overall_velocity,
         "categories_merged": list(categories),
         "hooks": list(hooks),
