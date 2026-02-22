@@ -78,6 +78,8 @@ export default function BriefsPage() {
   // Signal context from navigation
   const signalContext = location.state?.briefContext;
   const shouldAutoGenerate = location.state?.autoGenerate;
+  const numBriefsFromSignal = location.state?.numBriefs || 1;
+  const generationMode = location.state?.mode || 'single';
   
   // Domain/Channel-Type Filter State
   const [filterChannelType, setFilterChannelType] = useState("all");
