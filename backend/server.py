@@ -1927,13 +1927,16 @@ def determine_signal_status_v2(
     structural_strength: float,
     total_sample_size: int,
     current_status: str = "emerging",
-    domain: str = "default"  # v2.2: Domain for archive threshold
+    domain: str = "default",
+    display_confidence: float = 0.5,      # v2.3: Required for refined archive check
+    days_since_last_observation: int = 0  # v2.3: Required for refined archive check
 ) -> str:
     """
     Enhanced status determination with hardening rules.
     Uses structural_strength (not display_confidence) for transitions.
     
     v2.2: Uses domain-specific archive thresholds.
+    v2.3: Refined archive condition requiring multiple factors.
     """
     thresholds = SIGNAL_STATUS_THRESHOLDS
     decay_config = TIME_DECAY_CONFIG
@@ -1942,9 +1945,16 @@ def determine_signal_status_v2(
     # v2.2: Get domain-specific archive threshold
     archive_threshold = get_archive_threshold_for_domain(domain)
     
-    # Check for archive (domain-specific days + low confidence)
-    if (days_since_confirmed > archive_threshold and 
-        structural_strength < decay_config.get("archive_confidence_threshold", 0.3)):
+    # v2.3 REFINED ARCHIVE CONDITION:
+    # archive_if = display_confidence < 0.3 AND structural_strength < 0.4 AND days_since_last_observation > archive_threshold
+    # Do NOT archive based on display_confidence alone
+    archive_conditions_met = (
+        display_confidence < 0.3 and
+        structural_strength < 0.4 and
+        days_since_last_observation > archive_threshold
+    )
+    
+    if archive_conditions_met:
         return "archived"
     
     # Check for revival (declining signal gets new observations)
