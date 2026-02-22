@@ -2491,7 +2491,7 @@ def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
         
         # Aggregate stats
         mult = s.get("multiplier", 1.0) or 1.0
-        if mult > max_mult:
+        if mult >= max_mult:  # Changed from > to >= to capture first signal
             max_mult = mult
             primary_statement = s.get("statement", "")  # Keep statement from highest performing signal
         min_mult = min(min_mult, mult)
