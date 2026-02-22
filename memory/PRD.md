@@ -7,16 +7,22 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ### Implemented
 
-#### v3.0 Strategy Clusters UX (Feb 22, 2026) - COMPLETED
+#### v3.0 Strategy Clusters UX (Feb 22, 2026) - COMPLETED & TESTED ✅
 Major UX redesign from signal inventory to decision-first creator interface:
 
 | Change | Before | After |
 |--------|--------|-------|
 | **View Structure** | Flat signal grid | Strategy Clusters (merged signals) |
-| **Language** | Multiplier: 1.3x | +30% above average |
+| **Language** | Multiplier: 1.3x | "Performs ~30% better than average" |
 | **Priority Labels** | Act Now / Consider | 🔥 Highest ROI / 🧪 Worth Testing / ⚠ Weak |
-| **Categories** | Hook / Content / Audience | Angle / Format Style / Viewer Intent |
-| **Meta Summary** | None | 3-sentence interpretation at top |
+| **Lifecycle Icons** | None | 🆕 Early / ⬆ Accelerating / → Consistent / ⬇ Fading |
+| **Meta Summary** | None | 3-sentence actionable interpretation at top |
+
+**Key Implementation Details (Feb 22, 2026):**
+- Fixed root cause: Pattern extraction now saves `multiplier` to signals
+- Created migration script: `/app/backend/scripts/backfill_signal_data.py`
+- Backfilled 136 existing signals with `signal_key` and `multiplier` data
+- Cluster titles now use creator-native language from signal statements
 
 New APIs:
 - `GET /api/signals/clusters` - Strategy clusters with meta summary
@@ -24,7 +30,10 @@ New APIs:
 
 Files changed:
 - `/app/frontend/src/pages/SignalsPage.jsx` - Complete rewrite
-- `/app/backend/server.py` - Added clustering functions + endpoints
+- `/app/backend/server.py` - Added clustering functions + endpoints + fixed pattern extraction
+- `/app/backend/scripts/backfill_signal_data.py` - NEW: Data migration script
+
+Test file: `/app/backend/tests/test_strategy_clusters_v3.py`
 
 #### v2.3.1 Edge Case Tightening (Feb 22, 2026) - COMPLETED
 Stability and output quality improvements:
@@ -167,16 +176,20 @@ How it works:
 
 ## Test Credentials
 - **Dashboard**: `/app`
-- **Password**: `drishti2026`
-- **Test Users**: 
-  - piyushshinde6@gmail.com
+- **Password**: `Drishti4445` (preview environment)
+- **Admin User**: piyushshinde6@gmail.com
+- **Other Test Users**: 
   - piyushshinde79@yahoo.com
   - mansipanwar42@gmail.com
   - batra.sunpreet803@gmail.com
 
+**Note**: Deployed site may use different password due to environment variable overrides.
+
 ## Key Files
 - `/app/frontend/src/pages/LandingPage.jsx` - Public landing page
+- `/app/frontend/src/pages/SignalsPage.jsx` - v3.0 Strategy Clusters UI
 - `/app/frontend/src/App.js` - Main app with navigation
 - `/app/backend/server.py` - Backend API (monolithic, needs refactoring)
-- `/app/LOGIC_REFERENCE.md` - Complete logic and rules documentation (v2.1)
-- `/app/backend/tests/test_stability_patch.py` - v2.1 patch tests
+- `/app/backend/scripts/backfill_signal_data.py` - Signal data migration script
+- `/app/LOGIC_REFERENCE.md` - Complete logic and rules documentation (v3.0)
+- `/app/backend/tests/test_strategy_clusters_v3.py` - v3.0 UX tests
