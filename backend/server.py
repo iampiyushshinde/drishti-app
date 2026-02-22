@@ -6520,10 +6520,13 @@ async def get_strategy_clusters(
     channel_type: Optional[str] = None
 ):
     """
-    v3.0: Get Strategy Clusters - properly merged co-occurring signals.
+    v3.1: Get Strategy Clusters - properly merged co-occurring signals.
     
-    Clusters signals when video overlap >= 70% across Hook + Content + Audience.
-    Output: One cluster = one actionable video archetype (no redundancy).
+    Rules:
+    1. Clusters signals when video overlap >= 70%
+    2. Only shows clusters with multiplier >= 1.2 (20%+ better) or anti-signals
+    3. Includes ONE Primary Strategy card for the strongest pattern
+    4. Output: One cluster = one actionable video archetype (no redundancy)
     """
     user_filter = get_user_filter(x_user_email)
     query = {
@@ -6539,8 +6542,11 @@ async def get_strategy_clusters(
     # Get all signals for clustering
     signals = await db.signals.find(query, {"_id": 0}).sort("multiplier", -1).to_list(500)
     
-    # Cluster using v3 algorithm (proper merging, no redundancy)
+    # Cluster using v3.1 algorithm (proper merging, no redundancy, filter weak)
     clusters = cluster_signals_v3(signals)
+    
+    # Generate PRIMARY STRATEGY card from strongest cluster
+    primary_strategy = generate_primary_strategy(clusters, signals)
     
     # Generate meta summary
     meta_summary = generate_meta_summary_v3(clusters, signals)
@@ -6557,6 +6563,7 @@ async def get_strategy_clusters(
     
     return {
         "meta_summary": meta_summary,
+        "primary_strategy": primary_strategy,  # NEW: Single synthesized card
         "clusters": clusters,
         "clusters_by_decision": {
             "highest_roi": highest_roi,
