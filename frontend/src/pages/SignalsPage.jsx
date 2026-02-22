@@ -599,6 +599,24 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
             </div>
           )}
           
+          {/* v2.2: Gap Signal Details */}
+          {(signal.category === 'gap' || signal.is_gap_signal) && signal.competitor_prevalence > 0 && (
+            <div className="mt-3 px-3 py-2 bg-cyan-500/10 border border-cyan-500/20 rounded-lg">
+              <div className="text-xs text-cyan-400 font-medium">Competitive Gap</div>
+              <div className="flex items-center gap-4 mt-2">
+                <div>
+                  <div className="text-lg font-bold text-cyan-300">{Math.round(signal.competitor_prevalence * 100)}%</div>
+                  <div className="text-[10px] text-cyan-400/60">Competitors</div>
+                </div>
+                <div className="text-zinc-600">vs</div>
+                <div>
+                  <div className="text-lg font-bold text-zinc-400">{Math.round((signal.user_prevalence || 0) * 100)}%</div>
+                  <div className="text-[10px] text-zinc-500">You</div>
+                </div>
+              </div>
+            </div>
+          )}
+          
           <div className="flex items-center gap-4 mt-3 text-xs text-zinc-500">
             <span>{signal.unique_video_count || signal.evidence_count || 1} videos</span>
             <span>•</span>
@@ -609,6 +627,15 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
               <>
                 <span>•</span>
                 <span>Sample: {signal.sample_size}</span>
+              </>
+            )}
+            {/* v2.2: Velocity score display */}
+            {signal.velocity_score && signal.velocity_score !== 0 && (
+              <>
+                <span>•</span>
+                <span className={signal.velocity_score > 0 ? 'text-green-400' : 'text-orange-400'}>
+                  {signal.velocity_score > 0 ? '+' : ''}{Math.round(signal.velocity_score * 100)}% velocity
+                </span>
               </>
             )}
           </div>
@@ -637,6 +664,13 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
                   <div className="text-[10px] text-zinc-600">+{signal.supporting_video_titles.length - 3} more</div>
                 )}
               </div>
+            </div>
+          )}
+          
+          {/* v2.2: External Trend Evidence */}
+          {signal.supporting_evidence?.external_trend && (
+            <div className="mt-2 text-[10px] px-2 py-1 rounded inline-block bg-purple-500/10 text-purple-400">
+              External trend verified via {signal.supporting_evidence.trend_source || 'Google Trends'}
             </div>
           )}
           
