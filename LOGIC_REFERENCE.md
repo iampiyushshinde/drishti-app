@@ -30,102 +30,93 @@ This document contains ALL logic, rules, thresholds, and business logic used in 
 **Purpose:** Reduce bias, handle burst clustering, and make multipliers variance-aware without changing UI or lifecycle thresholds.
 
 ### 13.1 Tagging Layer Weight Adjustment
-
-**Change:** Layer A (rule-based) now acts as hypothesis generation only. 
-
-**Old formula:**
-```python
-# Equal weighting with Layer A
-final_confidence = (A_score + B_score + C_score + D_score) / 4
-```
-
-**New formula:**
-```python
-final_confidence = 
-    (LayerB_score * 0.5) +    # LLM tagging
-    (LayerC_score * 0.25) +   # Validation pass
-    (LayerD_score * 0.25)     # Ensemble decision
-
-# Layer A bonus ONLY if A agrees with at least one of B/C/D
-if layer_a_agrees_with_bcd:
-    final_confidence += layer_a_conf * 0.1
-```
-
-| Layer | Weight | Role |
-|-------|--------|------|
-| A (Rule-based) | Bonus only | Hypothesis generation |
-| B (LLM) | 50% | Primary classifier |
-| C (Validation) | 25% | Tie-breaker |
-| D (Ensemble) | 25% | Final decision |
+(see v2.3 section above)
 
 ### 13.2 Dynamic Multiplier Threshold
-
-**Change:** Replace static 1.4x multiplier with variance-aware calculation.
-
-**Formula:**
-```python
-dynamic_multiplier = 1.2 + (std_dev_views / mean_views * 0.3)
-# Clamped between 1.2 and 1.6
-```
-
-**Impact:**
-| Channel Type | View Variance | Dynamic Multiplier |
-|--------------|---------------|-------------------|
-| Stable (±5%) | Low | ~1.2 |
-| Moderate (±30%) | Medium | ~1.3 |
-| Volatile (±80%+) | High | ~1.5-1.6 |
-
-High-variance channels require stronger evidence to generate signals.
+(see v2.3 section above)
 
 ### 13.3 Burst Clustering Penalty
-
-**Change:** Penalize signals from videos published in short time windows.
-
-**Formula:**
-```python
-spread_penalty = min(1.0, unique_publish_days / 14)
-structural_strength *= spread_penalty
-```
-
-**Impact:**
-| Publish Spread | Penalty | Effect on Strength |
-|----------------|---------|-------------------|
-| 14+ days | 1.0 (none) | Full strength |
-| 7 days | 0.5 | 50% reduction |
-| 1 day (burst) | 0.07 | 93% reduction |
+(see v2.3 section above)
 
 ### 13.4 Archive Rule Refinement
-
-**Change:** Require ALL three conditions for archiving, not just one.
-
-**Old rule:**
-```python
-archive_if = (days > threshold AND structural_strength < 0.3)
-```
-
-**New rule:**
-```python
-archive_if = (
-    display_confidence < 0.3 AND
-    structural_strength < 0.4 AND
-    days_since_last_observation > archive_threshold
-)
-```
-
-**Effect:** Signals are no longer archived based on display_confidence alone. All three conditions must be met.
-
-### 13.5 Constraints Preserved
-
-| Component | v2.3 Impact |
-|-----------|-------------|
-| Lifecycle thresholds | UNCHANGED |
-| Deduplication windows | UNCHANGED |
-| UI components | UNCHANGED |
-| Existing signals | Backward compatible |
+(see v2.3 section above)
 
 ---
 
-## 12. v2.2 Signal Engine Enhancements
+## 14. v2.3.1 Edge Case Tightening
+
+**Purpose:** Stability and output quality improvements for edge cases.
+
+### 14.1 White Space Hardening
+
+**Gap Requirements (unanswered questions):**
+| Condition | Threshold |
+|-----------|-----------|
+| Quality comments | ≥3 |
+| Unique videos | ≥2 |
+| Semantic similarity | ≥0.75 |
+
+**Unmet Demand Requirements:**
+| Condition | Threshold |
+|-----------|-----------|
+| Clustered comments | ≥5 |
+| Competitor coverage | <20% |
+
+**Comment Quality Filter:**
+```python
+# Ignore these comments:
+- < 4 words
+- Generic praise ("great video", "thanks", "keep it up")
+- Support questions ("app not working", "help me")
+- Spam patterns
+```
+
+### 14.2 Observation Counting Safety
+
+**Merged overlap check into `count_valid_observations()`:**
+
+Observation counts ONLY if:
+```python
+days_gap >= min_gap (2 days)
+AND video_overlap < overlap_threshold (50%)
+```
+
+**Logging:**
+- `observation_rejected_gap` - Gap too small
+- `observation_rejected_overlap` - Video overlap too high
+
+### 14.3 Gap Signal Multiplier Alignment
+
+**Updated:** `min_multiplier` from 1.1 to **1.2**
+
+```python
+GAP_SIGNAL_CONFIG = {
+    "competitor_prevalence_min": 0.4,
+    "user_prevalence_max": 0.1,
+    "min_multiplier": 1.2  # Was 1.1
+}
+```
+
+### 14.4 Confidence Formula Verification
+
+**Verified:** `display_confidence` reads `structural_strength` AFTER:
+1. `video_freshness_weight` penalty
+2. `burst_spread_penalty`
+
+Order: `structural_strength *= freshness * burst` → `display_confidence(structural_strength)`
+
+### 14.5 Constraints Preserved
+
+| Component | v2.3.1 Impact |
+|-----------|---------------|
+| Lifecycle thresholds | UNCHANGED |
+| Tagging architecture | UNCHANGED |
+| UI components | UNCHANGED |
+| Backward compatibility | MAINTAINED |
+
+---
+
+## 11. v2.1 Stability Patch
 
 **Purpose:** Extend signal intelligence without breaking existing v2.1 architecture.
 
