@@ -5418,6 +5418,157 @@ async def delete_signal(signal_id: str, x_user_email: str = Header(default="")):
     return {"message": "Signal archived"}
 
 
+# ============ v2.2 API ENDPOINTS ============
+
+class TagFeedbackRequest(BaseModel):
+    video_title: str
+    original_tag: str
+    corrected_tag: str
+    tag_type: str  # "hook", "content", "audience"
+
+
+@api_router.post("/signals/tag-feedback")
+async def submit_tag_feedback(request: TagFeedbackRequest, x_user_email: str = Header(default="")):
+    """
+    v2.2: Submit tag correction feedback.
+    These corrections are injected into Layer B prompts for personalized tagging.
+    """
+    if not x_user_email:
+        raise HTTPException(status_code=401, detail="User email required")
+    
+    if request.tag_type not in ["hook", "content", "audience"]:
+        raise HTTPException(status_code=400, detail="tag_type must be 'hook', 'content', or 'audience'")
+    
+    success = await save_tag_feedback(
+        user_email=x_user_email,
+        video_title=request.video_title,
+        original_tag=request.original_tag,
+        corrected_tag=request.corrected_tag,
+        tag_type=request.tag_type
+    )
+    
+    if success:
+        return {"success": True, "message": "Tag feedback saved"}
+    else:
+        raise HTTPException(status_code=500, detail="Failed to save tag feedback")
+
+
+@api_router.get("/signals/tag-feedback")
+async def get_tag_feedback(
+    x_user_email: str = Header(default=""),
+    tag_type: Optional[str] = None,
+    limit: int = 50
+):
+    """
+    v2.2: Get user's tag correction feedback history.
+    """
+    if not x_user_email:
+        raise HTTPException(status_code=401, detail="User email required")
+    
+    examples = await get_tag_feedback_examples(x_user_email, tag_type, limit)
+    return {"feedback": examples, "count": len(examples)}
+
+
+@api_router.get("/signals/velocity")
+async def get_signals_with_velocity(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None
+):
+    """
+    v2.2: Get signals with velocity labels.
+    Returns signals sorted by velocity_score (trending first).
+    """
+    user_filter = get_user_filter(x_user_email)
+    query = {**user_filter, "status": {"$nin": ["archived"]}}
+    
+    if domain:
+        query["domain"] = domain
+    if channel_type:
+        query["channel_type"] = channel_type
+    
+    signals = await db.signals.find(query, {"_id": 0}).sort("velocity_score", -1).to_list(200)
+    
+    # Group by velocity label
+    trending = [s for s in signals if s.get("velocity_label") == "trending"]
+    stable = [s for s in signals if s.get("velocity_label") == "stable"]
+    cooling = [s for s in signals if s.get("velocity_label") == "cooling"]
+    
+    return {
+        "trending": trending,
+        "stable": stable,
+        "cooling": cooling,
+        "total": len(signals)
+    }
+
+
+@api_router.get("/signals/gaps")
+async def get_gap_signals(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None
+):
+    """
+    v2.2: Get competitive gap signals.
+    """
+    user_filter = get_user_filter(x_user_email)
+    query = {
+        **user_filter, 
+        "category": "gap",
+        "status": {"$nin": ["archived"]}
+    }
+    
+    if domain:
+        query["domain"] = domain
+    if channel_type:
+        query["channel_type"] = channel_type
+    
+    signals = await db.signals.find(query, {"_id": 0}).sort("competitor_prevalence", -1).to_list(100)
+    
+    return {
+        "gaps": signals,
+        "count": len(signals)
+    }
+
+
+@api_router.post("/signals/{signal_id}/external-trend")
+async def add_external_trend(
+    signal_id: str, 
+    trend_source: str = "google_trends",
+    x_user_email: str = Header(default="")
+):
+    """
+    v2.2: Add external trend evidence to a signal.
+    NOTE: External trends augment existing signals, they don't create new ones.
+    """
+    user_filter = get_user_filter(x_user_email)
+    
+    signal = await db.signals.find_one({"id": signal_id, **user_filter}, {"_id": 0})
+    if not signal:
+        raise HTTPException(status_code=404, detail="Signal not found")
+    
+    # Add external trend evidence
+    updated_signal = add_external_trend_evidence(signal, trend_source)
+    
+    await db.signals.update_one(
+        {"id": signal_id},
+        {"$set": {"supporting_evidence": updated_signal["supporting_evidence"]}}
+    )
+    
+    return {"success": True, "message": f"External trend from {trend_source} added"}
+
+
+@api_router.get("/config/archive-thresholds")
+async def get_archive_thresholds():
+    """
+    v2.2: Get domain-specific archive thresholds.
+    """
+    return ARCHIVE_THRESHOLD_BY_DOMAIN
+
+
+# ============ END v2.2 API ENDPOINTS ============
+
+
 @api_router.get("/signals/lifecycle/data")
 async def get_signal_lifecycle_data(
     x_user_email: str = Header(default=""),
