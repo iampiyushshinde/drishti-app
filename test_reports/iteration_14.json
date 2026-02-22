@@ -68,7 +68,7 @@
     "cors_configuration": {
       "status": "WORKING",
       "details": "CORS configured at lines 7428-7447 with explicit drishtihq.in origins",
-      "origins_configured": ["https://drishtihq.in", "https://www.drishtihq.in", "https://strategy-clusters.preview.emergentagent.com"]
+      "origins_configured": ["https://drishtihq.in", "https://www.drishtihq.in", "https://youtube-research.preview.emergentagent.com"]
     },
     "content_gaps_whitespace": {
       "status": "WORKING",
