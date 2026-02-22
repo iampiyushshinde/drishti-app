@@ -7,6 +7,18 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ### Implemented
 
+#### v2.3.1 Edge Case Tightening (Feb 22, 2026) - COMPLETED
+Stability and output quality improvements:
+
+| Tightening | Description | Impact |
+|------------|-------------|--------|
+| **White Space Hardening** | Quality filter + ≥3 comments + ≥2 videos | Cleaner gap detection |
+| **Observation Counting Safety** | Merged overlap check (≥2d gap + <50% overlap) | Prevents burst gaming |
+| **Gap Multiplier Alignment** | min_multiplier 1.1 → 1.2 | Stricter gap signals |
+| **Confidence Formula Verified** | display_conf uses penalized structural_strength | Correct penalty order |
+
+Test file: `/app/backend/tests/test_v231_edge_cases.py`
+
 #### v2.3 Signal Engine Tightening (Feb 22, 2026) - COMPLETED
 Bias reduction and variance-aware improvements without UI changes:
 
