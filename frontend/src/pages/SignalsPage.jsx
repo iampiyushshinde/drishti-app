@@ -287,23 +287,32 @@ export default function SignalsPage() {
   const [selectedSignal, setSelectedSignal] = useState(null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [clearing, setClearing] = useState(false);
+  const [domainFilter, setDomainFilter] = useState("all");
+  const [availableDomains, setAvailableDomains] = useState([]);
   
   const userEmail = localStorage.getItem('userEmail') || '';
   
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (domain = null) => {
     try {
+      const params = domain && domain !== "all" ? { domain } : {};
+      
       const [clustersRes, signalsRes] = await Promise.all([
         axios.get(`${API}/signals/clusters`, {
-          headers: { 'X-User-Email': userEmail }
+          headers: { 'X-User-Email': userEmail },
+          params
         }),
         axios.get(`${API}/signals`, {
           headers: { 'X-User-Email': userEmail },
-          params: { limit: 200 }
+          params: { limit: 200, ...params }
         })
       ]);
       
       setData(clustersRes.data);
       setAllSignals(signalsRes.data || []);
+      
+      // Extract unique domains from signals for filter
+      const domains = [...new Set((signalsRes.data || []).map(s => s.domain).filter(Boolean))];
+      setAvailableDomains(domains);
     } catch (err) {
       console.error('Failed to fetch:', err);
       toast.error('Failed to load patterns');
@@ -317,12 +326,30 @@ export default function SignalsPage() {
     fetchData();
   }, [fetchData]);
   
+  // Refetch when domain filter changes
+  useEffect(() => {
+    if (!loading) {
+      setRefreshing(true);
+      fetchData(domainFilter);
+    }
+  }, [domainFilter]);
+  
   const handleGenerateBrief = (cluster, mode = 'single') => {
+    // Pass full context for auto-generation
     navigate('/app/briefs', { 
       state: { 
         cluster,
         mode,
-        fromSignals: true
+        fromSignals: true,
+        autoGenerate: true,  // Signal to auto-start
+        briefContext: {
+          topic: cluster.title,
+          hooks: cluster.hooks || [],
+          content_types: cluster.content_types || [],
+          audiences: cluster.audiences || [],
+          recommendation: cluster.recommendation,
+          format_context: cluster.format_context
+        }
       } 
     });
   };
