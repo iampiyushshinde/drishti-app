@@ -329,8 +329,6 @@ ARCHIVE_THRESHOLD_BY_DOMAIN = {
 # 5. Tag Correction Memory (stored in DB, injected into Layer B)
 # Collection: tag_feedback_examples
 # Schema: {user_email, video_title, original_tag, corrected_tag, tag_type, created_at}
-    "opportunity"   # Gaps, underserved areas, blue ocean
-]
 
 class CreativeBrief(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
