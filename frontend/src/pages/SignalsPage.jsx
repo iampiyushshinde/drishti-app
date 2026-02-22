@@ -566,6 +566,21 @@ function SignalDetailModal({ signal, onClose, onSave, onDismiss }) {
                   {status.label}
                 </span>
               )}
+              {/* v2.2: Velocity label in detail modal */}
+              {signal.velocity_label && signal.velocity_label !== 'stable' && (
+                <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium
+                  ${signal.velocity_label === 'trending' ? 'bg-green-500/20 text-green-400' : 'bg-orange-500/20 text-orange-400'}
+                `}>
+                  {signal.velocity_label === 'trending' && <TrendingUp className="w-3 h-3 inline mr-0.5" />}
+                  {signal.velocity_label.charAt(0).toUpperCase() + signal.velocity_label.slice(1)}
+                </span>
+              )}
+              {/* v2.2: Gap signal indicator */}
+              {(signal.category === 'gap' || signal.is_gap_signal) && (
+                <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-medium bg-cyan-500/20 text-cyan-400">
+                  Competitive Gap
+                </span>
+              )}
             </div>
             <button onClick={onClose} className="p-1.5 hover:bg-white/5 rounded-lg transition-colors">
               <X className="w-4 h-4 text-zinc-500" />
