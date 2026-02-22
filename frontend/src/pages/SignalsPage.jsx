@@ -576,6 +576,73 @@ export default function SignalsPage() {
             </motion.div>
           )}
         </AnimatePresence>
+        
+        {/* Clear All Confirmation Modal */}
+        <AnimatePresence>
+          {showClearConfirm && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-6"
+              onClick={() => !clearing && setShowClearConfirm(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.95 }}
+                animate={{ scale: 1 }}
+                exit={{ scale: 0.95 }}
+                className="bg-zinc-900 border border-red-500/30 rounded-2xl max-w-md w-full"
+                onClick={e => e.stopPropagation()}
+              >
+                <div className="p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="p-3 bg-red-500/10 rounded-full">
+                      <AlertTriangle className="w-6 h-6 text-red-400" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-medium text-white">Clear All Patterns?</h2>
+                      <p className="text-sm text-zinc-400">This action cannot be undone</p>
+                    </div>
+                  </div>
+                  
+                  <p className="text-sm text-zinc-400 mb-6">
+                    This will permanently delete <span className="text-white font-medium">{stats?.total_signals || 0} patterns</span> from your account. 
+                    You'll need to run new analyses to generate fresh insights.
+                  </p>
+                  
+                  <div className="flex gap-3">
+                    <Button 
+                      variant="outline"
+                      className="flex-1 bg-white/5 border-white/10"
+                      onClick={() => setShowClearConfirm(false)}
+                      disabled={clearing}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                      onClick={handleClearAllPatterns}
+                      disabled={clearing}
+                      data-testid="confirm-clear-btn"
+                    >
+                      {clearing ? (
+                        <>
+                          <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                          Clearing...
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Clear All
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
