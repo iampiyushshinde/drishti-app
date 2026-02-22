@@ -2,7 +2,7 @@
 
 This document contains ALL logic, rules, thresholds, and business logic used in the Drishti system.
 
-**Version: 2.2 (Signal Engine Enhancements)**
+**Version: 2.3 (Signal Engine Tightening)**
 **Last Updated: February 2026**
 
 ---
@@ -21,6 +21,107 @@ This document contains ALL logic, rules, thresholds, and business logic used in 
 10. [v2 Hardening Rules](#10-v2-hardening-rules)
 11. [v2.1 Stability Patch](#11-v21-stability-patch)
 12. [v2.2 Signal Engine Enhancements](#12-v22-signal-engine-enhancements)
+13. [v2.3 Signal Engine Tightening](#13-v23-signal-engine-tightening)
+
+---
+
+## 13. v2.3 Signal Engine Tightening
+
+**Purpose:** Reduce bias, handle burst clustering, and make multipliers variance-aware without changing UI or lifecycle thresholds.
+
+### 13.1 Tagging Layer Weight Adjustment
+
+**Change:** Layer A (rule-based) now acts as hypothesis generation only. 
+
+**Old formula:**
+```python
+# Equal weighting with Layer A
+final_confidence = (A_score + B_score + C_score + D_score) / 4
+```
+
+**New formula:**
+```python
+final_confidence = 
+    (LayerB_score * 0.5) +    # LLM tagging
+    (LayerC_score * 0.25) +   # Validation pass
+    (LayerD_score * 0.25)     # Ensemble decision
+
+# Layer A bonus ONLY if A agrees with at least one of B/C/D
+if layer_a_agrees_with_bcd:
+    final_confidence += layer_a_conf * 0.1
+```
+
+| Layer | Weight | Role |
+|-------|--------|------|
+| A (Rule-based) | Bonus only | Hypothesis generation |
+| B (LLM) | 50% | Primary classifier |
+| C (Validation) | 25% | Tie-breaker |
+| D (Ensemble) | 25% | Final decision |
+
+### 13.2 Dynamic Multiplier Threshold
+
+**Change:** Replace static 1.4x multiplier with variance-aware calculation.
+
+**Formula:**
+```python
+dynamic_multiplier = 1.2 + (std_dev_views / mean_views * 0.3)
+# Clamped between 1.2 and 1.6
+```
+
+**Impact:**
+| Channel Type | View Variance | Dynamic Multiplier |
+|--------------|---------------|-------------------|
+| Stable (±5%) | Low | ~1.2 |
+| Moderate (±30%) | Medium | ~1.3 |
+| Volatile (±80%+) | High | ~1.5-1.6 |
+
+High-variance channels require stronger evidence to generate signals.
+
+### 13.3 Burst Clustering Penalty
+
+**Change:** Penalize signals from videos published in short time windows.
+
+**Formula:**
+```python
+spread_penalty = min(1.0, unique_publish_days / 14)
+structural_strength *= spread_penalty
+```
+
+**Impact:**
+| Publish Spread | Penalty | Effect on Strength |
+|----------------|---------|-------------------|
+| 14+ days | 1.0 (none) | Full strength |
+| 7 days | 0.5 | 50% reduction |
+| 1 day (burst) | 0.07 | 93% reduction |
+
+### 13.4 Archive Rule Refinement
+
+**Change:** Require ALL three conditions for archiving, not just one.
+
+**Old rule:**
+```python
+archive_if = (days > threshold AND structural_strength < 0.3)
+```
+
+**New rule:**
+```python
+archive_if = (
+    display_confidence < 0.3 AND
+    structural_strength < 0.4 AND
+    days_since_last_observation > archive_threshold
+)
+```
+
+**Effect:** Signals are no longer archived based on display_confidence alone. All three conditions must be met.
+
+### 13.5 Constraints Preserved
+
+| Component | v2.3 Impact |
+|-----------|-------------|
+| Lifecycle thresholds | UNCHANGED |
+| Deduplication windows | UNCHANGED |
+| UI components | UNCHANGED |
+| Existing signals | Backward compatible |
 
 ---
 
