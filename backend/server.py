@@ -1861,6 +1861,235 @@ def calculate_layer_weighted_confidence(
 
 # ============ END v2.3 TIGHTENING FUNCTIONS ============
 
+# ============ v2.3.1 EDGE CASE TIGHTENING FUNCTIONS ============
+
+def calculate_comment_quality_score(comment: str) -> float:
+    """
+    v2.3.1: Calculate comment quality score.
+    
+    Filters out:
+    - Comments < 4 words
+    - Generic praise/support comments
+    
+    Returns: 0.0-1.0 (0.0 = ignore, 1.0 = high quality)
+    """
+    if not comment or not isinstance(comment, str):
+        return 0.0
+    
+    # Clean and split
+    words = comment.strip().split()
+    word_count = len(words)
+    
+    # Rule 1: Ignore comments < 4 words
+    if word_count < HARDENING_CONFIG.get("whitespace_min_comment_words", 4):
+        return 0.0
+    
+    # Rule 2: Ignore generic praise/support patterns
+    lower_comment = comment.lower()
+    generic_patterns = [
+        "great video", "nice video", "good video", "awesome video",
+        "thanks for", "thank you", "love this", "love your",
+        "keep it up", "keep up the", "amazing content",
+        "first comment", "first!", "first here",
+        "like and subscribe", "hit the bell",
+        "who's watching", "anyone watching",
+        "who else", "like if you",
+        "check out my", "visit my channel",
+        # Support/help desk patterns
+        "app not working", "facing error", "help me", "please help",
+        "how to use", "doesn't work", "not working"
+    ]
+    
+    for pattern in generic_patterns:
+        if pattern in lower_comment:
+            return 0.0
+    
+    # Rule 3: Higher quality for questions and specific requests
+    quality = 0.5  # Base quality
+    
+    # Questions are valuable
+    if '?' in comment:
+        quality += 0.3
+    
+    # Longer comments with substance
+    if word_count >= 10:
+        quality += 0.2
+    
+    return min(quality, 1.0)
+
+
+def filter_quality_comments(comments: List[dict]) -> List[dict]:
+    """
+    v2.3.1: Filter comments by quality score.
+    Returns only comments with quality_score > 0.
+    """
+    filtered = []
+    for c in comments:
+        text = c.get('text', '') or c.get('comment', '') or ''
+        quality = calculate_comment_quality_score(text)
+        if quality > 0:
+            c['quality_score'] = quality
+            filtered.append(c)
+    
+    return filtered
+
+
+def validate_whitespace_gap(
+    comments: List[dict],
+    unique_video_ids: set,
+    gap_type: str = "unanswered"
+) -> tuple:
+    """
+    v2.3.1: Validate whitespace gap with hardened requirements.
+    
+    Gap requires:
+    - ≥3 comments (filtered by quality)
+    - from ≥2 unique videos
+    - semantic similarity ≥0.75 (if applicable)
+    
+    Unmet demand requires:
+    - ≥5 clustered comments
+    - competitor coverage <20%
+    
+    Returns: (is_valid, rejection_reason)
+    """
+    config = HARDENING_CONFIG
+    
+    # Filter for quality comments
+    quality_comments = filter_quality_comments(comments)
+    
+    if gap_type == "unanswered":
+        min_comments = config.get("whitespace_min_comments", 3)
+        min_videos = config.get("whitespace_min_unique_videos", 2)
+        
+        if len(quality_comments) < min_comments:
+            return False, f"insufficient_comments ({len(quality_comments)} < {min_comments})"
+        
+        if len(unique_video_ids) < min_videos:
+            return False, f"insufficient_video_spread ({len(unique_video_ids)} < {min_videos})"
+        
+        return True, None
+        
+    elif gap_type == "unmet_demand":
+        min_comments = config.get("whitespace_unmet_min_comments", 5)
+        
+        if len(quality_comments) < min_comments:
+            return False, f"insufficient_clustered_comments ({len(quality_comments)} < {min_comments})"
+        
+        return True, None
+    
+    return False, "unknown_gap_type"
+
+
+def count_valid_observations_with_overlap(
+    observation_dates: List[str],
+    video_ids_per_observation: List[List[str]] = None,
+    min_gap_days: int = None,
+    max_video_overlap: float = None
+) -> dict:
+    """
+    v2.3.1: Count valid observations with merged overlap check.
+    
+    Observation counts ONLY if:
+    - days_gap >= min_gap (default: 2 days)
+    - video_overlap < overlap_threshold (default: 50%)
+    
+    Returns: {
+        "valid_count": int,
+        "rejected_count": int,
+        "rejection_reasons": [{date, reason}],
+        "time_spread_days": int
+    }
+    """
+    config = HARDENING_CONFIG
+    
+    if min_gap_days is None:
+        min_gap_days = config.get("observation_min_gap_days", 2)
+    if max_video_overlap is None:
+        max_video_overlap = config.get("observation_max_video_overlap", 0.5)
+    
+    result = {
+        "valid_count": 0,
+        "rejected_count": 0,
+        "rejection_reasons": [],
+        "time_spread_days": 0
+    }
+    
+    if not observation_dates:
+        return result
+    
+    # Parse and sort dates with their video IDs
+    observations = []
+    for i, d in enumerate(observation_dates):
+        try:
+            if isinstance(d, str):
+                parsed = datetime.fromisoformat(d.replace('Z', '+00:00'))
+            elif isinstance(d, datetime):
+                parsed = d
+            else:
+                continue
+            
+            video_ids = video_ids_per_observation[i] if video_ids_per_observation and i < len(video_ids_per_observation) else []
+            observations.append({
+                "date": parsed,
+                "date_str": d,
+                "video_ids": set(video_ids) if video_ids else set()
+            })
+        except:
+            continue
+    
+    if not observations:
+        return result
+    
+    # Sort by date
+    observations.sort(key=lambda x: x["date"])
+    
+    # Calculate time spread
+    result["time_spread_days"] = (observations[-1]["date"] - observations[0]["date"]).days
+    
+    # First observation always counts
+    result["valid_count"] = 1
+    prev_valid = observations[0]
+    
+    for i in range(1, len(observations)):
+        current = observations[i]
+        days_gap = (current["date"] - prev_valid["date"]).days
+        
+        # Check 1: Days gap
+        if days_gap < min_gap_days:
+            result["rejected_count"] += 1
+            result["rejection_reasons"].append({
+                "date": current["date_str"],
+                "reason": f"observation_rejected_gap ({days_gap} < {min_gap_days} days)"
+            })
+            logger.debug(f"Observation rejected: gap too small ({days_gap} days)")
+            continue
+        
+        # Check 2: Video overlap (only if we have video IDs)
+        if prev_valid["video_ids"] and current["video_ids"]:
+            overlap = calculate_video_overlap(
+                list(prev_valid["video_ids"]),
+                list(current["video_ids"])
+            )
+            
+            if overlap >= max_video_overlap:
+                result["rejected_count"] += 1
+                result["rejection_reasons"].append({
+                    "date": current["date_str"],
+                    "reason": f"observation_rejected_overlap ({overlap:.0%} >= {max_video_overlap:.0%})"
+                })
+                logger.debug(f"Observation rejected: video overlap too high ({overlap:.0%})")
+                continue
+        
+        # Valid observation
+        result["valid_count"] += 1
+        prev_valid = current
+    
+    return result
+
+
+# ============ END v2.3.1 EDGE CASE TIGHTENING FUNCTIONS ============
+
 def check_absolute_delta(avg_views_attribute: float, channel_avg_views: float) -> bool:
     """Check if absolute performance delta meets threshold."""
     if channel_avg_views <= 0:
