@@ -120,9 +120,7 @@ function StrategyClusterCard({ cluster, onExpand, onGenerateBrief, onGenerateIde
   const isAntiSignal = cluster.is_anti_signal;
   
   return (
-    <motion.div
-      layout
-      variants={fadeUp}
+    <div
       className={`relative rounded-2xl border transition-all duration-300 overflow-hidden
         ${isMuted ? 'opacity-60' : ''}
         ${isAntiSignal 
