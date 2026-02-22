@@ -9275,7 +9275,9 @@ CRITICAL: The script MUST be tailored for INDIAN audiences:
 - Use Indian cultural context and relatable scenarios
 - Currency in INR (₹), not dollars
 - Indian regulations (SEBI, RBI, Income Tax) where relevant
-- Hindi words can be mixed naturally for engagement
+
+LANGUAGE REQUIREMENT - STRICTLY FOLLOW:
+{f"Write ENTIRELY in ENGLISH. Do NOT use any Hindi words or phrases." if request.script_language == "english" else f"Write ENTIRELY in HINDI (Devanagari script)." if request.script_language == "hindi" else "Write in HINGLISH - mix Hindi words naturally with English for engagement. Example: 'Suniye, yeh strategy kaafi powerful hai.'"}
 
 Follow the exact format specified. Be specific, actionable, and creative.
 {rag_section}"""
