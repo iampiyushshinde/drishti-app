@@ -170,6 +170,24 @@ class Signal(BaseModel):
     recommendation: Optional[str] = None  # What to do with this signal (max 12 words)
     priority: str = "medium"  # low, medium, high
     
+    # === v2.2 ENHANCEMENTS ===
+    # Velocity Layer (metadata only - does NOT affect lifecycle or confidence)
+    velocity_score: float = 0.0  # Change in pct_top_performers over 14 days
+    velocity_label: str = "stable"  # "trending" | "stable" | "cooling"
+    velocity_history: List[Dict[str, Any]] = []  # [{date, pct_top, velocity_score}]
+    
+    # Video Recency Weight (applied to structural_strength only)
+    video_freshness_weight: float = 1.0  # avg(exp(-video_age_days / 90))
+    video_publish_dates: List[str] = []  # ISO dates of contributing videos
+    
+    # Competitive Gap Signal fields
+    competitor_prevalence: float = 0.0  # Prevalence of attribute in competitor content
+    user_prevalence: float = 0.0  # Prevalence of attribute in user's content
+    is_gap_signal: bool = False  # True if this is a competitive gap signal
+    
+    # Supporting Evidence (for white space augmentation)
+    supporting_evidence: Dict[str, Any] = {}  # {external_trend: bool, trend_source: str, ...}
+    
     # Ownership
     user_email: str = ""
 
