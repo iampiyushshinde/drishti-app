@@ -7,35 +7,29 @@ A YouTube competitive research platform that analyzes competitor content, extrac
 
 ### Implemented
 
-#### v3.0 Strategy Clusters UX (Feb 22, 2026) - COMPLETED & TESTED ✅
-Major UX redesign from signal inventory to decision-first creator interface:
+#### v3.1 Strategy Clusters Refinement (Feb 22, 2026) - COMPLETED ✅
+Focused fixes to the cluster interpretation layer:
 
-| Change | Before | After |
-|--------|--------|-------|
-| **View Structure** | Flat signal grid | Strategy Clusters (merged signals) |
-| **Language** | Multiplier: 1.3x | "Performs ~30% better than average" |
-| **Priority Labels** | Act Now / Consider | 🔥 Highest ROI / 🧪 Worth Testing / ⚠ Weak |
-| **Lifecycle Icons** | None | 🆕 Early / ⬆ Accelerating / → Consistent / ⬇ Fading |
-| **Meta Summary** | None | 3-sentence actionable interpretation at top |
+| Change | v3.0 | v3.1 |
+|--------|------|------|
+| **Titles** | "Listicles are working" | "Double down on short-form opinion pieces. They're crushing it." |
+| **Primary Strategy Card** | Confusing without multi-analysis logic | REMOVED (too confusing) |
+| **Weak Clusters** | All shown | Only ≥1.2x multiplier (≥20% better) shown |
+| **Evolution Indicator** | None | Shows "→ Stable (2 obs)" / "↑ Growing" / "↓ Fading" |
+| **Domain Filter** | None | Dropdown to filter by domain |
+| **Generate Brief** | Required manual selection | Auto-starts with signal context |
 
-**Key Implementation Details (Feb 22, 2026):**
-- Fixed root cause: Pattern extraction now saves `multiplier` to signals
-- Created migration script: `/app/backend/scripts/backfill_signal_data.py`
-- Backfilled 136 existing signals with `signal_key` and `multiplier` data
-- Cluster titles now use creator-native language from signal statements
-- **Bug Fix**: Signal extraction now runs even if same video set was analyzed before, but user has 0 signals (e.g., after clearing)
-
-New APIs:
-- `GET /api/signals/clusters` - Strategy clusters with meta summary
-- `GET /api/signals/summary` - Interpretation summary only
-- `DELETE /api/signals` - Clear all patterns for user (with confirmation)
+Key changes:
+- Cluster titles now start with ACTION VERBS (Make, Double down, Use, Test)
+- Signals sharing ≥70% videos are MERGED into ONE cluster
+- Weak signals (multiplier 1.0-1.2) stay in Raw Signals only
+- Added domain filter dropdown when multiple domains exist
+- "Generate Video Brief" now navigates to Briefs page and auto-generates with context
 
 Files changed:
-- `/app/frontend/src/pages/SignalsPage.jsx` - Complete rewrite + Clear All button
-- `/app/backend/server.py` - Added clustering functions + endpoints + fixed pattern extraction + signal overlap fix
-- `/app/backend/scripts/backfill_signal_data.py` - NEW: Data migration script
-
-Test file: `/app/backend/tests/test_strategy_clusters_v3.py`
+- `/app/frontend/src/pages/SignalsPage.jsx` - Removed Primary Strategy, added evolution indicator, domain filter
+- `/app/frontend/src/pages/BriefsPage.jsx` - Added auto-generation from signal context
+- `/app/backend/server.py` - Updated cluster title generation, filtering logic
 
 #### v2.3.1 Edge Case Tightening (Feb 22, 2026) - COMPLETED
 Stability and output quality improvements:
