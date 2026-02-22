@@ -541,7 +541,7 @@ export default function SignalsPage() {
         </div>
         
         {/* Meta Summary */}
-        <MetaSummary summary={meta_summary} stats={stats} />
+        <MetaSummary summary={meta_summary} stats={stats} clusters={[...highestROI, ...worthTesting]} />
         
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
