@@ -1719,6 +1719,137 @@ def add_external_trend_evidence(signal: dict, trend_source: str = "google_trends
 
 # ============ END v2.2 ENHANCEMENT FUNCTIONS ============
 
+# ============ v2.3 TIGHTENING FUNCTIONS ============
+
+def calculate_dynamic_multiplier(channel_views: List[int]) -> float:
+    """
+    v2.3: Calculate variance-aware dynamic multiplier threshold.
+    
+    Formula: dynamic_multiplier = 1.2 + (std_dev_views / mean_views * 0.3)
+    Clamped between 1.2 and 1.6.
+    
+    High-variance channels need stronger evidence (higher multiplier).
+    """
+    config = DYNAMIC_MULTIPLIER_CONFIG
+    
+    if not channel_views or len(channel_views) < 2:
+        return config["base_multiplier"]
+    
+    mean_views = sum(channel_views) / len(channel_views)
+    if mean_views <= 0:
+        return config["base_multiplier"]
+    
+    # Calculate standard deviation
+    variance = sum((v - mean_views) ** 2 for v in channel_views) / len(channel_views)
+    std_dev = math.sqrt(variance)
+    
+    # Calculate coefficient of variation
+    cv = std_dev / mean_views
+    
+    # Dynamic multiplier: base + variance contribution
+    dynamic_mult = config["base_multiplier"] + (cv * config["variance_weight"])
+    
+    # Clamp to [min, max]
+    return max(config["min_threshold"], min(config["max_threshold"], dynamic_mult))
+
+
+def calculate_burst_spread_penalty(publish_dates: List[str]) -> float:
+    """
+    v2.3: Calculate spread penalty for burst clustering.
+    
+    Formula: spread_penalty = min(1.0, unique_publish_days / 14)
+    
+    Signals with videos published in a short burst window get penalized.
+    Spread over 14+ days = no penalty (1.0).
+    """
+    config = BURST_PENALTY_CONFIG
+    min_spread = config.get("min_spread_days", 14)
+    
+    if not publish_dates or len(publish_dates) < 2:
+        return 1.0  # Single video = no penalty
+    
+    # Extract unique dates
+    unique_days = set()
+    for date_str in publish_dates:
+        try:
+            if isinstance(date_str, str):
+                # Extract just the date part
+                date_part = date_str[:10] if 'T' in date_str else date_str
+                unique_days.add(date_part)
+        except:
+            continue
+    
+    unique_publish_days = len(unique_days)
+    
+    # Calculate penalty: min(1.0, unique_days / 14)
+    spread_penalty = min(1.0, unique_publish_days / min_spread)
+    
+    return spread_penalty
+
+
+def calculate_layer_weighted_confidence(
+    layer_a_value: str,
+    layer_a_conf: float,
+    layer_b_value: str,
+    layer_b_conf: float,
+    layer_c_validated: bool,
+    layer_c_value: str = None,
+    layer_d_final_value: str = None
+) -> tuple:
+    """
+    v2.3: Calculate weighted confidence with Layer A as hypothesis only.
+    
+    Formula:
+    final_confidence = (LayerB_score * 0.5) + (LayerC_score * 0.25) + (LayerD_score * 0.25)
+    LayerA contributes ONLY if at least one of B/C/D agrees.
+    
+    Returns: (final_value, final_confidence)
+    """
+    config = LAYER_WEIGHT_CONFIG
+    
+    # Determine which layers agree with Layer A
+    layer_a_agrees_with_b = (layer_a_value == layer_b_value) and layer_a_value != 'other'
+    layer_a_agrees_with_c = layer_c_validated and (layer_a_value == layer_c_value)
+    layer_a_agrees_with_d = (layer_a_value == layer_d_final_value) if layer_d_final_value else False
+    
+    # Layer B contribution (50%)
+    layer_b_score = layer_b_conf * config["layer_b_weight"]
+    
+    # Layer C contribution (25%) - only if validation was run
+    if layer_c_validated:
+        layer_c_score = 0.85 * config["layer_c_weight"]  # Validated = 0.85 confidence
+    else:
+        layer_c_score = 0.5 * config["layer_c_weight"]  # Not validated = 0.5 baseline
+    
+    # Layer D contribution (25%) - ensemble decision
+    # If agreement between A and B, high confidence
+    if layer_a_agrees_with_b:
+        layer_d_score = 0.95 * config["layer_d_weight"]
+    else:
+        layer_d_score = 0.6 * config["layer_d_weight"]
+    
+    # Base confidence
+    base_confidence = layer_b_score + layer_c_score + layer_d_score
+    
+    # Layer A bonus: ONLY if A agrees with at least one of B/C/D
+    if layer_a_agrees_with_b or layer_a_agrees_with_c or layer_a_agrees_with_d:
+        base_confidence += layer_a_conf * config["layer_a_bonus"]
+    
+    # Determine final value (prefer validated > LLM > rule)
+    if layer_c_validated and layer_c_value:
+        final_value = layer_c_value
+    elif layer_b_value and layer_b_value != 'other':
+        final_value = layer_b_value
+    elif layer_a_value and layer_a_value != 'other':
+        final_value = layer_a_value
+    else:
+        final_value = 'other'
+    
+    return final_value, min(base_confidence, 0.95)
+
+
+# ============ END v2.3 TIGHTENING FUNCTIONS ============
+
 def check_absolute_delta(avg_views_attribute: float, channel_avg_views: float) -> bool:
     """Check if absolute performance delta meets threshold."""
     if channel_avg_views <= 0:
