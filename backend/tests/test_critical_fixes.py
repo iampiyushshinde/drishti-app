@@ -13,7 +13,7 @@ import requests
 import os
 import json
 
-BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://drishti-research.preview.emergentagent.com')
+BASE_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://strategy-clusters.preview.emergentagent.com')
 
 # Test credentials
 ADMIN_EMAIL = "piyushshinde6@gmail.com"
