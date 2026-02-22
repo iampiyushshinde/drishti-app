@@ -78,7 +78,6 @@ def infer_attribute_from_statement(statement: str, category: str) -> str:
         candidates = audience_needs
     else:
         # For legacy categories (opportunity, format, topic, competitive, gap)
-        # Try all lists but also extract key phrases
         candidates = hook_types + content_types + audience_needs
     
     # Find the first matching attribute in the statement
@@ -93,23 +92,23 @@ def infer_attribute_from_statement(statement: str, category: str) -> str:
             if re.search(pattern, statement_lower):
                 return attr
     
-    # For legacy signals without standard attributes, extract a key phrase
-    # This creates a unique identifier for clustering purposes
-    if category in ["opportunity", "format", "topic", "competitive", "gap"]:
-        # Extract first significant noun phrase (simplified)
-        # Remove common words and take first 2-3 words
-        words = re.findall(r'[a-z]+', statement_lower)
-        stop_words = {'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 
-                      'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will',
-                      'would', 'could', 'should', 'may', 'might', 'must', 'can',
-                      'this', 'that', 'these', 'those', 'it', 'its', 'for', 'from',
-                      'to', 'in', 'on', 'at', 'by', 'with', 'about', 'as', 'of',
-                      'and', 'or', 'but', 'if', 'then', 'so', 'than', 'too', 'very',
-                      'outperform', 'outperforms', 'dominate', 'dominates', 'perform',
-                      'performs', 'content', 'video', 'videos', 'audience', 'format'}
-        key_words = [w for w in words if w not in stop_words and len(w) > 3][:3]
-        if key_words:
-            return '-'.join(key_words)
+    # If no standard attribute found, extract a key phrase as a fallback
+    # This ensures every signal gets a unique identifier
+    words = re.findall(r'[a-z]+', statement_lower)
+    stop_words = {'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 
+                  'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will',
+                  'would', 'could', 'should', 'may', 'might', 'must', 'can',
+                  'this', 'that', 'these', 'those', 'it', 'its', 'for', 'from',
+                  'to', 'in', 'on', 'at', 'by', 'with', 'about', 'as', 'of',
+                  'and', 'or', 'but', 'if', 'then', 'so', 'than', 'too', 'very',
+                  'outperform', 'outperforms', 'dominate', 'dominates', 'perform',
+                  'performs', 'content', 'video', 'videos', 'audience', 'format',
+                  'best', 'better', 'when', 'using', 'use', 'used', 'hooks',
+                  'hook', 'titles', 'title', 'need', 'needs', 'want', 'wants',
+                  'they', 'their', 'what', 'which', 'who', 'how', 'why', 'where'}
+    key_words = [w for w in words if w not in stop_words and len(w) > 3][:4]
+    if key_words:
+        return '-'.join(key_words)
     
     return ""
 
