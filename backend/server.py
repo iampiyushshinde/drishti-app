@@ -276,10 +276,17 @@ HARDENING_CONFIG = {
     # Revival rules
     "revival_min_observations": 2,           # Observations needed to revive declining signal
     
-    # White space hardening
-    "whitespace_min_commenters": 3,          # Minimum unique commenters
-    "whitespace_min_cross_video": 2,         # Minimum videos with similar comment
-    "whitespace_max_similarity": 0.7,        # Max similarity (detect spam/duplicates)
+    # White space hardening (v2.3.1)
+    "whitespace_min_comments": 3,            # Minimum comments for a gap
+    "whitespace_min_unique_videos": 2,       # Minimum unique videos with similar comments
+    "whitespace_min_semantic_similarity": 0.75,  # Semantic similarity threshold
+    "whitespace_unmet_min_comments": 5,      # Minimum clustered comments for unmet demand
+    "whitespace_unmet_max_competitor_coverage": 0.2,  # Max competitor coverage (20%)
+    "whitespace_min_comment_words": 4,       # Ignore comments < 4 words
+    
+    # Observation counting safety (v2.3.1)
+    "observation_min_gap_days": 2,           # Minimum days between valid observations
+    "observation_max_video_overlap": 0.5,    # Max 50% video overlap for valid observation
 }
 
 # Signal categories - simplified and non-redundant
