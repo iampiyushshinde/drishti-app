@@ -65,6 +65,7 @@ const BriefItem = ({ brief, isNew, selectedBriefId, onSelect, onDelete }) => {
 export default function BriefsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [briefs, setBriefs] = useState([]);
   const [newBriefIds, setNewBriefIds] = useState([]);
   const [latestMemory, setLatestMemory] = useState(null);
@@ -73,6 +74,10 @@ export default function BriefsPage() {
   const [selectedBrief, setSelectedBrief] = useState(null);
   const [showAllPrevious, setShowAllPrevious] = useState(false);
   const [config, setConfig] = useState({ category_focus: "", num_briefs: 3, format_preference: "both" });
+  
+  // Signal context from navigation
+  const signalContext = location.state?.briefContext;
+  const shouldAutoGenerate = location.state?.autoGenerate;
   
   // Domain/Channel-Type Filter State
   const [filterChannelType, setFilterChannelType] = useState("all");
