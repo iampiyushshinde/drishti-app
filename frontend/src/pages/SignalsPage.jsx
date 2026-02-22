@@ -349,7 +349,13 @@ function SignalCard({ signal, onClick }) {
 
 // ==================== CLUSTER SECTION ====================
 function ClusterSection({ title, icon: Icon, clusters, color, onGenerateBrief, onGenerateIdeas }) {
+  const [showAll, setShowAll] = useState(false);
+  
   if (!clusters || clusters.length === 0) return null;
+  
+  // Limit to 10 clusters initially for performance
+  const displayClusters = showAll ? clusters : clusters.slice(0, 10);
+  const hasMore = clusters.length > 10;
   
   return (
     <div className="mb-8">
@@ -358,13 +364,8 @@ function ClusterSection({ title, icon: Icon, clusters, color, onGenerateBrief, o
         <h2 className="text-lg font-medium text-white">{title}</h2>
         <Badge variant="outline" className="text-xs">{clusters.length}</Badge>
       </div>
-      <motion.div 
-        variants={stagger}
-        initial="initial"
-        animate="animate"
-        className="grid gap-4 md:grid-cols-2"
-      >
-        {clusters.map(cluster => (
+      <div className="grid gap-4 md:grid-cols-2">
+        {displayClusters.map(cluster => (
           <StrategyClusterCard 
             key={cluster.id} 
             cluster={cluster}
@@ -372,7 +373,15 @@ function ClusterSection({ title, icon: Icon, clusters, color, onGenerateBrief, o
             onGenerateIdeas={onGenerateIdeas}
           />
         ))}
-      </motion.div>
+      </div>
+      {hasMore && !showAll && (
+        <button
+          onClick={() => setShowAll(true)}
+          className="mt-4 w-full py-3 text-sm text-zinc-400 hover:text-white hover:bg-white/5 rounded-xl border border-dashed border-white/10 transition-colors"
+        >
+          Show {clusters.length - 10} more clusters
+        </button>
+      )}
     </div>
   );
 }
