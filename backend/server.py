@@ -6274,6 +6274,93 @@ async def get_gap_signals(
     }
 
 
+@api_router.get("/signals/clusters")
+async def get_strategy_clusters(
+    x_user_email: str = Header(default=""),
+    domain: Optional[str] = None,
+    channel_type: Optional[str] = None,
+    overlap_threshold: float = 0.7
+):
+    """
+    v3.0: Get Strategy Clusters - merged co-occurring signals.
+    
+    Clusters signals when:
+    - Supporting video overlap >= threshold (default 70%)
+    - Same format context
+    
+    Returns decision-first clusters instead of flat signal list.
+    """
+    user_filter = get_user_filter(x_user_email)
+    query = {
+        **user_filter,
+        "status": {"$nin": ["archived"]}
+    }
+    
+    if domain:
+        query["domain"] = domain
+    if channel_type:
+        query["channel_type"] = channel_type
+    
+    # Get all signals for clustering
+    signals = await db.signals.find(query, {"_id": 0}).sort("multiplier", -1).to_list(500)
+    
+    # Cluster the signals
+    clusters = cluster_signals(signals, overlap_threshold)
+    
+    # Generate meta summary
+    meta_summary = generate_meta_summary(clusters, signals)
+    
+    # Calculate dashboard stats
+    total_signals = len(signals)
+    emerging_count = len([s for s in signals if s.get("status") == "emerging"])
+    emerging_pct = (emerging_count / max(total_signals, 1)) * 100
+    
+    # Separate clusters by priority
+    highest_roi = [c for c in clusters if c.get("priority", {}).get("label") == "Highest ROI Now"]
+    worth_testing = [c for c in clusters if c.get("priority", {}).get("label") == "Worth Testing"]
+    weak_saturated = [c for c in clusters if c.get("priority", {}).get("label") == "Weak / Saturated"]
+    
+    return {
+        "meta_summary": meta_summary,
+        "clusters": clusters,
+        "clusters_by_priority": {
+            "highest_roi": highest_roi,
+            "worth_testing": worth_testing,
+            "weak_saturated": weak_saturated
+        },
+        "stats": {
+            "total_signals": total_signals,
+            "total_clusters": len(clusters),
+            "emerging_percentage": round(emerging_pct),
+            "show_early_stage_note": emerging_pct >= 80
+        },
+        "raw_signals_count": total_signals
+    }
+
+
+@api_router.get("/signals/summary")
+async def get_signals_summary(
+    x_user_email: str = Header(default="")
+):
+    """
+    v3.0: Get signal interpretation summary for dashboard header.
+    """
+    user_filter = get_user_filter(x_user_email)
+    query = {
+        **user_filter,
+        "status": {"$nin": ["archived"]}
+    }
+    
+    signals = await db.signals.find(query, {"_id": 0}).to_list(200)
+    clusters = cluster_signals(signals, 0.7)
+    
+    return {
+        "summary": generate_meta_summary(clusters, signals),
+        "signal_count": len(signals),
+        "cluster_count": len(clusters)
+    }
+
+
 @api_router.get("/config/archive-thresholds")
 async def get_archive_thresholds():
     """
