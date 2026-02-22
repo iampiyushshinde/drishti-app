@@ -1460,6 +1460,243 @@ def calculate_display_confidence(structural_strength: float, freshness_score: fl
     
     return min(base, 0.95)
 
+# ============ v2.2 ENHANCEMENT FUNCTIONS ============
+
+def calculate_video_freshness_weight(video_publish_dates: List[str]) -> float:
+    """
+    v2.2: Calculate video freshness weight.
+    Uses exponential decay: weight = avg(exp(-video_age_days / 90))
+    
+    Applied ONLY to structural_strength, NOT to display_confidence.
+    """
+    if not video_publish_dates:
+        return 1.0  # No dates = neutral weight
+    
+    config = VIDEO_FRESHNESS_CONFIG
+    decay_constant = config.get("decay_constant", 90)
+    min_weight = config.get("min_weight", 0.1)
+    
+    now = datetime.now(timezone.utc)
+    weights = []
+    
+    for date_str in video_publish_dates:
+        try:
+            if isinstance(date_str, str):
+                # Parse ISO date string
+                if 'T' in date_str:
+                    pub_date = datetime.fromisoformat(date_str.replace('Z', '+00:00'))
+                else:
+                    pub_date = datetime.fromisoformat(date_str + 'T00:00:00+00:00')
+            else:
+                pub_date = date_str
+            
+            age_days = max(0, (now - pub_date).days)
+            weight = max(min_weight, math.exp(-age_days / decay_constant))
+            weights.append(weight)
+        except:
+            weights.append(0.5)  # Fallback for unparseable dates
+    
+    return sum(weights) / len(weights) if weights else 1.0
+
+
+def calculate_velocity_score(velocity_history: List[Dict], current_pct_top: float) -> tuple:
+    """
+    v2.2: Calculate signal velocity score.
+    
+    velocity_score = change in pct_top_performers over last 14 days
+    
+    Returns (velocity_score, velocity_label)
+    - velocity_score > 0.15 → "trending"
+    - -0.05 <= score <= 0.15 → "stable"  
+    - score < -0.05 → "cooling"
+    
+    NOTE: This is METADATA ONLY - does NOT affect lifecycle or confidence.
+    """
+    config = VELOCITY_CONFIG
+    lookback_days = config.get("lookback_days", 14)
+    trending_threshold = config.get("trending_threshold", 0.15)
+    cooling_threshold = config.get("cooling_threshold", -0.05)
+    
+    if not velocity_history:
+        return 0.0, "stable"
+    
+    # Find observation from ~14 days ago
+    now = datetime.now(timezone.utc).date()
+    target_date = now - timedelta(days=lookback_days)
+    
+    # Find closest historical observation to target date
+    closest_obs = None
+    min_diff = float('inf')
+    
+    for obs in velocity_history:
+        try:
+            obs_date = datetime.fromisoformat(obs.get('date', '')[:10]).date()
+            diff = abs((obs_date - target_date).days)
+            if diff < min_diff and obs_date <= now:
+                min_diff = diff
+                closest_obs = obs
+        except:
+            continue
+    
+    if not closest_obs or min_diff > lookback_days:
+        # No valid historical data
+        return 0.0, "stable"
+    
+    historical_pct = closest_obs.get('pct_top', 0)
+    velocity_score = current_pct_top - historical_pct
+    
+    # Determine label
+    if velocity_score > trending_threshold:
+        velocity_label = "trending"
+    elif velocity_score < cooling_threshold:
+        velocity_label = "cooling"
+    else:
+        velocity_label = "stable"
+    
+    return round(velocity_score, 3), velocity_label
+
+
+def get_archive_threshold_for_domain(domain: str) -> int:
+    """
+    v2.2: Get domain-specific archive threshold.
+    Replaces global archive_threshold_days.
+    """
+    return ARCHIVE_THRESHOLD_BY_DOMAIN.get(
+        domain.lower(), 
+        ARCHIVE_THRESHOLD_BY_DOMAIN.get("default", 180)
+    )
+
+
+def check_gap_signal_criteria(
+    competitor_prevalence: float,
+    user_prevalence: float,
+    multiplier: float
+) -> bool:
+    """
+    v2.2: Check if criteria for a competitive gap signal are met.
+    
+    Conditions (ALL must be true):
+    - competitor_prevalence >= 0.4 (competitors use it a lot)
+    - user_prevalence <= 0.1 (user barely uses it)
+    - multiplier >= 1.1 (it performs well)
+    """
+    config = GAP_SIGNAL_CONFIG
+    return (
+        competitor_prevalence >= config.get("competitor_prevalence_min", 0.4) and
+        user_prevalence <= config.get("user_prevalence_max", 0.1) and
+        multiplier >= config.get("min_multiplier", 1.1)
+    )
+
+
+def create_gap_signal(
+    attribute: str,
+    attribute_type: str,  # "hook", "content", "audience"
+    competitor_prevalence: float,
+    user_prevalence: float,
+    multiplier: float,
+    domain: str,
+    channel_type: str,
+    supporting_videos: List[str],
+    user_email: str
+) -> Signal:
+    """
+    v2.2: Create a competitive gap signal.
+    """
+    statement = f"Competitors use '{attribute}' {int(competitor_prevalence*100)}% vs your {int(user_prevalence*100)}%"
+    
+    signal_key = {
+        "category": "gap",
+        "attribute": attribute,
+        "format_type": "all",
+        "domain": domain,
+        "channel_type": channel_type
+    }
+    
+    return Signal(
+        category="gap",
+        statement=statement,
+        evidence_summary=f"Gap: {int(competitor_prevalence*100)}% competitor vs {int(user_prevalence*100)}% you, {multiplier:.1f}x performance",
+        signal_key=signal_key,
+        pattern_type="observed",
+        competitor_prevalence=competitor_prevalence,
+        user_prevalence=user_prevalence,
+        is_gap_signal=True,
+        supporting_video_titles=supporting_videos[:5],
+        domain=domain,
+        channel_type=channel_type,
+        user_email=user_email,
+        status="emerging",
+        priority="high",
+        recommendation=f"Consider using more '{attribute}' in your content"
+    )
+
+
+async def get_tag_feedback_examples(user_email: str, tag_type: str = None, limit: int = 10) -> List[Dict]:
+    """
+    v2.2: Get user's tag correction feedback for Layer B injection.
+    
+    Returns examples in format suitable for few-shot prompts.
+    """
+    query = {"user_email": user_email}
+    if tag_type:
+        query["tag_type"] = tag_type
+    
+    try:
+        examples = await db.tag_feedback_examples.find(
+            query, 
+            {"_id": 0}
+        ).sort("created_at", -1).limit(limit).to_list(limit)
+        return examples
+    except:
+        return []
+
+
+async def save_tag_feedback(
+    user_email: str,
+    video_title: str,
+    original_tag: str,
+    corrected_tag: str,
+    tag_type: str  # "hook", "content", "audience"
+) -> bool:
+    """
+    v2.2: Save user's tag correction feedback.
+    These are injected into Layer B prompts for personalized tagging.
+    """
+    try:
+        doc = {
+            "id": str(uuid.uuid4()),
+            "user_email": user_email,
+            "video_title": video_title,
+            "original_tag": original_tag,
+            "corrected_tag": corrected_tag,
+            "tag_type": tag_type,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.tag_feedback_examples.insert_one(doc)
+        logger.info(f"Saved tag feedback: {original_tag} -> {corrected_tag} for '{video_title[:30]}...'")
+        return True
+    except Exception as e:
+        logger.error(f"Failed to save tag feedback: {e}")
+        return False
+
+
+def add_external_trend_evidence(signal: dict, trend_source: str = "google_trends") -> dict:
+    """
+    v2.2: Add external trend evidence to a signal's supporting_evidence.
+    
+    NOTE: External trends do NOT generate signals alone.
+    They only augment existing signals.
+    """
+    supporting_evidence = signal.get("supporting_evidence", {})
+    supporting_evidence["external_trend"] = True
+    supporting_evidence["trend_source"] = trend_source
+    supporting_evidence["trend_added_at"] = datetime.now(timezone.utc).isoformat()
+    signal["supporting_evidence"] = supporting_evidence
+    return signal
+
+
+# ============ END v2.2 ENHANCEMENT FUNCTIONS ============
+
 def check_absolute_delta(avg_views_attribute: float, channel_avg_views: float) -> bool:
     """Check if absolute performance delta meets threshold."""
     if channel_avg_views <= 0:
