@@ -2704,9 +2704,31 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
         # Smaller samples need lower thresholds to detect any patterns
         sample_multiplier = 1.0 if len(format_videos) >= 30 else (0.8 if len(format_videos) >= 15 else 0.6)
         local_min_top_pct = MIN_TOP_PERCENTAGE * sample_multiplier
-        local_min_multiplier = 1.2 if len(format_videos) < 20 else MIN_MULTIPLIER_THRESHOLD
         
-        logger.info(f"{format_name}: {len(format_videos)} videos, adaptive thresholds: min_top_pct={local_min_top_pct:.0f}%, min_mult={local_min_multiplier:.1f}")
+        # v2.3: Calculate DYNAMIC MULTIPLIER based on channel variance
+        # High-variance channels need stronger evidence
+        channel_views_for_format = {}
+        for v in format_videos:
+            ch = v.get('channel', 'Unknown')
+            if ch not in channel_views_for_format:
+                channel_views_for_format[ch] = []
+            channel_views_for_format[ch].append(v.get('views', 0))
+        
+        # Calculate per-channel dynamic multipliers, then use the average
+        channel_multipliers = []
+        for ch, views_list in channel_views_for_format.items():
+            if len(views_list) >= 2:
+                ch_mult = calculate_dynamic_multiplier(views_list)
+                channel_multipliers.append(ch_mult)
+        
+        # Use average dynamic multiplier across channels, or default 1.3
+        if channel_multipliers:
+            dynamic_mult_avg = sum(channel_multipliers) / len(channel_multipliers)
+            local_min_multiplier = dynamic_mult_avg if len(format_videos) >= 20 else 1.2
+        else:
+            local_min_multiplier = 1.2 if len(format_videos) < 20 else MIN_MULTIPLIER_THRESHOLD
+        
+        logger.info(f"{format_name}: {len(format_videos)} videos, adaptive thresholds: min_top_pct={local_min_top_pct:.0f}%, dynamic_min_mult={local_min_multiplier:.2f}")
             
         # Sort by NORMALIZED performance (not raw views)
         sorted_by_perf = sorted(format_videos, key=lambda x: x.get('normalized_perf', 1.0), reverse=True)
