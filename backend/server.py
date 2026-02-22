@@ -2387,24 +2387,31 @@ def generate_recommendation(cluster_data: dict) -> str:
 
 def cluster_signals_v3(signals: List[dict]) -> List[dict]:
     """
-    v3.0: Cluster correlated signals into composite Strategy Clusters.
+    v3.1: Cluster correlated signals into composite Strategy Clusters.
     
-    CRITICAL: If multiple signals describe the same winning video archetype,
-    they MUST be merged into ONE cluster. No redundancy allowed.
-    
-    Merge when:
-    - Video overlap ≥ 70% across Hook + Content + Audience signals
-    - Same format context
-    
-    Output: One cluster = one actionable video archetype
+    CRITICAL RULES:
+    1. If signals share ≥70% supporting videos → MERGE into ONE cluster
+    2. Only create clusters for multiplier ≥ 1.2 (≥20% better) OR anti-signals (<1.0)
+    3. Weak signals (1.0-1.2 multiplier) stay in Raw Signals only
+    4. One cluster = one actionable video archetype (no redundancy)
     """
     if not signals:
         return []
     
-    # Step 1: Index signals by their supporting video titles (as proxy for video IDs)
-    # Group by format context first
-    format_groups = {}
+    # Step 1: Filter signals - only keep those worth clustering
+    # Cluster-worthy: multiplier >= 1.2 (20%+ better) OR anti-signal (< 1.0)
+    clusterworthy_signals = []
     for s in signals:
+        mult = s.get("multiplier", 1.0) or 1.0
+        if mult >= 1.2 or mult < 1.0:  # Worth clustering OR anti-signal
+            clusterworthy_signals.append(s)
+    
+    if not clusterworthy_signals:
+        return []
+    
+    # Step 2: Group by format context
+    format_groups = {}
+    for s in clusterworthy_signals:
         fmt = s.get("format_context", "all") or "all"
         if fmt not in format_groups:
             format_groups[fmt] = []
@@ -2436,16 +2443,20 @@ def cluster_signals_v3(signals: List[dict]) -> List[dict]:
                 candidate_videos = set(candidate.get("supporting_video_titles", []) or [])
                 
                 if primary_videos and candidate_videos:
+                    # Use Jaccard similarity for overlap
                     overlap = len(primary_videos & candidate_videos) / len(primary_videos | candidate_videos)
                     
-                    if overlap >= 0.7:  # 70% overlap threshold
+                    if overlap >= 0.7:  # 70% overlap threshold → MERGE
                         merged_signals.append(candidate)
                         clustered_ids.add(candidate.get("id"))
                         primary_videos |= candidate_videos  # Expand for next merges
             
             # Build the cluster from merged signals
             cluster = build_cluster_from_signals(merged_signals, format_ctx)
-            clusters.append(cluster)
+            
+            # Double check: only include if cluster meets threshold
+            if cluster.get("max_multiplier", 1.0) >= 1.2 or cluster.get("max_multiplier", 1.0) < 1.0:
+                clusters.append(cluster)
     
     # Sort clusters: Highest ROI first, then by multiplier
     def cluster_sort_key(c):
@@ -2461,6 +2472,65 @@ def cluster_signals_v3(signals: List[dict]) -> List[dict]:
     clusters.sort(key=cluster_sort_key)
     
     return clusters
+
+
+def generate_primary_strategy(clusters: List[dict], signals: List[dict]) -> Optional[dict]:
+    """
+    v3.1: Generate ONE synthesized Primary Strategy card from strongest co-occurring signals.
+    
+    This is the single most important action for the creator right now.
+    """
+    if not clusters:
+        return None
+    
+    # Find the highest performing cluster
+    best_cluster = max(clusters, key=lambda c: c.get("max_multiplier", 1.0))
+    
+    # Only show primary strategy if it's truly significant (≥30% better)
+    if best_cluster.get("max_multiplier", 1.0) < 1.3:
+        return None
+    
+    # Build the primary strategy
+    hooks = best_cluster.get("hooks", [])
+    content_types = best_cluster.get("content_types", [])
+    audiences = best_cluster.get("audiences", [])
+    format_ctx = best_cluster.get("format_context", "all")
+    mult = best_cluster.get("max_multiplier", 1.0)
+    lift_pct = round((mult - 1) * 100)
+    
+    # Build format description
+    format_word = "Long-form" if format_ctx in ["long", "long-form"] else ("Short-form" if format_ctx == "shorts" else "")
+    
+    # Build strategy description
+    elements = []
+    if content_types:
+        elements.append(content_types[0].replace("-", " "))
+    if audiences:
+        elements.append(f"targeting {audiences[0].replace('-', ' ')} viewers")
+    if hooks:
+        elements.append(f"using {hooks[0]} hooks")
+    
+    if format_word:
+        strategy_desc = f"{format_word} {' '.join(elements)}"
+    else:
+        strategy_desc = " ".join(elements)
+    
+    # Build supporting signals list
+    supporting = []
+    if hooks:
+        supporting.append(f"{hooks[0].title()} hooks")
+    if audiences:
+        supporting.append(f"{audiences[0].replace('-', ' ').title()} intent")
+    if content_types:
+        supporting.append(f"{content_types[0].title()} format")
+    
+    return {
+        "strategy": strategy_desc.capitalize() if strategy_desc else "Focus on your top-performing content pattern",
+        "lift_percentage": lift_pct,
+        "supporting_signals": supporting,
+        "cluster_id": best_cluster.get("id"),
+        "video_count": best_cluster.get("total_video_count", 0)
+    }
 
 
 def build_cluster_from_signals(signals: List[dict], format_ctx: str) -> dict:
