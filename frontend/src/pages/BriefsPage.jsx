@@ -93,6 +93,7 @@ export default function BriefsPage() {
   const [selectedFormatId, setSelectedFormatId] = useState("production");
   const [convertingBrief, setConvertingBrief] = useState(false);
   const [generatingScript, setGeneratingScript] = useState(false);
+  const [scriptLanguage, setScriptLanguage] = useState("english"); // "english", "hindi", "hinglish"
   
   // Brand documents state
   const [brandDocs, setBrandDocs] = useState([]);
