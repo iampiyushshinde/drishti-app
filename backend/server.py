@@ -3546,6 +3546,7 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                         "attribute": hook,  # v2: explicit attribute
                         "format_type": format_name.lower().replace("-form", ""),
                         "signal_key": signal_key,  # v2: deterministic key
+                        "multiplier": round(multiplier, 2),  # v3.0: Store multiplier for UX
                         "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top performers ({pct_in_top:.0f}%), {multiplier:.1f}x avg, across {len(hook_channels.get(hook, set()))} channels",
                         "supporting_video_titles": supporting_titles,
@@ -3626,6 +3627,7 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                         "attribute": ct,
                         "format_type": format_name.lower().replace("-form", ""),
                         "signal_key": signal_key,
+                        "multiplier": round(multiplier, 2),  # v3.0: Store multiplier for UX
                         "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(content_channels.get(ct, set()))} channels",
                         "supporting_video_titles": supporting_titles,
@@ -3706,6 +3708,7 @@ def detect_patterns_from_tagged_videos(tagged_videos: List[dict], tagging_confid
                         "attribute": need,
                         "format_type": format_name.lower().replace("-form", ""),
                         "signal_key": signal_key,
+                        "multiplier": round(multiplier, 2),  # v3.0: Store multiplier for UX
                         "statement": statement,
                         "quantitative_evidence": f"{count}/{len(top_performers)} top ({pct_in_top:.0f}%), {multiplier:.1f}x avg, {len(need_channels.get(need, set()))} channels",
                         "supporting_video_titles": supporting_titles,
