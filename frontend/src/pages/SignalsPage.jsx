@@ -285,6 +285,8 @@ export default function SignalsPage() {
   const [allSignals, setAllSignals] = useState([]);
   const [activeTab, setActiveTab] = useState("clusters");
   const [selectedSignal, setSelectedSignal] = useState(null);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [clearing, setClearing] = useState(false);
   
   const userEmail = localStorage.getItem('userEmail') || '';
   
