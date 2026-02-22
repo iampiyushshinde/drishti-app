@@ -249,7 +249,7 @@ function SignalCard({ signal, onClick }) {
 }
 
 // ==================== CLUSTER SECTION ====================
-function ClusterSection({ title, subtitle, clusters, onGenerateBrief }) {
+function ClusterSection({ title, subtitle, clusters, onGenerateBrief, startRank = 1 }) {
   const [showAll, setShowAll] = useState(false);
   
   if (!clusters || clusters.length === 0) return null;
@@ -264,11 +264,12 @@ function ClusterSection({ title, subtitle, clusters, onGenerateBrief }) {
         {subtitle && <p className="text-sm text-zinc-500 mt-1">{subtitle}</p>}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {displayClusters.map(cluster => (
+        {displayClusters.map((cluster, idx) => (
           <StrategyClusterCard 
             key={cluster.id} 
             cluster={cluster}
             onGenerateBrief={onGenerateBrief}
+            rank={startRank + idx}  // Pass rank for highlighting top pick
           />
         ))}
       </div>
