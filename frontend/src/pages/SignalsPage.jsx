@@ -16,29 +16,42 @@ import {
 } from "lucide-react";
 
 // ==================== STRATEGY CLUSTER CARD ====================
-function StrategyClusterCard({ cluster, onGenerateBrief }) {
+function StrategyClusterCard({ cluster, onGenerateBrief, rank = 0 }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const decision = cluster.decision || {};
   const lifecycle = cluster.lifecycle || {};
   const isWeak = cluster.is_weak;
   const isMuted = cluster.total_observations < 2;
+  const isTopPick = rank === 1;  // First cluster is top pick
   
   return (
     <div
       className={`rounded-2xl border transition-all duration-300 overflow-hidden
         ${isMuted ? 'opacity-70' : ''}
-        ${isWeak 
-          ? 'bg-orange-500/5 border-orange-500/20' 
-          : 'bg-zinc-900/50 border-white/10 hover:border-white/20'}
+        ${isTopPick
+          ? 'bg-gradient-to-br from-amber-500/10 to-orange-500/5 border-amber-500/40 ring-1 ring-amber-500/20' 
+          : isWeak 
+            ? 'bg-orange-500/5 border-orange-500/20' 
+            : 'bg-zinc-900/50 border-white/10 hover:border-white/20'}
       `}
     >
+      {/* TOP PICK Badge */}
+      {isTopPick && (
+        <div className="bg-gradient-to-r from-amber-500/20 to-orange-500/10 px-4 py-2 border-b border-amber-500/20">
+          <div className="flex items-center gap-2">
+            <span className="text-amber-400 text-xs font-bold uppercase tracking-wide">🏆 Top Pick</span>
+            <span className="text-amber-400/60 text-xs">Strongest signal from your analysis</span>
+          </div>
+        </div>
+      )}
+      
       {/* Main Card Content */}
       <div className="p-5">
         {/* Decision Badge - Top Right */}
         <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex-1">
             {/* Title - Action-first, creator language */}
-            <h3 className="text-base font-medium text-white mb-1">
+            <h3 className={`text-base font-medium mb-1 ${isTopPick ? 'text-amber-100' : 'text-white'}`}>
               {cluster.title}
             </h3>
             {/* Subtitle - Viewer intent */}
@@ -57,7 +70,7 @@ function StrategyClusterCard({ cluster, onGenerateBrief }) {
         {/* Performance + Lifecycle + Evolution Row */}
         <div className="flex items-center gap-4 mb-4 flex-wrap">
           {/* Performance in plain English */}
-          <div className={`text-sm font-medium ${isWeak ? 'text-orange-400' : 'text-emerald-400'}`}>
+          <div className={`text-sm font-medium ${isTopPick ? 'text-amber-300' : isWeak ? 'text-orange-400' : 'text-emerald-400'}`}>
             {cluster.performance}
           </div>
           
