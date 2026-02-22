@@ -356,7 +356,7 @@ export default function SignalsPage() {
     );
   }
   
-  const { meta_summary, clusters_by_decision, stats } = data || {};
+  const { meta_summary, primary_strategy, clusters_by_decision, stats } = data || {};
   const highestROI = clusters_by_decision?.highest_roi || [];
   const worthTesting = clusters_by_decision?.worth_testing || [];
   const weak = clusters_by_decision?.weak || [];
