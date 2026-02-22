@@ -330,6 +330,29 @@ ARCHIVE_THRESHOLD_BY_DOMAIN = {
 # Collection: tag_feedback_examples
 # Schema: {user_email, video_title, original_tag, corrected_tag, tag_type, created_at}
 
+# === v2.3 TIGHTENING CONFIG ===
+
+# Dynamic Multiplier Config (variance-aware)
+DYNAMIC_MULTIPLIER_CONFIG = {
+    "base_multiplier": 1.2,          # Minimum threshold
+    "variance_weight": 0.3,           # How much variance affects threshold
+    "min_threshold": 1.2,             # Floor
+    "max_threshold": 1.6,             # Ceiling
+}
+
+# Burst Clustering Penalty Config
+BURST_PENALTY_CONFIG = {
+    "min_spread_days": 14,            # Ideal spread window
+}
+
+# Layer Weight Config (A is hypothesis only)
+LAYER_WEIGHT_CONFIG = {
+    "layer_b_weight": 0.5,            # LLM tagging
+    "layer_c_weight": 0.25,           # Validation pass
+    "layer_d_weight": 0.25,           # Ensemble decision
+    "layer_a_bonus": 0.1,             # Bonus if Layer A agrees with B/C/D
+}
+
 class CreativeBrief(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
