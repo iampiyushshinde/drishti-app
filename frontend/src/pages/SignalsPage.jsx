@@ -11,7 +11,7 @@ import {
   Sparkles, TrendingUp, Target, Lightbulb, 
   Users, Zap, ChevronDown, ChevronUp,
   RefreshCw, X, Layers, Filter,
-  FileText, Play, Eye, BarChart3
+  FileText, Play, Eye, BarChart3, Trash2, AlertTriangle
 } from "lucide-react";
 
 // ==================== STRATEGY CLUSTER CARD ====================
