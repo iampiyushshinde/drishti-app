@@ -386,6 +386,7 @@ class BriefGenerationRequest(BaseModel):
     category_focus: Optional[str] = None
     num_briefs: int = 3
     format_preference: Optional[str] = None  # shorts, long_form, both
+    signal_context: Optional[dict] = None  # Context from signal/cluster for relevance
 
 class Settings(BaseModel):
     youtube_api_key: Optional[str] = None
