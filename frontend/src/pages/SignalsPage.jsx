@@ -314,8 +314,17 @@ function ClusterSection({ title, subtitle, clusters, onGenerateBrief, startRank 
 }
 
 // ==================== META SUMMARY ====================
-function MetaSummary({ summary, stats }) {
+function MetaSummary({ summary, stats, clusters }) {
   if (!summary) return null;
+  
+  // Calculate simple stats for display
+  const totalClusters = clusters?.length || 0;
+  const avgMultiplier = clusters?.length > 0 
+    ? clusters.reduce((sum, c) => sum + (c.max_multiplier || 1), 0) / clusters.length 
+    : 1;
+  const avgLift = Math.round((avgMultiplier - 1) * 100);
+  const topCluster = clusters?.[0];
+  const topLift = topCluster ? Math.round((topCluster.max_multiplier - 1) * 100) : 0;
   
   return (
     <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 
@@ -326,7 +335,40 @@ function MetaSummary({ summary, stats }) {
         </div>
         <div className="flex-1">
           <h2 className="text-sm font-medium text-white mb-2">What's working</h2>
-          <p className="text-zinc-300 leading-relaxed">{summary}</p>
+          <p className="text-zinc-300 leading-relaxed mb-4">{summary}</p>
+          
+          {/* Quick Stats Row */}
+          {totalClusters > 0 && (
+            <div className="flex items-center gap-6 pt-4 border-t border-white/5">
+              <div className="flex items-center gap-2">
+                <Activity className="w-4 h-4 text-emerald-400" />
+                <div className="text-xs">
+                  <span className="text-white font-medium">{totalClusters}</span>
+                  <span className="text-zinc-500 ml-1">actionable patterns</span>
+                </div>
+              </div>
+              
+              {topLift > 0 && (
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-amber-400" />
+                  <div className="text-xs">
+                    <span className="text-amber-300 font-medium">+{topLift}%</span>
+                    <span className="text-zinc-500 ml-1">top performer</span>
+                  </div>
+                </div>
+              )}
+              
+              {avgLift > 0 && (
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-indigo-400" />
+                  <div className="text-xs">
+                    <span className="text-white font-medium">+{avgLift}%</span>
+                    <span className="text-zinc-500 ml-1">avg lift</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
