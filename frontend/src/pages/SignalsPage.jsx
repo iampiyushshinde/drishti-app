@@ -108,11 +108,20 @@ function StrategyClusterCard({ cluster, onGenerateBrief, rank = 0 }) {
             <span>{lifecycle.label}</span>
           </div>
           
-          {/* Evolution indicator - shows observation trend */}
-          {cluster.total_observations > 1 && (
-            <div className="flex items-center gap-1 text-xs text-zinc-500">
-              {cluster.velocity_label === 'trending' ? (
-                <><ArrowUp className="w-3 h-3 text-emerald-400" /><span className="text-emerald-400">Growing</span></>
+          {/* Visual Evolution Mini-Chart */}
+          {cluster.total_observations >= 1 && (
+            <div className="flex items-center gap-2 px-2 py-1 bg-white/5 rounded-lg">
+              <MiniTrendChart 
+                data={cluster.observation_trend || [cluster.total_observations]} 
+                color={cluster.velocity_label === 'trending' ? 'emerald' : cluster.velocity_label === 'cooling' ? 'orange' : 'zinc'}
+              />
+              <div className="text-xs text-zinc-500">
+                {cluster.total_observations} obs
+                {cluster.velocity_label === 'trending' && <span className="text-emerald-400 ml-1">↑</span>}
+                {cluster.velocity_label === 'cooling' && <span className="text-orange-400 ml-1">↓</span>}
+              </div>
+            </div>
+          )}
               ) : cluster.velocity_label === 'cooling' ? (
                 <><ArrowDown className="w-3 h-3 text-orange-400" /><span className="text-orange-400">Fading</span></>
               ) : (
