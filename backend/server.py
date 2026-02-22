@@ -3549,23 +3549,36 @@ def calculate_period_overlap(
     return max_overlap
 
 
-def calculate_observation_metrics(observation_dates: list) -> dict:
+def calculate_observation_metrics(
+    observation_dates: list,
+    video_ids_per_observation: list = None  # v2.3.1: Optional video IDs per observation
+) -> dict:
     """
     Calculate time-based metrics from observation dates.
+    
+    v2.3.1: Merged overlap check into observation counting.
     
     Returns:
         - time_spread_days: Days between first and last observation
         - min_gap_days: Minimum gap between consecutive observations
-        - valid_observations: Count of observations with proper spacing
+        - valid_observations: Count of observations with proper spacing AND low overlap
+        - rejected_observations: Count of rejected observations
     """
     if not observation_dates or len(observation_dates) < 2:
         return {
             "time_spread_days": 0,
             "min_gap_days": 0,
-            "valid_observations": len(observation_dates) if observation_dates else 0
+            "valid_observations": len(observation_dates) if observation_dates else 0,
+            "rejected_observations": 0
         }
     
-    # Parse and sort dates
+    # Use the new overlap-aware counting
+    overlap_result = count_valid_observations_with_overlap(
+        observation_dates,
+        video_ids_per_observation
+    )
+    
+    # Also calculate min_gap_days for backward compatibility
     parsed_dates = []
     for d in observation_dates:
         try:
@@ -3576,36 +3589,17 @@ def calculate_observation_metrics(observation_dates: list) -> dict:
         except:
             continue
     
-    if len(parsed_dates) < 2:
-        return {
-            "time_spread_days": 0,
-            "min_gap_days": 0,
-            "valid_observations": len(parsed_dates)
-        }
-    
-    parsed_dates.sort()
-    
-    # Calculate time spread (first to last)
-    time_spread = (parsed_dates[-1] - parsed_dates[0]).days
-    
-    # Calculate gaps between consecutive observations
-    gaps = []
-    for i in range(1, len(parsed_dates)):
-        gap = (parsed_dates[i] - parsed_dates[i-1]).days
-        gaps.append(gap)
-    
-    min_gap = min(gaps) if gaps else 0
-    
-    # Count valid observations (ones that are at least 2 days apart from previous)
-    valid_count = 1  # First observation always counts
-    for gap in gaps:
-        if gap >= 2:  # At least 2 days apart
-            valid_count += 1
+    min_gap = 0
+    if len(parsed_dates) >= 2:
+        parsed_dates.sort()
+        gaps = [(parsed_dates[i] - parsed_dates[i-1]).days for i in range(1, len(parsed_dates))]
+        min_gap = min(gaps) if gaps else 0
     
     return {
-        "time_spread_days": time_spread,
+        "time_spread_days": overlap_result["time_spread_days"],
         "min_gap_days": min_gap,
-        "valid_observations": valid_count
+        "valid_observations": overlap_result["valid_count"],
+        "rejected_observations": overlap_result["rejected_count"]
     }
 
 
