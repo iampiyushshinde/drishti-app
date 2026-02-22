@@ -327,6 +327,27 @@ export default function SignalsPage() {
     });
   };
   
+  const handleClearAllPatterns = async () => {
+    setClearing(true);
+    try {
+      const response = await axios.delete(`${API}/signals`, {
+        headers: { 'X-User-Email': userEmail },
+        params: { hard_delete: true }
+      });
+      
+      toast.success(`Cleared ${response.data.deleted_count} patterns`);
+      setShowClearConfirm(false);
+      
+      // Refresh data
+      await fetchData();
+    } catch (err) {
+      console.error('Failed to clear patterns:', err);
+      toast.error('Failed to clear patterns');
+    } finally {
+      setClearing(false);
+    }
+  };
+  
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
