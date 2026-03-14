@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { Youtube, Plus, Trash2, RefreshCw, Users, Video, Loader2, Building2, User } from "lucide-react";
@@ -47,6 +48,7 @@ export default function ChannelsPage() {
   const [adding, setAdding] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [lookupResult, setLookupResult] = useState(null);
+  const [channelToDelete, setChannelToDelete] = useState(null);
 
   useEffect(() => {
     // Debug: log current user email
@@ -136,6 +138,7 @@ export default function ChannelsPage() {
     try {
       await axios.delete(`${API}/channels/${channelId}`);
       setChannels(channels.filter(c => c.channel_id !== channelId));
+      setChannelToDelete(null);
       toast.success("Channel removed");
     } catch (error) {
       toast.error("Failed to remove channel");
@@ -351,7 +354,7 @@ export default function ChannelsPage() {
                     variant="ghost"
                     size="icon"
                     className="text-muted-foreground hover:text-destructive"
-                    onClick={() => removeChannel(channel.channel_id)}
+                    onClick={() => setChannelToDelete(channel)}
                     data-testid={`remove-channel-${channel.channel_id}`}
                   >
                     <Trash2 className="w-4 h-4" />
@@ -400,6 +403,27 @@ export default function ChannelsPage() {
           </p>
         </CardContent>
       </Card>
+
+      <AlertDialog open={!!channelToDelete} onOpenChange={(open) => !open && setChannelToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove channel?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will remove <strong>{channelToDelete?.channel_name}</strong> from your tracked channels. You can always add it back later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="cancel-remove-channel">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => removeChannel(channelToDelete?.channel_id)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="confirm-remove-channel"
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

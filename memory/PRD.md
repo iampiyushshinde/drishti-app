@@ -151,6 +151,11 @@ How it works:
 - 50 videos tagged per analysis for robust pattern detection
 - v2.1 Stability Patch tests: `/app/backend/tests/test_stability_patch.py`
 
+#### Channel Deletion Bug Fix + UX (Mar 14, 2026) - COMPLETED
+- Verified channel deletion (soft-delete) works correctly end-to-end (backend API + frontend rendering)
+- Added confirmation dialog (AlertDialog) before channel removal to prevent accidental deletions
+- File changed: `/app/frontend/src/pages/ChannelsPage.jsx`
+
 ## Pending Verification
 - Video Deep Dive modal formatting fix
 - Video-Set Deduplication safeguard
